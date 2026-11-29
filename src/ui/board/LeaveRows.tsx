@@ -173,7 +173,7 @@ export function RequestRow({
         if (swiped()) return
         frame.openLeave(entry.leave.id)
       }}
-      className={`flex min-h-touch min-w-none flex-1 cursor-pointer items-center gap-sm rounded-control text-start ${pending ? 'border border-status-pending-line bg-status-pending-cell px-sm' : ''} ${FOCUS}`}
+      className={`flex min-h-touch min-w-none flex-1 cursor-pointer items-center gap-sm rounded-control text-start ${pending ? '-mx-sm border border-status-pending-line bg-status-pending-cell px-sm' : ''} ${FOCUS}`}
     >
       <Line name={name} detail={detail} pending={pending} tag={tag} />
     </AriaButton>

@@ -164,7 +164,9 @@ function Movements({
     const target = element?.querySelector(`[${DAY_ATTRIBUTE}="${day}"]`)
     if (element === null || element === undefined || target === null || target === undefined) return false
     placed.current = true
-    target.scrollIntoView({ block: 'start' })
+    // Only the list moves: `scrollIntoView` would also scroll every box around it, the page included, when the day
+    // cannot reach the list's top (D-497).
+    element.scrollTop += target.getBoundingClientRect().top - element.getBoundingClientRect().top
     settle(element.scrollTop)
     return true
   }, [settle])
@@ -206,7 +208,9 @@ function Movements({
           else chrome.onScroll(event.currentTarget.scrollTop)
           read()
         }}
-        className="h-full snap-y overflow-y-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
+        // The list holds what is placed in it, a reader's hidden text too: otherwise that text hangs below the screen
+        // and makes the page itself scroll, taking the head and the tab bar with it (D-497).
+        className="relative h-full snap-y overflow-y-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
       >
         <ol className="flex flex-col pb-page-end">
           {runs.map((run) =>

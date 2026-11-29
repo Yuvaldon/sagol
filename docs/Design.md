@@ -204,7 +204,8 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   view has left today, and a glass capsule with the fan (holding it opens the saved views) and the options menu (unit,
   range, sort, group, filter, colors where the old bars draw; then saved views and "מיקוד"). The selected day is the
   URL's `day`, shared by the views and the day report. **Calendar:** the month fills the height above a drawer of three
-  stops (edge, middle, full) that is part of the board; cells name requests, three then "+N", soft amber below a rule;
+  stops (edge, middle, full) that is part of the board; cells name the requests their height holds (at most three),
+  the last line "+N" for the rest, inside the cell (D-497), soft amber below a rule;
   tap selects, a second tap opens the middle stop; holding a day, or "בחירת טווח", makes a range for "יציאה לחיילים".
   **Timeline (phone):** a person bar per row, the week of the selected day; a day's header opens the unit's drawer;
   tapped days on base make "יציאה עבור X" with the impact line; a bar opens its card. **Movements** (`view=list`):
@@ -377,6 +378,8 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | 63 | Every definition archives by name with a red confirm, and "ביטול" in a line inside its module where a restore exists | D-461 for every tool; on a phone the module's drawer stands over the toast | D-494 |
 | 64 | The rule form follows the drawer's sentence (איפה, על מי, כמה, מתי) and keeps the rare fields under "עוד"; no chips in the form | OI-385: the drawer shows the sentence, the form chooses each part | D-495 |
 | 65 | The timeline's title gives way on a phone only; Escape closes the side panel wherever the keyboard is; a pinch never also swipes | Found in review: a mouse has no swipe; the panel is not modal | D-496 |
+| 66 | A month cell shows as many lines as its height holds (at most three), the last one "+N"; a 412×915 phone shows two | The handoff's "three then +N" drew the count over the next week on a real phone | D-497 |
+| 67 | The page never scrolls: every region that scrolls is the containing block of what it holds, and a jump moves that region only | A reader's hidden text below the screen let a phone scroll the whole shell | D-497 |
 
 ## Color (Light)
 
