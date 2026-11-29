@@ -385,7 +385,7 @@ am = amends, ref = refines, ext = extends.
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
 | D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498 |
-| D-459 | "היום"'s cards: a fixed order, an empty card is absent, no maximum | logic, ui | ref D-467; ref D-469; ref D-471; ref D-472; ref D-478; ref D-486 |
+| D-459 | "היום"'s cards: a fixed order, an empty card is absent, no maximum | logic, ui | am D-499; ref D-467; ref D-469; ref D-471; ref D-472; ref D-478; ref D-486 |
 | D-460 | The desktop is derived from the phone | ui | ext D-491 |
 | D-461 | Archiving: behind "⋯", confirmed by name, undoable from the toast | i18n, ui | ref D-483; ref D-485; ref D-494 |
 | D-462 | A saved view equal to an existing one is refused, naming it | logic, i18n, ui | ref D-480 |
@@ -416,7 +416,7 @@ am = amends, ref = refines, ext = extends.
 | D-487 | "ניהול" after review: settled access, partial results, no unit, private details, targets and layers | logic, i18n, ui | ref D-493; am D-491 |
 | D-488 | "אני" builds its designed screen: the profile, "הסבב שלי", "כל הבקשות", "העדפות", and the bell's drawer | domain, config, logic, i18n, ui | am D-490 |
 | D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490 |
-| D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | |
+| D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | am D-499 |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
 | D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496 |
 | D-493 | "הצטרפות": a swipe on a row, and the linked accounts | config, i18n, ui | am D-496; am D-498 |
@@ -425,6 +425,7 @@ am = amends, ref = refines, ext = extends.
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | |
 | D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | |
+| D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6560,3 +6561,16 @@ swipe) · refines D-458, D-481 · decided under D-170 (the owner's artboard "ה�
 **Why:** the owner asked to replace the circles everywhere with the artboard's swipe component; their spec wins over
 D-480 and D-493 where they differ (the circles revealed beside the row, an open row that did not shrink, a join ✓ named
 "קישור").
+
+## D-499 — A card whose title opens its page has no door at its foot
+
+**Decision:** a card opens the page behind it from its title (the chevron beside it, D-454), and only from there. The
+foot door that led to the same page is removed: "לכל הבקשות" on "בקשות לאישור" in "היום". The two cards of the
+person's own requests ("הבקשה שלי" in "היום", "הבקשות שלי" in "אני") lose their foot door too, and their title opens
+"כל הבקשות" instead, so every card reads the same way. A foot door stays only where it leads somewhere the title does
+not (the rotation, the closed requests, the full person form, all the rules, the full add form).
+- On "אני", a failed or loading read still leaves the way to all the requests: the title (amends D-490).
+- The i18n keys `today.allRequests`, `today.allMine` and `me.allRequests` are removed.
+**Why:** the owner saw the door back on staging and asked to remove it: it duplicates the title, which already opens the
+page. Amends D-459 (a card shows at most three rows and a door to the rest) and D-490 (the door to all stays).
+

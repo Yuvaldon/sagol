@@ -181,8 +181,8 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
 - **היום, a commander.** The unit's name and the date, the fraction of who is on base today, "דוח 1" for who reads
   the unit's soldiers while a rotation runs, and seven day columns, today first in night blue, amber where a rule
   is broken. The fraction opens the unit's drawer on today; a column opens the board on its day, the drawer at its middle stop (D-480).
-- **Cards**, in D-459's order, each absent when empty: "בקשות לאישור" (three rows with ✗ ✓, a count, a door),
-  "בקשות הצטרפות", "הבקשה שלי" (type, dates, badge), "דוח 1" (a door, for who has no unit block, D-472), "איתך
+- **Cards**, in D-459's order, each absent when empty: "בקשות לאישור" (three swipe rows and a count; its title opens the page, D-499),
+  "בקשות הצטרפות", "הבקשה שלי" (type, dates, badge; its title opens "כל הבקשות"), "דוח 1" (a door, for who has no unit block, D-472), "איתך
   היום" (for who holds `presence:view` and has no unit block: the count beside the title, the names of who of their
   own unit (not the units under it) is on base today as wrapped name pills, no door, D-478, D-479; it gives "היום" to
   a holder who reads nothing else), "הסטטוס שלי" (for who sees the unit's block). In routine a
@@ -195,7 +195,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   tag chips; the personal number and the phone with copy; expanded, "פרטים" (nickname, "ביחידה מאז", the email) and
   "שדות נוספים". The pencil makes each field the actor may change an input in place, chips with ✕ and a dashed "+" that
   opens the tag picker (search, by category, ✓, "הוסף: X"); ✕ and ✓ replace the pencil, a toast with "ביטול" follows.
-  Then "הסבב שלי" (the line and the strip, a door to its page), "הבקשות שלי" (three rows with badges, "כל הבקשות"), and
+  Then "הסבב שלי" (the line and the strip, a door to its page), "הבקשות שלי" (three rows with badges; its title opens "כל הבקשות", D-499), and
   the row "העדפות". **הסבב שלי:** three figures at 48 (days on base, days at home, requests approved), the month with past
   months and the request tray, a legend. **כל הבקשות:** "פתוחות" / "היסטוריה" as a segmented choice over a white card of
   rows. **העדפות:** מראה, התראות, עבודה (for who approves their own), חשבון, "התנתקות" at the foot. **The notifications
