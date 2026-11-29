@@ -342,7 +342,8 @@ The current state, in short (D-128). The entries hold the reasons.
   The pages of "ניהול" (R5·4, D-482) are in `ui/shell/manage`: `SoldiersPage` over `usePeopleList` (`logic/roster/
   people.ts`, the board's `boardItems` on today, the options in the URL's `people` param), its rows in `PeopleRows` (a
   windowed list on a phone, a windowed table on a desktop, over the page's scroll from `pageScroll`, D-491), `AddSoldiersPage` over the
-  quick entry's logic, `JoinsPage` over `useLinkAssessments` and `joinGroups`/`useJoinApproval` (`logic/accounts`), with a swipe on a row and
+  quick entry's logic, `JoinsPage` over `useLinkAssessments` and `joinGroups`/`useJoinApproval` (`logic/accounts`), its rows `JoinRow` and
+  their answers `useJoinAnswers` (shared with the card of "היום", D-498), and
   the linked accounts' drawer (`LinkedAccounts`, `entity=linked`, D-493), and
   `RulesPage`, whose "לא חל" is `overridingRule` in `domain/availability`. Their drawers: the person card
   (`ui/shell/PersonDrawer`, `panel=soldiers`), the rule (`manage/RuleDrawer`, `panel=rules` with an entity), the join
@@ -464,7 +465,7 @@ src/
   logic/       access/ accounts/ board/ deployments/ device/ filters/ forms/ home/ leaves/ organization/ permissions/
                presence/ (the day report) properties/ queries/ roster/ rules/ runtime/ seniority/ session/ shell/ tags/
                timeline/ transfer/ units/ view-state/ testing/ (test-only helpers, D-135)
-  ui/          theme/ primitives/ kit/ (the new interface's shared components) patterns/ (rules/: the rule gate, shared by modules and engines; SidePanel, ArchiveStep) errors/ shell/ modules/ board/ engines/{registry,timeline,calendar,list,table}/
+  ui/          theme/ primitives/ kit/ (the new interface's shared components) patterns/ (rules/: the rule gate, shared by modules and engines; SidePanel, ArchiveStep; SwipeRow, the one quick answer on a request row, D-498) errors/ shell/ modules/ board/ engines/{registry,timeline,calendar,list,table}/
   i18n/        he/ keys
   app/         env/ time/ composition/ router/ shell/ (the browser's worker and install offer, D-183)
                worker/ (the service worker: precache, push, notification taps, D-359)

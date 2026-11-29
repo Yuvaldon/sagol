@@ -3,6 +3,7 @@ import { AuthMode, ColorKey, DASHBOARD_TEMPLATE_IDS, DataAdapterMode, IconKey, S
 import {
   ADAPTER_OF_AUTH_MODE,
   BOARD,
+  SWIPE_ROW,
   BREAKPOINTS_PX,
   DASHBOARD,
   DASHBOARD_TEMPLATES,
@@ -16,6 +17,7 @@ import {
   isRotationLeavePaletteKey,
   DARK_SCHEME_MEDIA_QUERY,
   DESKTOP_MEDIA_QUERY,
+  HOVER_MEDIA_QUERY,
   SETUP_SECTIONS,
   WORK_SECTIONS,
   ENV_VARIABLES,
@@ -248,6 +250,14 @@ describe('views, url, storage, breakpoints, dates', () => {
     expect([...widths].sort((a, b) => a - b)).toEqual(widths)
     expect(DESKTOP_MEDIA_QUERY).toBe('(min-width: 768px) and (min-height: 512px)')
     expect(DARK_SCHEME_MEDIA_QUERY).toBe('(prefers-color-scheme: dark)')
+    expect(HOVER_MEDIA_QUERY).toBe('(hover: hover) and (pointer: fine)')
+  })
+
+  it('locks a swipe row open before the finger has crossed one square (D-498)', () => {
+    // A square is 56 px (the theme's `swipe-square`): the lock comes before the first one is uncovered.
+    expect(SWIPE_ROW.lockPx).toBe(36)
+    expect(SWIPE_ROW.slopPx).toBeGreaterThan(0)
+    expect(SWIPE_ROW.slopPx).toBeLessThan(SWIPE_ROW.lockPx)
   })
 
   it('builds a formatter for every date format in the locale', () => {

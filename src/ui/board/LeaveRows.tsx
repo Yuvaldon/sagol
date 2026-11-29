@@ -1,26 +1,25 @@
 import type { Leave } from '@contracts'
 import { t } from '@i18n'
 import { fullName, impactOf, useApprovalCheck, useLeaveActions, type BoardDay, type BoardEntry } from '@logic'
-import { Check, ChevronDown, X } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Badge } from '../kit/Badge'
 import { formatDate } from '../patterns/dates'
+import { SwipeRow } from '../patterns/SwipeRow'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../shell/today/requestActions'
 import type { BoardFrame } from './BoardEngine'
-import { useSwipe } from './gestures'
 import { typeName } from './labels'
 
 // The rows of a day on the board (the handoff's board spec, §1.15 and §3; D-480): a person's leave as their name and its
 // type, "יוצא היום" or "חוזר היום" when that is so; the leave round's leaves of the day as one quiet row that opens to its
-// names, or a plain row when it is one person. A pending request has an amber outline; a swipe reveals ✓ and ✗ for who
-// may answer it, with the impact line when approving would break a rule. The row itself opens the leave card, which
-// holds the same answers (D-458), and is how the keyboard reaches them. A leave of the round has no quick ✗: its card
-// decides between the move and the original dates (OI-394).
+// names, or a plain row when it is one person. A pending request has an amber outline and is a swipe row (D-498): ✓ and
+// ✕ for who may answer it, and the impact line while it is open when approving would break a rule. The row itself
+// opens the leave card, which holds the same answers (D-458). A leave of the round has no quick ✕: its card decides
+// between the move and the original dates (OI-394).
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
-const STEP = `inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full ${FOCUS}`
-const STEP_ICON = 20
+const ROW = `flex min-h-touch w-full min-w-none cursor-pointer rounded-control text-start ${FOCUS}`
 const WORD = ' '
 const SEPARATOR = ' · '
 
@@ -29,15 +28,16 @@ function Gap() {
   return <span className="sr-only">{SEPARATOR}</span>
 }
 
+/** The name always shows in full; what follows it gives way with "…" when the row narrows (D-498). */
 function Line({ name, detail, pending, tag }: { readonly name: string; readonly detail: string; readonly pending: boolean; readonly tag: string | null }) {
   return (
-    <>
+    <span className="flex w-full min-w-none items-baseline gap-sm">
       <span className="flex min-w-none flex-1 items-baseline gap-sm">
-        <span className="truncate text-body font-semibold">{name}</span>
+        <span className="shrink-0 text-body font-semibold">{name}</span>
         {detail === '' ? null : (
           <>
             <Gap />
-            <span className="truncate text-small text-text-muted">{detail}</span>
+            <span className="min-w-none truncate text-small text-text-muted">{detail}</span>
           </>
         )}
         {pending ? (
@@ -50,96 +50,78 @@ function Line({ name, detail, pending, tag }: { readonly name: string; readonly 
       {tag === null ? null : (
         <>
           <Gap />
-          <span className="shrink-0 text-small text-text-muted">{tag}</span>
+          <span className="min-w-none truncate text-small text-text-muted">{tag}</span>
         </>
       )}
-    </>
+    </span>
   )
 }
 
-/** What the actor may answer: each step by its own permission (D-063). */
-interface May {
-  readonly approve: boolean
-  readonly reject: boolean
-}
-
-function Answers({
-  leave,
-  name,
-  round,
-  may,
-  counted,
-  frame,
-}: {
-  readonly leave: Leave
-  readonly name: string
-  readonly round: boolean
-  readonly may: May
-  readonly counted: readonly BoardDay[]
-  readonly frame: BoardFrame
-}) {
-  const actions = useRequestActions()
+/** The impact line of an open request (§1.9): the first day its approval would take below a rule, if any. */
+function ImpactLine({ leave, counted, frame }: { readonly leave: Leave; readonly counted: readonly BoardDay[]; readonly frame: BoardFrame }) {
   const check = useApprovalCheck(leave)
   const impact = check.status === 'ready' ? impactOf(check.value, counted, frame.model.approved, leave.soldier_id) : null
+  if (impact === null) return null
   return (
-    <div className="flex flex-col items-end gap-2xs">
-      <div className="flex items-center gap-sm">
-        {round || !may.reject ? null : (
-          <AriaButton
-            aria-label={[t('leaves.reject'), name].join(WORD)}
-            onPress={() => {
-              actions.reject(leave)
-            }}
-            className={`${STEP} bg-status-rejected-bg text-status-rejected-text`}
-          >
-            <X aria-hidden size={STEP_ICON} />
-          </AriaButton>
-        )}
-        {may.approve ? (
-          <AriaButton
-            {...{ [REQUEST_ATTRIBUTE]: leave.id }}
-            aria-label={[t(round ? 'leaves.approveMove' : 'leaves.approve'), name].join(WORD)}
-            onPress={() => {
-              actions.approve(leave)
-            }}
-            className={`${STEP} bg-status-ok-bg text-status-ok-text`}
-          >
-            <Check aria-hidden size={STEP_ICON} />
-          </AriaButton>
-        ) : null}
-      </div>
-      {impact === null ? null : (
-        <p role="status" className="text-small font-semibold text-status-pending-text tabular-nums">
-          {[`${t('board.impactDay')} ${formatDate(impact.day, 'day')}`, `${String(impact.present)}/${String(impact.total)}`].join(SEPARATOR)}
-        </p>
-      )}
-    </div>
+    <span role="status" className="block truncate text-small font-semibold text-status-pending-text tabular-nums">
+      {[`${t('board.impactDay')} ${formatDate(impact.day, 'weekdayNarrow')}`, `${String(impact.present)}/${String(impact.total)}`].join(SEPARATOR)}
+    </span>
   )
 }
 
-/** A row that answers with a swipe: for a pending request its actor may answer. */
-function Answerable({
-  leave,
+/** A pending request: a swipe row (D-498) with the squares its actor may use; with none, the row only opens it. */
+function PendingRow({
+  stored,
+  name,
+  round,
+  counted,
+  frame,
   children,
-  answers,
 }: {
-  readonly leave: Leave
-  readonly children: (swiped: () => boolean) => ReactNode
-  readonly answers: (may: May) => ReactNode
+  readonly stored: Leave
+  readonly name: string
+  readonly round: boolean
+  readonly counted: readonly BoardDay[]
+  readonly frame: BoardFrame
+  readonly children: (open: boolean) => ReactNode
 }) {
-  const actions = useLeaveActions(leave)
-  const [shown, setShown] = useState(false)
-  const swipe = useSwipe((direction) => {
-    if (direction === 'left' || direction === 'right') setShown(!shown)
-  })
-  // A round leave has no quick ✗ (D-481): what it offers by a swipe is the approval alone.
-  const may: May = { approve: actions.approve, reject: actions.reject && leave.batch_id === null }
-  if (!may.approve && !may.reject) return children(() => false)
+  const may = useLeaveActions(stored)
+  const actions = useRequestActions()
   return (
-    <div onPointerDownCapture={swipe.onPointerDown} onPointerUpCapture={swipe.onPointerUp} onPointerCancel={swipe.onPointerCancel} className="flex touch-pan-y items-center gap-sm">
-      {children(swipe.consumed)}
-      {shown ? answers(may) : null}
-    </div>
+    <SwipeRow
+      // Each square by its own permission (D-063). A leave of the round has no quick ✕ (D-481): its card decides.
+      approve={
+        may.approve
+          ? {
+              label: [t(round ? 'leaves.approveMove' : 'leaves.approve'), name].join(WORD),
+              onAnswer: () => {
+                actions.approve(stored)
+              },
+            }
+          : null
+      }
+      reject={
+        may.reject && stored.batch_id === null
+          ? {
+              label: [t('leaves.reject'), name].join(WORD),
+              onAnswer: () => {
+                actions.reject(stored)
+              },
+            }
+          : null
+      }
+      onOpen={() => {
+        frame.openLeave(stored.id)
+      }}
+      whenOpen={() => <ImpactLine leave={stored} counted={counted} frame={frame} />}
+      buttonProps={{ [REQUEST_ATTRIBUTE]: stored.id }}
+      className={`${ROW} flex-col justify-center px-sm`}
+      // The amber outline is drawn inside the layer, so the row is as tall as a plain one.
+      layerClassName="rounded-control bg-status-pending-cell ring-1 ring-status-pending-line ring-inset"
+      rowClassName="-mx-sm rounded-control"
+    >
+      {children}
+    </SwipeRow>
   )
 }
 
@@ -167,25 +149,22 @@ export function RequestRow({
     : entry.leave.layer === 'round'
       ? t('board.round')
       : typeName(entry.leave)
-  const row = (swiped: () => boolean) => (
-    <AriaButton
-      onPress={() => {
-        if (swiped()) return
-        frame.openLeave(entry.leave.id)
-      }}
-      className={`flex min-h-touch min-w-none flex-1 cursor-pointer items-center gap-sm rounded-control text-start ${pending ? '-mx-sm border border-status-pending-line bg-status-pending-cell px-sm' : ''} ${FOCUS}`}
-    >
-      <Line name={name} detail={detail} pending={pending} tag={tag} />
-    </AriaButton>
-  )
   return (
     <li className="border-b border-divider-strong py-xs last:border-b-0">
       {pending && stored !== undefined ? (
-        <Answerable leave={stored} answers={(may) => <Answers leave={stored} name={name} round={entry.leave.layer === 'round'} may={may} counted={counted} frame={frame} />}>
-          {row}
-        </Answerable>
+        <PendingRow stored={stored} name={name} round={entry.leave.layer === 'round'} counted={counted} frame={frame}>
+          {/* The squares take the place of "ממתינה" while the row is open. */}
+          {(open) => <Line name={name} detail={detail} pending={!open} tag={tag} />}
+        </PendingRow>
       ) : (
-        row(() => false)
+        <AriaButton
+          onPress={() => {
+            frame.openLeave(entry.leave.id)
+          }}
+          className={`${ROW} items-center ${pending ? '-mx-sm border border-status-pending-line bg-status-pending-cell px-sm' : ''}`}
+        >
+          <Line name={name} detail={detail} pending={pending} tag={tag} />
+        </AriaButton>
       )}
     </li>
   )

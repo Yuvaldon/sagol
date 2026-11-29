@@ -210,13 +210,21 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   **Timeline (phone):** a person bar per row, the week of the selected day; a day's header opens the unit's drawer;
   tapped days on base make "יציאה עבור X" with the impact line; a bar opens its card. **Movements** (`view=list`):
   day headers on the canvas, a card of "יוצאים" and "חוזרים", the leave round of a day as one row, a dashed line for a
-  quiet run; it reads more days as it scrolls. A pending request reveals ✓ ✗ by a swipe. Focus mode leaves a centered
+  quiet run; it reads more days as it scrolls. A pending request is a swipe row (D-498). Focus mode leaves a centered
   capsule; a phone on its side enters it. The wide screen draws the same person bars and drags them (D-491); while a
   move of a round leave waits, its first place is a dashed gap (D-492); a pinch on a phone's timeline steps its range,
   and once the timeline is scrolled its month gives way to a centered capsule that returns it to the top (D-492).
 - **Components** are in `src/ui/kit`: `Glass` (circle, capsule), `Card`, `Badge`, `Fraction`, `PersonRow`,
   `DayStrip`, `Month`, `Toast`, `Tray`, `StopDrawer`. The drawer with stops opens at half height and grows to
   full; its handle is a button (D-458); from `md` it is a panel on the inline end.
+- **The swipe row** (`ui/patterns/SwipeRow`, D-498, the owner's artboard "החלקה לאישור ודחייה") is the only quick
+  answer on a request row: the movements, the board's day drawer, "בקשות לאישור" and its page, and the join requests.
+  Under the row on its inline end, two 56 px squares at its full height: ✓ (`swipe-approve`) nearer the row, ✕
+  (`swipe-reject`) at the edge, white icons at stroke 2.4. The row's edge follows the finger and the row narrows while
+  the name stays put; past 36 px it locks open at 112 px, earlier it springs back, in 200 ms with a soft shadow at the
+  edge. While open, "ממתינה" and a join's reason chip give way, and on the board an amber line "יום ה׳ · 3/4" grows the
+  row when approving would break a rule. One row is open at a time; a tap on it, a press elsewhere or a scroll closes
+  it. The keyboard reaches the squares after the row; a hovering pointer opens a row on a desktop.
 - **"דוח 1"** opens in the drawer with stops, at full height: the day between its arrows, the counts, a white card
   per unit that opens to its names, "שליחה" per unit, the text copy and the image. Once sent, the button of "היום"
   reads "✓ 07:40" (D-475).
@@ -247,7 +255,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   winning rule; "+" and the options ("ארכיון · N") in the capsule; the rule's drawer shows chips, the pencil opens the
   form, "⋯" archives. An archive is a drawer: a row opens in it with "החזרה מהארכיון". **"סבב יציאות · תכנון"** is
   "היום"'s last card while soldiers of the rotation have no round.
-- **R5·6 on the phone too** (D-492 … D-495): a swipe on a join row reveals ✓ ✗ (ready) or ✗ (to review), and ✗ asks
+- **R5·6 on the phone too** (D-492 … D-495): a join row is a swipe row with ✓ ✕ (ready) or ✕ (to review), and ✕ asks
   first; the capsule of "הצטרפות" opens the linked accounts, each with "ניתוק" for who may; every definition's archive asks
   by name with a red button and leaves a line with "ביטול" in its module; the rule form reads איפה, על מי, כמה, מתי, then
   "עוד"; "חיילים" renders only the rows in sight.
@@ -256,7 +264,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
 
 | Gesture | Tap path |
 |---|---|
-| Swipe a request row (✓ ✗) | Tap the row: the request opens with the same actions |
+| Swipe a request row (✓ ✕) | Tab to its squares, which opens the row (Escape closes it); a hovering pointer opens it; tap the row: the request opens with the same actions (D-498) |
 | Long-press a row (multi-select) | "בחירה" in the page's options menu |
 | Long-press a button (saved views) | The same choices in the options menu |
 | Swipe between days or months | Arrows beside the date or the month's name |
@@ -380,6 +388,7 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | 65 | The timeline's title gives way on a phone only; Escape closes the side panel wherever the keyboard is; a pinch never also swipes | Found in review: a mouse has no swipe; the panel is not modal | D-496 |
 | 66 | A month cell shows as many lines as its height holds (at most three), the last one "+N"; a 412×915 phone shows two | The handoff's "three then +N" drew the count over the next week on a real phone | D-497 |
 | 67 | The page never scrolls: every region that scrolls is the containing block of what it holds, and a jump moves that region only | A reader's hidden text below the screen let a phone scroll the whole shell | D-497 |
+| 68 | One swipe row on every request row; a request that breaks a soft rule keeps its swipe, and ✓ asks through the rule gate; a hovering pointer opens a row; the impact line names the weekday | The artboard's fourth state draws a breaking request open with the impact line; a mouse cannot swipe | D-498 |
 
 ## Color (Light)
 

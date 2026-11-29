@@ -55,7 +55,8 @@ test('a fighter asks for a leave from "my requests", and sees it approved', asyn
     await openRequests(page)
     const list = requestsList(page)
     await expect(list.getByText(`${YAEL.first} ${YAEL.last}`)).toBeVisible()
-    await list.getByRole('button', { name: he.leaves.approve }).click()
+    // The row's ✓ is a square under it; the keyboard reaching it opens the row (D-498).
+    await list.getByRole('button', { name: he.leaves.approve }).press('Enter')
     await expect(page.getByText(he.inbox.emptyPendingTitle)).toBeVisible()
     await backToBoard(page)
   })

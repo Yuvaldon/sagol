@@ -24,3 +24,6 @@ export const DESKTOP_MEDIA_QUERY = `(min-width: ${BREAKPOINTS_PX[DESKTOP_BREAKPO
 
 /** The device asks for a dark screen; "the device's" appearance follows it (D-181). */
 export const DARK_SCHEME_MEDIA_QUERY = '(prefers-color-scheme: dark)'
+
+/** A mouse or a trackpad that hovers: a swipe row then opens under the pointer, as a finger opens it by a swipe (D-498). */
+export const HOVER_MEDIA_QUERY = '(hover: hover) and (pointer: fine)'

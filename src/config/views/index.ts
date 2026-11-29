@@ -43,6 +43,13 @@ export const BOARD = {
 } as const
 
 /**
+ * The swipe row (D-498): the one quick answer on a request row. A finger that drags the row's inline end past
+ * `lockPx` locks it open over its squares; released earlier, it springs back. A drag starts once the finger has moved
+ * `slopPx` more sideways than up or down, so a scroll stays a scroll.
+ */
+export const SWIPE_ROW = { lockPx: 36, slopPx: 8 } as const
+
+/**
  * The date window (D-103, D-211): a week by default, and at most this many days, from a link or a rotation. A rotation
  * that is longer, or has no end yet, shows its first `maxDays` days.
  */

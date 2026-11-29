@@ -123,7 +123,8 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await expectNoAxeViolations(page)
     await card.getByRole('button', { name: he.common.close }).click()
     await expect(card).toHaveCount(0)
-    await waiting.getByRole('button', { name: `${he.leaves.approve} ${YAEL_NAME}` }).click()
+    // The row's ✓ is a square under it (D-498): the keyboard reaching it opens the row.
+    await waiting.getByRole('button', { name: `${he.leaves.approve} ${YAEL_NAME}` }).press('Enter')
     // The card leaves with its last row; the toast stays to say what happened.
     await expect(waiting).toHaveCount(0)
     await expect(toast).toContainText(he.today.approved)
@@ -145,7 +146,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await page.reload()
     await expect(page.getByRole('heading', { level: 1, name: he.today.approvals })).toBeVisible()
     await expectNoAxeViolations(page)
-    await page.getByRole('button', { name: `${he.leaves.reject} ${YAEL_NAME}` }).click()
+    await page.getByRole('button', { name: `${he.leaves.reject} ${YAEL_NAME}` }).press('Enter')
     await expect(page.getByRole('heading', { name: he.leaves.rejectTitle })).toBeVisible()
     await page.getByRole('button', { name: he.leaves.reject, exact: true }).click()
     await expect(toast).toContainText(he.today.rejected)
