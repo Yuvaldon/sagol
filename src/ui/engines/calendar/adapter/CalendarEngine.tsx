@@ -21,7 +21,7 @@ import {
   type DaySelection,
 } from '@logic'
 import { CalendarRange, ChevronLeft } from 'lucide-react'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { BoardEngine, type BoardFrame } from '../../../board/BoardEngine'
 import { BoardScreen, type BoardHeadProps } from '../../../board/BoardScreen'
@@ -40,7 +40,8 @@ import { UnitDrawer } from '../../../shell/today/UnitDrawer'
 import { iconOf } from '../../../theme/icons'
 
 // The calendar (the handoff's board spec, §3 "Calendar — where the gaps are"; D-480): the month fills the height above
-// the selected day's drawer. A cell names its requests, up to three and then "+N", and is soft amber when the day is
+// the selected day's drawer. A cell names its requests in the lines its height holds, at most three, the last line
+// "+N" when more are away (D-497), and is soft amber when the day is
 // below what a rule asks (§1.9, §1.10); the leave round, the regular state, is not drawn. A tap selects a day and a
 // second tap opens its drawer to the middle stop; a day of another month moves the board there. Holding a day starts a
 // range, which the tray offers as a new leave; "בחירת טווח" in the drawer is the same without holding (D-458). A swipe
@@ -62,27 +63,76 @@ function firstName(entry: { readonly soldier: { readonly first_name: string; rea
   return entry.soldier.nickname ?? entry.soldier.first_name
 }
 
+/**
+ * How many lines of a cell's height its requests may take: as many as fit under the day's number, at most
+ * `BOARD.cellBars` (D-497). A line is a name or the "+N" count, one height for both; NULL until the cell is measured.
+ */
+function useFittingLines(): readonly [(element: HTMLElement | null) => void, number | null] {
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  // The count is kept with the area it was measured in, so a new area (the middle stop's bars, or the names) starts unmeasured.
+  const [measured, setMeasured] = useState<{ readonly of: HTMLElement; readonly lines: number } | null>(null)
+  const lineHeight = useRef(0)
+  useLayoutEffect(() => {
+    if (element === null) return undefined
+    lineHeight.current = 0
+    const measure = () => {
+      const first = element.firstElementChild
+      if (first instanceof HTMLElement && first.offsetHeight > 0) lineHeight.current = first.offsetHeight
+      if (lineHeight.current === 0) return
+      const gap = Number.parseFloat(getComputedStyle(element).rowGap) || 0
+      const fit = Math.floor((element.clientHeight + gap) / (lineHeight.current + gap))
+      setMeasured({ of: element, lines: Math.max(0, Math.min(BOARD.cellBars, fit)) })
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+    }
+  }, [element])
+  return [setElement, measured !== null && measured.of === element ? measured.lines : null]
+}
+
+/** A cell's requests in the lines it has: the names that fit, and in the last line "+N" for the rest (D-497). */
 function Bars({ day, compact }: { readonly day: BoardDay; readonly compact: boolean }) {
+  const [area, fitting] = useFittingLines()
   const requests = cellRequests(day)
-  const shown = requests.slice(0, BOARD.cellBars)
-  const more = requests.length - shown.length
   if (requests.length === 0) return null
+  const lines = fitting ?? BOARD.cellBars
+  if (compact) {
+    // At the middle stop a week is one touch high: as many thin bars as fit under the number, with no count.
+    return (
+      <span key="bars" ref={area} aria-hidden className="flex min-h-none w-full min-w-none flex-1 flex-col gap-2xs overflow-hidden">
+        {requests.slice(0, lines).map((entry) => (
+          <span
+            key={entry.leave.id}
+            className={`h-xs w-full shrink-0 rounded-full ${entry.leave.status === 'pending' ? 'border border-status-pending-line bg-time-pending' : 'bg-time-approved'}`}
+          />
+        ))}
+      </span>
+    )
+  }
+  // Past the lines, the last one counts what is not named, so the count always has a line of its own in the cell.
+  const named = requests.length <= lines ? requests : requests.slice(0, Math.max(0, lines - 1))
+  const more = requests.length - named.length
   return (
-    <span aria-hidden className="flex w-full min-w-none flex-col gap-2xs">
-      {shown.map((entry) => {
+    <span key="names" ref={area} aria-hidden className="flex min-h-none w-full min-w-none flex-1 flex-col gap-2xs overflow-hidden">
+      {named.map((entry) => {
         const pending = entry.leave.status === 'pending'
         const Icon = iconOf(entry.leave.type?.icon_key ?? null)
-        const look = pending ? 'border border-status-pending-line bg-time-pending' : 'bg-time-approved'
-        return compact ? (
-          <span key={entry.leave.id} className={`h-xs w-full rounded-full ${look}`} />
-        ) : (
-          <span key={entry.leave.id} className={`flex min-w-none items-center gap-2xs rounded-small px-2xs text-caption text-time-label ${look}`}>
+        const look = pending ? 'border-status-pending-line bg-time-pending' : 'border-transparent bg-time-approved'
+        return (
+          <span key={entry.leave.id} className={`flex min-w-none shrink-0 items-center gap-2xs rounded-small border px-2xs text-caption text-time-label ${look}`}>
             {Icon === null ? null : <Icon size={BAR_ICON} className="shrink-0" />}
             <span className="truncate">{firstName(entry)}</span>
           </span>
         )
       })}
-      {more > 0 && !compact ? <span className="text-caption text-text-muted tabular-nums">{[t('board.morePrefix'), String(more)].join('')}</span> : null}
+      {more > 0 && lines > 0 ? (
+        <span className="flex shrink-0 items-center justify-center border border-transparent text-caption text-text-muted tabular-nums">
+          {[t('board.morePrefix'), String(more)].join('')}
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -137,7 +187,7 @@ function Cell({ day, month, today, selected, range, low, compact, onDay, onHold 
         if (hold.consumed()) return
         onDay(day.day)
       }}
-      className={`flex min-h-none min-w-none cursor-pointer select-none flex-col items-center gap-2xs rounded-control px-2xs ${compact ? 'justify-center' : 'pt-xs'} ${
+      className={`flex min-h-none min-w-none cursor-pointer select-none flex-col items-center gap-2xs overflow-hidden rounded-control px-2xs ${compact ? '' : 'pt-xs'} ${
         ranged ? 'bg-action-soft' : below ? 'bg-status-pending-cell' : ''
       } ${chosen ? 'ring-2 ring-action-solid ring-inset' : ''} ${FOCUS}`}
     >
@@ -309,7 +359,8 @@ function DaySheet({
       {stop === 'edge' ? (
         <div aria-hidden className="h-above-bottom-bar shrink-0" />
       ) : (
-        <div className="min-h-none flex-1 overflow-y-auto px-lg pb-page-end">
+        // The day's leaves scroll in the drawer and are held by it, a reader's hidden text too (D-497).
+        <div className="relative min-h-none flex-1 overflow-y-auto px-lg pb-page-end">
           <DayList day={day} frame={frame} counted={counted} />
         </div>
       )}
