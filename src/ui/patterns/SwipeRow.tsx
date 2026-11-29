@@ -9,7 +9,7 @@ import { axisOf, createOpenRowStore, offsetOf, settle, travelOf, type Axis } fro
 // two squares at the row's full height (✓ nearer the row, ✕ at the edge); above them, the row itself. A finger drags
 // the row's inline edge and the row shrinks from it while its name stays put; past `SWIPE_ROW.lockPx` it locks open
 // over both squares, released earlier it springs back. One row of the app is open at a time; a tap on it, on another
-// row or anywhere else closes it, and so does a scroll.
+// row or anywhere else closes it, and so does a scroll the person makes.
 // Swipe is never the only way (D-458): the squares are buttons, after the row in the document and the keyboard's
 // order and drawn under it, and reaching one opens the row; Escape closes it. A pointer that hovers opens the row under it, as Gmail's rows do on a desktop.
 // The row's own press opens the full request, where every answer is.
@@ -85,23 +85,24 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
   const open = openedBy !== null
   const shown = open || (drag ?? 0) > 0
 
-  // While open, a press anywhere else closes it; so does a scroll, unless the keyboard opened it and is still there
-  // (a square that takes the keyboard may scroll into sight).
+  // While open, a press anywhere else closes it, and so does a scroll the person makes: a finger's starts with a press
+  // (on the row itself it is a vertical drag, below), a wheel's is the wheel. A list that moves its own scroll, to keep
+  // its place or reach a day, closes nothing. The keyboard's open row stays while the keyboard is in it.
   useEffect(() => {
     if (openedBy === null) return
     const outside = (event: Event) => {
       if (event.target instanceof Node && row.current?.contains(event.target) === true) return
       openRows.close(id)
     }
-    const scrolled = () => {
+    const wheel = () => {
       if (openedBy === 'focus' && row.current?.contains(document.activeElement) === true) return
       openRows.close(id)
     }
     document.addEventListener('pointerdown', outside, true)
-    document.addEventListener('scroll', scrolled, true)
+    document.addEventListener('wheel', wheel, { capture: true, passive: true })
     return () => {
       document.removeEventListener('pointerdown', outside, true)
-      document.removeEventListener('scroll', scrolled, true)
+      document.removeEventListener('wheel', wheel, { capture: true })
     }
   }, [openedBy, id])
 
@@ -149,6 +150,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
               current.axis = axisOf(event.clientX - current.x, event.clientY - current.y, SWIPE_ROW.slopPx)
               if (current.axis === 'vertical') {
                 press.current = null
+                if (openedBy === 'swipe') openRows.close(id)
                 return
               }
               if (current.axis !== 'sideways') return
@@ -164,7 +166,12 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
           onPointerUpCapture: (event: PointerEvent) => {
             if (press.current?.pointerId === event.pointerId) finish()
           },
-          onPointerCancel: finish,
+          onPointerCancel: () => {
+            const current = press.current
+            finish()
+            // A press the browser cancelled was a scroll starting on the row.
+            if (current?.axis === 'undecided' && openedBy === 'swipe') openRows.close(id)
+          },
           onPointerEnter: (event: PointerEvent) => {
             if (event.pointerType === 'mouse' && openedBy === null && hovers()) openRows.open(id, 'hover')
           },
