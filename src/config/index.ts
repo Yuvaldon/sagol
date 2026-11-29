@@ -54,6 +54,7 @@ export {
   SORT_ORDERS,
   SORTABLE_PROPERTY_TYPES,
   SortOrder,
+  SWIPE_ROW,
   TABLE_SORT_KEYS,
   TableSortKey,
   TIMELINE_DRAG,
@@ -90,6 +91,7 @@ export {
   DESKTOP_MIN_HEIGHT_PX,
   DARK_SCHEME_MEDIA_QUERY,
   DESKTOP_MEDIA_QUERY,
+  HOVER_MEDIA_QUERY,
   type Breakpoint,
 } from './breakpoints'
 export {
