@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
@@ -423,6 +423,7 @@ am = amends, ref = refines, ext = extends.
 | D-494 | Archiving every definition: by name, in red, with "ביטול" where a restore exists | i18n, ui | |
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | |
+| D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6472,3 +6473,30 @@ commander already reads.
 - **Not changed:** choosing on "חיילים" swaps a row's button for its checkbox. Choosing starts from the options' "בחירה"
   or a held row, where the keyboard is not on the row, and the menu gives the keyboard back to its trigger.
 **Why:** the independent review of R5·6.
+
+## D-497 — A phone's board fits its screen: a cell's lines by its height, the page never scrolls
+2026-11-29 · accepted · amends D-480 (a cell's "three then +N") · decided under D-170 (the owner's staging screenshots)
+- **A month cell names what its height holds** (amends D-480): under the day's number, as many lines as fit, at most
+  `BOARD.cellBars` (three). A line is a name or the count, one height for both; when more are away than lines, the last
+  line is "+N" for all that are not named, so the count always has a line inside its own cell. A phone of 412×915 with
+  the browser's bars and the staging band shows two lines (a name and "+N", or two names); a tall screen shows three.
+  The cell clips what it holds, so nothing reaches the next week. At the middle stop the thin bars fit the same way (two
+  in a 44 px week), under a number that stays at the top of its cell instead of moving with the bars. Why: the owner saw
+  every "+N" on the next week's day number, and the grid as crowded; the cell's measured height, not a fixed count,
+  decides how much a phone shows, and who is away is complete in the drawer and the reader's text.
+- **The page never scrolls; a scroller holds what it scrolls.** A region that scrolls (the movements, the day drawer's
+  leaves, a page of "היום", "ניהול" or "אני") is the containing block of what is placed in it, so a reader's hidden text
+  never hangs below the screen and makes the document taller. The movements jump to a day by moving their own scroll
+  only, never `scrollIntoView`, which also scrolls every box around the list, the page included. Why: on a phone the page
+  scrolled by 624 px under the movements, taking the head's capsule off the top and leaving a dead band under the tab bar.
+- **A pending row's pill reaches into its card's padding**, so its name starts where a plain row's does, in the
+  movements and in the day drawer.
+- **Checked in the browser** (`e2e/board-fit.spec.ts`): at 412×915 and 412×760, every cell's lines stay inside the cell;
+  the document does not scroll on the calendar, its drawer, the movements, "היום" and "אני"; every floating button lies
+  inside the screen; the end of the movements clears the tab bar.
+- **Not changed:** the round button at the screen's side edge in the owner's screenshots is not the app's: no element of
+  the app draws it, and it does not appear in a local build or in the tests. Its icon (a triangle and lines) and its
+  place, half outside the edge, are the Vercel toolbar's, which Vercel adds to preview deployments, staging among them,
+  for a signed-in member of the Vercel team. Users of production do not see it; the owner can hide it in the toolbar's
+  own menu or turn it off for the project in Vercel's settings.
+**Why:** the owner's screenshots of staging on a phone (412×915, dark).
