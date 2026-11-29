@@ -384,7 +384,7 @@ am = amends, ref = refines, ext = extends.
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
-| D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480 |
+| D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498 |
 | D-459 | "היום"'s cards: a fixed order, an empty card is absent, no maximum | logic, ui | ref D-467; ref D-469; ref D-471; ref D-472; ref D-478; ref D-486 |
 | D-460 | The desktop is derived from the phone | ui | ext D-491 |
 | D-461 | Archiving: behind "⋯", confirmed by name, undoable from the toast | i18n, ui | ref D-483; ref D-485; ref D-494 |
@@ -393,7 +393,7 @@ am = amends, ref = refines, ext = extends.
 | D-464 | R5 is built in place, in batches that each reach staging | docs, tooling | ref D-471 |
 | D-465 | The shell's destination and page live in the URL; an address that names the board opens it | config, logic, ui | ref D-473; ref D-477 |
 | D-466 | "לוח" is for who reads another soldier's leaves, or holds that over a unit | logic | |
-| D-467 | "בקשות לאישור": the card and its page approve in place; the requests drawer stays for the closed ones | i18n, ui | ref D-473; am D-474 |
+| D-467 | "בקשות לאישור": the card and its page approve in place; the requests drawer stays for the closed ones | i18n, ui | ref D-473; am D-474; am D-498 |
 | D-468 | "ניהול" is a page of rows, and "הגדרות" a page behind its last row | i18n, ui | ref D-482 |
 | D-469 | Routine's "פתיחת סבב" sits in the routine notice, on "היום" and on the board | logic, ui | |
 | D-470 | "אני" holds what the user menu held, until its own batch | i18n, ui | sup D-488 |
@@ -406,8 +406,8 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497 |
-| D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498 |
+| D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
@@ -419,11 +419,12 @@ am = amends, ref = refines, ext = extends.
 | D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
 | D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496 |
-| D-493 | "הצטרפות": a swipe on a row, and the linked accounts | config, i18n, ui | am D-496 |
+| D-493 | "הצטרפות": a swipe on a row, and the linked accounts | config, i18n, ui | am D-496; am D-498 |
 | D-494 | Archiving every definition: by name, in red, with "ביטול" where a restore exists | i18n, ui | |
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6500,3 +6501,62 @@ commander already reads.
   for a signed-in member of the Vercel team. Users of production do not see it; the owner can hide it in the toolbar's
   own menu or turn it off for the project in Vercel's settings.
 **Why:** the owner's screenshots of staging on a phone (412×915, dark).
+
+## D-498 — One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths
+2026-11-29 · accepted · amends D-467 (the circles of "בקשות לאישור"), D-480 ("Answers on the board"), D-493 (the join
+swipe) · refines D-458, D-481 · decided under D-170 (the owner's artboard "החלקה לאישור ודחייה" in the Board design)
+- **One component.** `ui/patterns/SwipeRow` is the only quick answer on a request row: the movements and the board's day
+  drawer (`board/LeaveRows`), "בקשות לאישור" of "היום" and its page (`shell/today/Requests`), and the join requests of
+  "הצטרפות" and of their card on "היום" (`shell/manage/joinRows`, `joinAnswers`). It replaces the fixed ✓ ✗ circles of
+  "היום" and the two copies that revealed circles by a swipe (the board's and "הצטרפות"'s); `board/gestures`'s
+  `useSwipe` stays for moving months and weeks only.
+- **Structure and look (the artboard).** Under the row, on its inline end, two adjacent squares at the row's full height,
+  56 px each, no corners of their own: ✓ nearer the row, ✕ at the edge, white icons at stroke 2.4. Theme tokens, light and
+  dark: `swipe-approve` (#2E6B4A; dark #2F7550), `swipe-reject` (#8E2C22; dark #9A3328), `on-swipe`, `swipe-square`,
+  `swipe-open`, the edge shadow `swipe-edge` and the 200 ms `swipe-motion` on the theme's one curve.
+- **Motion.** The row does not slide: its inline end follows the finger and the row narrows, so the name stays put. Past
+  `SWIPE_ROW.lockPx` (36) it locks open over the squares; earlier it springs back; an open row dragged back past the same
+  36 closes. A drag starts once the finger moves `slopPx` (8) more sideways than up or down (`touch-action: pan-y`), so a
+  vertical scroll stays a scroll. A row with one square opens to one square's width.
+- **Text.** The name never truncates; what follows it (the type, the dates, "יוצא היום") gives way with "…". While the
+  row is open the squares take the place of what marks it as waiting (the reader's "ממתינה", a join's reason chip), as iOS Mail and Gmail keep what identifies a row still.
+- **Rules.** One row of the app is open at a time (one store for the app). A tap on the open row closes it and opens
+  nothing; a press anywhere else closes it (the press still does what it does there). A scroll the person makes closes
+  it: a wheel, a vertical drag that starts on the row, or a press elsewhere, which is how a finger's scroll starts. A
+  list that moves its own scroll (the movements reaching a day, or keeping their place as days load) does not: closing
+  on every `scroll` event closed a row the finger had just opened.
+- **After an answer.** The row closes and the answer goes through the screen's `RequestsScope` as before: the same
+  commands, the rule gate and the permission checks (D-467, D-063). The answered request leaves its list and the toast
+  offers "ביטול" where the actor may take it back. A join's ✕ asks by name and has no "ביטול" (D-484); a join's ✓ keeps
+  D-493's toast with "פתח כרטיס" and no "ביטול", since unlinking is its own confirmed step (D-451).
+- **Which squares.** Each by the actor's own permission (`useLeaveActions`: approve, reject). A leave of the round has ✓
+  alone, named "אישור ההזזה" ("השארה במועד המקורי" is in its card, D-481), now on "היום" too. A join request that is
+  ready has ✓ and ✕, one to review ✕ alone, a new soldier none (its unit chip, "אישור N" and its drawer answer it). A row
+  with no square is a plain row that opens its request.
+- **A request that breaks a soft rule keeps its swipe** (deviation from the artboard's list of exceptions, which says
+  "no swipe, a tap opens it in full"). The same artboard's fourth state draws a row open with both squares and the
+  impact line, which only a request that breaks a rule has, so the two cannot both hold. Kept: the swipe and the
+  impact line. The exception is still approved knowingly: ✓ sends the approval through the rule gate, whose dialog names
+  the soft rule and asks "שמירה בכל זאת" (D-047, D-142), and a hard rule refuses in the same dialog. Knowing ahead of a
+  swipe would also cost a rule evaluation for every row of every list.
+- **The impact line** (§1.9) is mounted only while a board row is open: "יום ה׳ · 3/4", the weekday as the artboard
+  writes it (the timeline's tray keeps "יום 12"), amber, a second line that grows the row. "היום" and its page have no
+  impact line: they have no board days to count from (OI-408).
+- **Accessibility.** Swipe is never the only way (D-458): the squares are real buttons after the row in the document
+  and the keyboard's order, drawn under it, named "אישור X" / "דחייה X" ("אישור ההזזה X"; a join's "אישור X"). The
+  keyboard reaching a square opens the row; leaving the row closes it; Escape closes it and gives the keyboard back to
+  the row, ahead of a drawer's Escape (D-496). The row itself opens the full request, with every answer. Squares are 56
+  px wide and the row's height (at least 44), so they are touch targets. Under reduced motion the row jumps. After an
+  answer the keyboard goes to the next row's own button (it carries `data-request`), never to a square, so a finger's
+  answer does not open the next row.
+- **Desktop.** A mouse can drag the row as a finger does, but a pointer that hovers (`HOVER_MEDIA_QUERY`, a fine pointer
+  that hovers) opens the row under it and leaving closes it, as Gmail's rows show their actions on hover. A click on a
+  row the pointer opened opens the request; only a row a finger opened closes at a tap.
+- **Checked:** `swipeRow.test.ts` (axis, offset, settle, the one open row), `SwipeRow.test.tsx` (keyboard, Escape, one
+  open, permissions), `e2e/swipe-rows.spec.ts` (a touch swipe through the browser's touch input on a phone, hover and
+  keyboard on a desktop, undo, rejection, one open at a time, a scroll, the impact line with a soft rule, the join
+  cases on the card and the page). Not in the browser: a pending move of a round leave (✓ alone), which needs a planned
+  round moved by a soldier whose edit waits; it is covered by the row's code path shared with "היום" and the board.
+**Why:** the owner asked to replace the circles everywhere with the artboard's swipe component; their spec wins over
+D-480 and D-493 where they differ (the circles revealed beside the row, an open row that did not shrink, a join ✓ named
+"קישור").
