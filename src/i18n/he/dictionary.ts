@@ -1370,7 +1370,6 @@ export const dictionary = {
       inRequest: 'בבקשה',
       onCard: 'בכרטיס',
       linked: 'קושר לחייל',
-      linkOne: 'קישור',
       linkedMany: 'בקשות אושרו',
       leftForReview: 'נשארו לבדיקה',
       rejected: 'נדחתה הבקשה של',

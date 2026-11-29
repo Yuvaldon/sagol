@@ -59,7 +59,8 @@ async function openJoins(page: Page) {
 /** "זה הוא?" of one request, from its row. */
 async function openRequest(page: Page, name: string) {
   await openJoins(page)
-  await page.getByRole('main').getByRole('button', { name: new RegExp(name) }).click()
+  // The row's own button; its squares are named by their answer first (D-498).
+  await page.getByRole('main').getByRole('button', { name: new RegExp(`^${name}`) }).click()
   await expect(page.getByRole('dialog', { name })).toBeVisible()
   await waitForSettledScreen(page)
   return page.getByRole('dialog', { name })
@@ -237,7 +238,7 @@ test.describe('account linking', () => {
     await backToOwner(page)
     const name = `${ROTEM.first} ${ROTEM.last}`
 
-    await test.step('a swipe sideways reveals ✓ and ✗; ✓ links the request to its one candidate', async () => {
+    await test.step('a swipe sideways reveals ✓ and ✕ (D-498); ✓ links the request to its one candidate', async () => {
       await openJoins(page)
       const row = page.getByRole('main').getByRole('listitem').filter({ hasText: ROTEM.first })
       const box = await row.boundingBox()
@@ -248,7 +249,7 @@ test.describe('account linking', () => {
       await page.mouse.up()
       await expect(row.getByRole('button', { name: `${he.accountLinks.reject} ${name}` })).toBeVisible()
       await expectNoAxeViolations(page)
-      await row.getByRole('button', { name: `${he.manage.joins.linkOne} ${name}` }).click()
+      await row.getByRole('button', { name: `${he.manage.joins.approve} ${name}` }).click()
       await expect(page.getByRole('status').getByText(`${name} ${he.manage.joins.linked}`)).toBeVisible()
     })
 

@@ -96,7 +96,8 @@ test('the edit form warns, and approving or closing asks before a soft rule is b
     await openRequests(page)
     const list = requestsList(page)
     await expect(list.getByText('נועם בר')).toBeVisible()
-    await list.getByRole('button', { name: he.leaves.approve }).click()
+    // The row's ✓ is a square under it; the keyboard reaching it opens the row (D-498).
+    await list.getByRole('button', { name: `${he.leaves.approve} נועם בר` }).press('Enter')
     await expect(ackDialog(page)).toContainText(AT_LEAST_TWO)
     await expectNoAxeViolations(page)
     await ackDialog(page).getByRole('button', { name: he.rules.ackConfirm }).click()
@@ -134,7 +135,7 @@ test('the last waiting request, approved on "היום", still asks before a soft
   await requestToday(page, 'יעל שחר')
   await openTab(page, 'today')
   const waiting = page.getByRole('region', { name: he.today.approvals })
-  await waiting.getByRole('button', { name: `${he.leaves.approve} יעל שחר` }).click()
+  await waiting.getByRole('button', { name: `${he.leaves.approve} יעל שחר` }).press('Enter')
   // The row leaves its card at once, and the card leaves with it; the question still has where to show.
   await expect(ackDialog(page)).toContainText(AT_LEAST_TWO)
   await expectNoAxeViolations(page)

@@ -29,7 +29,9 @@ import { leaveDatesText, typeNameOf } from '../../modules/leaves/leaveText'
 import { formatDate } from '../../patterns/dates'
 import { Button } from '../../primitives/Button'
 import { useOpener } from '../chrome'
+import { NO_JOIN_ANSWERS, useJoinAnswers } from '../manage/joinAnswers'
 import { joinOutcome } from '../manage/joinOutcome'
+import { JoinRow } from '../manage/joinRows'
 import { useNotices } from '../notices'
 import { REQUESTS_OPENER } from './requestActions'
 import { ReportButton } from './ReportButton'
@@ -101,11 +103,10 @@ export function ApprovalsCard() {
 
 /**
  * "בקשות הצטרפות" (the handoff's card bank, D-482): how many are ready and how many wait for review, up to three of them,
- * and "אישור N" for the ready ones. The title opens the page; a row opens its "זה הוא?".
+ * and "אישור N" for the ready ones. The title opens the page; a row opens its "זה הוא?", and swipes as on the page.
  */
 export function JoinsCard() {
   const place = useShellPlace()
-  const panel = usePanel()
   const notices = useNotices()
   const { allowed, pending } = useLinkReviewAccess()
   const requests = usePendingLinkRequests()
@@ -113,8 +114,10 @@ export function JoinsCard() {
   const assessments = useLinkAssessments(shown)
   const approval = useJoinApproval()
   const today = useToday()
+  const swipe = useJoinAnswers()
   if (!allowed || pending === 0) return null
   const groups = assessments.status === 'ready' ? joinGroups(shown, assessments.value) : null
+  const entries = new Map((groups === null ? [] : [...groups.ready, ...groups.review, ...groups.newSoldiers]).map((entry) => [entry.request.id, entry]))
   const ready = groups?.ready ?? []
   const review = (groups?.review.length ?? 0) + (groups?.newSoldiers.length ?? 0)
   return (
@@ -136,18 +139,13 @@ export function JoinsCard() {
         </p>
       )}
       <ul className="flex flex-col">
-        {shown.slice(0, TODAY.cardRows).map((request) => (
-          <li key={request.id}>
-            <PersonRow
-              name={fullName(request)}
-              detail={request.claimed_personal_id ?? undefined}
-              onPress={() => {
-                panel.open(PANEL_IDS.accountLinks, { entity: request.id })
-              }}
-            />
-          </li>
-        ))}
+        {/* The same swipe as the page's rows (D-498): what a row offers follows its readiness. */}
+        {shown.slice(0, TODAY.cardRows).map((request) => {
+          const entry = entries.get(request.id)
+          return <JoinRow key={request.id} request={request} answers={entry === undefined ? NO_JOIN_ANSWERS : swipe.answersOf(entry)} inset={false} />
+        })}
       </ul>
+      {swipe.dialog}
       {ready.length === 0 || today === null ? null : (
         <div>
           <Button

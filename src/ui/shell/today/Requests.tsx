@@ -1,29 +1,72 @@
 import { PANEL_IDS } from '@config'
 import type { Leave } from '@contracts'
 import { t } from '@i18n'
-import { useLeaveTypes, usePanel, useSoldiersWithArchived } from '@logic'
-import { Check, X } from 'lucide-react'
-import { Button as AriaButton } from 'react-aria-components'
-import { PersonRow } from '../../kit/PersonRow'
+import { useLeaveActions, useLeaveTypes, usePanel, useSoldiersWithArchived } from '@logic'
 import { leaveDatesText, leaveDaysText, personNames, typeNameOf } from '../../modules/leaves/leaveText'
 import { LoadingNotice } from '../../patterns/Notices'
+import { SwipeRow } from '../../patterns/SwipeRow'
 import { REQUEST_ATTRIBUTE, useRequestActions } from './requestActions'
 
-// Requests that wait for the actor (D-459, D-120): each a row with ✗ and ✓, answered in place. The row itself opens
-// the request. A leave of the round has no ✗ here: its card decides between the move and the original dates (OI-394).
-// The answer and everything it brings belong to the screen (`RequestsScope`).
+// Requests that wait for the actor (D-459, D-120), answered in place by a swipe (D-498): ✓ and ✕ under each row, for
+// who may give each answer. The row itself opens the request. A leave of the round has no ✕ here: its card decides
+// between the move and the original dates (OI-394). The answer and everything it brings belong to the screen
+// (`RequestsScope`).
 
 const SEPARATOR = ' · '
 const WORD = ' '
 const NO_ROWS: readonly never[] = []
-const STEP = 'inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus outline-offset-2 data-disabled:cursor-default data-disabled:opacity-60 data-focus-visible:outline-2'
-const STEP_ICON = 20
+const ROW =
+  'flex min-h-touch w-full min-w-none cursor-pointer flex-col justify-center py-xs text-start outline-focus -outline-offset-2 data-focus-visible:outline-2'
+
+function RequestRow({ leave, name, detail }: { readonly leave: Leave; readonly name: string; readonly detail: string }) {
+  const panel = usePanel()
+  const may = useLeaveActions(leave)
+  const actions = useRequestActions()
+  const round = leave.batch_id !== null
+  return (
+    <li className="border-b border-divider-strong last:border-b-0">
+      <SwipeRow
+        approve={
+          may.approve
+            ? {
+                label: [t(round ? 'leaves.approveMove' : 'leaves.approve'), name].join(WORD),
+                onAnswer: () => {
+                  actions.approve(leave)
+                },
+              }
+            : null
+        }
+        reject={
+          may.reject && !round
+            ? {
+                label: [t('leaves.reject'), name].join(WORD),
+                onAnswer: () => {
+                  actions.reject(leave)
+                },
+              }
+            : null
+        }
+        onOpen={() => {
+          panel.open(PANEL_IDS.leaves, { entity: leave.id })
+        }}
+        buttonProps={{ [REQUEST_ATTRIBUTE]: leave.id }}
+        className={ROW}
+      >
+        {() => (
+          <>
+            {/* The name shows in full; the line under it gives way with "…" when the row narrows. */}
+            <span className="text-body font-semibold">{name}</span>
+            <span className="truncate text-small text-text-muted tabular-nums">{detail}</span>
+          </>
+        )}
+      </SwipeRow>
+    </li>
+  )
+}
 
 export function RequestRows({ leaves }: { readonly leaves: readonly Leave[] }) {
-  const panel = usePanel()
   const soldiers = useSoldiersWithArchived()
   const types = useLeaveTypes()
-  const actions = useRequestActions()
 
   // A name or a type that is still on its way is not written as an unknown one in the meantime.
   if (soldiers.status === 'loading' || types.status === 'loading') return <LoadingNotice />
@@ -33,45 +76,14 @@ export function RequestRows({ leaves }: { readonly leaves: readonly Leave[] }) {
 
   return (
     <ul className="flex flex-col">
-      {leaves.map((leave) => {
-        const name = nameOf(leave.soldier_id)
-        return (
-          <li key={leave.id}>
-            <PersonRow
-              name={name}
-              detail={[typeNameOf(typeOf(leave)), leaveDatesText(leave), leaveDaysText(leave)].join(SEPARATOR)}
-              onPress={() => {
-                panel.open(PANEL_IDS.leaves, { entity: leave.id })
-              }}
-              trailing={
-                <>
-                  {leave.batch_id !== null ? null : (
-                  <AriaButton
-                    aria-label={[t('leaves.reject'), name].join(WORD)}
-                    onPress={() => {
-                      actions.reject(leave)
-                    }}
-                    className={`${STEP} bg-status-rejected-bg text-status-rejected-text`}
-                  >
-                    <X aria-hidden size={STEP_ICON} />
-                  </AriaButton>
-                  )}
-                  <AriaButton
-                    {...{ [REQUEST_ATTRIBUTE]: leave.id }}
-                    aria-label={[t('leaves.approve'), name].join(WORD)}
-                    onPress={() => {
-                      actions.approve(leave)
-                    }}
-                    className={`${STEP} bg-status-ok-bg text-status-ok-text`}
-                  >
-                    <Check aria-hidden size={STEP_ICON} />
-                  </AriaButton>
-                </>
-              }
-            />
-          </li>
-        )
-      })}
+      {leaves.map((leave) => (
+        <RequestRow
+          key={leave.id}
+          leave={leave}
+          name={nameOf(leave.soldier_id)}
+          detail={[typeNameOf(typeOf(leave)), leaveDatesText(leave), leaveDaysText(leave)].join(SEPARATOR)}
+        />
+      ))}
     </ul>
   )
 }
