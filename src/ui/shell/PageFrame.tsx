@@ -73,7 +73,8 @@ export function PageFrame({ updates = false, tray = null, wide = false, children
           setScrolled(top > SHELL.bandFromPx)
           onScroll(top)
         }}
-        className="h-full overflow-y-auto"
+        // The scroller holds what is placed in it, a reader's hidden text too, so nothing hangs below the screen (D-497).
+        className="relative h-full overflow-y-auto"
       >
         <div className={`mx-auto flex w-full flex-col gap-lg px-lg pt-xl pb-page-end ${wide ? 'md:max-w-wide-page' : 'max-w-drawer'}`}>
           <PageScrollContext value={scroller}>{children}</PageScrollContext>
