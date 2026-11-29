@@ -82,7 +82,8 @@ test('the owner approves Yael\'s request, and "שלי" shows her the update', as
     await signIn(page, OWNER.email)
     await openRequests(page)
     const list = requestsList(page)
-    await list.getByRole('button', { name: he.leaves.approve }).click()
+    // The row's ✓ is a square under it; the keyboard reaching it opens the row (D-498).
+    await list.getByRole('button', { name: he.leaves.approve }).press('Enter')
     await expect(page.getByText(he.inbox.emptyPendingTitle)).toBeVisible()
     await backToBoard(page)
     await signOut(page)
