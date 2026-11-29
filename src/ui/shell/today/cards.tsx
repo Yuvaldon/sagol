@@ -22,7 +22,7 @@ import {
   useToday,
 } from '@logic'
 import { Badge } from '../../kit/Badge'
-import { Card, CardDoor } from '../../kit/Card'
+import { Card } from '../../kit/Card'
 import { PersonRow } from '../../kit/PersonRow'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
 import { leaveDatesText, typeNameOf } from '../../modules/leaves/leaveText'
@@ -96,7 +96,6 @@ export function ApprovalsCard() {
       }
     >
       <RequestRows leaves={pending.value.slice(0, TODAY.cardRows)} />
-      {pending.value.length > TODAY.cardRows ? <CardDoor labelKey="today.allRequests" onPress={open} /> : null}
     </Card>
   )
 }
@@ -182,7 +181,12 @@ export function MyRequestCard() {
   const typeList = types.status === 'ready' ? types.value : NO_ROWS
   const { open } = leaves.value
   return (
-    <Card titleKey="today.myRequest">
+    <Card
+      titleKey="today.myRequest"
+      onOpen={() => {
+        place.openPage('my_requests')
+      }}
+    >
       <ul className="flex flex-col">
         {open.slice(0, TODAY.cardRows).map((leave) => (
           <li key={leave.id}>
@@ -197,14 +201,6 @@ export function MyRequestCard() {
           </li>
         ))}
       </ul>
-      {open.length > TODAY.cardRows ? (
-        <CardDoor
-          labelKey="today.allMine"
-          onPress={() => {
-            place.openPage('my_requests')
-          }}
-        />
-      ) : null}
     </Card>
   )
 }

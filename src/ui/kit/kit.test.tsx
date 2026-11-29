@@ -62,13 +62,13 @@ describe('the card', () => {
     const onDoor = vi.fn()
     render(
       <Card titleKey="today.approvals" onOpen={onOpen} aside={<Badge tone="pending">{WAITING}</Badge>}>
-        <CardDoor labelKey="today.allRequests" onPress={onDoor} />
+        <CardDoor labelKey="today.closedDoor" onPress={onDoor} />
       </Card>,
     )
     const card = screen.getByRole('region', { name: he.today.approvals })
     fireEvent.click(within(card).getByRole('button', { name: he.today.approvals }))
     expect(onOpen).toHaveBeenCalledOnce()
-    fireEvent.click(within(card).getByRole('button', { name: he.today.allRequests }))
+    fireEvent.click(within(card).getByRole('button', { name: he.today.closedDoor }))
     expect(onDoor).toHaveBeenCalledOnce()
     expect(within(card).getByText(WAITING)).toBeTruthy()
   })

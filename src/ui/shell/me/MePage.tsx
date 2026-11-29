@@ -5,7 +5,7 @@ import { fullName, useLeaveTypes, useMyLeaves, useMyLeavesAccess, usePanel, useM
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
-import { Card, CardDoor } from '../../kit/Card'
+import { Card } from '../../kit/Card'
 import { DayStrip } from '../../kit/DayStrip'
 import { PersonRow } from '../../kit/PersonRow'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
@@ -105,9 +105,14 @@ function RequestsCard() {
   const typeList = types.status === 'ready' ? types.value : NO_TYPES
   const typeOf = (leave: Leave) => typeList.find((type) => type.id === leave.leave_type_id) ?? null
   const open = leaves.status === 'ready' ? leaves.value.open : NO_LEAVES
-  // A read that fails or waits says so; the door to all stays (D-490).
+  // A read that fails or waits says so; the title still opens them all (D-490, D-499).
   return (
-    <Card titleKey="me.myRequests">
+    <Card
+      titleKey="me.myRequests"
+      onOpen={() => {
+        place.openPage('my_requests')
+      }}
+    >
       {leaves.status === 'failed' ? (
         <FailureNotice error={leaves.error} />
       ) : leaves.status === 'loading' ? (
@@ -130,12 +135,6 @@ function RequestsCard() {
           ))}
         </ul>
       )}
-      <CardDoor
-        labelKey="me.allRequests"
-        onPress={() => {
-          place.openPage('my_requests')
-        }}
-      />
     </Card>
   )
 }

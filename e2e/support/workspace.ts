@@ -126,7 +126,7 @@ export async function openMePage(page: Page, which: 'preferences' | 'requests' |
   if (/[?&]page=/.test(page.url())) await tab(page, 'me').click()
   const main = page.getByRole('main')
   if (which === 'preferences') await main.getByRole('button', { name: he.me.preferences, exact: true }).click()
-  else if (which === 'requests') await main.getByRole('button', { name: he.me.allRequests, exact: true }).click()
+  else if (which === 'requests') await main.getByRole('button', { name: he.me.myRequests, exact: true }).click()
   else await main.getByRole('button', { name: he.me.myRotation, exact: true }).click()
   const title = which === 'preferences' ? he.me.preferences : which === 'requests' ? he.me.myRequests : he.me.myRotation
   await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible()
