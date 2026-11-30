@@ -2,6 +2,7 @@
 // Every non-entity constant lives here: env schema, storage keys, view ids, URL parameter
 // names, breakpoints, palette and icon keys, date formats. Nothing is hardcoded elsewhere.
 export { DOM } from './dom'
+export { GESTURE, MOTION, REDUCED_MOTION_MEDIA_QUERY } from './motion'
 export { TOOLTIP } from './tooltip'
 export { FOCUS_MODE } from './focus'
 export { NAME_MATCH } from './accounts'
