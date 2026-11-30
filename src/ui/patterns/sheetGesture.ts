@@ -33,6 +33,8 @@ interface Drag {
   claimed: boolean
   /** Where the finger was when the sheet took it, and the sheet's height in sight then. */
   claimY: number
+  /** How far up the finger has gone since the sheet took it, in px. */
+  travel: number
   startHeight: number
   /** The natural height at each stop, measured when the sheet took the finger. */
   heights: readonly number[]
@@ -95,6 +97,8 @@ class SheetController {
   private closing = false
   private disposed = false
   private settling: { readonly stop: () => void } | null = null
+  /** The frame a claimed drag measures the sheet in. */
+  private measuring: number | null = null
   /** The sheet itself changes its stop: no other motion is added. */
   private selfChange = false
   /** The sheet's height at its stop, as last seen. */
@@ -117,6 +121,7 @@ class SheetController {
 
   dispose(): void {
     this.disposed = true
+    if (this.measuring !== null) cancelAnimationFrame(this.measuring)
     this.settling?.stop()
     this.element.removeEventListener('pointerdown', this.onDown, true)
     window.removeEventListener('pointermove', this.onMove)
@@ -189,25 +194,40 @@ class SheetController {
     }, MOTION.uiMs)
   }
 
+  /**
+   * Takes the finger. Only what holds the page still happens now, so the touch that follows is answered at once and the
+   * browser never starts its own scroll while the sheet measures itself; the measuring and the stop's class wait for the
+   * next frame, or for the release if it comes first.
+   */
   private claim(current: Drag, y: number): void {
-    const { element } = this
-    const { stops, stop } = this.latest()
     this.settling?.stop()
-    current.heights = heightsOf(element, stops, stop)
-    current.startHeight = current.heights[stop] ?? element.getBoundingClientRect().height
-    current.height = current.startHeight
     current.claimY = y
     current.claimed = true
+    try {
+      this.element.setPointerCapture(current.pointerId)
+    } catch {
+      // A pointer already gone has nothing to keep.
+    }
+    this.measuring = requestAnimationFrame(() => {
+      this.measure(current)
+    })
+  }
+
+  /** The frame after a claim: each stop's height, then the tallest stop's class, and the sheet shown where it was. */
+  private measure(current: Drag): void {
+    if (this.measuring !== null) cancelAnimationFrame(this.measuring)
+    this.measuring = null
+    if (current.heights.length > 0) return
+    const { element } = this
+    const { stops, stop } = this.latest()
+    current.heights = heightsOf(element, stops, stop)
+    current.startHeight = current.heights[stop] ?? element.getBoundingClientRect().height
+    current.height = current.startHeight - current.travel
     // The tallest stop's class stands while the finger is down, so every height up to it is a slide, not a resize.
     const tallest = stops.length - 1
     if (stop !== tallest) this.setStop(tallest)
     element.style.willChange = 'translate'
     this.show(current)
-    try {
-      element.setPointerCapture(current.pointerId)
-    } catch {
-      // A pointer already gone has nothing to keep.
-    }
   }
 
   private show(current: Drag, height = current.height): void {
@@ -225,6 +245,7 @@ class SheetController {
       hold: false,
       claimed: false,
       claimY: 0,
+      travel: 0,
       startHeight: 0,
       heights: [],
       height: 0,
@@ -238,7 +259,10 @@ class SheetController {
     if (current?.pointerId !== event.pointerId) return
     this.tracker.add(event.timeStamp, event.clientY)
     if (current.claimed) {
-      current.height = current.startHeight - (event.clientY - current.claimY)
+      current.travel = event.clientY - current.claimY
+      // Until the sheet has measured itself (the frame after the claim), the finger's travel is kept for it.
+      if (current.heights.length === 0) return
+      current.height = current.startHeight - current.travel
       this.show(current)
       return
     }
@@ -259,6 +283,7 @@ class SheetController {
     if (current?.pointerId !== event.pointerId) return
     this.drag = null
     if (!current.claimed) return
+    this.measure(current)
     swallowNextClick({ x: event.clientX, y: event.clientY })
     const growth = -this.tracker.velocity()
     const landing = snapIndex([0, ...current.heights], current.height, growth, GESTURE)

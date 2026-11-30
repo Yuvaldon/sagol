@@ -73,6 +73,16 @@ describe('the stop a release lands on', () => {
     expect(snapIndex(STOPS, -10, -2, OPTIONS)).toBe(0)
   })
 
+  it('picks among stops at the same place by the direction, whatever the speed (a short drawer is as tall at both)', () => {
+    const SHORT = [0, 467, 467]
+    // A slow push up past the top and a fast one name the same stop: the taller.
+    expect(snapIndex(SHORT, 520, 0.2, OPTIONS)).toBe(2)
+    expect(snapIndex(SHORT, 520, GESTURE.flingPxPerMs, OPTIONS)).toBe(2)
+    // A slow pull down that springs back names the smaller.
+    expect(snapIndex(SHORT, 440, -0.05, OPTIONS)).toBe(1)
+    expect(snapIndex(SHORT, 467, 0, OPTIONS)).toBe(1)
+  })
+
   it('has nothing to land on without stops', () => {
     expect(snapIndex([], 10, 0, OPTIONS)).toBe(-1)
   })

@@ -54,7 +54,8 @@ export interface SnapOptions {
 
 /**
  * Which of `points` (ascending) a released surface settles on. A fling goes on to the next point in its direction
- * from where it was let go, however close; anything slower lands on the point nearest to where it would coast.
+ * from where it was let go, however close; anything slower lands on the point nearest to where it would coast. Among
+ * points at the same place, the release's direction picks.
  */
 export function snapIndex(points: readonly number[], position: number, velocity: number, options: SnapOptions): number {
   if (points.length === 0) return -1
@@ -71,6 +72,11 @@ export function snapIndex(points: readonly number[], position: number, velocity:
   points.forEach((point, index) => {
     if (Math.abs(point - projected) < Math.abs((points[best] ?? point) - projected)) best = index
   })
+  // Stops at the same place (a drawer whose content is shorter than its half stop is as tall at both) are one place:
+  // the release's direction picks among them, as a fling does, so how fast it was never decides which stop it names.
+  const at = points[best]
+  if (velocity > 0) return points.findLastIndex((point) => point === at)
+  if (velocity < 0) return points.findIndex((point) => point === at)
   return best
 }
 
