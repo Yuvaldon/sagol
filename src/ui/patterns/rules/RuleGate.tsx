@@ -12,7 +12,7 @@ import type { RuleGate } from './ruleAnswer'
 // no way through.
 
 const OVERLAY = 'enter-scrim fixed inset-screen flex items-center justify-center bg-scrim p-lg'
-const SURFACE = 'glass-menu flex max-h-full w-full max-w-sheet flex-col rounded-panel p-lg'
+const SURFACE = 'enter-dialog glass-menu flex max-h-full w-full max-w-sheet flex-col rounded-panel p-lg'
 const BODY = 'flex min-h-none flex-col gap-md overflow-y-auto outline-none'
 
 /** The dialog of a rule answer. Renders nothing while there is none. */

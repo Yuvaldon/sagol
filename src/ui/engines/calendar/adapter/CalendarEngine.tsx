@@ -34,6 +34,7 @@ import { Fraction } from '../../../kit/Fraction'
 import { Tray } from '../../../kit/Tray'
 import { formatDate } from '../../../patterns/dates'
 import { useIsDesktop } from '../../../patterns/media'
+import { moveStop, useStopDrag } from '../../../patterns/stopDrag'
 import { useShellChrome } from '../../../shell/chrome'
 import { RequestsScope } from '../../../shell/today/RequestsScope'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
@@ -283,24 +284,28 @@ function DaySheet({
   const unitName = useScopeName()
   const rules = useRulesDay()
   const [drawer, setDrawer] = useState(false)
-  const swipe = useSwipe((direction) => {
-    if (direction === 'up') onStop(moved(stop, 1))
-    if (direction === 'down') onStop(moved(stop, -1))
+  const sheet = useRef<HTMLElement>(null)
+  // The drawer moves by a finger from anywhere on it; its list keeps its own scroll until it is at its top (D-500).
+  useStopDrag(sheet, {
+    canGrow: stop !== 'full',
+    onStep: (by) => {
+      onStop(moved(stop, by))
+    },
   })
   const shown = counted.find((candidate) => candidate.day === day)
   const line = [formatDate(day, 'weekdayLong'), ...(day === today ? [t('board.todayTag')] : [])].join(SEPARATOR)
   return (
     <section
+      ref={sheet}
       aria-labelledby={heading}
-      className={`glass-drawer flex flex-col rounded-t-card shadow-drawer ${stop === 'edge' ? 'shrink-0' : 'min-h-none flex-1'}`}
+      className={`vt-day-sheet glass-drawer flex flex-col rounded-t-card shadow-drawer ${stop === 'edge' ? 'shrink-0' : 'min-h-none flex-1'}`}
     >
-      <div onPointerDown={swipe.onPointerDown} onPointerUp={swipe.onPointerUp} onPointerCancel={swipe.onPointerCancel} className="flex shrink-0 touch-none flex-col">
+      <div className="flex shrink-0 flex-col">
         <div className="flex justify-center">
           <AriaButton
             aria-label={t(stop === 'full' ? 'board.sheetShrink' : 'board.sheetGrow')}
             aria-expanded={stop !== 'edge'}
             onPress={() => {
-              if (swipe.consumed()) return
               // A tap on the handle moves one stop on; past the full one, back to the edge.
               onStop(stop === 'full' ? 'edge' : moved(stop, 1))
             }}
@@ -381,7 +386,14 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
   const { day, select } = useBoardDay()
   const panel = usePanel()
   const intent = useSheetIntent()
-  const [stop, setStop] = useState<Stop>(() => intent.take() ?? 'edge')
+  const [stop, setStopNow] = useState<Stop>(() => intent.take() ?? 'edge')
+  // The month and the drawer slide to a new stop on the drawer's time (D-500).
+  const setStop = (next: Stop) => {
+    if (next === stop) return
+    moveStop(() => {
+      setStopNow(next)
+    })
+  }
   const [range, setRange] = useState<DaySelection | null>(null)
   const { model, window } = frame
   const counted = useMemo(() => boardDays(model), [model])
@@ -435,7 +447,7 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
           onPointerDownCapture={swipe.onPointerDown}
           onPointerUpCapture={swipe.onPointerUp}
           onPointerCancel={swipe.onPointerCancel}
-          className={`flex touch-none flex-col px-sm pb-sm ${stop === 'middle' ? 'shrink-0' : 'min-h-none flex-1'}`}
+          className={`vt-month flex touch-none flex-col px-sm pb-sm ${stop === 'middle' ? 'shrink-0' : 'min-h-none flex-1'}`}
         >
           <Month
             weeks={weeks}

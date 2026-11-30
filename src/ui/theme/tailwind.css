@@ -243,6 +243,10 @@
   --transition-duration-ui: 200ms;
   --transition-duration-drawer: 280ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* What leaves accelerates out (D-500), and a short crossfade stands for all motion under reduced motion. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --transition-duration-exit: 160ms;
+  --transition-duration-reduced: 150ms;
 }
 
 /*
@@ -568,18 +572,144 @@
 
 @utility enter-scrim {
   @media (prefers-reduced-motion: no-preference) {
-    animation: scrim-in 160ms ease-out;
+    animation: scrim-in var(--transition-duration-drawer) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
   }
 }
 
+/* A sheet rises from the bottom, a side panel comes from its inline end, on the drawer's time (D-500). */
 @utility enter-surface {
   @media (prefers-reduced-motion: no-preference) {
-    animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-in var(--transition-duration-drawer) var(--ease-standard);
 
     @media (width >= 48rem) and (height >= 32rem) {
       animation-name: drawer-in;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+/* A dialog that asks: it appears by a fade and a slight growth (the artboard's "חלון אישור"). */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@utility enter-dialog {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: dialog-in var(--transition-duration-ui) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+/*
+ * A menu, a picker or a popover comes out of the button that opened it (D-500), at the moment react-aria marks as its
+ * entry. It leaves at once: a closed menu kept on screen to shrink could still be found and pressed.
+ */
+/*
+ * It does not scale: react-aria places a popover by its measured box, and a box that grows while it is measured is
+ * placed again and again. It fades in, a few pixels from its trigger's side.
+ */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--pop-shift);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility pop-motion {
+  --pop-shift: calc(var(--spacing-xs) * -1);
+
+  &[data-placement='top'] {
+    --pop-shift: var(--spacing-xs);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-entering] {
+      animation: pop-in var(--transition-duration-ui) var(--ease-standard);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-entering] {
+      animation: scrim-in var(--transition-duration-reduced) linear;
+    }
+  }
+}
+
+/* The toast rises from the bottom and fades; it leaves by a fade downward (the artboard's "הודעה עם ביטול"). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@utility enter-toast {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-in var(--transition-duration-drawer) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+@utility exit-toast {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-out var(--transition-duration-exit) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-out var(--transition-duration-reduced) linear forwards;
+  }
+}
+
+/*
+ * What slides when the page changes its layout at once (D-500): the board's month and its day drawer between stops.
+ * The browser's view transition runs on the drawer's time and curve; under reduced motion none runs.
+ */
+@utility vt-day-sheet {
+  view-transition-name: day-sheet;
+}
+
+@utility vt-month {
+  view-transition-name: month;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--transition-duration-drawer);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* A long press on a row that swipes neither selects its text nor opens the phone's callout (D-500). */
+@utility no-callout {
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 /*

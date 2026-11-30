@@ -9,7 +9,8 @@ import {
 } from 'react-aria-components'
 
 // The overlays of the app hold a history entry while they are open, so the back button closes the top one and
-// nothing else (D-337). They are the react-aria overlays, unchanged on screen.
+// nothing else (D-337). They are the react-aria overlays, unchanged on screen, except that a popover fades in from its
+// trigger's side (D-500). It leaves at once: a closed menu that stayed to shrink could still be found and pressed.
 
 /** A menu, a picker or a list that opens from its trigger. */
 export function Popover(props: PopoverProps) {
@@ -24,7 +25,14 @@ export function Popover(props: PopoverProps) {
     if (props.onOpenChange === undefined) state?.close()
     else props.onOpenChange(false)
   })
-  return <AriaPopover {...props} ref={onScreen} />
+  const { className } = props
+  return (
+    <AriaPopover
+      {...props}
+      ref={onScreen}
+      className={typeof className === 'function' ? (values) => `pop-motion ${className(values)}` : `pop-motion ${className ?? ''}`}
+    />
+  )
 }
 
 export interface ModalProps extends ModalOverlayProps {

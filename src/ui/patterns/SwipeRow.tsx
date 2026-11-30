@@ -1,7 +1,9 @@
-import { HOVER_MEDIA_QUERY, SWIPE_ROW } from '@config'
+import { GESTURE, HOVER_MEDIA_QUERY, SWIPE_ROW } from '@config'
 import { Check, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { createVelocityTracker } from './gesture'
+import { swallowNextClick } from './pointer'
 import { axisOf, createOpenRowStore, offsetOf, settle, travelOf, type Axis } from './swipeRow'
 
 // The one quick answer on a request row (D-498, the owner's "החלקה לאישור ודחייה"): the movements, the board's day
@@ -13,6 +15,10 @@ import { axisOf, createOpenRowStore, offsetOf, settle, travelOf, type Axis } fro
 // Swipe is never the only way (D-458): the squares are buttons, after the row in the document and the keyboard's
 // order and drawn under it, and reaching one opens the row; Escape closes it. A pointer that hovers opens the row under it, as Gmail's rows do on a desktop.
 // The row's own press opens the full request, where every answer is.
+// A finger moves the row's edge one to one (D-500): written straight to the row's layer on each move, with no render in
+// between, a little give past the squares, and a flick that opens or closes it however short. A long press neither
+// selects the row's text nor opens the phone's callout. A tap elsewhere closes a row a finger opened and does only that,
+// as a phone's own lists do.
 
 /** One of the squares: what it says to a reader, and the answer it gives. */
 export interface SwipeAnswer {
@@ -60,7 +66,10 @@ interface Press {
   readonly width: number
   readonly direction: 'rtl' | 'ltr'
   axis: Axis
+  /** Where the row's edge stands now, in px of the squares uncovered. */
+  offset: number
 }
+
 
 function hovers(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(HOVER_MEDIA_QUERY).matches
@@ -69,13 +78,15 @@ function hovers(): boolean {
 export function SwipeRow({ approve, reject, onOpen, children, trailing = null, whenOpen, className, buttonProps, layerClassName = 'bg-surface', rowClassName = '' }: SwipeRowProps) {
   const id = useId()
   const row = useRef<HTMLDivElement>(null)
+  const layer = useRef<HTMLDivElement>(null)
   const squares = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const press = useRef<Press | null>(null)
   /** The press that just ended dragged the row: it is not also a tap. */
   const dragged = useRef(false)
-  const [drag, setDrag] = useState<number | null>(null)
-  const dragAt = useRef<number | null>(null)
+  /** A finger drags the row's edge: the layer's margin is then written by the gesture, not by a render. */
+  const [dragging, setDragging] = useState(false)
+  const tracker = useRef(createVelocityTracker(GESTURE.velocityWindowMs))
   const openedBy = useSyncExternalStore(
     openRows.subscribe,
     () => openRows.openedBy(id),
@@ -83,16 +94,25 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
   )
   const answers = [approve, reject].filter((answer) => answer !== null).length
   const open = openedBy !== null
-  const shown = open || (drag ?? 0) > 0
+  const shown = open || dragging
 
   // While open, a press anywhere else closes it, and so does a scroll the person makes: a finger's starts with a press
   // (on the row itself it is a vertical drag, below), a wheel's is the wheel. A list that moves its own scroll, to keep
   // its place or reach a day, closes nothing. The keyboard's open row stays while the keyboard is in it.
   useEffect(() => {
     if (openedBy === null) return
-    const outside = (event: Event) => {
+    const outside = (event: globalThis.PointerEvent) => {
       if (event.target instanceof Node && row.current?.contains(event.target) === true) return
       openRows.close(id)
+      // A tap that closes a row a finger opened does nothing else; a press that goes on to scroll or swipe still does.
+      if (openedBy !== 'swipe') return
+      const from = { x: event.clientX, y: event.clientY }
+      const up = (lifted: globalThis.PointerEvent) => {
+        document.removeEventListener('pointerup', up, true)
+        if (lifted.pointerId !== event.pointerId) return
+        if (Math.hypot(lifted.clientX - from.x, lifted.clientY - from.y) <= GESTURE.slopPx) swallowNextClick({ x: lifted.clientX, y: lifted.clientY })
+      }
+      document.addEventListener('pointerup', up, true)
     }
     const wheel = () => {
       if (openedBy === 'focus' && row.current?.contains(document.activeElement) === true) return
@@ -114,9 +134,8 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
     [id],
   )
 
-  const moveTo = (offset: number | null) => {
-    dragAt.current = offset
-    setDrag(offset)
+  const moveTo = (offset: number) => {
+    if (layer.current !== null) layer.current.style.marginInlineEnd = `${offset}px`
   }
 
   const finish = () => {
@@ -124,10 +143,16 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
     press.current = null
     if (current?.axis !== 'sideways') return
     dragged.current = true
-    const settled = settle(current.base, dragAt.current ?? current.base, current.width, SWIPE_ROW.lockPx)
+    // Toward the inline end is toward open: left on a right-to-left screen.
+    const speed = tracker.current.velocity() * (current.direction === 'rtl' ? -1 : 1)
+    const settled = settle(current.base, Math.min(current.offset, current.width), current.width, SWIPE_ROW.lockPx, { ...GESTURE, velocity: speed })
     if (settled === 'open') openRows.open(id, 'swipe')
     else openRows.close(id)
-    moveTo(null)
+    if (layer.current !== null) {
+      layer.current.style.marginInlineEnd = ''
+      layer.current.style.willChange = ''
+    }
+    setDragging(false)
   }
 
   const gestures =
@@ -141,13 +166,17 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
             if (event.target instanceof Node && squares.current?.contains(event.target) === true) return
             const width = squares.current?.offsetWidth ?? 0
             const direction = row.current !== null && getComputedStyle(row.current).direction === 'ltr' ? 'ltr' : 'rtl'
-            press.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, base: open ? width : 0, width, direction, axis: 'undecided' }
+            const base = open ? width : 0
+            press.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, base, width, direction, axis: 'undecided', offset: base }
+            tracker.current.reset()
+            tracker.current.add(event.timeStamp, event.clientX)
           },
           onPointerMoveCapture: (event: PointerEvent) => {
             const current = press.current
             if (current?.pointerId !== event.pointerId) return
+            tracker.current.add(event.timeStamp, event.clientX)
             if (current.axis === 'undecided') {
-              current.axis = axisOf(event.clientX - current.x, event.clientY - current.y, SWIPE_ROW.slopPx)
+              current.axis = axisOf(event.clientX - current.x, event.clientY - current.y, GESTURE.slopPx)
               if (current.axis === 'vertical') {
                 press.current = null
                 if (openedBy === 'swipe') openRows.close(id)
@@ -160,8 +189,11 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
               } catch {
                 // A pointer that is already gone has nothing to keep.
               }
+              if (layer.current !== null) layer.current.style.willChange = 'margin-inline-end'
+              setDragging(true)
             }
-            moveTo(offsetOf(current.base, travelOf(current.x, event.clientX, current.direction), current.width))
+            current.offset = offsetOf(current.base, travelOf(current.x, event.clientX, current.direction), current.width, GESTURE.rubberBand)
+            moveTo(current.offset)
           },
           onPointerUpCapture: (event: PointerEvent) => {
             if (press.current?.pointerId === event.pointerId) finish()
@@ -171,6 +203,10 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
             finish()
             // A press the browser cancelled was a scroll starting on the row.
             if (current?.axis === 'undecided' && openedBy === 'swipe') openRows.close(id)
+          },
+          // A long press on a row that swipes is not a press for the phone's menu.
+          onContextMenu: (event: { readonly preventDefault: () => void }) => {
+            if (press.current !== null) event.preventDefault()
           },
           onPointerEnter: (event: PointerEvent) => {
             if (event.pointerType === 'mouse' && openedBy === null && hovers()) openRows.open(id, 'hover')
@@ -204,12 +240,12 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
     chosen.onAnswer()
   }
 
-  const edge = drag === null ? (open ? (answers === 2 ? 'me-swipe-open' : 'me-swipe-square') : 'me-none') : ''
+  const edge = open ? (answers === 2 ? 'me-swipe-open' : 'me-swipe-square') : 'me-none'
   return (
-    <div ref={row} {...gestures} className={`relative isolate overflow-hidden ${answers === 0 ? '' : 'touch-pan-y'} ${rowClassName}`}>
+    <div ref={row} {...gestures} className={`relative isolate overflow-hidden ${answers === 0 ? '' : 'no-callout touch-pan-y'} ${rowClassName}`}>
       <div
-        className={`relative z-10 flex items-center ${layerClassName} ${edge} ${drag === null ? 'swipe-motion' : ''} ${shown ? 'shadow-swipe-edge' : ''}`}
-        style={drag === null ? undefined : { marginInlineEnd: drag }}
+        ref={layer}
+        className={`relative z-10 flex items-center ${layerClassName} ${edge} ${dragging ? '' : 'swipe-motion'} ${shown ? 'shadow-swipe-edge' : ''}`}
       >
         <AriaButton
           ref={button}
@@ -234,7 +270,8 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
         {shown ? null : trailing}
       </div>
       {answers === 0 ? null : (
-        <div ref={squares} className="absolute inset-y-none end-none flex">
+        // Unseen while the row covers them, so their color never bleeds at the row's edge.
+        <div ref={squares} className={`absolute inset-y-none end-none flex ${shown ? '' : 'opacity-0'}`}>
           {approve === null ? null : (
             <AriaButton
               aria-label={approve.label}

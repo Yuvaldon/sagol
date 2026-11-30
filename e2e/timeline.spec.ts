@@ -186,7 +186,7 @@ test('the board: rows by unit, a unit and a week in the URL, and the soldier beh
   })
 })
 
-test('the drawer and its scrim do not move for who asks for less motion (OI-058)', async ({ page }) => {
+test('the drawer and its scrim do not move for who asks for less motion, only fade (OI-058, D-500)', async ({ page }) => {
   // A wide screen's side panel has no scrim (D-491): what moves there is the panel alone.
   const animationsOf = (target: Page) =>
     target.evaluate(() => {
@@ -205,6 +205,9 @@ test('the drawer and its scrim do not move for who asks for less motion (OI-058)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openModule(page, he.units.open)
-  expect(await animationsOf(page)).toEqual(['none', 'none'])
+  // A short crossfade only (D-500): opacity, never the slide of `sheet-in` or `drawer-in`.
+  const [scrim, surface] = await animationsOf(page)
+  expect(['none', 'scrim-in']).toContain(scrim)
+  expect(surface).toBe('scrim-in')
   await expectNoAxeViolations(page)
 })

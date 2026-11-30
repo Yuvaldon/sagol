@@ -137,9 +137,6 @@ export const LINKED_ENTITY = 'linked'
 /** The `entity` value of the `leaves` panel that plans a leave round (OI-389, D-482). */
 export const ROUND_ENTITY = 'round'
 
-/** A sheet closes when its grip is dragged this far down, or released this fast. */
-export const SHEET_DISMISS = { offsetPx: 96, velocityPxPerSecond: 500 } as const
-
 /** Share of a row's height that counts as its top or bottom edge when dropping on it (D-092). */
 export const DROP_EDGE_FRACTION = 0.25
 

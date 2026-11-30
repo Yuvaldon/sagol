@@ -1,3 +1,5 @@
+import { rubberBand } from './gesture'
+
 // The state of a swipe row (D-498), apart from the screen: which way a finger is going, how far the row's edge has
 // followed it, where it settles when the finger lifts, and which row of the app is open. Only one is open at a time,
 // anywhere: opening one closes the one before.
@@ -28,17 +30,34 @@ export function travelOf(startX: number, x: number, direction: 'rtl' | 'ltr'): n
   return direction === 'rtl' ? startX - x : x - startX
 }
 
-/** How much of the squares the row uncovers: where it started plus the finger's travel, within none and all of them. */
-export function offsetOf(base: number, travel: number, width: number): number {
-  return Math.min(width, Math.max(0, base + travel))
+/**
+ * How much of the squares the row uncovers: where it started plus the finger's travel, no less than none. Past all of
+ * them the row gives `give` of the rest, less and less (D-500); with no give it stops at all of them.
+ */
+export function offsetOf(base: number, travel: number, width: number, give = 0): number {
+  const offset = Math.max(0, base + travel)
+  return offset <= width ? offset : width + rubberBand(offset - width, width, give)
 }
 
+/** How a release's speed counts (D-500): a fling's least speed, and how long the edge is taken to coast. */
+export interface Release {
+  readonly velocity: number
+  readonly flingPxPerMs: number
+  readonly projectionMs: number
+}
+
+const STILL: Release = { velocity: 0, flingPxPerMs: Number.POSITIVE_INFINITY, projectionMs: 0 }
+
 /**
- * Where a row settles when the finger lifts. A closed row opens once its edge has passed `lock`; an open one closes
- * once it has come back `lock` from open. Anything less springs back to where it was.
+ * Where a row settles when the finger lifts. A fling (`release.velocity` px per ms, positive toward open) goes its way
+ * however short it was (D-500). Otherwise the edge is taken where it would coast, and a closed row opens once that has
+ * passed `lock`, an open one closes once it has come back `lock` from open; anything less springs back.
  */
-export function settle(base: number, offset: number, width: number, lock: number): 'open' | 'closed' {
+export function settle(base: number, released: number, width: number, lock: number, release: Release = STILL): 'open' | 'closed' {
   if (width <= 0) return 'closed'
+  const { velocity } = release
+  if (Math.abs(velocity) >= release.flingPxPerMs) return velocity > 0 ? 'open' : 'closed'
+  const offset = released + velocity * release.projectionMs
   if (base < width) return offset >= Math.min(lock, width) ? 'open' : 'closed'
   return offset <= width - Math.min(lock, width) ? 'closed' : 'open'
 }

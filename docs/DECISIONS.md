@@ -380,7 +380,7 @@ am = amends, ref = refines, ext = extends.
 | D-451 | Join linking hardened: a verified email to ask, no automatic return to an unlinked soldier, details held elsewhere | contracts, domain, data | |
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | |
-| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | |
+| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500 |
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
@@ -424,8 +424,9 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
+| D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6574,3 +6575,67 @@ not (the rotation, the closed requests, the full person form, all the rules, the
 **Why:** the owner saw the door back on staging and asked to remove it: it duplicates the title, which already opens the
 page. Amends D-459 (a card shows at most three rows and a door to the rest) and D-490 (the door to all stays).
 
+## D-500 — Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters
+2026-11-30 · accepted · amends D-498 (a tap elsewhere, a flick, the hidden squares), D-454 (the drawer is dragged from its
+handle), D-092 (the sheet closes by its grip), OI-058's "nothing moves" (a crossfade) · extends D-454's motion tokens ·
+decided under D-170 (the owner's ask and the artboard "מחוות ותנועה")
+- **The spec.** The artboard and the handoff agree: 120 ms a press, 200 ms a menu, a row or a segmented control, 280 ms a
+  drawer or a change of day; entering fast then slowing (`ease-standard`), leaving accelerating out (`ease-exit`,
+  `cubic-bezier(.4,0,1,1)`, new), what a finger drags on a gentle spring; reduced motion keeps only a short crossfade
+  (150 ms, new token `duration-reduced`). Script reads the same values from `config` `MOTION`; gesture thresholds are
+  `config` `GESTURE` (slop 8 px, speed measured over the last 100 ms, a fling from 0.5 px/ms, 180 ms of coasting, a give
+  of 0.55 past a limit).
+- **A phone's sheet** (`patterns/BottomSheet`, `sheetGesture`; the modules' drawer and the drawer with stops) is dragged
+  from anywhere on it, not only its grip. A finger on its content hands over to the content's scroll: down moves the
+  sheet once the content is at its top; up grows it while a taller stop exists, then scrolls; sideways stays with what
+  is under the finger (a swipe row, a month). The decision is taken on the first moves of a touch, the only ones the page
+  can still hold from scrolling. The sheet follows the finger by `translate`, with `will-change` and pointer capture
+  during the drag and no render per move; past its tallest stop it gives less and less. On release it lands by its
+  speed: on the stop nearest to where it would coast, one stop on for a fling, or closed; it settles on a spring that
+  starts at the finger's speed. A drag's release presses nothing under the finger. Inputs, sliders,
+  `data-sheet-drag="off"` (`DOM.keepsFinger`) and whatever takes every touch itself (`touch-action: none`, such as the
+  unit tree's drag handle) keep the finger.
+- **Every close slides out**: ✕, the dim layer, Escape, a pull down and the back button (for what is not in the URL)
+  close the drawer at once, exactly as before: the caller's state, the history and the keyboard change in the same
+  moment. What the eye sees leave is a still copy of it (`patterns/pointer` `ghostOut`): the sheet with its dim layer
+  sliding down while the layer fades, or the side panel sliding back to its inline end; the copy is inert, hidden from
+  readers, has no ids, and is removed when its slide ends. Not chosen: keeping the real drawer mounted through its slide
+  and closing after it. Tried first, it left a drawer on screen that was closed in intent: a menu opened during the
+  slide lost its history entry to the drawer's late close, and a close answered again by the history went unheard. A
+  drawer whose open state is in the URL and is closed by the browser's back button leaves without the copy (OI-410). A
+  stop changed without a finger (the grip, "כרטיס מלא") slides up or shrinks on the drawer's curve.
+- **The board's day drawer** (the calendar's three stops) moves by a finger from anywhere on it with the same hand-over
+  to its list, gives under the finger, and moves one stop past `BOARD.swipePx` or on a flick; the month and the drawer
+  slide between stops by the browser's view transition, and change at once under reduced motion.
+- **The swipe row (amends D-498).** Root cause of "barely works" on a phone: (1) the release counted only distance, so a
+  quick short flick of a thumb (20–35 px) sprang back below the 36 px lock; (2) every move set React state and
+  re-rendered the row, which then re-laid its text, so the edge lagged the finger on a mid-range phone; (3) a finger that
+  rested a beat before moving let Chrome on Android start a long press (text selection, the callout), which cancels the
+  pointer. Now the edge is written to the row's layer on each move with no render, the release coasts by its speed (a
+  fling opens or closes however short; a quick drag counts where it would coast), the row gives a little past its
+  squares, and a row that swipes takes no long press for selection or the callout (`no-callout`, the context menu held
+  during a press). The axis lock, `touch-action: pan-y`, pointer capture after the lock and the hand-over to a vertical
+  scroll stay as D-498 built them; a drawer around the row never takes a sideways finger.
+- **A tap elsewhere closes a row a finger opened and does only that** (amends D-498's "the press still does what it does
+  there"), as phone lists do; a press that goes on to scroll or swipe still does. A row opened by hover or the keyboard
+  keeps D-498's rule. The squares are unseen while the row covers them: their color bled as a hairline under a list's
+  last row.
+- **Enter and exit.** A popover (menus, pickers, the options menu) fades in a few pixels from its trigger's side on
+  react-aria's entering moment, without scaling (react-aria places a popover by its measured box, and a box that grew
+  while measured was placed again and again, so a menu never came to rest), and leaves at once: a menu kept on screen to shrink back could still be found and pressed, and reopening it
+  during its exit raced its history entry (D-337). A dialog fades in and grows slightly; a toast rises and, in the last
+  `exitMs` of its time, fades out downward; a sheet rises and a side panel comes from its edge on the drawer's time.
+  Under reduced motion each is a crossfade: opacity, never a slide. Every menu, popover, picker, options menu and the
+  view fan already closed on a tap outside and on Escape (react-aria, D-480); checked again, and locked by e2e for the
+  options menu.
+- **Not changed:** the look of every component (colors, sizes, shapes, type, layout). Press feedback (a button shrinking
+  to 96%), the tab bar's sliding marker, the day change's slide, rolling digits, a handled row sliding aside and the fan
+  collapsing into the chosen view are in the artboard but change components' look or behavior beyond this pass: OI-411.
+- **Checked:** `gesture.test.ts` (speed, give, snap, who takes a finger), `swipeRow.test.ts` (the flick, the give),
+  `config.test.ts`, `e2e/motion.spec.ts` (a drawer dragged closed from its body and grown by a push, a flick shorter than
+  the lock opens a row through the browser's touch input, a tap elsewhere closes it and opens nothing, the options menu
+  closed by a tap outside and by Escape, all again under reduced motion), and the existing swipe, sheet, calendar and
+  back-button specs; `timeline.spec.ts` now asks that reduced motion only fades. The filters demo, 57 s before this pass
+  against a 60 s budget, is marked slow. Real-phone confirmation stays with OI-409.
+**Why:** the owner asked for smooth enter and exit, a drawer dragged from anywhere, swipes that work on their Android
+phone, and a tap on empty space that closes what is open, without changing how the components look.

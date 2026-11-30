@@ -1,13 +1,16 @@
+import { MOTION } from '@config'
 import { useOverlayLayer } from '@logic'
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Dialog } from 'react-aria-components'
+import { DrawerCloseContext } from './drawerClose'
+import { ghostOut, reducedMotion } from './pointer'
 
 // A drawer on a wide screen (D-460, D-491): a side panel on the inline end, the screen's full height, beside what is
 // open under it rather than over it. Nothing is dimmed and a press outside does not close it: the board, the list or
 // the page stays in reach, and pressing another row puts its own card in the panel. The screen's content gives the
 // panel its room while one is open. The panel takes the keyboard when it opens and hands it back when it closes;
-// Escape, ✕ and the back button close it.
+// Escape, ✕ and the back button close it, the panel sliding back to its edge first (D-500).
 
 /** The attribute on the root that tells the layout a panel stands on the inline end (`panel-open:` in the theme). */
 const OPEN_ATTRIBUTE = 'data-side-panel'
@@ -59,6 +62,27 @@ function useFocusReturn(panel: { readonly current: HTMLElement | null }): void {
   }, [panel])
 }
 
+/**
+ * Closes the panel at once, as before (D-500), while a still copy of it slides back to the inline end it came from;
+ * under reduced motion the copy fades.
+ */
+function slideOut(panel: HTMLElement | null, onClose: () => void): void {
+  // A close asked again before the panel leaves (the history answering it) shows no second copy.
+  if (panel !== null && panel.dataset.ghosted === undefined) {
+    panel.dataset.ghosted = ''
+    const reduced = reducedMotion()
+    const edge = getComputedStyle(panel).direction === 'rtl' ? '-100%' : '100%'
+    ghostOut(panel, panel, (copy) => [
+      copy.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0', opacity: 1 }, { translate: `${edge} 0`, opacity: 0 }], {
+        duration: reduced ? MOTION.reducedMs : MOTION.drawerMs,
+        easing: reduced ? 'linear' : MOTION.easeExit,
+        fill: 'forwards',
+      }),
+    ])
+  }
+  onClose()
+}
+
 export interface SidePanelProps {
   readonly onClose: () => void
   /** What is open lives in the URL, whose panel entry the back button already consumes (D-332): the panel adds none. */
@@ -72,20 +96,25 @@ export interface SidePanelProps {
 
 export function SidePanel({ onClose, inUrl, wide = false, className, children }: SidePanelProps) {
   const dialog = useRef<HTMLElement>(null)
-  const latest = useRef(onClose)
-  useEffect(() => {
-    latest.current = onClose
+  const panel = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => {
+    slideOut(panel.current, onClose)
   }, [onClose])
-  useOverlayLayer(!inUrl, onClose)
+  const latest = useRef(close)
+  useEffect(() => {
+    latest.current = close
+  }, [close])
+  useOverlayLayer(!inUrl, close)
   usePanelRoom()
   useFocusReturn(dialog)
   useEscape(latest)
   return createPortal(
     <div
+      ref={panel}
       className={`enter-surface side-panel fixed flex py-sm ${wide ? 'start-sm' : 'w-panel'}`}
     >
       <Dialog ref={dialog} className={`flex min-h-none w-full flex-col overflow-hidden rounded-panel outline-none ${className}`}>
-        {children}
+        <DrawerCloseContext value={close}>{children}</DrawerCloseContext>
       </Dialog>
     </div>,
     document.body,

@@ -10,7 +10,7 @@ import { Button } from '../primitives/Button'
 // is missing and who sets it up, so there is never a "create it first" with nothing to press.
 
 const OVERLAY = 'enter-scrim fixed inset-screen flex items-center justify-center bg-scrim p-lg'
-const SURFACE = 'glass-menu flex max-h-full w-full max-w-sheet flex-col overflow-y-auto rounded-panel p-lg'
+const SURFACE = 'enter-dialog glass-menu flex max-h-full w-full max-w-sheet flex-col overflow-y-auto rounded-panel p-lg'
 
 export interface CreateInPlaceProps {
   /** The module's own "new" label: the button's text and the dialog's name. */

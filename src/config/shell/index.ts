@@ -80,6 +80,3 @@ export const SHELL = {
   /** The side of the corner circle's icon, in pixels. */
   cornerIconPx: 20,
 } as const
-
-/** How far the drawer with stops gives under a drag, as a share of the drag: little upward, fully downward (D-454). */
-export const STOP_DRAWER = { elasticUp: 0.2, elasticDown: 1 } as const

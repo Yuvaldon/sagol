@@ -76,6 +76,9 @@ test.beforeEach(async ({ page, isMobile }) => {
 })
 
 test('tags, the set conditions, no "only who is missing", and who is present today', async ({ page }, testInfo) => {
+  // The longest demo: 57 s before the drawers slid out (D-500), each close now waiting out its slide. Its steps race
+  // nothing; the budget is for its length.
+  test.slow()
   await page.clock.setFixedTime(NOW)
   await enterAsOwner(page)
 
@@ -297,6 +300,8 @@ test('tags, the set conditions, no "only who is missing", and who is present tod
     await test.step('on a phone, every control of the options is a 44 px target', async () => {
       await addFilter(page, 'תפקיד', ['נהג'])
       await conditions(page)
+      // Measured at rest: the menu grows out of its trigger as it opens (D-500).
+      await waitForSettledScreen(page)
       for (const control of await optionsMenu(page).getByRole('button').all()) {
         const box = await control.boundingBox()
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)
