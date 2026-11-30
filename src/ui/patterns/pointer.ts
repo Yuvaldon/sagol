@@ -6,6 +6,20 @@ import { DOM, GESTURE, MOTION, REDUCED_MOTION_MEDIA_QUERY } from '@config'
 /** Elements that keep a finger to themselves: what is typed into, a slider, or what asks for it. */
 export const KEEPS_FINGER = DOM.keepsFinger
 
+/**
+ * Whether what is under the finger keeps it: an element `KEEPS_FINGER` names, or one that takes every touch gesture
+ * itself (`touch-action: none`, such as a drag handle that reorders a list).
+ */
+export function keepsFinger(target: EventTarget | null, root: HTMLElement): boolean {
+  let element = target instanceof Element ? target : null
+  if (element !== null && element.closest(KEEPS_FINGER) !== null) return true
+  while (element !== null && element !== root) {
+    if (getComputedStyle(element).touchAction === 'none') return true
+    element = element.parentElement
+  }
+  return false
+}
+
 export function reducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches
 }

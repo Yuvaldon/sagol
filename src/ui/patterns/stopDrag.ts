@@ -2,7 +2,7 @@ import { BOARD, GESTURE, MOTION } from '@config'
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { claimOf, createVelocityTracker, rubberBand } from './gesture'
-import { KEEPS_FINGER, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
+import { keepsFinger, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
 
 // A drawer that stands in the page at stops, such as the board's day drawer (D-480, D-500): a finger drags it up or
 // down from anywhere on it, not only its handle, and its content's scroll keeps what it can scroll (a pull down moves
@@ -76,7 +76,7 @@ class StopDragController {
 
   private onDown = (event: PointerEvent) => {
     if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
-    if (event.target instanceof Element && event.target.closest(KEEPS_FINGER) !== null) return
+    if (keepsFinger(event.target, this.element)) return
     this.press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, scroller: scrollerOf(event.target, this.element), hold: false, claimed: false, claimY: 0, dy: 0 }
     this.tracker.reset()
     this.tracker.add(event.timeStamp, event.clientY)

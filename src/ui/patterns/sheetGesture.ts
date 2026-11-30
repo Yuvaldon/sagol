@@ -3,7 +3,7 @@ import { animate } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { claimOf, createVelocityTracker, rubberBand, snapIndex } from './gesture'
-import { ghostOut, KEEPS_FINGER, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
+import { ghostOut, keepsFinger, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
 
 // A phone's bottom sheet under a finger (D-500): it is dragged from anywhere on it, not only its grip. A finger that
 // starts on its content hands over to the content's scroll: a pull down moves the sheet only once the content is at
@@ -216,7 +216,7 @@ class SheetController {
 
   private onDown = (event: PointerEvent) => {
     if (this.closing || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
-    if (event.target instanceof Element && event.target.closest(KEEPS_FINGER) !== null) return
+    if (keepsFinger(event.target, this.element)) return
     this.drag = {
       pointerId: event.pointerId,
       x: event.clientX,
