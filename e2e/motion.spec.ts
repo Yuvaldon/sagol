@@ -38,14 +38,24 @@ interface Point {
   readonly y: number
 }
 
-/** A finger through the browser's touch input: down at the first point, through the others a frame apart, then up. */
+/** One frame of a phone's touch input, in seconds. */
+const FRAME_S = 1 / 60
+
+/**
+ * A finger through the browser's touch input: down at the first point, through the others one frame apart, then up.
+ * Each event carries its own time, a frame after the one before, so the finger's speed is the same on a slow runner as
+ * on a fast one: the gesture reads the speed from the events' times, not from when they happened to arrive.
+ */
 async function finger(page: Page, points: readonly Point[]) {
   const [start, ...moves] = points
   if (start === undefined) return
   const session = await page.context().newCDPSession(page)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-  for (const point of moves) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const begin = Date.now() / 1000
+  let frame = 0
+  const at = () => begin + FRAME_S * frame++
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start], timestamp: at() })
+  for (const point of moves) await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point], timestamp: at() })
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: at() })
   await session.detach()
 }
 
@@ -113,18 +123,21 @@ for (const reduced of [false, true]) {
       await expect(drawer).toBeVisible()
       await waitStill(drawer)
       await expectNoAxeViolations(page)
-      const box = await boxOf(drawer)
-      // From the middle of the drawer's content, down past half its height.
-      await finger(page, line({ x: box.x + box.width / 2, y: box.y + box.height * 0.5 }, { x: 0, y: 30 }, 12))
+      // From its title, on the drawer's body and on nothing that keeps a finger (a field, D-500), down past its height.
+      const from = await boxOf(drawer.getByRole('heading', { level: 2 }).first())
+      await finger(page, line({ x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: 0, y: 40 }, 12))
       await expect(drawer).toHaveCount(0)
     })
 
     await test.step('a push up on the body grows the drawer to its full stop; ✕ slides it out', async () => {
       await ido.click()
       const drawer = page.getByRole('dialog')
+      await expect(drawer.getByRole('button', { name: he.kit.drawerGrow })).toBeVisible()
       await waitStill(drawer)
       const half = await boxOf(drawer)
-      await finger(page, line({ x: half.x + half.width / 2, y: half.y + half.height * 0.6 }, { x: 0, y: -30 }, 10))
+      // From its title up, well past the full stop: wherever the content puts a field, the title is the body.
+      const from = await boxOf(drawer.getByRole('heading', { level: 2 }).first())
+      await finger(page, line({ x: from.x + from.width / 2, y: from.y + from.height / 2 }, { x: 0, y: -30 }, 12))
       // At its full stop the grip offers to shrink it.
       await expect(drawer.getByRole('button', { name: he.kit.drawerShrink })).toBeVisible()
       await waitStill(drawer)
