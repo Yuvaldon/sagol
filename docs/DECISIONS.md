@@ -6620,8 +6620,9 @@ decided under D-170 (the owner's ask and the artboard "מחוות ותנועה")
   there"), as phone lists do; a press that goes on to scroll or swipe still does. A row opened by hover or the keyboard
   keeps D-498's rule. The squares are unseen while the row covers them: their color bled as a hairline under a list's
   last row.
-- **Enter and exit.** A popover (menus, pickers, the options menu) grows from its trigger on react-aria's entering
-  moment and leaves at once: a menu kept on screen to shrink back could still be found and pressed, and reopening it
+- **Enter and exit.** A popover (menus, pickers, the options menu) fades in a few pixels from its trigger's side on
+  react-aria's entering moment, without scaling (react-aria places a popover by its measured box, and a box that grew
+  while measured was placed again and again, so a menu never came to rest), and leaves at once: a menu kept on screen to shrink back could still be found and pressed, and reopening it
   during its exit raced its history entry (D-337). A dialog fades in and grows slightly; a toast rises and, in the last
   `exitMs` of its time, fades out downward; a sheet rises and a side panel comes from its edge on the drawer's time.
   Under reduced motion each is a crossfade: opacity, never a slide. Every menu, popover, picker, options menu and the

@@ -101,8 +101,8 @@ name and takes the new value, so untouched screens move with the theme.
   skeletons in the content's shape, never a spinner. Script reads the same values from `config` `MOTION` and `GESTURE`
   (D-500).
 - **Gestures (D-500).** A drawer is dragged from anywhere on it and hands over to its content's scroll; it lands by the
-  finger's speed; every close is immediate while a still copy slides out. Popovers grow from their trigger and leave
-  at once; dialogs fade in and grow slightly; toasts rise and fade out. A tap on empty space closes what is open.
+  finger's speed; every close is immediate while a still copy slides out. Popovers fade in from their trigger's side and
+  leave at once; dialogs fade in and grow slightly; toasts rise and fade out. A tap on empty space closes what is open.
 
 ### Shared components
 
