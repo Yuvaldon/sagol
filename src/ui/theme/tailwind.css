@@ -614,13 +614,17 @@
 }
 
 /*
- * A menu, a picker or a popover grows out of the button that opened it (D-500), at the moment react-aria marks as its
+ * A menu, a picker or a popover comes out of the button that opened it (D-500), at the moment react-aria marks as its
  * entry. It leaves at once: a closed menu kept on screen to shrink could still be found and pressed.
+ */
+/*
+ * It does not scale: react-aria places a popover by its measured box, and a box that grows while it is measured is
+ * placed again and again. It fades in, a few pixels from its trigger's side.
  */
 @keyframes pop-in {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    translate: 0 var(--pop-shift);
   }
 }
 
@@ -631,10 +635,10 @@
 }
 
 @utility pop-motion {
-  transform-origin: top;
+  --pop-shift: calc(var(--spacing-xs) * -1);
 
   &[data-placement='top'] {
-    transform-origin: bottom;
+    --pop-shift: var(--spacing-xs);
   }
 
   @media (prefers-reduced-motion: no-preference) {
