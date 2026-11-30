@@ -1,22 +1,23 @@
-import { SHEET_DISMISS } from '@config'
 import { t, type I18nKey } from '@i18n'
 import { X } from 'lucide-react'
-import { motion, useDragControls } from 'motion/react'
 import { useRef, useState, type ReactNode } from 'react'
-import { Dialog, Heading, Modal } from 'react-aria-components'
-import { ModalOverlay } from '../primitives/overlays'
+import { Heading } from 'react-aria-components'
 import { IconButton } from '../primitives/Button'
+import { BottomSheet } from './BottomSheet'
+import { useDrawerClose } from './drawerClose'
 import { DrawerScrollContext } from './drawerScroll'
 import { DrawerWidthContext } from './drawerWidth'
-import { useFocusRecovery } from './focusRecovery'
 import { useIsDesktop } from './media'
 import { SidePanel } from './SidePanel'
 
 // The floating surface every management module opens in (D-023, D-092): the side panel on a wide screen (D-460,
-// D-491), and below it a bottom sheet that also closes by dragging its grip down. Escape and the close button close
-// both, and the sheet's scrim too. What is open lives in the URL, so the caller decides.
+// D-491), and below it a bottom sheet that a finger drags from anywhere on it, down to close (D-500). Escape and the
+// close button close both, and the sheet's scrim too, each sliding it out first. What is open lives in the URL, so the
+// caller decides.
 
-const MotionModal = motion.create(Modal)
+/** The sheet's one stop. */
+const SHEET_STOPS = ['max-h-sheet-height'] as const
+const ONE_STOP = () => undefined
 
 export interface DrawerProps {
   readonly titleKey: I18nKey
@@ -44,6 +45,7 @@ export function Drawer(props: DrawerProps) {
 /** The title, the header and the scrolling body, the same in the sheet and in the side panel. */
 function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps & { readonly onWide: (wide: boolean) => void }) {
   const [body, setBody] = useState<HTMLElement | null>(null)
+  const close = useDrawerClose(onClose)
   return (
     <>
       <header className="flex shrink-0 flex-col gap-sm px-lg pb-md md:pt-lg">
@@ -51,7 +53,7 @@ function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps &
           <Heading slot="title" className="text-title font-bold tracking-tight">
             {t(titleKey)}
           </Heading>
-          <IconButton labelKey="common.close" onPress={onClose}>
+          <IconButton labelKey="common.close" onPress={close}>
             <X aria-hidden size={18} />
           </IconButton>
         </div>
@@ -69,48 +71,15 @@ function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps &
 /** The phone's sheet from the bottom, as wide as the screen. */
 function Sheet(props: DrawerProps) {
   const { onClose, inUrl = false } = props
-  const dragControls = useDragControls()
   const dialog = useRef<HTMLElement>(null)
-
-  useFocusRecovery(dialog, onClose)
-
   return (
-    <ModalOverlay
-      inUrl={inUrl}
-      isOpen
-      isDismissable
-      onOpenChange={(open) => {
-        if (!open) onClose()
-      }}
-      className="enter-scrim fixed inset-screen flex items-end justify-center bg-scrim px-safe"
-    >
-      <MotionModal
-        drag="y"
-        dragListener={false}
-        dragControls={dragControls}
-        dragConstraints={{ top: 0, bottom: 0 }}
-        dragElastic={{ top: 0, bottom: 1 }}
-        onDragEnd={(_event, info) => {
-          const far = info.offset.y > SHEET_DISMISS.offsetPx
-          const fast = info.velocity.y > SHEET_DISMISS.velocityPxPerSecond
-          if (far || fast) onClose()
-        }}
-        className="enter-surface glass-drawer flex max-h-sheet-height w-full max-w-drawer flex-col overflow-hidden rounded-t-sheet"
-      >
-        <Dialog ref={dialog} className="flex min-h-none flex-col outline-none">
-          <div
-            aria-hidden
-            onPointerDown={(event) => {
-              dragControls.start(event)
-            }}
-            className="flex h-xl shrink-0 cursor-grab touch-none items-center justify-center"
-          >
-            <span className="h-xs w-grip rounded-pill bg-line" />
-          </div>
-          <Contents {...props} onWide={NO_WIDE} />
-        </Dialog>
-      </MotionModal>
-    </ModalOverlay>
+    <BottomSheet inUrl={inUrl} onClose={onClose} stops={SHEET_STOPS} stop={0} onStop={ONE_STOP} dialog={dialog}>
+      {/* The grip shows the sheet moves; the whole sheet drags. */}
+      <div aria-hidden className="flex h-xl shrink-0 cursor-grab items-center justify-center">
+        <span className="h-xs w-grip rounded-pill bg-line" />
+      </div>
+      <Contents {...props} onWide={NO_WIDE} />
+    </BottomSheet>
   )
 }
 

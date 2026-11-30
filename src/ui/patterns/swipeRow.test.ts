@@ -1,4 +1,4 @@
-import { SWIPE_ROW } from '@config'
+import { GESTURE, SWIPE_ROW } from '@config'
 import { describe, expect, it, vi } from 'vitest'
 import { axisOf, createOpenRowStore, offsetOf, settle, travelOf } from './swipeRow'
 
@@ -8,7 +8,7 @@ import { axisOf, createOpenRowStore, offsetOf, settle, travelOf } from './swipeR
 const OPEN = 112
 const ONE = 56
 const LOCK = SWIPE_ROW.lockPx
-const SLOP = SWIPE_ROW.slopPx
+const SLOP = GESTURE.slopPx
 
 describe('the axis of a press', () => {
   it('waits until the finger has moved past the slop', () => {
@@ -36,6 +36,13 @@ describe('the row edge', () => {
     expect(offsetOf(0, -20, OPEN)).toBe(0)
     expect(offsetOf(0, 400, OPEN)).toBe(OPEN)
     expect(offsetOf(OPEN, -30, OPEN)).toBe(OPEN - 30)
+  })
+
+  it('gives a little past every square when it has give, never as much as the finger went (D-500)', () => {
+    const past = offsetOf(0, 200, OPEN, 0.55)
+    expect(past).toBeGreaterThan(OPEN)
+    expect(past).toBeLessThan(200)
+    expect(offsetOf(0, -20, OPEN, 0.55)).toBe(0)
   })
 })
 
@@ -88,5 +95,24 @@ describe('the open row', () => {
     stop()
     store.open('a', 'swipe')
     expect(listener).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('a flick of the row (D-500)', () => {
+  const release = (velocity: number) => ({ velocity, flingPxPerMs: 0.5, projectionMs: 180 })
+
+  it('opens a closed row on a fast flick shorter than the lock, and closes an open one the same way', () => {
+    expect(settle(0, 12, OPEN, LOCK, release(0.5))).toBe('open')
+    expect(settle(OPEN, OPEN - 10, OPEN, LOCK, release(-0.6))).toBe('closed')
+  })
+
+  it('lets a quick short drag coast past the lock', () => {
+    expect(settle(0, 30, OPEN, LOCK, release(0.25))).toBe('open')
+    expect(settle(0, 30, OPEN, LOCK, release(0))).toBe('closed')
+  })
+
+  it('goes the way of the flick, not of where it was let go', () => {
+    expect(settle(0, 80, OPEN, LOCK, release(-1))).toBe('closed')
+    expect(settle(OPEN, OPEN - 50, OPEN, LOCK, release(0.3))).toBe('open')
   })
 })

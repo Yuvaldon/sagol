@@ -243,6 +243,10 @@
   --transition-duration-ui: 200ms;
   --transition-duration-drawer: 280ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* What leaves accelerates out (D-500), and a short crossfade stands for all motion under reduced motion. */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --transition-duration-exit: 160ms;
+  --transition-duration-reduced: 150ms;
 }
 
 /*
@@ -568,18 +572,155 @@
 
 @utility enter-scrim {
   @media (prefers-reduced-motion: no-preference) {
-    animation: scrim-in 160ms ease-out;
+    animation: scrim-in var(--transition-duration-drawer) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
   }
 }
 
+/* A sheet rises from the bottom, a side panel comes from its inline end, on the drawer's time (D-500). */
 @utility enter-surface {
   @media (prefers-reduced-motion: no-preference) {
-    animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-in var(--transition-duration-drawer) var(--ease-standard);
 
     @media (width >= 48rem) and (height >= 32rem) {
       animation-name: drawer-in;
     }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+/* A dialog that asks: it appears by a fade and a slight growth (the artboard's "חלון אישור"). */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@utility enter-dialog {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: dialog-in var(--transition-duration-ui) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+/*
+ * A menu, a picker or a popover grows out of the button that opened it and shrinks back into it when it closes
+ * (D-500): react-aria marks the two moments, and keeps the popover until its exit ends.
+ */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility pop-motion {
+  transform-origin: top;
+
+  &[data-placement='top'] {
+    transform-origin: bottom;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-entering] {
+      animation: pop-in var(--transition-duration-ui) var(--ease-standard);
+    }
+
+    &[data-exiting] {
+      animation: pop-out var(--transition-duration-exit) var(--ease-exit) forwards;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-entering] {
+      animation: scrim-in var(--transition-duration-reduced) linear;
+    }
+
+    &[data-exiting] {
+      animation: fade-out var(--transition-duration-reduced) linear forwards;
+    }
+  }
+}
+
+/* The toast rises from the bottom and fades; it leaves by a fade downward (the artboard's "הודעה עם ביטול"). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@utility enter-toast {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-in var(--transition-duration-drawer) var(--ease-standard);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
+}
+
+@utility exit-toast {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-out var(--transition-duration-exit) var(--ease-exit) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: fade-out var(--transition-duration-reduced) linear forwards;
+  }
+}
+
+/*
+ * What slides when the page changes its layout at once (D-500): the board's month and its day drawer between stops.
+ * The browser's view transition runs on the drawer's time and curve; under reduced motion none runs.
+ */
+@utility vt-day-sheet {
+  view-transition-name: day-sheet;
+}
+
+@utility vt-month {
+  view-transition-name: month;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--transition-duration-drawer);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* A long press on a row that swipes neither selects its text nor opens the phone's callout (D-500). */
+@utility no-callout {
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 /*
