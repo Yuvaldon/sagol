@@ -125,8 +125,10 @@ for (const reduced of [false, true]) {
       await waitStill(drawer)
       const half = await boxOf(drawer)
       await finger(page, line({ x: half.x + half.width / 2, y: half.y + half.height * 0.6 }, { x: 0, y: -30 }, 10))
+      // At its full stop the grip offers to shrink it.
+      await expect(drawer.getByRole('button', { name: he.kit.drawerShrink })).toBeVisible()
       await waitStill(drawer)
-      expect((await boxOf(drawer)).height).toBeGreaterThan(half.height + 40)
+      expect((await boxOf(drawer)).height).toBeGreaterThanOrEqual(half.height)
       await drawer.getByRole('button', { name: he.common.close }).click()
       await expect(drawer).toHaveCount(0)
     })
