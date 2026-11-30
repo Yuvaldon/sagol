@@ -76,6 +76,9 @@ test.beforeEach(async ({ page, isMobile }) => {
 })
 
 test('tags, the set conditions, no "only who is missing", and who is present today', async ({ page }, testInfo) => {
+  // The longest demo: 57 s before the drawers slid out (D-500), each close now waiting out its slide. Its steps race
+  // nothing; the budget is for its length.
+  test.slow()
   await page.clock.setFixedTime(NOW)
   await enterAsOwner(page)
 
