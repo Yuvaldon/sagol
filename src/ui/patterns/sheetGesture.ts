@@ -270,7 +270,7 @@ class SheetController {
     if (current?.pointerId !== event.pointerId) return
     this.drag = null
     if (!current.claimed) return
-    swallowNextClick()
+    swallowNextClick({ x: event.clientX, y: event.clientY })
     const growth = -this.tracker.velocity()
     const landing = snapIndex([0, ...current.heights], current.height, growth, GESTURE)
     const tallest = current.heights.at(-1) ?? current.startHeight

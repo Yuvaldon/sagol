@@ -116,7 +116,7 @@ class StopDragController {
     if (press?.pointerId !== event.pointerId) return
     this.press = null
     if (!press.claimed) return
-    swallowNextClick()
+    swallowNextClick({ x: event.clientX, y: event.clientY })
     const { element } = this
     const from = element.style.translate
     element.style.translate = ''

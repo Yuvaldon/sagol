@@ -110,7 +110,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
       const up = (lifted: globalThis.PointerEvent) => {
         document.removeEventListener('pointerup', up, true)
         if (lifted.pointerId !== event.pointerId) return
-        if (Math.hypot(lifted.clientX - from.x, lifted.clientY - from.y) <= GESTURE.slopPx) swallowNextClick()
+        if (Math.hypot(lifted.clientX - from.x, lifted.clientY - from.y) <= GESTURE.slopPx) swallowNextClick({ x: lifted.clientX, y: lifted.clientY })
       }
       document.addEventListener('pointerup', up, true)
     }
