@@ -270,7 +270,8 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
         {shown ? null : trailing}
       </div>
       {answers === 0 ? null : (
-        <div ref={squares} className="absolute inset-y-none end-none flex">
+        // Unseen while the row covers them, so their color never bleeds at the row's edge.
+        <div ref={squares} className={`absolute inset-y-none end-none flex ${shown ? '' : 'opacity-0'}`}>
           {approve === null ? null : (
             <AriaButton
               aria-label={approve.label}
