@@ -96,8 +96,13 @@ name and takes the new value, so untouched screens move with the theme.
   `glass-regular` (menus, trays). With "reduce transparency", or where `backdrop-filter` is missing, each becomes
   the opaque `surface` or `canvas`.
 - **Motion.** `duration-tap` 120 ms, `duration-ui` 200 ms, `duration-drawer` 280 ms, `ease-standard`
-  `cubic-bezier(.2,.8,.2,1)`. With "reduce motion" a slide becomes a crossfade and nothing springs. Loading shows
-  skeletons in the content's shape, never a spinner.
+  `cubic-bezier(.2,.8,.2,1)`; what leaves uses `ease-exit` `cubic-bezier(.4,0,1,1)` and `duration-exit` 160 ms. With
+  "reduce motion" a slide becomes a `duration-reduced` (150 ms) crossfade and nothing springs. Loading shows
+  skeletons in the content's shape, never a spinner. Script reads the same values from `config` `MOTION` and `GESTURE`
+  (D-500).
+- **Gestures (D-500).** A drawer is dragged from anywhere on it and hands over to its content's scroll; it lands by the
+  finger's speed; every close is immediate while a still copy slides out. Popovers grow from their trigger and leave
+  at once; dialogs fade in and grow slightly; toasts rise and fade out. A tap on empty space closes what is open.
 
 ### Shared components
 
@@ -216,7 +221,8 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   and once the timeline is scrolled its month gives way to a centered capsule that returns it to the top (D-492).
 - **Components** are in `src/ui/kit`: `Glass` (circle, capsule), `Card`, `Badge`, `Fraction`, `PersonRow`,
   `DayStrip`, `Month`, `Toast`, `Tray`, `StopDrawer`. The drawer with stops opens at half height and grows to
-  full; its handle is a button (D-458); from `md` it is a panel on the inline end.
+  full; its handle is a button (D-458); a finger drags it from anywhere on it (D-500); from `md` it is a panel on the
+  inline end.
 - **The swipe row** (`ui/patterns/SwipeRow`, D-498, the owner's artboard "החלקה לאישור ודחייה") is the only quick
   answer on a request row: the movements, the board's day drawer, "בקשות לאישור" and its page, and the join requests.
   Under the row on its inline end, two 56 px squares at its full height: ✓ (`swipe-approve`) nearer the row, ✕
