@@ -614,20 +614,13 @@
 }
 
 /*
- * A menu, a picker or a popover grows out of the button that opened it and shrinks back into it when it closes
- * (D-500): react-aria marks the two moments, and keeps the popover until its exit ends.
+ * A menu, a picker or a popover grows out of the button that opened it (D-500), at the moment react-aria marks as its
+ * entry. It leaves at once: a closed menu kept on screen to shrink could still be found and pressed.
  */
 @keyframes pop-in {
   from {
     opacity: 0;
     transform: scale(0.94);
-  }
-}
-
-@keyframes pop-out {
-  to {
-    opacity: 0;
-    transform: scale(0.96);
   }
 }
 
@@ -648,19 +641,11 @@
     &[data-entering] {
       animation: pop-in var(--transition-duration-ui) var(--ease-standard);
     }
-
-    &[data-exiting] {
-      animation: pop-out var(--transition-duration-exit) var(--ease-exit) forwards;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[data-entering] {
       animation: scrim-in var(--transition-duration-reduced) linear;
-    }
-
-    &[data-exiting] {
-      animation: fade-out var(--transition-duration-reduced) linear forwards;
     }
   }
 }

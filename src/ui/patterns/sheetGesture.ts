@@ -3,7 +3,7 @@ import { animate } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { claimOf, createVelocityTracker, rubberBand, snapIndex } from './gesture'
-import { KEEPS_FINGER, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
+import { ghostOut, KEEPS_FINGER, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from './pointer'
 
 // A phone's bottom sheet under a finger (D-500): it is dragged from anywhere on it, not only its grip. A finger that
 // starts on its content hands over to the content's scroll: a pull down moves the sheet only once the content is at
@@ -125,9 +125,8 @@ class SheetController {
     this.element.removeEventListener('touchmove', this.onTouchMove)
   }
 
-  /** Every way to close the sheet: it slides back down first. */
+  /** Every way to close the sheet: it closes at once, and its copy slides back down (`ghostOut`). */
   close(): void {
-    if (this.closing) return
     const offset = Number.parseFloat(this.element.style.translate.split(' ')[1] ?? '') || 0
     this.slideOut(offset)
   }
@@ -159,45 +158,35 @@ class SheetController {
     }
   }
 
-  /** The slide out under way, kept until the sheet leaves. */
-  private leaving: readonly Animation[] = []
-
-  private leave = () => {
-    if (this.disposed) return
-    this.latest().onClose()
-    // A caller that keeps the sheet (a question asked first) gets it back in place.
+  /**
+   * Closes the sheet now, as every close did before (D-500): the caller's state, the history and the keyboard change at
+   * once. What the eye sees leave is a still copy of the dim layer and the sheet, sliding down from `offset` px below
+   * its place while the layer fades; the copy takes no press and is read by nobody.
+   */
+  private slideOut(offset: number): void {
+    this.settling?.stop()
+    const { element } = this
+    const scrim = element.parentElement
+    if (!this.closing && scrim !== null) {
+      this.closing = true
+      const height = element.getBoundingClientRect().height
+      const from = scrim.style.opacity === '' ? 1 : Number(scrim.style.opacity)
+      ghostOut(scrim, element, (copy, sheet) => {
+        const reduced = reducedMotion()
+        const options: KeyframeAnimationOptions = reduced
+          ? { duration: MOTION.reducedMs, easing: 'linear', fill: 'forwards' }
+          : { duration: MOTION.drawerMs, easing: MOTION.easeExit, fill: 'forwards' }
+        const frames = reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: `0 ${offset}px` }, { translate: `0 ${height + offset}px` }]
+        return [copy.animate([{ opacity: from }, { opacity: 0 }], options), sheet.animate(frames, options)]
+      })
+    }
+    if (!this.disposed) this.latest().onClose()
+    // A caller that keeps the sheet (a question asked first) keeps it in place.
     window.setTimeout(() => {
       if (this.disposed) return
-      for (const animation of this.leaving) animation.cancel()
-      this.leaving = []
       this.closing = false
       rest(this.element)
     }, MOTION.uiMs)
-  }
-
-  /** Slides the sheet down from `offset` px below its place, fading the dim layer, then closes it. */
-  private slideOut(offset: number): void {
-    this.closing = true
-    this.settling?.stop()
-    const { element } = this
-    // Without animations (an old engine, a test's document) the sheet closes at once.
-    if (typeof element.animate !== 'function') {
-      this.closing = false
-      this.latest().onClose()
-      return
-    }
-    const scrim = element.parentElement
-    const reduced = reducedMotion()
-    const options: KeyframeAnimationOptions = reduced
-      ? { duration: MOTION.reducedMs, easing: 'linear', fill: 'forwards' }
-      : { duration: MOTION.drawerMs, easing: MOTION.easeExit, fill: 'forwards' }
-    const height = element.getBoundingClientRect().height
-    const frames = reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: `0 ${offset}px` }, { translate: `0 ${height + offset}px` }]
-    const from = scrim === null || scrim.style.opacity === '' ? 1 : Number(scrim.style.opacity)
-    const fading = scrim?.animate([{ opacity: from }, { opacity: 0 }], options)
-    const sliding = element.animate(frames, options)
-    this.leaving = fading === undefined ? [sliding] : [sliding, fading]
-    void Promise.all([sliding.finished, fading?.finished]).then(this.leave, this.leave)
   }
 
   private claim(current: Drag, y: number): void {

@@ -1,9 +1,10 @@
-import { MOTION, REDUCED_MOTION_MEDIA_QUERY } from '@config'
+import { MOTION } from '@config'
 import { useOverlayLayer } from '@logic'
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Dialog } from 'react-aria-components'
 import { DrawerCloseContext } from './drawerClose'
+import { ghostOut, reducedMotion } from './pointer'
 
 // A drawer on a wide screen (D-460, D-491): a side panel on the inline end, the screen's full height, beside what is
 // open under it rather than over it. Nothing is dimmed and a press outside does not close it: the board, the list or
@@ -62,31 +63,24 @@ function useFocusReturn(panel: { readonly current: HTMLElement | null }): void {
 }
 
 /**
- * Slides the panel back to the inline end it came from, then closes it; under reduced motion it fades. A caller that
- * keeps the panel gets it back in place.
+ * Closes the panel at once, as before (D-500), while a still copy of it slides back to the inline end it came from;
+ * under reduced motion the copy fades.
  */
 function slideOut(panel: HTMLElement | null, onClose: () => void): void {
-  if (panel === null || typeof panel.animate !== 'function') {
-    onClose()
-    return
+  // A close asked again before the panel leaves (the history answering it) shows no second copy.
+  if (panel !== null && panel.dataset.ghosted === undefined) {
+    panel.dataset.ghosted = ''
+    const reduced = reducedMotion()
+    const edge = getComputedStyle(panel).direction === 'rtl' ? '-100%' : '100%'
+    ghostOut(panel, panel, (copy) => [
+      copy.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0', opacity: 1 }, { translate: `${edge} 0`, opacity: 0 }], {
+        duration: reduced ? MOTION.reducedMs : MOTION.drawerMs,
+        easing: reduced ? 'linear' : MOTION.easeExit,
+        fill: 'forwards',
+      }),
+    ])
   }
-  if (panel.dataset.leaving !== undefined) return
-  const reduced = typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches
-  const edge = getComputedStyle(panel).direction === 'rtl' ? '-100%' : '100%'
-  panel.dataset.leaving = ''
-  const animation = panel.animate(
-    reduced ? [{ opacity: 1 }, { opacity: 0 }] : [{ translate: '0 0', opacity: 1 }, { translate: `${edge} 0`, opacity: 0 }],
-    { duration: reduced ? MOTION.reducedMs : MOTION.drawerMs, easing: reduced ? 'linear' : MOTION.easeExit, fill: 'forwards' },
-  )
-  const leave = () => {
-    onClose()
-    window.setTimeout(() => {
-      if (!panel.isConnected) return
-      animation.cancel()
-      delete panel.dataset.leaving
-    }, MOTION.uiMs)
-  }
-  void animation.finished.then(leave, leave)
+  onClose()
 }
 
 export interface SidePanelProps {

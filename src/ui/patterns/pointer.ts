@@ -23,6 +23,47 @@ export function scrollerOf(target: EventTarget | null, root: HTMLElement): HTMLE
   return null
 }
 
+/** The element in `copy` at the place `node` has in `root`. */
+function twinOf(root: Element, copy: Element, node: Element): Element | null {
+  const path: number[] = []
+  let at: Element | null = node
+  while (at !== null && at !== root) {
+    const parent: Element | null = at.parentElement
+    if (parent === null) return null
+    path.unshift([...parent.children].indexOf(at))
+    at = parent
+  }
+  let twin: Element | null = copy
+  for (const index of path) twin = twin?.children[index] ?? null
+  return twin
+}
+
+/**
+ * Shows a surface leaving after it has already closed (D-500): a still copy of `root` stands where it was, takes no
+ * press, is read by nobody, and is removed once the animations `animate` starts on it (and on the copy of `part`) end.
+ * The surface itself closes at once, so what the caller, the history and the keyboard see is what they saw before.
+ */
+export function ghostOut(root: HTMLElement, part: HTMLElement, animate: (copy: HTMLElement, part: HTMLElement) => readonly Animation[]): void {
+  if (typeof root.animate !== 'function' || !root.isConnected) return
+  const copy = root.cloneNode(true)
+  if (!(copy instanceof HTMLElement)) return
+  const twin = twinOf(root, copy, part)
+  if (!(twin instanceof HTMLElement)) return
+  // The copy only leaves: no enter animation of its own, no ids, nothing to read or press.
+  for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('*')]) {
+    for (const name of [...element.classList]) if (name.startsWith('enter-')) element.classList.remove(name)
+    element.removeAttribute('id')
+  }
+  copy.inert = true
+  copy.setAttribute('aria-hidden', 'true')
+  copy.dataset.ghost = ''
+  root.parentElement?.append(copy)
+  const remove = () => {
+    copy.remove()
+  }
+  void Promise.all(animate(copy, twin).map((animation) => animation.finished)).then(remove, remove)
+}
+
 /** What `claimOf` needs to know of the scroll under the finger. */
 export function scrollOf(scroller: HTMLElement | null): { readonly belowTop: boolean; readonly aboveEnd: boolean } {
   return {
