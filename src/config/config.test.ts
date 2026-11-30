@@ -258,8 +258,6 @@ describe('views, url, storage, breakpoints, dates', () => {
   it('locks a swipe row open before the finger has crossed one square (D-498)', () => {
     // A square is 56 px (the theme's `swipe-square`): the lock comes before the first one is uncovered.
     expect(SWIPE_ROW.lockPx).toBe(36)
-    expect(SWIPE_ROW.slopPx).toBeGreaterThan(0)
-    expect(SWIPE_ROW.slopPx).toBeLessThan(SWIPE_ROW.lockPx)
   })
 
   it('times motion by the artboard and keeps the slop of a gesture under the lock of a swipe row (D-500)', () => {
