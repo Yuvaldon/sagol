@@ -9,6 +9,19 @@ export function boardTab(page: Page) {
   return tab(page, 'board')
 }
 
+/**
+ * Opens the calendar's split on a day (D-501): a tap selects it, a tap on the selected day opens its panel. Returns the
+ * panel.
+ */
+export async function openCalendarDay(page: Page, date: RegExp) {
+  const day = page.getByRole('region', { name: he.engines.calendarLabel }).getByRole('button', { name: date })
+  if ((await day.getAttribute('aria-pressed')) !== 'true') await day.click()
+  await expect(day).toHaveAttribute('aria-pressed', 'true')
+  if ((await day.getAttribute('aria-expanded')) !== 'true') await day.click()
+  await expect(day).toHaveAttribute('aria-expanded', 'true')
+  return page.getByRole('region', { name: he.board.dayPanel })
+}
+
 /** The options menu of the board's head (OI-386). */
 export function optionsMenu(page: Page) {
   return page.getByRole('dialog', { name: he.board.options })
