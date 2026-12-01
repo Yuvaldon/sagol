@@ -22,7 +22,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'reac
 import { Button as AriaButton } from 'react-aria-components'
 import type { BoardFrame } from '../../../board/BoardEngine'
 import { daysText, headingLabel, leaveText } from '../../../board/labels'
-import { usePinch, useSwipe, type PinchDirection } from '../../../board/gestures'
+import { useSwipe } from '../../../board/gestures'
 import { useScopeName } from '../../../board/scopeName'
 import { Tray } from '../../../kit/Tray'
 import { formatDate, formatDateRange } from '../../../patterns/dates'
@@ -33,6 +33,7 @@ import { rangeInWindow, type DragRow, type TimelineDrag } from '../core/drag'
 import type { BoardDrag } from './boardDrag'
 import { barLeaves, extraLanes, originalPlaces, runsOf, stateOf, type DayState } from './bars'
 import { rowOffText } from './model'
+import { usePinchZoom, type PinchDirection } from './pinchZoom'
 import { useDrag, type DragGesture } from './useDrag'
 
 // The timeline (the handoff's board spec, §3 "Timeline — who won't be here"; D-480, D-491): a row per person, the day
@@ -42,8 +43,9 @@ import { useDrag, type DragGesture } from './useDrag'
 // and opens the unit's drawer on it; a name opens the person; a bar opens its leave card. Days on base in a row are
 // picked for a new leave, and the tray then offers it, with the impact line when it would break a rule. No summary row
 // and no threshold marking (§3).
-// On a phone a week fits the screen, a swipe moves it and a pinch changes the range (OI-399); a bar is not dragged
-// (D-458). On a wide screen the same bars are dragged by the mouse (D-143): a bar moves, its ends move its days, and a
+// On a phone a week fits the screen, a swipe moves it and a pinch scales the days with the fingers and settles on a
+// range (OI-399, D-501); a bar is not dragged (D-458). Every width is made of the rows' `--day`, so a pinch moves them
+// all with no render. On a wide screen the same bars are dragged by the mouse (D-143): a bar moves, its ends move its days, and a
 // drag on days on base marks a new leave; the card of the drag says what the drop would do.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
@@ -53,6 +55,11 @@ const WORD = ' '
 const RUN = 'flex shrink-0 items-center'
 const GAP = 'border-s-2 border-canvas first:border-s-0'
 const ICON = 16
+
+/** The width of `count` days: the rows' `--day`, which a pinch scales live (D-501). */
+function daysWide(count: number): string {
+  return `calc(var(--day) * ${String(count)})`
+}
 
 const LOOKS: Readonly<Record<Exclude<DayState, 'off'>, string>> = {
   base: 'bg-time-base',
@@ -85,11 +92,11 @@ function useWidth(element: HTMLElement | null): number {
 }
 
 /** The cells of a run, with a hairline between days. */
-function Cells({ length, dayPx }: { readonly length: number; readonly dayPx: number }) {
+function Cells({ length }: { readonly length: number }) {
   return Array.from({ length }, (_, index) => (
     // A run's days never reorder, so their place is their key.
     // oxlint-disable-next-line react/no-array-index-key
-    <span key={index} aria-hidden className="h-full shrink-0 border-s border-canvas first:border-s-0" style={{ width: dayPx }} />
+    <span key={index} aria-hidden className="h-full shrink-0 border-s border-canvas first:border-s-0" style={{ width: daysWide(1) }} />
   ))
 }
 
@@ -114,7 +121,6 @@ interface RowDrag {
 function Row({
   item,
   frame,
-  dayPx,
   picking,
   onPick,
   consumed,
@@ -126,7 +132,6 @@ function Row({
 }: {
   readonly item: Extract<BoardItem, { kind: 'soldier' }>
   readonly frame: BoardFrame
-  readonly dayPx: number
   readonly picking: Picking | null
   /** NULL where no leave can be asked for the person. */
   readonly onPick: ((day: CalendarDate) => void) | null
@@ -190,7 +195,7 @@ function Row({
       <div className="flex flex-col" aria-label={name} role="group">
         <div className="relative flex h-touch items-stretch pe-lg">
           {runs.map((run) => {
-            const width = run.length * dayPx
+            const width = daysWide(run.length)
             if (run.state === 'off') return <span key={`${run.key}:${String(run.start)}`} aria-hidden className="shrink-0" style={{ width }} />
             if (run.leave === null) {
               // Days on base: picked one by one for a new leave; the person card and the form are the other paths.
@@ -212,7 +217,7 @@ function Row({
                                 }
                           }
                           className={`h-full shrink-0 border-s border-canvas first:border-s-0 ${onPick === null ? '' : 'cursor-pointer'} ${chosen ? 'bg-action-soft ring-2 ring-action-solid ring-inset' : ''}`}
-                          style={{ width: dayPx }}
+                          style={{ width: daysWide(1) }}
                         />
                       )
                     })}
@@ -236,7 +241,7 @@ function Row({
                 {/* The bar is drawn at its height; the press takes the row's, a 44 px target. */}
                 <span aria-hidden className={`relative flex h-badge w-full items-center justify-center overflow-hidden rounded-small ${LOOKS[run.state]}`}>
                   <span className="absolute inset-none flex">
-                    <Cells length={run.length} dayPx={dayPx} />
+                    <Cells length={run.length} />
                   </span>
                   {Icon === null ? null : <Icon aria-hidden size={ICON} className="relative" />}
                 </span>
@@ -249,7 +254,7 @@ function Row({
               key={place.key}
               aria-hidden
               className="pointer-events-none absolute inset-y-none flex items-center"
-              style={{ insetInlineStart: place.start * dayPx, width: place.length * dayPx }}
+              style={{ insetInlineStart: daysWide(place.start), width: daysWide(place.length) }}
             >
               <span className="h-badge w-full rounded-small border-2 border-dashed border-status-pending-line bg-canvas" />
             </span>
@@ -258,20 +263,20 @@ function Row({
             <span
               aria-hidden
               className="pointer-events-none absolute inset-y-none flex items-center"
-              style={{ insetInlineStart: ghost.start * dayPx, width: ghost.length * dayPx }}
+              style={{ insetInlineStart: daysWide(ghost.start), width: daysWide(ghost.length) }}
             >
               <span className={`h-badge w-full rounded-small border-2 border-dashed bg-action-soft ${GHOST_TONES[dragged.tone]}`} />
             </span>
           )}
         </div>
-        {/* What the bar cannot show, a leave over another or a marker on base, takes a lane of its own below it. */}
+        {/* What the bar cannot show, a leave over another or a marker over a leave, takes a lane of its own below it (D-501). */}
         {extra.map((lane, index) => (
           // A row's lanes never reorder, so their place is their key.
           // oxlint-disable-next-line react/no-array-index-key
           <div key={index} className="relative h-touch">
             {lane.map(({ leave, start, length }) => {
-              const state: Exclude<DayState, 'off'> = leave.effect === 'available' ? 'approved' : stateOf(leave, moves)
-              const Icon = leave.effect === 'available' || state === 'approved' ? iconOf(leave.type?.icon_key ?? null) : null
+              const state = stateOf(leave, moves)
+              const Icon = state === 'approved' ? iconOf(leave.type?.icon_key ?? null) : null
               return (
                 <AriaButton
                   key={leave.id}
@@ -281,11 +286,11 @@ function Row({
                     if (!consumed()) frame.openLeave(leave.id)
                   }}
                   className={`absolute inset-y-none flex cursor-pointer items-center rounded-small ${FOCUS} ${dimmed === leave.id ? 'opacity-50' : ''}`}
-                  style={{ insetInlineStart: start * dayPx, width: length * dayPx }}
+                  style={{ insetInlineStart: daysWide(start), width: daysWide(length) }}
                 >
                   <span aria-hidden className={`relative flex h-badge w-full items-center justify-center overflow-hidden rounded-small ${LOOKS[state === 'base' ? 'approved' : state]}`}>
                     <span className="absolute inset-none flex">
-                      <Cells length={length} dayPx={dayPx} />
+                      <Cells length={length} />
                     </span>
                     {Icon === null ? null : <Icon aria-hidden size={ICON} className="relative" />}
                   </span>
@@ -319,15 +324,18 @@ export interface PersonTimelineProps {
   readonly frame: BoardFrame
   /** Moves the week, from a swipe on a phone. */
   readonly onStep: (step: -1 | 1) => void
-  /** Changes the range, from a pinch on a phone (OI-399); NULL where a pinch changes nothing. */
-  readonly onPinch: ((direction: PinchDirection) => void) | null
+  /**
+   * The range a pinch on a phone lands on (OI-399, D-501): the kind of window it steps to, apart or together, or NULL
+   * where it cannot step that way; and the step itself. NULL where a pinch changes nothing.
+   */
+  readonly pinch: { readonly next: (direction: PinchDirection) => 'week' | 'month' | 'rotation' | null; readonly step: (direction: PinchDirection) => void } | null
   /** A wide screen's drag (D-143); NULL on a phone, where a bar is not dragged (D-458). */
   readonly drag: BoardDrag | null
   /** The name column: wider on a wide screen, for a name and its rank. */
   readonly nameColumnPx: number
 }
 
-export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: PersonTimelineProps) {
+export function PersonTimeline({ frame, onStep, pinch: pinchRange, drag, nameColumnPx }: PersonTimelineProps) {
   const { day: selected, select } = useBoardDay()
   const panel = usePanel()
   const chrome = useShellChrome()
@@ -355,7 +363,6 @@ export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: P
     if (direction === 'right') onStep(1)
     if (direction === 'left') onStep(-1)
   })
-  const pinch = usePinch(wide ? null : onPinch)
   const { days, today, items } = frame.model
   const stored = useMemo(() => [...frame.stored.values()], [frame.stored])
   const moves = useRoundMoves(stored)
@@ -364,7 +371,28 @@ export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: P
   const creatable = useMemo(() => new Set(creation.soldiers.map((soldier) => soldier.id)), [creation.soldiers])
   // The name column, and the page's margin at the inline end.
   const room = Math.max(0, width - nameColumnPx - BOARD.timeline.minDayPx)
-  const dayPx = Math.max(BOARD.timeline.minDayPx, days.length === 0 ? 0 : Math.floor(room / days.length))
+  const dayPxOf = (count: number) => Math.max(BOARD.timeline.minDayPx, count === 0 ? 0 : Math.floor(room / count))
+  const dayPx = dayPxOf(days.length)
+  // A week is the widest a pinch shows, a month or a rotation the narrowest (the narrowest target, D-480).
+  const weekPx = dayPxOf(DATE_WINDOW.days)
+  const pinch = usePinchZoom(
+    scroller,
+    content,
+    dayPx,
+    wide || pinchRange === null
+      ? null
+      : {
+          days,
+          dayPx,
+          nameColumnPx,
+          limits: { min: BOARD.timeline.minDayPx, max: weekPx },
+          target: (direction) => {
+            const next = pinchRange.next(direction)
+            return next === null ? null : next === 'week' ? weekPx : BOARD.timeline.minDayPx
+          },
+          onStep: pinchRange.step,
+        },
+  )
   const grid = useMemo(() => ({ nameColumnPx: nameColumnPx, dayPx, dayCount: days.length }), [nameColumnPx, dayPx, days.length])
   const gesture = useDrag(grid, { scroller, content }, drag?.props ?? null)
   const shown = gesture.active ?? drag?.props.held ?? null
@@ -401,18 +429,14 @@ export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: P
         }}
         onPointerDownCapture={(event) => {
           if (!wide) swipe.onPointerDown(event)
-          pinch.onPointerDown(event)
         }}
-        onPointerMoveCapture={pinch.onPointerMove}
         onPointerUpCapture={(event) => {
           if (!wide) swipe.onPointerUp(event)
-          pinch.onPointerUp(event)
         }}
-        onPointerCancel={(event) => {
+        onPointerCancel={() => {
           swipe.onPointerCancel()
-          pinch.onPointerUp(event)
         }}
-        // Two fingers change the range here, so the browser does not zoom the page under them (OI-399).
+        // Two fingers scale the days here, so the browser does not zoom the page under them (OI-399, D-501).
         className="h-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
       >
         <div ref={setContent} className={`w-max min-w-full pb-page-end ${gesture.active === null ? '' : 'select-none'}`}>
@@ -432,7 +456,7 @@ export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: P
                       setDrawerDay(day)
                     }}
                     className={`flex shrink-0 cursor-pointer flex-col items-center gap-2xs rounded-control py-xs ${chosen ? 'ring-2 ring-action-solid' : ''} ${FOCUS}`}
-                    style={{ width: dayPx }}
+                    style={{ width: daysWide(1) }}
                   >
                     <span className="sr-only">{[formatDate(day, 'full'), ...(isToday ? [t('board.todayTag')] : [])].join(SEPARATOR)}</span>
                     <span aria-hidden className="text-small font-semibold text-text-muted">
@@ -468,7 +492,6 @@ export function PersonTimeline({ frame, onStep, onPinch, drag, nameColumnPx }: P
                   <Row
                     item={item}
                     frame={frame}
-                    dayPx={dayPx}
                     nameColumnPx={nameColumnPx}
                     picking={picking}
                     consumed={consumed}

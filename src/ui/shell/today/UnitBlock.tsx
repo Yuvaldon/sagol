@@ -15,7 +15,7 @@ import { UnitDrawer } from './UnitDrawer'
 
 // The open block of a commander's "היום" (D-454): the unit's name, how many of it are on base today at display size,
 // and the seven days from today as columns. A day whose rule is broken is amber. The fraction opens the unit's drawer
-// on today; a column opens the board on its day, with the day's drawer at its middle stop (the handoff's board spec,
+// on today; a column opens the board on its day, with the calendar split open on it (D-501; the handoff's board spec,
 // §1.13; D-480). "דוח 1" opens today's report, for who reads the unit's soldiers while a rotation runs (D-222).
 
 const WORD = ' '
@@ -92,7 +92,7 @@ export function UnitBlock({ name }: { readonly name: string }) {
               <li key={day.date} className="min-w-none flex-1">
                 <AriaButton
                   onPress={() => {
-                    intent.ask('middle')
+                    intent.ask('open')
                     place.openBoardOn(day.date)
                   }}
                   className={`flex min-h-action w-full cursor-pointer flex-col items-center justify-center gap-2xs rounded-chip outline-focus outline-offset-2 data-focus-visible:outline-2 ${

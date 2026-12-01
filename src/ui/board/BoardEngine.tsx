@@ -4,6 +4,7 @@ import { t } from '@i18n'
 import {
   hasLeaveConditions,
   useBoard,
+  useBoardPrefetch,
   useLeaveConditions,
   useLeaves,
   useModuleAccess,
@@ -19,6 +20,7 @@ import {
 } from '@logic'
 import { ListChecks } from 'lucide-react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useIsDesktop } from '../patterns/media'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../patterns/Notices'
 import { Button } from '../primitives/Button'
 import { useOpenUnitSetup } from '../shell/unitSetup'
@@ -140,6 +142,8 @@ function BoardData({
   const { group: grouping } = useWorkspaceSearch()
   const board = useMemo((): BoardConditions => ({ leaves: conditions, sorts, grouping }), [conditions, sorts, grouping])
   const model = useBoard(window, today, filter, board)
+  // Once this board is in, the other views' and a pinch's windows are read ahead, so the next one opens drawn (D-501).
+  useBoardPrefetch(!useIsDesktop(), model.status === 'ready')
   const leaves = useLeaves(window)
   const stored = useMemo(
     () => new Map((leaves.status === 'ready' ? leaves.value : NO_LEAVES).map((leave) => [leave.id, leave] as const)),
