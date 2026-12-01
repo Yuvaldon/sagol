@@ -71,7 +71,8 @@ export async function setUpFighter(page: Page, { presence = false, bare = false,
   await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(ROLE, { exact: true })).toBeVisible()
   // The baseline applies to each linked soldier on their own record (D-003).
   await choose(page, he.roles.baseline, ROLE)
-  await expect(drawer(page).getByText(he.roles.isBaseline)).toBeVisible()
+  // The role's row says it is the baseline; the hint under the picker names the baseline too, so the row is asked.
+  await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(he.roles.isBaseline)).toBeVisible()
   await closeDrawer(page)
 
   await openRotation(page, [YAEL_NAME, ...unitmates.map((mate) => `${mate.first} ${mate.last}`)])
