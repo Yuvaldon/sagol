@@ -38,8 +38,6 @@ export const BOARD = {
    * range (D-501); short of it the days spring back.
    */
   pinchStep: 1.25,
-  /** How far two fingers move apart or together, as a share of where they started, before a pinch changes the range. */
-  pinchRatio: 1.35,
   /** The share of the room under the head that the calendar's day panel takes when the split is open (D-501). */
   daySplit: 0.5,
   /**
