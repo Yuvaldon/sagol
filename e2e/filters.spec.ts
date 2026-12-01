@@ -285,6 +285,8 @@ test('tags, the set conditions, no "only who is missing", and who is present tod
     await expect(optionsMenu(page).getByRole('button', { name: `${he.filters.remove} ${he.filters.other}` })).toBeVisible()
     await expect(chip(page, he.filters.leaveStatus, he.leaves.statusApproved)).toBeVisible()
     await page.keyboard.press('Escape')
+    // The menu is gone before it is opened again: one still closing would take the next tap on its row.
+    await expect(optionsMenu(page)).toBeHidden()
     await expect(rowNames(page)).toHaveText([OWNER.name])
     // The kept rule cannot be shown in the builder: the options remove it alone, and the leave condition stays.
     await conditions(page)
