@@ -5,4 +5,8 @@ export const DOM = {
    * asks for it with `data-sheet-drag="off"`.
    */
   keepsFinger: 'input, textarea, select, [contenteditable="true"], [role="slider"], [data-sheet-drag="off"]',
+  /** The calendar's weeks, which the split measures the month's least height by (D-501). */
+  calendarWeeks: '[data-weeks]',
+  /** The calendar's selected day, which the split keeps in sight while the month is shorter than its weeks (D-501). */
+  selectedDay: '[aria-pressed="true"]',
 } as const

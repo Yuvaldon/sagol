@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { NOW, board, closeDrawer, createType, requestLeave, openRotationInNewUnit } from './support/leaves.ts'
 import { OWNER, enterAsOwner, expectNoAxeViolations } from './support/workspace.ts'
-import { selectView } from './support/board.ts'
+import { openCalendarDay, selectView } from './support/board.ts'
 
 // V13's demo, the board's views (D-174, D-480): the movements, the table (a wide screen's) and the calendar show the
 // same soldiers and leaves as the timeline, from the view switcher, on desktop and mobile, RTL, with axe. Sample data,
@@ -90,11 +90,9 @@ test('the movements, the table and the calendar show the board\'s leaves', async
   })
 
   await test.step('a leave opens from the day it is on', async () => {
-    const day = region(page, he.engines.calendarLabel).getByRole('button', { name: /12 בנובמבר 2026/ })
-    await day.click()
-    // A second tap on the selected day opens its drawer to the middle.
-    await day.click()
-    await page.getByRole('button', { name: `${SICK} · ${he.board.leavingToday}` }).click()
+    // A tap selects the day, and a tap on the selected day opens its panel (D-501).
+    const panel = await openCalendarDay(page, /12 בנובמבר 2026/)
+    await panel.getByRole('button', { name: `${SICK} · ${he.board.leavingToday}` }).click()
     await expect(page).toHaveURL(/panel=leaves/)
     await expect(page.getByRole('dialog').last()).toContainText('מחלה')
   })

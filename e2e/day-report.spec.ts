@@ -13,7 +13,7 @@ import {
   typeDate,
 } from './support/leaves.ts'
 import { OWNER, addUnit, enterAsOwner, expectNoAxeViolations, openBoardOnTimeline, openModule, openTab } from './support/workspace.ts'
-import { selectView } from './support/board.ts'
+import { openCalendarDay, selectView } from './support/board.ts'
 
 // V22's demo: the day report opens from a day of the timeline and of the calendar, holds the counts and the names per
 // unit, shows the reasons behind a switch kept on the device, spans days, and leaves as text and as an image, on
@@ -107,11 +107,11 @@ test('the day report: counts and names, reasons, a span, a text copy and an imag
     await expect(report(page)).toBeHidden()
   })
 
-  await test.step("a day of the calendar is selected, and its drawer's fraction opens who is on base that day (D-480)", async () => {
+  await test.step("a day of the calendar is selected, and its panel's fraction opens who is on base that day (D-480, D-501)", async () => {
     await selectView(page, he.workspace.views.calendar)
-    await page.getByRole('region', { name: he.engines.calendarLabel }).getByRole('button', { name: /13 בנובמבר 2026/ }).click()
+    const panel = await openCalendarDay(page, /13 בנובמבר 2026/)
     await expect(page).toHaveURL(/day=2026-11-13/)
-    await page.getByRole('button', { name: new RegExp(`^${he.board.onBase} 0 ${he.kit.fractionOf} 1`) }).click()
+    await panel.getByRole('button', { name: new RegExp(`^${he.board.onBase} 0 ${he.kit.fractionOf} 1`) }).click()
     const unit = page.getByRole('dialog').last()
     await expect(unit).toContainText('יום שישי, 13 בנובמבר 2026')
     await expect(unit).toContainText(OWNER.name)

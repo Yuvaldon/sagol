@@ -4,7 +4,7 @@ import { createRule as createRuleOnPage, openRules, type RuleSpec } from './supp
 import { createSoldier } from './support/soldiers.ts'
 import { NOW, choose, closeDrawer, createType, drawer, leavesOf, openRotation, press, openNewLeave } from './support/leaves.ts'
 import { addUnit, enterAsOwner, expectNoAxeViolations, openBoardOnTimeline, openModule, backToBoard } from './support/workspace.ts'
-import { selectView } from './support/board.ts'
+import { openCalendarDay, selectView } from './support/board.ts'
 
 // V7's demo: a rule builder, the heat row, a soft rule that asks for an acknowledgment, a hard rule that refuses,
 // and a configuration conflict, on desktop and mobile, RTL, with axe. Sample data, tests only.
@@ -98,10 +98,11 @@ test('a rule, the days below it, a soft rule acknowledged and a hard rule that r
 
   await test.step('the calendar marks the day, and opens its broken rules with who is missing', async () => {
     // Before the soldiers joined (8 to 10 November) the platoon had nobody, so those days break the rule too (D-071).
-    // The calendar's day says it is below, and its drawer opens the day's rules.
+    // The calendar's day says it is below, and its panel opens the day's rules (D-501).
     await selectView(page, he.workspace.views.calendar)
     await expect(calendarDay(page, '11 בנובמבר 2026')).toHaveAccessibleName(new RegExp(he.kit.fractionLow))
-    await page.getByRole('button', { name: he.board.rulesBroken }).click()
+    const panel = await openCalendarDay(page, /11 בנובמבר 2026/)
+    await panel.getByRole('button', { name: he.board.rulesBroken }).click()
     const day = drawer(page).getByRole('region', { name: new RegExp(he.rules.dayTitle) })
     await expect(day).toContainText('שניים במחלקה')
     await expect(day).toContainText(`${he.rules.unavailable}: יעל שחר`)

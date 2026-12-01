@@ -36,7 +36,10 @@ export function ViewFan({ open, onOpenChange, onSavedViews }: ViewFanProps) {
       onOpenChange(false)
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onOpenChange(false)
+      if (event.key !== 'Escape') return
+      // The fan takes the key: what is open under it (the calendar's split) stays.
+      event.preventDefault()
+      onOpenChange(false)
     }
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', escape)

@@ -203,7 +203,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await expect(tab(page, 'board')).toHaveAttribute('aria-current', 'page')
     await expect(page).toHaveURL(/day=/)
     if ((await page.getByRole('region', { name: he.engines.calendarLabel }).count()) > 0) {
-      await expect(page.getByRole('button', { name: he.board.sheetGrow })).toHaveAttribute('aria-expanded', 'true')
+      await expect(page.getByRole('region', { name: he.board.dayPanel })).toBeVisible()
     }
     await expectNoAxeViolations(page)
     await openTab(page, 'today')

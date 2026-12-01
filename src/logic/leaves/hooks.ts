@@ -16,7 +16,7 @@ import {
 } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
 import { useCan } from '../permissions/hooks'
 import { cachedLeaves, leaveListKey, restoreLeaves, showLeave } from './cache'
@@ -97,6 +97,22 @@ export function useLeaves(window: LeaveSpan | null): Loaded<readonly Leave[]> {
       enabled: query !== null,
     }),
   )
+}
+
+/**
+ * Reads the leaves of `windows` ahead, so a view the actor turns to next, or the range a pinch lands on, opens with its
+ * board instead of a loading state (D-501). Each window is read once, as `useLeaves` reads it, and only while `enabled`.
+ */
+export function usePrefetchLeaves(windows: readonly LeaveSpan[], enabled: boolean): void {
+  const { data } = usePorts()
+  const client = useQueryClient()
+  useEffect(() => {
+    if (!enabled) return
+    for (const window of windows) {
+      const query = leaveQueryOf(window)
+      void client.prefetchQuery({ queryKey: leaveListKey(query), queryFn: () => unwrap(data.repositories.leaves.list(query)) })
+    }
+  }, [client, data, windows, enabled])
 }
 
 /**

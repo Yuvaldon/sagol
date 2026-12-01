@@ -17,6 +17,8 @@ const IDO = 'עידו שפירא'
 const SHIRA = 'שירה שרעבי'
 /** The room two squares take (the theme's `swipe-open`). */
 const OPEN_PX = 112
+/** A frame of a 60 Hz screen, in seconds: the time between two touches of a swipe. */
+const FRAME_S = 1 / 60
 
 async function setUp(page: Page) {
   await page.clock.setFixedTime(NOW)
@@ -72,12 +74,16 @@ async function swipe(page: Page, row: Locator, distance: number) {
   const y = box.y + box.height / 2
   const from = box.x + box.width * 0.8
   const session = await page.context().newCDPSession(page)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] })
+  // Each touch carries its own time, a frame apart: a loaded runner then cannot make the finger slower or faster.
+  const begin = Date.now() / 1000
+  let frame = 0
+  const at = () => begin + FRAME_S * frame++
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }], timestamp: at() })
   const steps = 8
   for (let step = 1; step <= steps; step++) {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from - (distance * step) / steps, y }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from - (distance * step) / steps, y }], timestamp: at() })
   }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: at() })
   await session.detach()
 }
 

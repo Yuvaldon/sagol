@@ -146,7 +146,7 @@ test('a phone: the calendar cells hold their names, and the page never scrolls u
   await test.step('the drawer of a day and the pages of the other tabs hold what they scroll as well', async () => {
     await page.goto('/?view=calendar&day=2026-11-13')
     await calendar.getByRole('button', { name: /13 בנובמבר 2026/ }).click()
-    await expect(page.getByRole('button', { name: he.board.sheetGrow })).toHaveAttribute('aria-expanded', 'true')
+    await expect(calendar.getByRole('button', { name: /13 בנובמבר 2026/ })).toHaveAttribute('aria-expanded', 'true')
     await waitForSettledScreen(page)
     await expectPageStill(page)
     for (const name of ['today', 'me'] as const) {

@@ -689,21 +689,15 @@
   }
 }
 
-/*
- * What slides when the page changes its layout at once (D-500): the board's month and its day drawer between stops.
- * The browser's view transition runs on the drawer's time and curve; under reduced motion none runs.
- */
-@utility vt-day-sheet {
-  view-transition-name: day-sheet;
-}
+/* What replaces what was there fades in where it stands: the calendar's panel on a new day (D-501). */
+@utility enter-fade {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scrim-in var(--transition-duration-ui) var(--ease-standard);
+  }
 
-@utility vt-month {
-  view-transition-name: month;
-}
-
-::view-transition-group(*) {
-  animation-duration: var(--transition-duration-drawer);
-  animation-timing-function: var(--ease-standard);
+  @media (prefers-reduced-motion: reduce) {
+    animation: scrim-in var(--transition-duration-reduced) linear;
+  }
 }
 
 /* A long press on a row that swipes neither selects its text nor opens the phone's callout (D-500). */

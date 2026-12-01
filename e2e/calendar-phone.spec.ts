@@ -4,13 +4,13 @@ import { NOW, closeDrawer, createType, drawer, openRotationInNewUnit, requestLea
 import { OWNER, enterAsOwner, expectNoAxeViolations, openTab } from './support/workspace.ts'
 
 // The phone's calendar (the handoff's board spec, §3; D-480): the board opens on it; a month of seven columns, no
-// sideways scroll at 360 pixels; a tap selects a day and a second opens its drawer to the middle; a held day starts a
+// sideways scroll at 360 pixels; a tap selects a day and a second splits the screen for it (D-501); a held day starts a
 // range, and "בחירת טווח" does the same by tap (D-458), the tray then opening a new leave on those days, which the back
 // button closes first (D-337); the arrows by the title move the month. RTL, with axe. Tests only.
 
 const NARROW = { width: 360, height: 760 }
 
-test('a phone: the calendar, its selected day and drawer, and a range for a new leave', async ({ page, isMobile }) => {
+test('a phone: the calendar, its selected day and its panel, and a range for a new leave', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'the phone calendar')
   await page.setViewportSize(NARROW)
   await page.clock.setFixedTime(NOW)
@@ -37,12 +37,13 @@ test('a phone: the calendar, its selected day and drawer, and a range for a new 
     await expectNoAxeViolations(page)
   })
 
-  await test.step('a tap selects a day; a second opens its drawer to the middle, with its leave', async () => {
+  await test.step('a tap selects a day; a second opens its panel under the month, with its leave', async () => {
     await day('13 בנובמבר 2026').click()
     await expect(page).toHaveURL(/day=2026-11-13/)
     await expect(day('13 בנובמבר 2026')).toHaveAttribute('aria-pressed', 'true')
     await day('13 בנובמבר 2026').click()
-    await expect(page.getByRole('button', { name: he.board.sheetGrow })).toHaveAttribute('aria-expanded', 'true')
+    await expect(day('13 בנובמבר 2026')).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('region', { name: he.board.dayPanel })).toBeVisible()
     await expect(page.getByRole('button', { name: new RegExp(`^${OWNER.name} · רגילה · ${he.board.returningToday}`) })).toBeVisible()
     await expectNoAxeViolations(page)
     // "היום" brings the board back to today.
@@ -76,8 +77,10 @@ test('a phone: the calendar, its selected day and drawer, and a range for a new 
     await expect(calendar).toBeVisible()
   })
 
-  await test.step('"בחירת טווח" starts a range without holding (D-458), and ✕ lets it go', async () => {
-    await page.getByRole('button', { name: he.board.pickRange }).click()
+  await test.step('"בחירת טווח" in the split starts a range without holding (D-458), and ✕ lets it go', async () => {
+    // The held day is the selected one: a tap on it opens its panel (D-501).
+    await day('17 בנובמבר 2026').click()
+    await page.getByRole('region', { name: he.board.dayPanel }).getByRole('button', { name: he.board.pickRange }).click()
     const tray = page.getByRole('group', { name: he.board.rangeTray })
     await expect(tray.getByRole('button', { name: `${he.board.leaveForSoldiers} · ${he.leaves.oneDay}` })).toBeVisible()
     await tray.getByRole('button', { name: he.board.clearSelection }).click()

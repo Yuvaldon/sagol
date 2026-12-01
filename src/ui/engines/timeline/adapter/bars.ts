@@ -3,7 +3,9 @@ import type { BoardLeave, RoundMove } from '@logic'
 import { assignLanes } from '../core/lanes'
 
 // The person bar (the handoff's board spec, §1.10; D-480): a row's days as runs, one per leave and one per stretch on
-// base or out of the unit, and the leaves the bar has no room for, in lanes below it (D-111). Pure.
+// base or out of the unit, and the leaves the bar has no room for, in lanes below it (D-111). A marker (a leave that
+// keeps the person available, such as a duty) is drawn on the bar where the bar is on base, and takes a lane only over
+// a leave away or another marker, so a lane below always means two things on the same day (D-501). Pure.
 
 export type DayState = 'off' | 'base' | 'round' | 'approved' | 'pending'
 
@@ -21,10 +23,11 @@ export interface Placed {
   readonly length: number
 }
 
-/** What is drawn on a day: a request over the round, the round over the base; a marker leaves the day on base. */
+/** What is drawn on a day: a request over the round, the round over a marker, a marker over the base (D-501). */
 function topOf(leaves: readonly BoardLeave[], day: CalendarDate): BoardLeave | null {
-  const on = leaves.filter((leave) => leave.start_date <= day && leave.end_date >= day && leave.effect === 'unavailable')
-  return on.find((leave) => leave.layer === 'request') ?? on.find((leave) => leave.layer === 'round') ?? null
+  const on = leaves.filter((leave) => leave.start_date <= day && leave.end_date >= day)
+  const away = on.filter((leave) => leave.effect === 'unavailable')
+  return away.find((leave) => leave.layer === 'request') ?? away.find((leave) => leave.layer === 'round') ?? on.find((leave) => leave.effect !== 'unavailable') ?? null
 }
 
 /** Some days in the window, as a run of day indexes; NULL outside it. */
@@ -35,19 +38,25 @@ export function placeOf(dates: { readonly start_date: CalendarDate; readonly end
 }
 
 /**
- * The leaves the bar itself draws (D-111): of the requests, and apart of the rounds, those of the first lane, so two that
- * overlap never hide one under the other; the rest take lanes below the bar.
+ * The leaves the bar itself draws (D-111): of the requests, apart of the rounds, and apart of the markers, those of the
+ * first lane, so two that overlap never hide one under the other; the rest take lanes below the bar. A marker is drawn
+ * on the bar only when no leave away shares a day with it, so one under a leave away is left for a lane (D-501).
  */
 export function barLeaves(leaves: readonly BoardLeave[], days: readonly CalendarDate[]): readonly BoardLeave[] {
-  const firstLane = (layer: BoardLeave['layer']) => {
+  const firstLane = (belongs: (leave: BoardLeave) => boolean) => {
     const placed = leaves.flatMap((leave) => {
-      const at = leave.effect === 'unavailable' && leave.layer === layer ? placeOf(leave, days) : null
+      const at = belongs(leave) ? placeOf(leave, days) : null
       return at === null ? [] : [{ leave, ...at }]
     })
     const { lanes } = assignLanes(placed)
     return placed.filter((_, index) => lanes[index] === 0).map((item) => item.leave)
   }
-  return [...firstLane('request'), ...firstLane('round')]
+  const away = (layer: BoardLeave['layer']) => (leave: BoardLeave) => leave.effect === 'unavailable' && leave.layer === layer
+  const awayAll = leaves.filter((leave) => leave.effect === 'unavailable')
+  // A marker that shares a day with any leave away, on the bar or in a lane, is a second thing that day: it takes a lane.
+  const alone = (leave: BoardLeave) =>
+    leave.effect !== 'unavailable' && !awayAll.some((other) => other.start_date <= leave.end_date && other.end_date >= leave.start_date)
+  return [...firstLane(away('request')), ...firstLane(away('round')), ...firstLane(alone)]
 }
 
 /**
@@ -56,6 +65,8 @@ export function barLeaves(leaves: readonly BoardLeave[], days: readonly Calendar
  */
 export function stateOf(leave: BoardLeave | null, moves: ReadonlyMap<LeaveId, RoundMove>): Exclude<DayState, 'off'> {
   if (leave === null) return 'base'
+  // A marker is drawn as its lane drew it: light, with its type's icon.
+  if (leave.effect !== 'unavailable') return 'approved'
   if (leave.layer === 'round' && !moves.has(leave.id)) return 'round'
   return leave.status === 'pending' ? 'pending' : 'approved'
 }
@@ -79,7 +90,10 @@ export function runsOf(
   return runs
 }
 
-/** The leaves the bar shows no run of, in lanes of their own (D-111). */
+/**
+ * The leaves the bar shows no run of, in lanes of their own (D-111): only what shares a day with what the bar draws,
+ * since every leave and marker on days of its own is on the bar.
+ */
 export function extraLanes(days: readonly CalendarDate[], runs: readonly Run[], leaves: readonly BoardLeave[]): readonly (readonly Placed[])[] {
   const shown = new Set(runs.flatMap((run) => (run.leave === null ? [] : [run.leave.id])))
   const placed = leaves.flatMap((leave): Placed[] => {

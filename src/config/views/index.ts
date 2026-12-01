@@ -33,8 +33,13 @@ export const BOARD = {
   holdTolerancePx: 8,
   /** How far a finger travels before a move is a swipe: between months, between stops, or to reveal a row's actions. */
   swipePx: 40,
-  /** How far two fingers move apart or together, as a share of where they started, before a pinch changes the range. */
-  pinchRatio: 1.35,
+  /**
+   * How far apart or together two fingers end, as a share of where they started, for the release of a pinch to step the
+   * range (D-501); short of it the days spring back.
+   */
+  pinchStep: 1.25,
+  /** The share of the room under the head that the calendar's day panel takes when the split is open (D-501). */
+  daySplit: 0.5,
   /**
    * The timeline (D-480, D-491): the name column, the narrowest day before the days scroll sideways, and the ranges a
    * pinch steps through, narrowest first (OI-399). A wide screen's name column is wider, for a name and its rank.

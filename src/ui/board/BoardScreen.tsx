@@ -113,7 +113,8 @@ function Head({ month, steps, away, onToday, onSavedViews, collapses = false }: 
         </AriaButton>
       ) : null}
       <GlassCapsule>
-        <BoardOptions view={view} phone={phone} onSavedViews={onSavedViews} />
+        {/* While the fan is open the capsule holds only views: the options would read as one more (D-501). */}
+        {fanned ? null : <BoardOptions view={view} phone={phone} onSavedViews={onSavedViews} />}
         <ViewFan open={fanned} onOpenChange={setFanned} onSavedViews={onSavedViews} />
       </GlassCapsule>
     </header>

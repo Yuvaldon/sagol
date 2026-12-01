@@ -15,13 +15,14 @@ import {
   useDateWindow,
   useHeatRow,
   useLeaveCreation,
+  useOverlayLayer,
   useRulesDay,
   usePanel,
   type BoardDay,
   type DaySelection,
 } from '@logic'
 import { CalendarRange, ChevronLeft } from 'lucide-react'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { BoardEngine, type BoardFrame } from '../../../board/BoardEngine'
 import { BoardScreen, type BoardHeadProps } from '../../../board/BoardScreen'
@@ -34,31 +35,26 @@ import { Fraction } from '../../../kit/Fraction'
 import { Tray } from '../../../kit/Tray'
 import { formatDate } from '../../../patterns/dates'
 import { useIsDesktop } from '../../../patterns/media'
-import { moveStop, useStopDrag } from '../../../patterns/stopDrag'
 import { useShellChrome } from '../../../shell/chrome'
 import { RequestsScope } from '../../../shell/today/RequestsScope'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
 import { iconOf } from '../../../theme/icons'
+import { useDaySplit } from './daySplit'
 
-// The calendar (the handoff's board spec, §3 "Calendar — where the gaps are"; D-480): the month fills the height above
-// the selected day's drawer. A cell names its requests in the lines its height holds, at most three, the last line
-// "+N" when more are away (D-497), and is soft amber when the day is
-// below what a rule asks (§1.9, §1.10); the leave round, the regular state, is not drawn. A tap selects a day and a
-// second tap opens its drawer to the middle stop; a day of another month moves the board there. Holding a day starts a
-// range, which the tray offers as a new leave; "בחירת טווח" in the drawer is the same without holding (D-458). A swipe
-// across the month moves between months, up and down between the drawer's stops; the arrows by the title and the
-// drawer's handle do the same by tap.
+// The calendar (the handoff's board spec, §3 "Calendar — where the gaps are"; D-480, D-501): the month fills the
+// height above the tab bar. A cell names its requests in the lines its height holds, at most three, the last line "+N"
+// when more are away (D-497), and is soft amber when the day is below what a rule asks (§1.9, §1.10); the leave round,
+// the regular state, is not drawn. As in Samsung Calendar (D-501), a tap selects a day and a tap on the selected day
+// splits the screen: the month shrinks while the day's panel grows in below it, one motion of one number. With the split
+// open a tap on another day moves the selection, and a tap on the selected day, a pull down on the panel, Escape or the
+// back button close it, the month growing back. A day of another month moves the board there. Holding a day starts a
+// range, which the tray offers as a new leave; "בחירת טווח" in the panel is the same without holding (D-458). A swipe
+// across the month moves between months; the arrows by the title do the same by tap.
 
-type Stop = 'edge' | 'middle' | 'full'
-const STOPS: readonly Stop[] = ['edge', 'middle', 'full']
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const SEPARATOR = ' · '
 const WORD = ' '
 const BAR_ICON = 12
-
-function moved(stop: Stop, by: -1 | 1): Stop {
-  return STOPS[Math.min(STOPS.length - 1, Math.max(0, STOPS.indexOf(stop) + by))] ?? stop
-}
 
 function firstName(entry: { readonly soldier: { readonly first_name: string; readonly nickname: string | null } }): string {
   return entry.soldier.nickname ?? entry.soldier.first_name
@@ -70,7 +66,7 @@ function firstName(entry: { readonly soldier: { readonly first_name: string; rea
  */
 function useFittingLines(): readonly [(element: HTMLElement | null) => void, number | null] {
   const [element, setElement] = useState<HTMLElement | null>(null)
-  // The count is kept with the area it was measured in, so a new area (the middle stop's bars, or the names) starts unmeasured.
+  // The count is kept with the area it was measured in, so a new area (the split's bars, or the names) starts unmeasured.
   const [measured, setMeasured] = useState<{ readonly of: HTMLElement; readonly lines: number } | null>(null)
   const lineHeight = useRef(0)
   useLayoutEffect(() => {
@@ -82,7 +78,9 @@ function useFittingLines(): readonly [(element: HTMLElement | null) => void, num
       if (lineHeight.current === 0) return
       const gap = Number.parseFloat(getComputedStyle(element).rowGap) || 0
       const fit = Math.floor((element.clientHeight + gap) / (lineHeight.current + gap))
-      setMeasured({ of: element, lines: Math.max(0, Math.min(BOARD.cellBars, fit)) })
+      const lines = Math.max(0, Math.min(BOARD.cellBars, fit))
+      // The split resizes every cell on each frame of its motion: a cell renders again only when its count changes.
+      setMeasured((current) => (current?.of === element && current.lines === lines ? current : { of: element, lines }))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -101,7 +99,7 @@ function Bars({ day, compact }: { readonly day: BoardDay; readonly compact: bool
   if (requests.length === 0) return null
   const lines = fitting ?? BOARD.cellBars
   if (compact) {
-    // At the middle stop a week is one touch high: as many thin bars as fit under the number, with no count.
+    // In the split a week is about a touch high: as many thin bars as fit under the number, with no count.
     return (
       <span key="bars" ref={area} aria-hidden className="flex min-h-none w-full min-w-none flex-1 flex-col gap-2xs overflow-hidden">
         {requests.slice(0, lines).map((entry) => (
@@ -156,12 +154,15 @@ interface MonthProps {
   readonly selected: CalendarDate
   readonly range: DaySelection | null
   readonly low: ReadonlySet<CalendarDate>
+  /** The split is open: the cells draw thin bars, and the selected one says it is expanded. */
   readonly compact: boolean
+  /** The day panel's id, which the selected cell opens and closes. */
+  readonly panelId: string
   readonly onDay: (day: CalendarDate) => void
   readonly onHold: (day: CalendarDate) => void
 }
 
-function Cell({ day, month, today, selected, range, low, compact, onDay, onHold }: Omit<MonthProps, 'weeks'> & { readonly day: BoardDay }) {
+function Cell({ day, month, today, selected, range, low, compact, panelId, onDay, onHold }: Omit<MonthProps, 'weeks'> & { readonly day: BoardDay }) {
   const hold = useLongPress(() => {
     onHold(day.day)
   })
@@ -180,6 +181,8 @@ function Cell({ day, month, today, selected, range, low, compact, onDay, onHold 
   return (
     <AriaButton
       aria-pressed={chosen}
+      // The selected day opens and closes the day's panel (D-501).
+      {...(chosen ? { 'aria-expanded': compact, ...(compact ? { 'aria-controls': panelId } : {}) } : {})}
       onPointerDownCapture={hold.onPointerDown}
       onPointerMove={hold.onPointerMove}
       onPointerUpCapture={hold.onPointerUp}
@@ -218,11 +221,12 @@ function Month({ weeks, ...cell }: MonthProps) {
           ),
         )}
       </div>
-      <div className={`flex min-h-none flex-col gap-2xs ${cell.compact ? '' : 'flex-1'}`}>
+      {/* The weeks share the month's height, which the split moves (D-501); each stays a touch high at least. */}
+      <div data-weeks className="flex min-h-none flex-1 flex-col gap-2xs">
         {weeks.map((week, row) => (
           // A month's weeks never reorder, so their place is their key.
           // oxlint-disable-next-line react/no-array-index-key
-          <div key={row} className={`grid grid-cols-7 gap-2xs ${cell.compact ? 'h-touch' : 'min-h-none flex-1'}`}>
+          <div key={row} className="grid min-h-touch flex-1 grid-cols-7 gap-2xs">
             {week.map((day, column) =>
               day === null ? (
                 // oxlint-disable-next-line react/no-array-index-key
@@ -260,13 +264,16 @@ function DayList({ day, frame, counted }: { readonly day: CalendarDate; readonly
   )
 }
 
-function DaySheet({
+/**
+ * The selected day under the month (D-501): not a drawer but the page itself, below a hairline, as Samsung Calendar
+ * shows a day. Its header names the day, its fraction opens the unit's drawer on it (the day's full view), and its
+ * leaves scroll in it. A finger on it pulls it closed (`useDaySplit`).
+ */
+function DayPanelContent({
   day,
   today,
   counted,
   low,
-  stop,
-  onStop,
   onRange,
   frame,
 }: {
@@ -274,8 +281,6 @@ function DaySheet({
   readonly today: CalendarDate
   readonly counted: readonly BoardDay[]
   readonly low: boolean
-  readonly stop: Stop
-  readonly onStop: (stop: Stop) => void
   /** Starts a range on the day, without holding it; NULL where no leave can be asked here. */
   readonly onRange: (() => void) | null
   readonly frame: BoardFrame
@@ -284,69 +289,43 @@ function DaySheet({
   const unitName = useScopeName()
   const rules = useRulesDay()
   const [drawer, setDrawer] = useState(false)
-  const sheet = useRef<HTMLElement>(null)
-  // The drawer moves by a finger from anywhere on it; its list keeps its own scroll until it is at its top (D-500).
-  useStopDrag(sheet, {
-    canGrow: stop !== 'full',
-    onStep: (by) => {
-      onStop(moved(stop, by))
-    },
-  })
   const shown = counted.find((candidate) => candidate.day === day)
   const line = [formatDate(day, 'weekdayLong'), ...(day === today ? [t('board.todayTag')] : [])].join(SEPARATOR)
   return (
-    <section
-      ref={sheet}
-      aria-labelledby={heading}
-      className={`vt-day-sheet glass-drawer flex flex-col rounded-t-card shadow-drawer ${stop === 'edge' ? 'shrink-0' : 'min-h-none flex-1'}`}
-    >
-      <div className="flex shrink-0 flex-col">
-        <div className="flex justify-center">
-          <AriaButton
-            aria-label={t(stop === 'full' ? 'board.sheetShrink' : 'board.sheetGrow')}
-            aria-expanded={stop !== 'edge'}
-            onPress={() => {
-              // A tap on the handle moves one stop on; past the full one, back to the edge.
-              onStop(stop === 'full' ? 'edge' : moved(stop, 1))
-            }}
-            className="flex h-touch w-action cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2"
-          >
-            <span aria-hidden className="h-xs w-grip rounded-full bg-line" />
-          </AriaButton>
+    // A new day fades in where the last one was.
+    <div className="enter-fade flex min-h-none flex-1 flex-col">
+      <header className="flex shrink-0 items-center justify-between gap-sm px-lg pt-md pb-md">
+        <h3 id={heading} className="flex min-w-none items-center gap-sm">
+          <span className="text-display font-bold tracking-tight tabular-nums">{formatDate(day, 'day')}</span>
+          <span className="flex min-w-none flex-col">
+            <span className="truncate text-heading font-bold">{line}</span>
+            <span className="truncate text-body text-text-muted">{[t('board.inMonth'), formatDate(day, 'month')].join('')}</span>
+          </span>
+        </h3>
+        <div className="flex shrink-0 items-center gap-2xs">
+          {onRange === null ? null : (
+            <AriaButton
+              aria-label={t('board.pickRange')}
+              onPress={onRange}
+              className={`inline-flex size-touch cursor-pointer items-center justify-center rounded-full text-text-muted ${FOCUS}`}
+            >
+              <CalendarRange aria-hidden size={20} />
+            </AriaButton>
+          )}
+          {shown === undefined ? null : (
+            <AriaButton
+              onPress={() => {
+                setDrawer(true)
+              }}
+              className={`flex cursor-pointer items-center gap-2xs rounded-control ${FOCUS}`}
+            >
+              <span className="sr-only">{t('board.onBase')}</span>
+              <Fraction value={shown.total - shown.away} of={shown.total} low={low} />
+              <ChevronLeft aria-hidden size={18} className="text-text-muted" />
+            </AriaButton>
+          )}
         </div>
-        <header className="flex items-center justify-between gap-sm px-lg pb-md">
-          <h3 id={heading} className="flex min-w-none items-center gap-sm">
-            <span className="text-display font-bold tracking-tight tabular-nums">{formatDate(day, 'day')}</span>
-            <span className="flex min-w-none flex-col">
-              <span className="truncate text-heading font-bold">{line}</span>
-              <span className="truncate text-body text-text-muted">{[t('board.inMonth'), formatDate(day, 'month')].join('')}</span>
-            </span>
-          </h3>
-          <div className="flex shrink-0 items-center gap-2xs">
-            {onRange === null ? null : (
-              <AriaButton
-                aria-label={t('board.pickRange')}
-                onPress={onRange}
-                className={`inline-flex size-touch cursor-pointer items-center justify-center rounded-full text-text-muted ${FOCUS}`}
-              >
-                <CalendarRange aria-hidden size={20} />
-              </AriaButton>
-            )}
-            {shown === undefined ? null : (
-              <AriaButton
-                onPress={() => {
-                  setDrawer(true)
-                }}
-                className={`flex cursor-pointer items-center gap-2xs rounded-control ${FOCUS}`}
-              >
-                <span className="sr-only">{t('board.onBase')}</span>
-                <Fraction value={shown.total - shown.away} of={shown.total} low={low} />
-                <ChevronLeft aria-hidden size={18} className="text-text-muted" />
-              </AriaButton>
-            )}
-          </div>
-        </header>
-      </div>
+      </header>
       {low ? (
         // A day below a rule says which, and who is missing, in the rules of its day (D-141).
         <div className="shrink-0 px-lg pb-sm">
@@ -361,14 +340,10 @@ function DaySheet({
           </AriaButton>
         </div>
       ) : null}
-      {stop === 'edge' ? (
-        <div aria-hidden className="h-above-bottom-bar shrink-0" />
-      ) : (
-        // The day's leaves scroll in the drawer and are held by it, a reader's hidden text too (D-497).
-        <div className="relative min-h-none flex-1 overflow-y-auto px-lg pb-page-end">
-          <DayList day={day} frame={frame} counted={counted} />
-        </div>
-      )}
+      {/* The day's leaves scroll in the panel and are held by it, a reader's hidden text too (D-497). */}
+      <div className="relative min-h-none flex-1 overflow-y-auto px-lg pb-page-end">
+        <DayList day={day} frame={frame} counted={counted} />
+      </div>
       {drawer ? (
         <UnitDrawer
           name={unitName}
@@ -378,26 +353,65 @@ function DaySheet({
           }}
         />
       ) : null}
-    </section>
+    </div>
   )
+}
+
+/** Escape closes the split from anywhere, unless what has the key took it first (a menu, a dialog, a side panel). */
+function useEscape(open: boolean, close: () => void): void {
+  useEffect(() => {
+    if (!open) return undefined
+    // On the window, so whatever handles the key on its way (the fan, a side panel, an overlay) stops it first.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      event.preventDefault()
+      close()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open, close])
 }
 
 function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onStep: (step: -1 | 1) => void }) {
   const { day, select } = useBoardDay()
   const panel = usePanel()
   const intent = useSheetIntent()
-  const [stop, setStopNow] = useState<Stop>(() => intent.take() ?? 'edge')
-  // The month and the drawer slide to a new stop on the drawer's time (D-500).
-  const setStop = (next: Stop) => {
-    if (next === stop) return
-    moveStop(() => {
-      setStopNow(next)
-    })
+  const panelId = useId()
+  // The split is open, and its panel holds the day while it is open or on its way closed.
+  const [open, setOpen] = useState(() => intent.take() === 'open')
+  const [live, setLive] = useState(open)
+  const close = useCallback(() => {
+    setOpen(false)
+  }, [])
+  const openSplit = () => {
+    setLive(true)
+    setOpen(true)
   }
+  const root = useRef<HTMLDivElement>(null)
+  const monthArea = useRef<HTMLDivElement>(null)
+  const panelArea = useRef<HTMLElement>(null)
+  const reserve = useRef<HTMLDivElement>(null)
   const [range, setRange] = useState<DaySelection | null>(null)
   const { model, window } = frame
   const counted = useMemo(() => boardDays(model), [model])
   const weeks = useMemo(() => calendarWeeks(counted), [counted])
+  useDaySplit(
+    { root, month: monthArea, panel: panelArea, reserve },
+    {
+      open,
+      share: BOARD.daySplit,
+      weeks: weeks.length,
+      onClose: close,
+      onRest: (rested) => {
+        if (!rested) setLive(false)
+      },
+    },
+  )
+  // The back button and Escape close the split, as they close what else is open (D-337, D-501).
+  useOverlayLayer(open, close)
+  useEscape(open, close)
   const unit = filterUnitOf(frame.filter)
   const heat = useHeatRow(window, unit.kind === 'unit' ? unit.unitId : null)
   const low = useMemo(
@@ -411,8 +425,6 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
     // The month runs right to left: a finger moving right brings the next month in.
     if (direction === 'right') onStep(1)
     if (direction === 'left') onStep(-1)
-    if (direction === 'up') setStop(moved(stop, 1))
-    if (direction === 'down') setStop(moved(stop, -1))
   })
   const selected = day ?? model.today
   const month = startOfMonth(selected)
@@ -426,7 +438,8 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
       select(next)
       return
     }
-    if (stop === 'edge') setStop('middle')
+    if (open) close()
+    else openSplit()
   }
   const days = range === null ? null : { start_date: range.start, end_date: range.end }
   // While days are picked, the tray stands in the tab bar's place.
@@ -439,50 +452,63 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
     }
   }, [cover, covering])
   return (
-    <div className="flex h-full flex-col">
-      {stop === 'full' ? null : (
-        <div
-          role="region"
-          aria-label={t('engines.calendarLabel')}
-          onPointerDownCapture={swipe.onPointerDown}
-          onPointerUpCapture={swipe.onPointerUp}
-          onPointerCancel={swipe.onPointerCancel}
-          className={`vt-month flex touch-none flex-col px-sm pb-sm ${stop === 'middle' ? 'shrink-0' : 'min-h-none flex-1'}`}
-        >
-          <Month
-            weeks={weeks}
-            month={month}
+    <div ref={root} className="relative flex h-full flex-col overflow-hidden">
+      <div
+        ref={monthArea}
+        role="region"
+        aria-label={t('engines.calendarLabel')}
+        onPointerDownCapture={swipe.onPointerDown}
+        onPointerUpCapture={swipe.onPointerUp}
+        onPointerCancel={swipe.onPointerCancel}
+        className="flex shrink-0 touch-none flex-col overflow-hidden px-sm pb-sm"
+      >
+        <Month
+          weeks={weeks}
+          month={month}
+          today={model.today}
+          selected={selected}
+          range={range}
+          low={low}
+          compact={open}
+          panelId={panelId}
+          onDay={onDay}
+          onHold={(held) => {
+            if (!asks) return
+            select(held)
+            setRange({ start: held, end: held })
+          }}
+        />
+      </div>
+      <section
+        ref={panelArea}
+        id={panelId}
+        aria-label={t('board.dayPanel')}
+        // Closing, the panel is still seen leaving but no longer reached.
+        inert={!open}
+        // The page's own surface under a hairline, not a drawer over the month (D-501); a closed split draws nothing.
+        className={`flex shrink-0 flex-col overflow-hidden ${live || open ? 'border-t border-divider-strong' : ''}`}
+      >
+        {live || open ? (
+          <DayPanelContent
+            key={selected}
+            day={selected}
             today={model.today}
-            selected={selected}
-            range={range}
-            low={low}
-            compact={stop === 'middle'}
-            onDay={onDay}
-            onHold={(held) => {
-              if (!asks) return
-              select(held)
-              setRange({ start: held, end: held })
-            }}
+            counted={counted}
+            low={low.has(selected)}
+            onRange={
+              asks
+                ? () => {
+                    setRange({ start: selected, end: selected })
+                    close()
+                  }
+                : null
+            }
+            frame={frame}
           />
-        </div>
-      )}
-      <DaySheet
-        day={selected}
-        today={model.today}
-        counted={counted}
-        low={low.has(selected)}
-        stop={stop}
-        onStop={setStop}
-        onRange={
-          asks
-            ? () => {
-                setRange({ start: selected, end: selected })
-                setStop('edge')
-              }
-            : null
-        }
-        frame={frame}
-      />
+        ) : null}
+      </section>
+      {/* The tab bar's room: the month stops above it, the panel reaches under it. Measured, never seen. */}
+      <div ref={reserve} aria-hidden className="pointer-events-none invisible absolute bottom-none h-above-bottom-bar" />
       {days === null ? null : (
         <div className="pointer-events-none absolute inset-x-lg bottom-lg z-5 flex justify-center">
           <Tray
