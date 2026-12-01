@@ -185,7 +185,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   days filled.
 - **היום, a commander.** The unit's name and the date, the fraction of who is on base today, "דוח 1" for who reads
   the unit's soldiers while a rotation runs, and seven day columns, today first in night blue, amber where a rule
-  is broken. The fraction opens the unit's drawer on today; a column opens the board on its day, the drawer at its middle stop (D-480).
+  is broken. The fraction opens the unit's drawer on today; a column opens the board on its day, the calendar split open on it (D-480, D-501).
 - **Cards**, in D-459's order, each absent when empty: "בקשות לאישור" (three swipe rows and a count; its title opens the page, D-499),
   "בקשות הצטרפות", "הבקשה שלי" (type, dates, badge; its title opens "כל הבקשות"), "דוח 1" (a door, for who has no unit block, D-472), "איתך
   היום" (for who holds `presence:view` and has no unit block: the count beside the title, the names of who of their
@@ -208,16 +208,18 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
 - **לוח (R5·3, D-480, D-481).** One head over every view: the month as the title with two arrows, "היום" once the
   view has left today, and a glass capsule with the fan (holding it opens the saved views) and the options menu (unit,
   range, sort, group, filter, colors where the old bars draw; then saved views and "מיקוד"). The selected day is the
-  URL's `day`, shared by the views and the day report. **Calendar:** the month fills the height above a drawer of three
-  stops (edge, middle, full) that is part of the board; cells name the requests their height holds (at most three),
-  the last line "+N" for the rest, inside the cell (D-497), soft amber below a rule;
-  tap selects, a second tap opens the middle stop; holding a day, or "בחירת טווח", makes a range for "יציאה לחיילים".
+  URL's `day`, shared by the views and the day report. **Calendar:** the month fills the height above the tab bar, with
+  no drawer (D-501); cells name the requests their height holds (at most three), the last line "+N" for the rest,
+  inside the cell (D-497), soft amber below a rule; tap selects, a tap on the selected day splits the screen as
+  Samsung Calendar does, the month shrinking while the day's panel grows in below a hairline (one motion); another
+  day moves the selection, and the selected day, a pull down, Escape or back close it; holding a day, or "בחירת טווח",
+  makes a range for "יציאה לחיילים". With the view fan open, the capsule holds only views.
   **Timeline (phone):** a person bar per row, the week of the selected day; a day's header opens the unit's drawer;
   tapped days on base make "יציאה עבור X" with the impact line; a bar opens its card. **Movements** (`view=list`):
   day headers on the canvas, a card of "יוצאים" and "חוזרים", the leave round of a day as one row, a dashed line for a
   quiet run; it reads more days as it scrolls. A pending request is a swipe row (D-498). Focus mode leaves a centered
   capsule; a phone on its side enters it. The wide screen draws the same person bars and drags them (D-491); while a
-  move of a round leave waits, its first place is a dashed gap (D-492); a pinch on a phone's timeline steps its range,
+  move of a round leave waits, its first place is a dashed gap (D-492); a pinch on a phone's timeline scales its days with the fingers and settles on a week, a month or a rotation (D-501),
   and once the timeline is scrolled its month gives way to a centered capsule that returns it to the top (D-492).
 - **Components** are in `src/ui/kit`: `Glass` (circle, capsule), `Card`, `Badge`, `Fraction`, `PersonRow`,
   `DayStrip`, `Month`, `Toast`, `Tray`, `StopDrawer`. The drawer with stops opens at half height and grows to
@@ -359,7 +361,7 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | 30 | The options' dot counts sort, grouping and filter; the unit and the range are scope | §1.12 names those three | D-480 |
 | 31 | Past days are `text-muted`, not the `past` gray | `past` is 2.5:1 on the canvas; text must reach 4.5:1 | D-480 |
 | 32 | A month cell draws a request in each of its days, not one bar across cells; the calendar range's tray has no impact line | A bar across cells breaks at week ends and the impact needs a soldier | D-480 |
-| 33 | The calendar's drawer is part of the board, not a modal, with no history entry; its handle steps edge → middle → full → edge; at the middle stop a week is 44 px, not 40 | The month stays usable above it (§3); a day stays a 44 px target | D-480 |
+| 33 | The calendar's drawer is part of the board, not a modal, with no history entry; its handle steps edge → middle → full → edge; at the middle stop a week is 44 px, not 40 (superseded: no drawer, row 69) | The month stays usable above it (§3); a day stays a 44 px target | D-480 |
 | 36 | A phone's timeline day is as wide as the week allows (about 37 px), 24 px in a month; days are picked by finger there, and by keyboard on the calendar ("בחירת טווח") | The handoff fits the week to the screen; every gesture keeps a tap and keyboard path (D-458) | D-480 |
 | 37 | A one-day leave is listed once, as leaving; a waiting leave of the round shows in its month cells and as "ממתינה" on its closed row | One rule for the drawer and the movements; the approver sees a move that waits | D-480, D-481 |
 | 34 | A swipe reveals ✓ ✗ only for who may answer; a round leave has no quick ✗ anywhere; its card offers "אישור ההזזה" and "השארה במועד המקורי" once moved | `02`'s quick-approval exceptions; a swipe must not cost a soldier a planned leave | D-480, D-481 |
@@ -395,6 +397,10 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | 66 | A month cell shows as many lines as its height holds (at most three), the last one "+N"; a 412×915 phone shows two | The handoff's "three then +N" drew the count over the next week on a real phone | D-497 |
 | 67 | The page never scrolls: every region that scrolls is the containing block of what it holds, and a jump moves that region only | A reader's hidden text below the screen let a phone scroll the whole shell | D-497 |
 | 68 | One swipe row on every request row; a request that breaks a soft rule keeps its swipe, and ✓ asks through the rule gate; a hovering pointer opens a row; the impact line names the weekday | The artboard's fourth state draws a breaking request open with the impact line; a mouse cannot swipe | D-498 |
+| 69 | The calendar has no drawer: a tap on the selected day splits the screen (half the room, no grip, no full stop), the month and the panel moved by one number; back and Escape close it (supersedes row 33) | The owner's "exactly like Samsung, not even a drawer"; the drawer's edge stop took a fifth of the screen at rest | D-501 |
+| 70 | With the view fan open, the head's capsule holds only views | The options button read as one more view | D-501 |
+| 71 | A pinch on a phone's timeline scales the days live and settles on a range; the other views' and ranges' leaves are read ahead | A pinch that stepped at once jumped and showed "טוען..." | D-501 |
+| 72 | A marker on days on base is drawn on the person bar; a lane below holds only what shares a day | A duty on its own days took a second row (D-111) | D-501 |
 
 ## Color (Light)
 

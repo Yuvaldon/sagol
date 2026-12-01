@@ -127,7 +127,7 @@ am = amends, ref = refines, ext = extends.
 | D-108 | The workspace bars and the timeline surface | config, ui | ref D-116; ref D-120; ref D-131; ref D-154; ref D-165; ref D-173; ref D-174; ref D-189; ref D-252; ref D-268 |
 | D-109 | The reference day of a timeline row | logic | |
 | D-110 | A branch and a pull request per session | docs, tooling | ref D-126; ref D-154 |
-| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144 |
+| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144; am D-501 |
 | D-112 | Uniform color mode of the timeline (`colors` in the URL) | config, logic, ui | ref D-174; sup D-454; sup D-491 |
 | D-113 | The leave types drawer: fields, icons, order, archive | config, domain, data, logic, ui, backend | ref D-347 |
 | D-114 | Creating a leave: permissions, order of checks, rules, reads | data, logic, backend | ref D-117; ref D-125; ref D-138 |
@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
@@ -418,15 +418,16 @@ am = amends, ref = refines, ext = extends.
 | D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490 |
 | D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | am D-499 |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
-| D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496 |
+| D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496; am D-501 |
 | D-493 | "הצטרפות": a swipe on a row, and the linked accounts | config, i18n, ui | am D-496; am D-498 |
 | D-494 | Archiving every definition: by name, in red, with "ביטול" where a restore exists | i18n, ui | |
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
-| D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | |
-| D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | |
+| D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501 |
+| D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
 | D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
-| D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | |
+| D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
+| D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6639,3 +6640,67 @@ decided under D-170 (the owner's ask and the artboard "מחוות ותנועה")
   against a 60 s budget, is marked slow. Real-phone confirmation stays with OI-409.
 **Why:** the owner asked for smooth enter and exit, a drawer dragged from anywhere, swipes that work on their Android
 phone, and a tap on empty space that closes what is open, without changing how the components look.
+
+## D-501 — The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row
+2026-12-01 · accepted · amends D-480 (the calendar's drawer of three stops, its handle, its swipes up and down, "no history
+entry"; a marker's lane; the pinch's step), D-497 (the cells at the middle stop), D-492 and D-496 (one pinch is one
+step), D-500 (the board's day drawer and its view transition), the "מצב מפוצל" artboard's drawer and D-111 (a marker on
+base takes a lane) · decided under D-170 (the owner's staging video of an Android phone in Chrome, and Samsung Calendar
+as the motion they want)
+- **No drawer under the month** (amends D-480, D-497). The month fills the room above the tab bar. Nothing is docked
+  under it: the day and its fraction that the edge stop showed are on "היום" and in the cells already. Root cause of
+  "the drawer takes a lot of space regardless": the edge stop was the calendar's resting state, about a fifth of the
+  screen.
+- **The split.** As in Samsung Calendar, a tap selects a day and a tap on the selected day splits the screen: the month
+  shrinks while the day's panel grows in below it. The panel is not a drawer: no grip, no rounded floating top, no
+  shadow, no full stop. It is the page's own surface under a hairline: the day's header (the date, "בחירת טווח", the
+  fraction, which opens the unit's drawer, the day's full view), the band of a rule it breaks, and its leaves, which
+  scroll in it. One stop when open (`BOARD.daySplit`, half the room under the head, never squeezing a week below a
+  touch, so every week, the selected one included, stays in sight), and closed. With the split open, a tap on another
+  day moves the selection and the panel's day fades in; a tap on the selected day, a pull down on the panel (once its
+  list is at its top), Escape and the back button close it, the month growing back. The selected cell says
+  `aria-expanded` and names the panel it controls; the panel is a region, "היום הנבחר". A day column of "היום" opens
+  the board with the split open on its day (§1.13). A month's swipe up or down does nothing now: the tap is the path.
+- **One motion of one number** (amends D-500's view transition). Root cause of "not smooth": the stop changed the
+  month's layout at once (each week from a share of the height to 44 px, the names to thin bars) inside the browser's
+  view transition, which cross-faded two snapshots of different heights, so the grid jumped to its compressed layout
+  and only then did the drawer slide. Now the split's state is one number, the panel's height above the tab bar's room
+  (`split.ts`, pure and tested): the month's height is the room less it, written to both elements on every frame with
+  no render, on D-500's spring (280 ms open, 200 ms closed by a tap, as Samsung's frames time it), or one to one under
+  the finger, with D-500's hand-over to the panel's list, and on release the spring at the finger's speed, landing open
+  or closed by where it would coast. A cell renders again only when the lines its height holds change. Under reduced
+  motion the split takes its place at once and the panel only fades. `patterns/stopDrag`, `moveStop` and the
+  `vt-month` and `vt-day-sheet` view transitions are removed: nothing else used them.
+- **The back button closes the split** (amends D-480's "no history entry"): the owner asked for Escape and back, and the
+  split now hides the month's lower half as a layer does, so it holds a layer's entry (D-337) while open.
+- **The fan holds only views** (the owner's 1). While the view fan is open, the options button leaves the capsule, since
+  it read as one more view; folded, it is back. The fan's Escape is its own, so an open split under it stays.
+- **The pinch follows the fingers** (the owner's 2; amends D-492, D-496). Root cause of "does not go smoothly at all":
+  the pinch did nothing until the fingers passed 1.35 of their first span, then changed the range at once, so the days
+  jumped from 37 px to 24, the list moved, and the month's leaves, not read yet, showed "טוען..." in place of the board.
+  Now every width of the rows is made of one CSS variable, `--day`; two fingers scale it on each move, with no render,
+  keeping the day between them under them (`zoom.ts`, pure and tested, right to left), between a month's 24 px and a
+  week's width, giving past them. The scroller is held still while two fingers are down, so a pinch never scrolls, and
+  a swipe under way is let go. On release the width settles on a spring to the range the pinch lands on, a step when
+  the fingers ended 1.25 apart or together (`BOARD.pinchStep`), else back; only then does the range change, and its days
+  open with the same day under the same place. A wide screen's ctrl+wheel is not built: its timeline has no pinch steps
+  (D-496), and the range is in "טווח".
+- **No blank "טוען..." between views or ranges.** Root cause: each view and each range reads its own window's leaves,
+  and nothing had read them before the actor turned there. Now once a board is in, the windows of the other views and,
+  on a phone, of a pinch's week, month and rotation are read ahead (`useBoardPrefetch`, `usePrefetchLeaves` in `logic`),
+  and the timeline keeps its last board in sight while a new range is read, as the movements do (`keepLast`).
+- **A marker shares its row** (the owner's 3; amends D-111, D-480). Root cause of a second row under a soldier with days
+  on base: the bar drew leaves away only, so every marker (a leave that keeps the soldier available, staging's
+  "תורנות") went to a lane below, whatever the days. Lane assignment itself was right (inclusive ends, a moved leave's
+  first place is a gap, not an occupant). Now a marker that shares no day with a leave away is drawn on the bar, in the
+  look its lane gave it; a lane below holds only what shares a day with another leave (a leave over another, a marker
+  on a day of a leave away, wherever that leave is drawn).
+- **Checked:** `split.test.ts`, `zoom.test.ts`, `bars.test.ts` (the owner's case: a leave and a duty on other days give
+  one row), and `e2e/day-split.spec.ts` at 412×915, with and without reduced motion: no drawer at rest; a tap opens the
+  split through heights in between, never growing on the way; another day moves the selection; the selected day, a
+  pull down, Escape and back each close it to the full month; with the fan open the options are gone; two fingers
+  narrow the days step by step without changing the range, and the release ends on the month at 24 px. The calendar,
+  board-fit, "היום", views, rules and day-report specs ask for the split instead of the drawer that was always there
+  (`openCalendarDay` in `e2e/support/board.ts`). Real-phone confirmation: OI-412.
+**Why:** the owner's staging video and their ask for Samsung Calendar's motion, "not even a drawer there"; the
+recommendation they accepted.
