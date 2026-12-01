@@ -193,6 +193,7 @@ export {
   steppedDay,
   steppedMonthDay,
   useBoardDay,
+  useBoardPrefetch,
   useBoardWindow,
   windowHolds,
   type BoardDayState,
