@@ -92,6 +92,46 @@ describe('the person bar (§1.10, D-480)', () => {
   })
 })
 
+describe("a person's leaves share one row unless two share a day (D-501)", () => {
+  const lanesOf = (leaves: readonly BoardLeave[]) => {
+    const runs = runsOf(DAYS, ALL_IN, barLeaves(leaves, DAYS), NO_MOVES)
+    return { runs, lanes: extraLanes(DAYS, runs, leaves) }
+  }
+
+  it("the owner's case: a leave and a duty on other days are both on the bar, with no lane below", () => {
+    const home = leave(1, '2026-11-08', '2026-11-09')
+    const duty = leave(2, '2026-11-11', '2026-11-12', { effect: 'available' })
+    const { runs, lanes } = lanesOf([home, duty])
+    expect(lanes).toEqual([])
+    expect(runs.map((run) => [run.state, run.leave?.id ?? null, run.start, run.length])).toEqual([
+      ['approved', home.id, 0, 2],
+      ['base', null, 2, 1],
+      ['approved', duty.id, 3, 2],
+    ])
+  })
+
+  it('keeps two leaves on days of their own on the bar, the last day of one next to the first of the other', () => {
+    const { lanes } = lanesOf([leave(1, '2026-11-08', '2026-11-09'), leave(2, '2026-11-10', '2026-11-10', { status: 'pending' }), leave(3, '2026-11-11', '2026-11-12', { layer: 'round' })])
+    expect(lanes).toEqual([])
+  })
+
+  it('gives a lane to a duty on a day of a leave that is itself in a lane, never the bar', () => {
+    const first = leave(1, '2026-11-08', '2026-11-09')
+    const over = leave(2, '2026-11-09', '2026-11-11')
+    const duty = leave(3, '2026-11-11', '2026-11-11', { effect: 'available' })
+    const { runs, lanes } = lanesOf([first, over, duty])
+    expect(runs.some((run) => run.leave?.id === duty.id)).toBe(false)
+    expect(lanes.flat().map((placed) => placed.leave.id)).toEqual([over.id, duty.id])
+  })
+
+  it('still gives a lane to a duty over a leave away', () => {
+    const home = leave(1, '2026-11-08', '2026-11-10')
+    const duty = leave(2, '2026-11-09', '2026-11-09', { effect: 'available' })
+    const { lanes } = lanesOf([home, duty])
+    expect(lanes.map((lane) => lane.map((placed) => placed.leave.id))).toEqual([[duty.id]])
+  })
+})
+
 describe('a moved leave of the round while its move waits (OI-398)', () => {
   const moved = leave(1, '2026-11-11', '2026-11-12', { layer: 'round', status: 'pending' })
   const move: RoundMove = {
