@@ -1,4 +1,4 @@
-import type { Env } from '@config'
+import { HIDDEN_FEATURES, type Env } from '@config'
 import { browserDeviceStores, loadLocalData, loadRemoteData } from '@data'
 import { t } from '@i18n'
 import type { LogicPorts, ShellPort } from '@logic'
@@ -12,6 +12,7 @@ import { systemTime } from '../time'
  * the push port (D-356) needs the env's key, so it is built here.
  */
 export async function composePorts(env: Env, origin: string, shell: ShellPort): Promise<LogicPorts> {
+  const hidden = HIDDEN_FEATURES[env.productScope]
   if (env.authMode === 'local') {
     const { browserIdentityStore, createLocalAuthProvider, createLocalDataAdapter } = await loadLocalData()
     const auth = createLocalAuthProvider(browserIdentityStore())
@@ -22,7 +23,7 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
       rotationLeave: { group: t('onboarding.rotationGroupName'), type: t('onboarding.rotationTypeName') },
     })
     // The local adapter stores the device and sends nothing (spec parity); with no key there is no switch (D-076).
-    return { auth, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores() }
+    return { auth, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden }
   }
   const { url, anonKey } = env.remote
   const { createRemoteDataAdapter, loadGoogleAuth } = await loadRemoteData()
@@ -34,5 +35,5 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     accessToken: google.accessToken,
     fetch: (input, init) => fetch(input, init),
   })
-  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores() }
+  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden }
 }
