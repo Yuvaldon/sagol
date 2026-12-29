@@ -286,7 +286,7 @@ describe('push dispatch (D-354, D-355)', () => {
       sender,
       log: (line) => logs.push(line),
     })
-    await expect(broken({ identity: owner, changes: [{ table: 'leave_events', ids: [crypto.randomUUID()] }] })).resolves.toBeUndefined()
+    await expect(broken({ identity: owner, viewAs: null, changes: [{ table: 'leave_events', ids: [crypto.randomUUID()] }] })).resolves.toBeUndefined()
     expect(logs).toEqual([JSON.stringify({ push: { code: 'dispatch_failed' } })])
   })
 })

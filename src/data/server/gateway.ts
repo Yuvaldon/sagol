@@ -1,11 +1,13 @@
-import { AuthIdentity, type DataChange, type Result, type TimeSource, type Unsubscribe } from '@contracts'
+import { AuthIdentity, type DataChange, type Result, type SoldierId, type TimeSource, type Unsubscribe, type ViewAsSource } from '@contracts'
 import { z } from 'zod'
 import { createAdapterCore, type LocalDataAdapter } from '../local/core'
 import { ownerEmailClaimant } from '../local/dependencies'
-import { rowRejectionOf, type RowRejection } from '../local/failure'
+import { asResult, rowRejectionOf, type RowRejection } from '../local/failure'
 import type { LocalChangeFeed } from '../local/changes'
+import { resolveSession, viewedSoldier } from '../local/session'
 import { announceChanges } from './live'
 import { createPostgresStore, type SqlClient, type StoreCatalog } from './postgresStore'
+import { recordViewedAct } from './viewedActs'
 
 // The command gateway (D-201): the one server function. A request names one adapter method and
 // its arguments; the gateway runs the adapter's own code (validation, policy, state checks, write)
@@ -52,7 +54,12 @@ export interface GatewayDependencies {
    * Runs after a call that answered ok has committed, outside the retry loop, with who made it and what it changed
    * (D-354). The function hands it to `waitUntil`; it must not throw, and nothing it does reaches the answer.
    */
-  readonly afterCommit?: (call: { readonly identity: AuthIdentity; readonly changes: readonly DataChange[] }) => void
+  readonly afterCommit?: (call: { readonly identity: AuthIdentity; readonly viewAs: SoldierId | null; readonly changes: readonly DataChange[] }) => void
+  /**
+   * TRUE where an administrator may look at the app as another soldier (D-507): the function's `VIEW_AS` setting, given
+   * on staging alone. Without it a call that names a soldier to look as is refused, so the default is the safe one.
+   */
+  readonly offersViewAs?: boolean
 }
 
 /** Tries of one request that keeps losing serialization races before it answers `unavailable`. */
@@ -88,13 +95,19 @@ function methodOf(adapter: LocalDataAdapter, request: GatewayRequest): Method | 
   return typeof method === 'function' ? (method as Method) : null
 }
 
-export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEmail, afterCommit }: GatewayDependencies) {
+export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEmail, afterCommit, offersViewAs = false }: GatewayDependencies) {
   const claimant = ownerEmailClaimant(bootstrapOwnerEmail)
   /**
    * `identity` comes from the verified token, never from the request body. `origin` names the calling adapter
-   * in the announcement of what the call changed (D-348), so that adapter can skip its own write.
+   * in the announcement of what the call changed (D-348), so that adapter can skip its own write. `viewAs` is only
+   * asked for: the session decides, on the stored state, whether the identity is an administrator (D-507).
    */
-  return async function handle(identity: AuthIdentity | null, body: unknown, origin: string | null = null): Promise<GatewayResponse> {
+  return async function handle(
+    identity: AuthIdentity | null,
+    body: unknown,
+    origin: string | null = null,
+    viewAs: SoldierId | null = null,
+  ): Promise<GatewayResponse> {
     const request = GatewayRequest.safeParse(body)
     if (!request.success) {
       return { result: { ok: false, error: { code: 'validation_failed', issues: [{ path: [], code: 'invalid_type' }] } }, changes: [] }
@@ -103,21 +116,38 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
     if (verified !== null && !verified.success) return { result: { ok: false, error: { code: 'internal' } }, changes: [] }
     const actor = verified === null ? null : verified.data
     const source = { current: () => actor, subscribe: (): Unsubscribe => () => undefined }
+    if (viewAs !== null && !offersViewAs) return { result: { ok: false, error: { code: 'forbidden' } }, changes: [] }
+    const viewing: { readonly viewAs?: ViewAsSource } = offersViewAs
+      ? { viewAs: { current: () => viewAs, subscribe: (): Unsubscribe => () => undefined } }
+      : {}
     for (let attempt = 1; attempt <= MAX_TRIES; attempt += 1) {
       let response: GatewayResponse
       try {
         response = await transact(async (client): Promise<GatewayResponse> => {
           const store = createPostgresStore(client, catalog)
           const changes = collectingFeed()
-          const adapter = createAdapterCore({ database: store, identity: source, time, changes, claimant })
+          const adapter = createAdapterCore({ database: store, identity: source, time, changes, claimant, ...viewing })
           const method = methodOf(adapter, request.data)
           if (method === null) return { result: { ok: false, error: { code: 'not_found' } }, changes: [] }
+          // Who really acts is read before the write, which may change it (D-507); a call that cannot say it writes nothing.
+          const viewed =
+            viewAs !== null && request.data.kind !== 'repositories' && request.data.kind !== 'session'
+              ? await asResult(() => resolveSession({ database: store, identity: source, time, ...viewing }))
+              : null
+          if (viewed !== null && !viewed.ok) {
+            if (store.mustRetry()) throw new RetryRequest()
+            return { result: viewed, changes: [] }
+          }
           const result = await method(...request.data.args)
           // The method answered `unavailable` for a lost race: run the whole request again.
           if (store.mustRetry()) throw new RetryRequest()
           if (!result.ok) {
             const rejection = rowRejectionOf(result.error)
             return rejection === undefined ? { result, changes: [] } : { result, changes: [], rejection }
+          }
+          if (viewed !== null && viewedSoldier(viewed.value) !== null && changes.collected.length > 0) {
+            const { kind, group, method: name } = request.data
+            await recordViewedAct(client, viewed.value, [kind, group, name].join('.'), changes.collected)
           }
           await announceChanges(
             client,
@@ -136,7 +166,7 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
       // Committed: a push about it never delays or changes the answer (D-354).
       if (afterCommit !== undefined && actor !== null && response.result.ok && response.changes.length > 0) {
         try {
-          afterCommit({ identity: actor, changes: response.changes })
+          afterCommit({ identity: actor, viewAs, changes: response.changes })
         } catch {
           // Best effort only.
         }

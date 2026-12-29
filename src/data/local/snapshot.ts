@@ -1,5 +1,5 @@
 import type { Store } from './store'
-import type { CalendarDate, Organization, OrganizationId, Timestamp } from '@contracts'
+import type { CalendarDate, Organization, OrganizationId, SoldierId, Timestamp } from '@contracts'
 import { accessManagerIssues, clockAt, createPolicyContext, type Clock, type PolicyContext } from '@domain'
 import { tableOf } from './store'
 import { fail, failValidation, parsedRow } from './failure'
@@ -31,7 +31,12 @@ export function loadPolicySnapshot(
   organizationId: OrganizationId,
   now: Timestamp,
   /** A later day to judge on instead of today: a change that takes effect then is checked as it will be (D-179). */
-  onDay?: CalendarDate,
+  onDay?: CalendarDate | null,
+  /**
+   * The soldier an administrator looks at the app as (D-507): read as one who joined, with or without an account, since
+   * only a linked soldier holds permissions (D-056) and most soldiers of a testing deploy never sign in.
+   */
+  joined?: SoldierId | null,
 ): Promise<PolicySnapshot> {
   const rowsOf = <T extends Exclude<(typeof POLICY_TABLES)[number], 'organizations'>>(table: T) =>
     tableOf(database, table).where('organization_id').equals(organizationId).toArray()
@@ -62,7 +67,7 @@ export function loadPolicySnapshot(
         command_ranks,
         seniority_overrides,
         unit_memberships,
-        soldier_accounts,
+        soldier_accounts: joined === undefined || joined === null ? soldier_accounts : [...soldier_accounts, { soldier_id: joined, revoked_at: null }],
         roles,
         role_permissions,
         rank_role_bindings,
@@ -85,6 +90,6 @@ export async function requireAccessManager(database: Store, organizationId: Orga
 }
 
 /** Today, or a later day when one is given. */
-function dayClock(clock: Clock, onDay: CalendarDate | undefined): Clock {
-  return onDay === undefined || onDay <= clock.today ? clock : { ...clock, today: onDay }
+function dayClock(clock: Clock, onDay: CalendarDate | null | undefined): Clock {
+  return onDay === undefined || onDay === null || onDay <= clock.today ? clock : { ...clock, today: onDay }
 }

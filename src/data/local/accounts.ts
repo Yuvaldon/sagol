@@ -54,22 +54,20 @@ import { MEMBERSHIPS_UPDATE, ROSTER_TABLES, insertSoldier, personalIdIssues } fr
 // A request is asked by an identity that has no account, so asking and withdrawing read the identity and no
 // session; reviewing is a linked soldier's command, and the actor is never an input (D-008).
 
-const PREFERENCE_TABLES: readonly TableName[] = ['soldier_accounts', 'soldier_preferences']
+const PREFERENCE_TABLES: readonly TableName[] = [...POLICY_TABLES, 'soldier_preferences']
 
 /** What the link commands read and write: the policy, the roster a new soldier joins, and the requests. */
 const LINK_TABLES: readonly TableName[] = [
   ...new Set<TableName>([...ROSTER_TABLES, 'organizations', 'soldier_accounts', 'account_link_requests']),
 ]
 
-export function createSoldierPreferencesRepository({
-  database,
-  identity,
-}: LocalDependencies): DataRepositories['soldier_preferences'] {
+export function createSoldierPreferencesRepository(dependencies: LocalDependencies): DataRepositories['soldier_preferences'] {
+  const { database } = dependencies
   return {
     mine: () =>
       asResult(() =>
         database.transaction('r', PREFERENCE_TABLES, async () => {
-          const actor = requireLinked(await resolveSession(database, identity.current()))
+          const actor = requireLinked(await resolveSession(dependencies))
           const stored = await tableOf(database, 'soldier_preferences').get(actor.soldier_id)
           return stored === undefined ? null : parsedRow('soldier_preferences', stored)
         }),
@@ -296,7 +294,7 @@ export function createAccountCommands(dependencies: LocalDependencies): LocalAcc
       asResult(async () => {
         const input = parseInput(UpdateMyPreferencesInput, raw)
         const written = await database.transaction('rw', PREFERENCE_TABLES, async () => {
-          const actor = requireLinked(await resolveSession(database, dependencies.identity.current()))
+          const actor = requireLinked(await resolveSession(dependencies))
           const stored = await tableOf(database, 'soldier_preferences').get(actor.soldier_id)
           // NULL creates the row; a number must be the stored version (D-121).
           if ((stored?.version ?? null) !== input.expected_version) return fail({ code: 'stale_version' })
@@ -320,7 +318,7 @@ export function createAccountCommands(dependencies: LocalDependencies): LocalAcc
         const identity = requireIdentity(dependencies)
         const input = parseInput(RequestAccountLinkInput, raw)
         const written = await database.transaction('rw', LINK_TABLES, async () => {
-          const session = await resolveSession(database, identity)
+          const session = await resolveSession(dependencies)
           if (session.status === 'linked') return fail({ code: 'forbidden' })
           // Matching and approval trust the request's email, so only a verified one is recorded (D-005, D-451).
           if (!identity.email_verified) return fail({ code: 'forbidden' })

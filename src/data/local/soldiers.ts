@@ -99,7 +99,7 @@ async function rankIssues({ database, scope, row, before }: RowCheck<Soldier>): 
 
 /** D-157: a rank write passes the permission check on the soldier as stored after the write too. */
 async function requireAfterRankWrite(database: Store, scope: ActorScope, action: 'create' | 'update', soldierId: SoldierId) {
-  const { context } = await loadPolicySnapshot(database, scope.organization_id, scope.now)
+  const { context } = await loadPolicySnapshot(database, scope.organization_id, scope.now, null, scope.joined)
   const permission = permissionOf('soldiers', action)
   const target = soldierTarget(soldierId)
   if (!can(context, scope.soldier_id, permission, target)) fail({ code: 'forbidden' })
