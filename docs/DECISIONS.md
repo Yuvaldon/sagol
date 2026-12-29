@@ -6719,11 +6719,11 @@ where said · decided by the owner
   of tags (a new tag joins the first category; with none yet, the form still makes one).
 - **Definitions are for who manages them.** In the pilot a definition (units, levels, ranks, leave types, tags, rules,
   roles, rotations) opens for who may create in it, where the full app asks `view`, and "חיילים" with "דוח 1" for who
-  reads the soldiers of a unit, where the full app also opens them for a soldier who reads only themself. A soldier has
-  no "ניהול" to walk into, and an administrator loses nothing.
+  reads the soldiers and the leaves of a unit, where the full app also opens them for a soldier who reads only themself.
+  A soldier has no "ניהול" to walk into, and an administrator loses nothing.
 - **"הבקשות שלי" lists requests, in both scopes.** A routine leave of the round is planned for the soldier and shows in
   their days and in "הסבב שלי". It joins the requests only while it waits (a move they asked for) or when it was refused.
-- **Checked by:** `config.test.ts`, `roster.test.tsx`, `workflow.test.tsx`, and `e2e/pilot.spec.ts` on its own dev
-  server with the pilot's scope; every other spec runs on the full scope, so the hidden parts stay tested.
+- **Checked by:** `config.test.ts`, `roster.test.tsx`, `workflow.test.tsx`, `e2e/pilot.spec.ts` and `e2e/load.pilot.spec.ts`
+  (an invented platoon loaded through the import) on their own dev server with the pilot's scope; every other spec runs on the full scope, so the hidden parts stay tested.
 **Why:** the owner opens the app to one platoon first, with the parts that are ready, and moves to the full app later
 without a second code base and without losing data.
