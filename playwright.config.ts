@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
+import { APP_STAGES, ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
 
 // The slice demos, in a real browser (D-075): desktop and mobile, RTL, with axe. They run against
 // the dev server, because a production build refuses the local identity (D-006). The installed app (D-182, D-183)
@@ -8,7 +8,7 @@ import { ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
 const BASE_URL = 'http://localhost:5173'
 /** A sample P-256 public key, test data: the dev server offers phone notifications with it (D-356). */
 const SAMPLE_PUSH_PUBLIC_KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'
-/** The same app with the pilot's scope (D-502): what is hidden there is checked by its own spec alone. */
+/** The same app as the testing deploy shows it: the pilot's scope (D-502) and the testing tools (D-507), checked by their own specs alone. */
 const PILOT_URL = 'http://localhost:5174'
 const PILOT_ONLY = /pilot\.spec\.ts/
 const PREVIEW_URL = 'http://localhost:4173'
@@ -55,7 +55,7 @@ export default defineConfig({
     {
       command: 'npm run dev -- --port 5174 --strictPort',
       url: PILOT_URL,
-      env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.pilot },
+      env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.pilot, [ENV_VARIABLES.appStage]: APP_STAGES.staging },
       reuseExistingServer: !onCi,
     },
     {

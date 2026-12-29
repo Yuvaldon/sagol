@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { minimal2023Preset } from '@vite-pwa/assets-generator/config'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { loadEnv, type Plugin } from 'vite'
@@ -51,6 +52,20 @@ const STAGE_ICON_DIR = resolve(import.meta.dirname, 'node_modules/.cache/sagol/s
 interface AppIdentity {
   readonly name: string
   readonly iconDir: string
+}
+
+/**
+ * The commit a deploy marked staging was built from, for the testing tools to show (D-507): what Vercel says it builds,
+ * or git's own answer on a computer. Undefined where neither knows; the app then shows no version.
+ */
+function stageVersion(): string | undefined {
+  const built = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+  if (built !== undefined && built !== '') return built
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: import.meta.dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -165,7 +180,11 @@ function vendorTest(packages: readonly string[]): RegExp {
 // layer map is defined in exactly one place.
 export default defineConfig(({ mode }) => {
   const identity = appIdentity(mode)
-  const scope = loadEnv(mode, process.cwd(), 'VITE_')[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const scope = env[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
+  // Vite hands the app every `VITE_` variable of the process, so the version travels the way the others do.
+  const version = env[ENV_VARIABLES.appStage] === APP_STAGES.staging ? stageVersion() : undefined
+  if (version !== undefined) process.env[ENV_VARIABLES.appVersion] ??= version
   return {
     // The browser tests run a dev server per scope (D-502): two servers never write one cache of dependencies.
     cacheDir: `node_modules/.vite/${scope}`,
