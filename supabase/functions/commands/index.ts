@@ -70,18 +70,23 @@ const afterCommit = (call: CommittedCall) => {
   runtime?.waitUntil(work)
 }
 
+// Looking at the app as another soldier, for administrators (D-507): offered only where this is set, on staging. Production
+// sets nothing, and a call that asks for it there is refused.
+const offersViewAs = Deno.env.get('VIEW_AS') === 'on'
+
 const serve = createCommandHandler({
   verify: supabaseTokenVerifier({ url: required('SUPABASE_URL'), apiKey: required('SUPABASE_ANON_KEY'), fetch }),
   origins,
   log,
-  gateway: async (identity, body) =>
+  gateway: async (identity, body, origin, viewAs) =>
     createCommandGateway({
       transact,
       catalog: await catalogOnce(),
       time,
       bootstrapOwnerEmail,
+      offersViewAs,
       ...(pushEnabled ? { afterCommit } : {}),
-    })(identity, body),
+    })(identity, body, origin, viewAs),
 })
 
 Deno.serve(serve)
