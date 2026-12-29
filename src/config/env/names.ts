@@ -10,6 +10,7 @@ export const ENV_VARIABLES = {
   appStage: 'VITE_APP_ENV',
   pushPublicKey: 'VITE_PUSH_PUBLIC_KEY',
   productScope: 'VITE_PRODUCT_SCOPE',
+  appVersion: 'VITE_APP_VERSION',
 } as const
 
 export type EnvVariable = (typeof ENV_VARIABLES)[keyof typeof ENV_VARIABLES]
