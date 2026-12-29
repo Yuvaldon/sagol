@@ -25,7 +25,7 @@ function memoryStorage(): Storage {
 }
 
 describe('the device store (D-197)', () => {
-  const key = DEVICE_KEYS.dayReportReasons
+  const key = DEVICE_KEYS.dayReportWithoutReasons
 
   it('keeps a value per soldier, and forgets it on null', () => {
     const storage = memoryStorage()
