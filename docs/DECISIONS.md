@@ -225,10 +225,10 @@ am = amends, ref = refines, ext = extends.
 | D-213 | "Only who is missing" is a filter condition | logic, ui | ref D-312 |
 | D-214 | The board's sort | config, logic, ui | sup D-313 (one key) |
 | D-215 | Data and controls, not prose | i18n, ui | ref D-250 |
-| D-193 | The day report (דוח 1): who is present, absent, leaving and returning | domain, config, logic, ui | ref D-339; am D-480 |
-| D-194 | Reasons in the day report: off by default, remembered per device, only what the viewer may read | config, data, logic, ui | ref D-339; ref D-347 |
-| D-195 | The day report as text for a messaging app | config, i18n, logic | |
-| D-196 | The day report as an image: drawn on a canvas in the light tokens | ui | |
+| D-193 | The day report (דוח 1): who is present, absent, leaving and returning | domain, config, logic, ui | ref D-339; am D-480; am D-504 |
+| D-194 | Reasons in the day report: off by default, remembered per device, only what the viewer may read | config, data, logic, ui | ref D-339; ref D-347; am D-504 |
+| D-195 | The day report as text for a messaging app | config, i18n, logic | am D-504 |
+| D-196 | The day report as an image: drawn on a canvas in the light tokens | ui | am D-504 |
 | D-197 | A device store for conveniences | config, data, logic, tooling | ref D-301 |
 | D-216 | Every request belongs to a rotation | contracts, data, logic, backend | |
 | D-217 | The workspace is scoped to the active or upcoming rotation, silently | logic, ui | am D-480 |
@@ -276,7 +276,7 @@ am = amends, ref = refines, ext = extends.
 | D-290 | The board's visual language as built: a hatched hole, rounds as bands, the view by device | config, data, logic, ui | am D-317 |
 | D-291 | `NavigationModule` goes; the work sections are typed by panel id | contracts, config, ui, docs | |
 | D-292 | Staging's branch gets a new commit with main's tree, so Vercel builds it | tooling | |
-| D-293 | The daily report workflow: confirmations per unit and date, a rotation's report owner | contracts, domain, data, logic, ui, backend | D-302, D-303, D-373; ref D-475; am D-502 |
+| D-293 | The daily report workflow: confirmations per unit and date, a rotation's report owner | contracts, domain, data, logic, ui, backend | D-302, D-303, D-373; ref D-475; am D-502; am D-504 |
 | D-295 | Vercel builds only `main` and `staging`; other branches get no preview | tooling | am D-340 |
 | D-296 | Routine's quick action is "פתיחת סבב" in the strip; the routine band only states the mode | logic, ui | ref D-339; sup D-469 |
 | D-297 | The setup checklist lives only in "הגדרות היחידה"; the setup drawer holds only the template wizard | ui | |
@@ -401,7 +401,7 @@ am = amends, ref = refines, ext = extends.
 | D-472 | "דוח 1" keeps its reach: a card on "היום" for who has no unit block | i18n, ui | ref D-475 |
 | D-473 | The keyboard and the toast in the new shell | config, ui | ref D-477 |
 | D-474 | What waits for approval is listed once, on the page of requests | config, i18n, ui, app | am D-477 |
-| D-475 | "דוח 1" in the drawer: "שליחה", "נשלח", and "✓ HH:MM" on its button | config, logic, i18n, ui | am D-477 |
+| D-475 | "דוח 1" in the drawer: "שליחה", "נשלח", and "✓ HH:MM" on its button | config, logic, i18n, ui | am D-477; am D-504 |
 | D-476 | New leave and the leave card in the drawer of the new interface | logic, i18n, ui | am D-477; ref D-486; ref D-489 |
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
@@ -428,8 +428,9 @@ am = amends, ref = refines, ext = extends.
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | |
-| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | |
+| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
+| D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6737,3 +6738,23 @@ without a second code base and without losing data.
 - "חיילים" and "כללי נוכחות" keep the add icon of their own thing in the top capsule: another place, another shape and
   another name.
 **Why:** a menu that moves between screens is pressed by mistake; the owner saw it on staging.
+
+## D-504 — "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows
+2026-12-30 · accepted · amends D-193 (the counts and the section per unit), D-194 (reasons off by default), D-195 and
+D-196 (the copy's parts), D-293 and D-475 (where a unit's confirmation stands) and D-502 (the span) · decided by the owner
+- **The list.** The title with the unit, the date, and the names in four groups in this order: "נוכחים", "בבית", "יצאו
+  היום", "חזרו היום". A group with nobody is left out. A name stands alone: no rank and no path of units above it.
+- **Each soldier once.** `reportGroups` splits D-193's lists: "בבית" is who is absent and neither left nor comes back on the
+  day. The meaning of the two days is D-193's: left on the first day of the absence, back on its last (`end_date` is
+  inclusive). A one-day absence is under "יצאו היום" and says "חזרה באותו יום".
+- **Reasons** stand beside who left on the day and nobody else: the leave's reason text, or its type where it has none. A
+  leave of the round has none (D-347), and a type the viewer may not read is left out. The switch is on by default, as the
+  report is meant to be sent with them; turned off, it stays off on the device.
+- **Its own unit.** The report no longer follows the board's unit and conditions: a condition left on the board would drop
+  soldiers from a report that is sent. "מסגרת" chooses among the units in sight, the choice stays on the device (D-197),
+  and without one the report opens on the actor's own unit, or on everyone where they have none.
+- **One source.** `reportLines` makes the lines of the text copy and of the image, so the two are the same list.
+- **Out of sight in the pilot:** several days at once (`report_span`). Where units confirm their report, a line per unit
+  with its state and "שליחה" follows the list.
+**Why:** the owner copies the report into a chat as it is. The section per unit, each under the whole chain of its parents,
+hid the one thing it is for: who is here, who is home, who left and who came back.

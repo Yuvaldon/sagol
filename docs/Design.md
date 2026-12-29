@@ -233,9 +233,10 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   edge. While open, "ממתינה" and a join's reason chip give way, and on the board an amber line "יום ה׳ · 3/4" grows the
   row when approving would break a rule. One row is open at a time; a tap on it, a press elsewhere or a scroll closes
   it. The keyboard reaches the squares after the row; a hovering pointer opens a row on a desktop.
-- **"דוח 1"** opens in the drawer with stops, at full height: the day between its arrows, the counts, a white card
-  per unit that opens to its names, "שליחה" per unit, the text copy and the image. Once sent, the button of "היום"
-  reads "✓ 07:40" (D-475).
+- **"דוח 1"** opens in the drawer with stops, at full height: the day between its arrows, the unit it is of ("מסגרת"),
+  "העתקה" and the image, then one plain list of names in four groups, "נוכחים", "בבית", "יצאו היום" and "חזרו היום", each
+  soldier once; beside who left, the reason. What is copied is this list (D-504). Where units confirm their report, a
+  line per unit with "שליחה" follows the list, and once sent the button of "היום" reads "✓ 07:40" (D-475).
 - **"יציאה חדשה"** opens in the drawer at full height: the soldier, then per request a row of type chips, how many
   days, the two dates with "בחירת הימים בלוח" (the month, two taps for a range), the reason, "חוזרת", and "לאשר
   מיד" for who may. **The leave card** opens at half height, named by the leave's type: a white card with the days
@@ -351,7 +352,7 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | 20 | "דוח 1" is a card on "היום" for who reads the unit's soldiers and has no unit block | It was a destination of the old strip for all of them | D-472 |
 | 21 | The toast waits while it is hovered, focused or asking, and starts over at a key press; a page takes the keyboard on its heading and gives it back to its opener; the month is a keyboard grid | The package draws no keyboard or time behaviour | D-473 |
 | 22 | What waits for approval is listed once, on the page of requests; the row "בקשות" of "ניהול" opens it | Two lists of the same thing drift | D-474 |
-| 23 | "דוח 1" keeps every part it had, in the new drawer; its words are "שליחה" and "נשלח"; the button reads "✓ HH:MM" once every section the actor sees is sent | The package draws one named list; the product has a section per unit, a span and an image to share | D-475 |
+| 23 | "דוח 1" is the package's one named list, in four groups; a span and a line per unit follow only where they are in scope; its words are "שליחה" and "נשלח"; the button reads "✓ HH:MM" once every section the actor sees is sent | The product also has a confirmation per unit, a span and an image to share | D-475, D-504 |
 | 24 | New leave keeps the request sheet (rows, repeat, collective, planning) behind the package's face: type chips, days on a month beside the typed dates | The package draws one request; units send several at once | D-476 |
 | 25 | The form's month builds its own range and follows the typed dates; a link to the old pending tab opens the page of requests; "sent" waits for units out of view for who answers for the whole report | Found in review | D-477 |
 | 26 | "איתך היום" shows a count and names, never a door; it shows whether or not its holder is on base today | The package's "big number" alone answers no "who"; a door to the unit drawer would open leaves its holder may not read | D-478 |
@@ -707,17 +708,15 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
 
 - **Entry**: a day's header in the timeline and the calendar is a button, and "דוח 1" among the daily destinations opens today. A day
   outside the scope's rotations is plain text.
-- **Dialog**: centered glass, at most the drawer's width. The date between the arrows, "היום", "כמה ימים" (then "עד
-  יום" and "יום אחד"), one muted line on what is counted, the "סיבות" switch when there is something to show, then
-  "העתקה" and "שיתוף תמונה" or "הורדת תמונה". Five count tiles (total, present, absent, leaving, returning), then one
-  bordered section per unit, collapsed by default, with its counts and the absent, leaving and returning names; a
-  reason line under a name while the switch is on. A span puts each day under its own date.
+- **Drawer** (D-504): the date between the arrows, "היום" on another day, "מסגרת" (the report's own unit, kept on the
+  device), "העתקה" and "שיתוף תמונה" or "הורדת תמונה", the switch "להציג סיבות יציאה" (on by default) when someone who
+  left has a reason, then the groups that hold anyone, each a heading with its number and its names. In the full scope
+  also "כמה ימים" (then "עד יום" and "יום אחד"); a span puts each day under its own date.
 - **Toast**: one line in the dialog's status region, "הדוח הועתק" or what failed, gone after a moment.
 - **Image**: always the light tokens, the text copy's lines, one tall PNG for a span.
-- **Confirmations (V30, D-293)**: under each unit section's heading, one line with its status ("אומת", "טרם אומת" or
+- **Confirmations (V30, D-293)**: under the list, per unit, its name and one line with its status ("אומת", "טרם אומת" or
   "השתנה מאז האימות", muted, approved or pending tones) and, for whoever may confirm it now, "אימות הדוח" or "אימות
-  מחדש". Status and the tally are read on the whole unit, filter or not; while the view filter hides some of a
-  section's soldiers, the button gives way to a muted line that confirming needs the full list. Above the count tiles,
+  מחדש". Status and the tally are read on the whole unit. Above the units,
   the report owner (or, with none named, whoever may confirm) reads "N אומתו מתוך M"
   and, when some changed, "השתנו מאז: K"; when the rotation covers units outside the reader's view,
   "יחידות מחוץ לתצוגה שלך: K", a count only (D-303). The copy stays one consolidated message. The rotation form takes an optional
