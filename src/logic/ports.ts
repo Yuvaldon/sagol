@@ -4,10 +4,12 @@ import type {
   DataRepositories,
   DataTransfer,
   AuthProvider,
+  SoldierId,
   SubscribePushInput,
   SessionPermissions,
   SessionService,
   TimeSource,
+  ViewAsSource,
 } from '@contracts'
 import type { DeviceKey, FeatureId } from '@config'
 
@@ -138,6 +140,12 @@ export interface DevicePort {
   readonly session: DeviceStore
 }
 
+/** Whom an administrator looks at the app as (D-507): asked for here, decided by the data layer on every call. */
+export interface ViewAsPort extends ViewAsSource {
+  /** A soldier to look as; NULL returns to oneself. */
+  readonly choose: (soldierId: SoldierId | null) => void
+}
+
 export interface LogicPorts {
   readonly data: DataPort
   readonly auth: AuthPort
@@ -148,4 +156,8 @@ export interface LogicPorts {
   readonly device: DevicePort
   /** What this deploy keeps out of sight (D-502); absent means nothing. */
   readonly hidden?: readonly FeatureId[]
+  /** Looking at the app as another soldier (D-507); absent on a deploy that does not offer it. */
+  readonly viewAs?: ViewAsPort
+  /** The version the testing tools show (D-507); absent where they are not offered or the build could not tell. */
+  readonly version?: string
 }

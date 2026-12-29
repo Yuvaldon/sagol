@@ -34,6 +34,8 @@ export interface FakePortParts {
   readonly push?: object
   /** The device stores; each defaults to an empty one in memory. */
   readonly device?: object
+  /** Looking as another soldier (D-507); absent, the deploy does not offer it. */
+  readonly viewAs?: object
 }
 
 /** A device store in memory, empty at first (D-197). */
@@ -72,6 +74,7 @@ export function fakePorts(parts: FakePortParts = {}): LogicPorts {
       ...parts.push,
     },
     device: { local: memoryDeviceStore(), session: memoryDeviceStore(), ...parts.device },
+    ...(parts.viewAs === undefined ? {} : { viewAs: parts.viewAs }),
   } as unknown as LogicPorts
 }
 

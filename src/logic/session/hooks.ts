@@ -13,16 +13,28 @@ import { QUERY_KEYS } from '../queries/client'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import type { LogicPorts } from '../ports'
 import { forgetThisDevice } from '../shell/push'
 
 // Hooks the UI reads the session through.
 
+/**
+ * The session. A soldier this tab still looks as, who may no longer be looked at as (archived since, or the
+ * administrator is none any more), is let go: the app opens as who signed in, never on a refusal (D-507).
+ */
+async function readSession({ data, viewAs }: LogicPorts): Promise<Result<Session>> {
+  const result = await data.session.current()
+  if (result.ok || result.error.code !== 'forbidden' || viewAs === undefined || viewAs.current() === null) return result
+  viewAs.choose(null)
+  return data.session.current()
+}
+
 export function useSession(): Loaded<Session> {
-  const { data } = usePorts()
+  const ports = usePorts()
   return loaded(
     useQuery({
       queryKey: QUERY_KEYS.session,
-      queryFn: () => unwrap(data.session.current()),
+      queryFn: () => unwrap(readSession(ports)),
     }),
   )
 }
@@ -98,9 +110,11 @@ export function useGoogleSignIn() {
 
 /** Unsubscribes this device first, best effort, then signs out (D-358). */
 export function useSignOut() {
-  const { auth, push, data } = usePorts()
+  const { auth, push, data, viewAs } = usePorts()
   const mutation = useMutation({
     mutationFn: async (): Promise<Result<null>> => {
+      // Who leaves is who signed in: whoever signs in next in this tab starts as themself (D-507).
+      viewAs?.choose(null)
       await forgetThisDevice(push, data)
       return auth.signOut()
     },
