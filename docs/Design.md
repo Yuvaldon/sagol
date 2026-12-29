@@ -114,7 +114,7 @@ name and takes the new value, so untouched screens move with the theme.
 | "Where am I" capsule | Centered at the top once the title scrolls away; tapping it returns to the top | long pages |
 | Options menu | One floating glass menu of rows with the current value ("מיון · ותק ›"); choices open inside it with a back arrow; actions after a divider. Replaces chip rows for sort, group, filter, range and saved views (`kit/OptionsMenu`, built with the board) | לוח, חיילים, pages with a list |
 | Drawer | Glass over a dim layer, with stops (edge, middle, full), a handle, ✕; dragging changes the stop and "כרטיס מלא" reaches full without a drag. A side panel on a desktop | all shared drawers |
-| Tray | Replaces the tab bar while something is selected ("N נבחרו" and its actions) | day selection, multi-select |
+| Tray | Replaces the tab bar while something is selected ("N נבחרו" and its actions; on a narrow phone the actions take a second line, D-505) | day selection, multi-select |
 | Fraction | `{n}/{total}`: the numerator big and bold, the denominator small and gray; both amber below the threshold | commander block, calendar, drawers |
 | Person row | 44 high: name, a small line (role, tags), seven dots (filled on base, hollow away; today first and larger) | חיילים, drawers |
 | 14-day strip | Bars with day numbers, today first; days are picked on it | היום (soldier), person card, "הסבב שלי" |
