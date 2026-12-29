@@ -81,6 +81,8 @@ export interface Choosing {
   readonly on: boolean
   readonly chosen: ReadonlySet<SoldierId>
   readonly choose: (soldierId: SoldierId, chosen: boolean) => void
+  /** A group's heading pressed while choosing: all of its rows on or off (D-505). */
+  readonly chooseMany: (soldierIds: readonly SoldierId[], chosen: boolean) => void
   /** A row held: choosing starts with it chosen. */
   readonly startWith: (soldierId: SoldierId) => void
 }
@@ -118,14 +120,51 @@ function ChoiceRow({ row, chosen, onChange }: { readonly row: PeopleRow; readonl
   )
 }
 
+/** A group's heading: its name and size, and while choosing, a checkbox over all of its rows. */
+function GroupHeading({ entry, choosing, className }: { readonly entry: Extract<Entry, { kind: 'heading' }>; readonly choosing: Choosing; readonly className: string }) {
+  const held = entry.soldierIds.filter((id) => choosing.chosen.has(id)).length
+  const all = held > 0 && held === entry.soldierIds.length
+  const words = (
+    <>
+      <span className="min-w-none truncate">{entry.label}</span>
+      <span className="shrink-0 text-small font-normal text-text-muted tabular-nums">{entry.size}</span>
+    </>
+  )
+  return (
+    <h2 className={`flex items-center gap-sm px-xs pt-lg pb-xs text-body font-bold ${className}`}>
+      {choosing.on ? (
+        <Checkbox
+          isSelected={all}
+          isIndeterminate={held > 0 && !all}
+          onChange={() => {
+            choosing.chooseMany(entry.soldierIds, !all)
+          }}
+          aria-label={[t('manage.people.selectGroup'), entry.label].join(SEPARATOR)}
+          className={`flex min-h-touch min-w-none flex-1 cursor-pointer items-center gap-sm rounded-control ${FOCUS}`}
+        >
+          <CheckCircle chosen={all} />
+          {words}
+        </Checkbox>
+      ) : (
+        words
+      )}
+    </h2>
+  )
+}
+
 type Entry =
-  | { readonly kind: 'heading'; readonly key: string; readonly label: string; readonly size: number }
+  | { readonly kind: 'heading'; readonly key: string; readonly label: string; readonly size: number; readonly soldierIds: readonly SoldierId[] }
   | { readonly kind: 'row'; readonly key: string; readonly row: PeopleRow; readonly first: boolean; readonly last: boolean }
 
 /** The list as one run of entries: each group's header, then its rows, the first and the last of a card marked. */
 function entriesOf(items: readonly PeopleItem[]): readonly Entry[] {
   return items.map((item, index): Entry => {
-    if (item.kind === 'group') return { kind: 'heading', key: item.key, label: headingLabel(item.label), size: item.size }
+    if (item.kind === 'group') {
+      const rest = items.slice(index + 1)
+      const end = rest.findIndex((next) => next.kind === 'group')
+      const soldierIds = (end === -1 ? rest : rest.slice(0, end)).flatMap((next) => (next.kind === 'group' ? [] : [next.soldier.id]))
+      return { kind: 'heading', key: item.key, label: headingLabel(item.label), size: item.size, soldierIds }
+    }
     const before = items[index - 1]
     const after = items[index + 1]
     return { kind: 'row', key: item.key, row: item, first: before === undefined || before.kind === 'group', last: after === undefined || after.kind === 'group' }
@@ -213,10 +252,7 @@ function PhoneRows({ entries, choosing }: { readonly entries: readonly Entry[]; 
               style={{ transform: `translateY(${String(item.start - offset)}px)` }}
             >
               {entry.kind === 'heading' ? (
-                <h2 className="flex items-center justify-between gap-sm px-xs pt-lg pb-xs text-body font-bold">
-                  <span className="min-w-none truncate">{entry.label}</span>
-                  <span className="shrink-0 text-small font-normal text-text-muted tabular-nums">{entry.size}</span>
-                </h2>
+                <GroupHeading entry={entry} choosing={choosing} className="justify-between" />
               ) : choosing.on ? (
                 <ChoiceRow
                   row={entry.row}
@@ -358,10 +394,7 @@ function TableRows({ entries, choosing, days }: { readonly entries: readonly Ent
               {entry.kind === 'heading' ? (
                 <div role="row" aria-rowindex={item.index + 2}>
                   <div role="cell">
-                    <h2 className="flex items-center gap-sm px-xs pt-lg pb-xs text-body font-bold">
-                      <span className="min-w-none truncate">{entry.label}</span>
-                      <span className="shrink-0 text-small font-normal text-text-muted tabular-nums">{entry.size}</span>
-                    </h2>
+                    <GroupHeading entry={entry} choosing={choosing} className="" />
                   </div>
                 </div>
               ) : (

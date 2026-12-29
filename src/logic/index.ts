@@ -627,7 +627,7 @@ export {
   type TemplateStep,
 } from './organization/template'
 export { usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
-export { useMovePermissions, useMoveSoldiers, type MoveAnswers } from './roster/bulk'
+export { useArchiveSoldiers, useMovePermissions, useMoveSoldiers, type ArchiveAnswers, type MoveAnswers } from './roster/bulk'
 export {
   cardEditIssues,
   cardEditValues,

@@ -155,6 +155,41 @@ test('a multi-select moves several soldiers to another unit at once', async ({ p
   await expect(page.getByRole('heading', { level: 2, name: /מחלקה א/ })).toBeVisible()
 })
 
+test('a whole group is chosen by its heading and archived at once, and comes back from the archive (D-505)', async ({ page }) => {
+  // With one unit the list has no headings; the second makes them, and the owner shares the first.
+  await openModule(page, he.units.open)
+  await addUnit(page, 'מחלקה א')
+  await closeDrawers(page)
+  await addSoldiers(page, [
+    ['אורי', 'כהן'],
+    ['יעל', 'שחר'],
+  ])
+  await page.getByRole('button', { name: he.manage.people.options }).click()
+  await page.getByRole('button', { name: he.manage.people.select }).click()
+  const tray = page.getByRole('group', { name: he.manage.people.selectionLabel })
+  const group = page.getByRole('checkbox', { name: new RegExp(`^${he.manage.people.selectGroup}`) }).last()
+  await group.locator('xpath=ancestor::label[1]').click()
+  await expect(page.getByRole('checkbox', { name: 'אורי כהן' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'יעל שחר' })).toBeChecked()
+  await expect(tray.getByRole('status')).toHaveText(`3 ${he.manage.people.selected}`)
+  // One of the group is let go: the owner stays.
+  await soldierRow(page, OWNER.name).getByText(OWNER.name).click()
+  await expect(tray.getByRole('status')).toHaveText(`2 ${he.manage.people.selected}`)
+  await expectNoAxeViolations(page)
+  // The tray and its last offer stay inside the screen on a phone.
+  const box = await tray.getByRole('button', { name: he.manage.people.toArchive, exact: true }).boundingBox()
+  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0)
+  await tray.getByRole('button', { name: he.manage.people.toArchive, exact: true }).click()
+  const dialog = page.getByRole('alertdialog', { name: he.manage.archive.manyTitle })
+  await expect(dialog).toContainText(`2 ${he.manage.people.count}`)
+  await dialog.getByRole('button', { name: he.manage.archive.confirm, exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: `2 ${he.manage.archive.manyDone}` })).toBeVisible()
+  await expect(soldierRow(page, 'אורי כהן')).toHaveCount(0)
+  await expect(tray).toHaveCount(0)
+  await page.getByRole('button', { name: he.manage.people.options }).click()
+  await expect(page.getByRole('button', { name: `${he.manage.people.archive} · 2`, exact: true })).toBeVisible()
+})
+
 test('"כללי נוכחות": the rules by unit, "לא חל" under a higher one, the switch, and the archive', async ({ page }) => {
   await openModule(page, he.units.open)
   await addUnit(page, 'מחלקה א')

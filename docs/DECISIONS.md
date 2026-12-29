@@ -387,7 +387,7 @@ am = amends, ref = refines, ext = extends.
 | D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498 |
 | D-459 | "היום"'s cards: a fixed order, an empty card is absent, no maximum | logic, ui | am D-499; ref D-467; ref D-469; ref D-471; ref D-472; ref D-478; ref D-486 |
 | D-460 | The desktop is derived from the phone | ui | ext D-491 |
-| D-461 | Archiving: behind "⋯", confirmed by name, undoable from the toast | i18n, ui | ref D-483; ref D-485; ref D-494 |
+| D-461 | Archiving: behind "⋯", confirmed by name, undoable from the toast | i18n, ui | ref D-483; ref D-485; ref D-494; ref D-505 |
 | D-462 | A saved view equal to an existing one is refused, naming it | logic, i18n, ui | ref D-480 |
 | D-463 | Small product choices of the new interface | contracts, config, logic, ui | ref D-480; ref D-489 |
 | D-464 | R5 is built in place, in batches that each reach staging | docs, tooling | ref D-471 |
@@ -408,7 +408,7 @@ am = amends, ref = refines, ext = extends.
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
 | D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
-| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502 |
+| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
@@ -431,6 +431,7 @@ am = amends, ref = refines, ext = extends.
 | D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
+| D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6758,3 +6759,13 @@ D-196 (the copy's parts), D-293 and D-475 (where a unit's confirmation stands) a
   with its state and "שליחה" follows the list.
 **Why:** the owner copies the report into a chat as it is. The section per unit, each under the whole chain of its parents,
 hid the one thing it is for: who is here, who is home, who left and who came back.
+
+## D-505 — Several soldiers are archived together from the multi-select, and a heading chooses its whole group
+2026-12-30 · accepted · refines D-461 and D-482 · asked by the owner, who has 42 to archive
+- While choosing, a group's heading is a checkbox over its rows. The tray offers "לארכיון" last, only when the actor may
+  archive every chosen soldier, and one question says how many go and that nothing is deleted.
+- There is no bulk command: each soldier is archived by `soldiers.archive` with their own version, one after another, as
+  the move and the tags of many do (D-482, D-490). The refused stay chosen. Each comes back from the archive (D-371).
+- The tray's actions take a line of their own where they do not fit beside the count, so a fourth one cuts none.
+- D-124 stands: a request of an archived soldier can only be cancelled, and one that waits is still listed among the requests.
+**Why:** one at a time, archiving a platoon takes four presses for each soldier.

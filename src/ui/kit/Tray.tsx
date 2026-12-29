@@ -68,11 +68,12 @@ export interface SelectionTrayProps {
 
 /**
  * The tray of a multi-select (the handoff's "N נבחרו", D-482): how many are chosen, the actions they allow, and ✕ to let
- * go of them. An action the chosen rows do not all allow is absent (D-076).
+ * go of them. An action the chosen rows do not all allow is absent (D-076). Where the actions do not fit beside the count,
+ * they take a line of their own, so none is cut (D-505).
  */
 export function SelectionTray({ labelKey, count, actions, clearKey, onClear }: SelectionTrayProps) {
   return (
-    <div role="group" aria-label={t(labelKey)} className="glass-regular pointer-events-auto flex max-w-full items-center gap-xs rounded-full p-xs">
+    <div role="group" aria-label={t(labelKey)} className="glass-regular pointer-events-auto flex max-w-full flex-wrap items-center gap-xs rounded-card p-xs">
       <AriaButton
         aria-label={t(clearKey)}
         onPress={onClear}
@@ -83,17 +84,19 @@ export function SelectionTray({ labelKey, count, actions, clearKey, onClear }: S
       <p role="status" className="shrink-0 px-xs text-body font-bold tabular-nums">
         {count}
       </p>
-      {actions.map((action, index) => (
-        <AriaButton
-          key={action.key}
-          onPress={action.onPress}
-          className={`inline-flex min-h-tab min-w-none cursor-pointer items-center justify-center rounded-full px-lg text-body font-bold ${
-            index === 0 ? 'bg-action-solid text-on-action shadow-primary' : 'bg-surface text-text'
-          } ${FOCUS}`}
-        >
-          <span className="truncate">{action.label}</span>
-        </AriaButton>
-      ))}
+      <span className="flex min-w-none items-center gap-xs empty:hidden">
+        {actions.map((action, index) => (
+          <AriaButton
+            key={action.key}
+            onPress={action.onPress}
+            className={`inline-flex min-h-tab min-w-none cursor-pointer items-center justify-center rounded-full px-md text-body font-bold ${
+              index === 0 ? 'bg-action-solid text-on-action shadow-primary' : 'bg-surface text-text'
+            } ${FOCUS}`}
+          >
+            <span className="truncate">{action.label}</span>
+          </AriaButton>
+        ))}
+      </span>
     </div>
   )
 }

@@ -65,3 +65,19 @@ export function useMoveSoldiers() {
     },
   )
 }
+
+/** Each soldier's answer, by id: archived, with the row as it is now for whoever takes it back, or refused. */
+export type ArchiveAnswers = ReadonlyMap<SoldierId, { readonly ok: true; readonly value: Soldier } | { readonly ok: false; readonly error: AppError }>
+
+/** Archives each soldier by their own command (D-505). A refusal does not stop the rest. */
+export function useArchiveSoldiers() {
+  const { data } = usePorts()
+  return useCommand([QUERY_KEYS.soldiers], async (soldiers: readonly Soldier[]) => {
+    const answers = new Map<SoldierId, { readonly ok: true; readonly value: Soldier } | { readonly ok: false; readonly error: AppError }>()
+    for (const soldier of soldiers) {
+      answers.set(soldier.id, await data.commands.soldiers.archive({ id: soldier.id, expected_version: soldier.version }))
+    }
+    const answer: { ok: true; value: ArchiveAnswers } = { ok: true, value: answers }
+    return answer
+  })
+}
