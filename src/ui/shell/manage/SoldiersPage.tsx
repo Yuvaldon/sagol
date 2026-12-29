@@ -31,6 +31,7 @@ import { TextField } from '../../primitives/fields'
 import { useIsDesktop } from '../../patterns/media'
 import { PageFrame } from '../PageFrame'
 import { CapsuleButton } from './CapsuleButton'
+import { ArchiveManyDialog } from './ArchiveManyDialog'
 import { MoveDialog } from './MoveDialog'
 import { TagsDialog } from './TagsDialog'
 import { PageTop } from './PageTop'
@@ -39,7 +40,8 @@ import { PeopleRows } from './PeopleRows'
 // "חיילים" (the handoff's Manage → Soldiers, D-482): every soldier the actor sees, regardless of presence, as thin person
 // rows with their rank and tags and their next seven days, a table on a wide screen (D-491). The capsule holds the search, the options (sort, grouping,
 // the inactive, the days; "בחירה" and the archive after the divider) and "הוספת חיילים". A row opens the person card;
-// holding it, or "בחירה", starts a multi-select whose tray offers what every chosen soldier allows.
+// holding it, or "בחירה", starts a multi-select whose tray offers what every chosen soldier allows; a group's heading then
+// chooses all of it, and the last offer is the archive (D-505).
 
 const SEPARATOR = ' · '
 const WORD = ' '
@@ -147,6 +149,7 @@ export function SoldiersPage({ name }: { readonly name: string }) {
   const [chosen, setChosen] = useState<ReadonlySet<SoldierId>>(new Set())
   const [moving, setMoving] = useState(false)
   const [tagging, setTagging] = useState(false)
+  const [archiving, setArchiving] = useState(false)
   const list = usePeopleList(view, query)
   const soldiers = useSoldiers()
   const units = useUnits()
@@ -156,6 +159,8 @@ export function SoldiersPage({ name }: { readonly name: string }) {
   const creation = useLeaveCreation(seen)
   const moves = useMovePermissions(seen, liveUnits)
   const tagsOf = useTagSetters(seen)
+  // Asked only while choosing, as the tray is what offers it.
+  const archives = useRosterPermissions(selecting ? seen : NO_SOLDIERS, NO_UNITS)
   const archived = useArchivedCount()
   const rows = useOptionRows(view, list.status === 'ready' ? list.value : null)
   // Choosing is a layer over the page: the back button ends it, as it closes a drawer (D-332, D-483).
@@ -241,6 +246,18 @@ export function SoldiersPage({ name }: { readonly name: string }) {
           },
         ]
       : []),
+    // Archiving several, last as in every menu (D-461, D-505).
+    ...(ids.length > 0 && seen.filter((soldier) => ids.includes(soldier.id)).every(archives.archive)
+      ? [
+          {
+            key: 'archive',
+            label: t('manage.people.toArchive'),
+            onPress: () => {
+              setArchiving(true)
+            },
+          },
+        ]
+      : []),
   ]
   const tray = selecting ? (
     <SelectionTray
@@ -309,6 +326,9 @@ export function SoldiersPage({ name }: { readonly name: string }) {
             on: selecting,
             chosen,
             choose,
+            chooseMany: (soldierIds, on) => {
+              setChosen((current) => new Set(on ? [...current, ...soldierIds] : [...current].filter((id) => !soldierIds.includes(id))))
+            },
             startWith: (soldierId) => {
               setSelecting(true)
               setChosen(new Set([soldierId]))
@@ -321,6 +341,17 @@ export function SoldiersPage({ name }: { readonly name: string }) {
           soldierIds={ids}
           onClose={(refused) => {
             setTagging(false)
+            if (refused === null) return
+            if (refused.length === 0) stopChoosing()
+            else setChosen(new Set(refused))
+          }}
+        />
+      ) : null}
+      {archiving ? (
+        <ArchiveManyDialog
+          soldierIds={ids}
+          onClose={(refused) => {
+            setArchiving(false)
             if (refused === null) return
             if (refused.length === 0) stopChoosing()
             else setChosen(new Set(refused))
