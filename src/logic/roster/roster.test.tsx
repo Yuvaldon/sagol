@@ -371,8 +371,16 @@ describe('roster hints (D-091, D-096)', () => {
     expect(result.current).toMatchObject({ units: true, tags: true, tagCategories: true, properties: true, dashboard: true })
   })
 
-  it('leaves who only reads with the soldiers alone in the pilot, and keeps the definitions for who manages them (D-502)', async () => {
+  it('opens nothing for a soldier in the pilot, the soldiers for a commander, and the definitions for who manages them (D-502)', async () => {
     const pilot = (allow: (check: PermissionCheck) => boolean): LogicPorts => ({ ...portsWith(allow), hidden: HIDDEN_FEATURES.pilot })
+    // A soldier reads the organization's lists and their own record; a commander also reads a unit's soldiers.
+    const own = renderHook(() => useModuleAccess(), {
+      wrapper: wrapperOf(pilot((check) => check.permission.action === 'view' && check.target.kind === 'organization')),
+    })
+    await waitFor(() => {
+      expect(own.result.current.known).toBe(true)
+    })
+    expect(Object.entries(own.result.current).filter(([, allowed]) => allowed)).toEqual([['known', true]])
     const reader = renderHook(() => useModuleAccess(), { wrapper: wrapperOf(pilot((check) => check.permission.action === 'view')) })
     await waitFor(() => {
       expect(reader.result.current.known).toBe(true)

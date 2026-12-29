@@ -71,10 +71,11 @@ type ModuleChecks = Readonly<Record<keyof typeof MODULE_CHECKS, PermissionCheck>
 
 /**
  * Where the definitions are out of sight for who only reads them (D-502), a definition opens for who may add one, so
- * whoever manages keeps the way to it. The soldiers and the dashboard are no definition.
+ * whoever manages keeps the way to it, and the soldiers open for who reads a unit's, not for who reads only themself.
  */
 const MANAGED_CHECKS: ModuleChecks = {
   ...MODULE_CHECKS,
+  soldiers: { permission: { resource: 'soldiers', action: 'view' }, target: { kind: 'some_unit' } },
   units: { permission: { resource: 'units', action: 'create' }, target: { kind: 'organization' } },
   unitLevels: { permission: { resource: 'unit_levels', action: 'create' }, target: { kind: 'organization' } },
   commandRanks: { permission: { resource: 'command_ranks', action: 'create' }, target: { kind: 'organization' } },
