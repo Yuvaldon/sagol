@@ -1,0 +1,8 @@
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+
+Running 1 test using 1 worker
+·
+  1 passed (39.3s)
+::notice title=🎭 Playwright Run Summary::  1 passed (39.3s)
