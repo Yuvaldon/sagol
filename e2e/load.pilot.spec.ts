@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { YAEL, YAEL_NAME, enterAsYael, makeFighterRole, signOut } from './support/fighter.ts'
-import { NOW, ROTATION, choose, closeDrawer, createType, drawer, typeDate } from './support/leaves.ts'
+import { NOW, ROTATION, closeDrawer, createType, drawer, openRotation } from './support/leaves.ts'
 import { leavesFile, soldiersFile, type LoadLeave, type LoadSoldier } from './support/load.ts'
 import { addUnit, enterAsOwner, myRequestsList, openMePage, openModule, openMyLeaves } from './support/workspace.ts'
 
@@ -81,15 +81,12 @@ test('a platoon and its days at home load through the import, and a soldier sees
   })
 
   await test.step('the rotation of the whole platoon, made by hand', async () => {
-    await openModule(page, he.deployments.open)
-    await drawer(page).getByRole('button', { name: he.deployments.new }).first().click()
-    await page.getByLabel(he.deployments.name).fill(ROTATION.name)
-    await choose(page, he.deployments.unit, UNIT)
-    await typeDate(page, he.deployments.from, ...ROTATION.from)
-    await typeDate(page, he.deployments.to, ...ROTATION.to)
-    await page.getByRole('button', { name: he.common.create }).click()
-    await expect(drawer(page).getByRole('heading', { name: he.deployments.membersTitle })).toBeVisible()
-    await closeDrawer(page)
+    // The soldiers are listed by name: a soldier sees only a rotation that lists them (OI-413).
+    await openRotation(
+      page,
+      PLATOON.map((soldier) => `${soldier.first} ${soldier.last}`),
+      UNIT,
+    )
   })
 
   await test.step('the days at home and an approved request; the same file again is refused whole', async () => {
