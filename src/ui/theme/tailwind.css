@@ -86,9 +86,8 @@
   --color-brand-light: #9b6bff;
   --color-brand: #5b2bd6;
   --color-brand-deep: #1a0b4a;
-  /* The staging deploy's band and its installed icon (D-300): black, and the band's caption on it. */
+  /* The staging deploy's installed icon (D-300): black. */
   --color-stage: #000000;
-  --color-on-stage: #ffffff;
   --color-scrim: rgba(27, 26, 31, 0.28);
   /* The glass surfaces (D-077): their fills, their edge, and the solid color under prefers-reduced-transparency. */
   --color-glass-bar: rgba(255, 255, 255, 0.55);
@@ -166,8 +165,6 @@
   --spacing-icon: 16px;
   --spacing-control: 30px;
   --spacing-bar: 40px;
-  /* The height of the staging deploy's band at the top of every screen (D-300). */
-  --spacing-stage-band: 24px;
   /* Controls are at least this tall on mobile (OI-033). */
   --spacing-touch: 44px;
   --spacing-list: 240px;
@@ -726,9 +723,9 @@
   padding-inline: var(--safe-inline);
 }
 
-/* A full-screen layer below the staging deploy's band (D-300): the whole screen in production. */
+/* A full-screen layer: the whole screen. */
 @utility inset-screen {
-  inset-block: var(--stage-band) 0;
+  inset-block: 0;
   inset-inline: 0;
 }
 
@@ -738,23 +735,14 @@
   padding-inline: calc(var(--spacing-lg) + var(--safe-inline));
 }
 
-/* The staging deploy's band (D-300): from the screen's top edge, under the notch, to where the safe area now starts. */
-@utility stage-band {
-  position: fixed;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: var(--safe-top);
-  padding-block-start: env(safe-area-inset-top, 0px);
-}
-
 /* The side rail of a wide screen (D-491): its room above and below, inside the safe area. */
 @utility rail-safe {
   padding-block: calc(var(--spacing-xl) + var(--safe-top)) calc(var(--spacing-xl) + var(--safe-bottom));
 }
 
-/* A side panel on a wide screen (D-491): the screen's height below the staging band, on the inline end. */
+/* A side panel on a wide screen (D-491): the screen's height, on the inline end. */
 @utility side-panel {
-  inset-block: var(--stage-band) 0;
+  inset-block: 0;
   inset-inline-end: var(--spacing-sm);
 }
 
@@ -770,15 +758,9 @@
    * layout stays still and symmetric, at a few pixels' cost.
    */
   :root {
-    /* The staging deploy's band joins the top inset, so everything placed in the safe area starts below it (D-300). */
-    --stage-band: 0px;
-    --safe-top: calc(env(safe-area-inset-top, 0px) + var(--stage-band));
+    --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-inline: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  }
-
-  :root[data-stage='staging'] {
-    --stage-band: var(--spacing-stage-band);
   }
 
   html {
