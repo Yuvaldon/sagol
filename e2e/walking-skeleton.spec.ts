@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
-import { ORGANIZATION, OWNER, claimOrganization, closeSetup, expectNoAxeViolations, navigation, openMePage, openTab, organizationHeading, signIn, tab, openSetup } from './support/workspace.ts'
+import { ORGANIZATION, OWNER, claimOrganization, closeSetup, expectNoAxeViolations, navigation, openMePage, openTab, organizationHeading, signIn, tab, openSetup, waitForSettledScreen } from './support/workspace.ts'
 
 // V0's demo: sign in, claim the organization, see the empty workspace, keep the session across a
 // reload, and see that a second identity gets no data. Each test starts on an empty browser
@@ -170,6 +170,8 @@ test('every control is a 44 px touch target on mobile', async ({ page }, testInf
   test.skip(testInfo.project.name !== 'mobile', 'A mobile requirement (OI-033).')
 
   async function expectTouchTargets() {
+    // A page that is still sliding in is measured between two pixels, a hair under its size (43.99994 on a slow runner).
+    await waitForSettledScreen(page)
     const heights = await page
       .locator('button:visible, input:visible')
       // A switch or a box hides its input inside its label, and the label is what a finger presses. A control whose
