@@ -282,7 +282,7 @@ am = amends, ref = refines, ext = extends.
 | D-297 | The setup checklist lives only in "הגדרות היחידה"; the setup drawer holds only the template wizard | ui | |
 | D-298 | Quick entry of soldiers as built: the unit is required, paste goes in its own box | ui | |
 | D-299 | "בקשות" for who approves another soldier; "אשר עכשיו" for who approves their own requests | logic, ui | ref D-488 |
-| D-300 | The staging deploy is marked: a black band, its own title, a black installed icon | config, i18n, ui, app, tooling | |
+| D-300 | The staging deploy is marked: a black band, its own title, a black installed icon | config, i18n, ui, app, tooling | am D-506 |
 | D-301 | Focus mode | config, i18n, ui, e2e | am D-480 |
 | D-302 | A leave batch, a set of copies and a report's window are bounded by config, checked in the command | config, data, logic | |
 | D-303 | A rotation report's summary counts the sections outside the owner's view, without naming them | contracts, data, logic, i18n, ui | |
@@ -432,6 +432,7 @@ am = amends, ref = refines, ext = extends.
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
+| D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6769,3 +6770,11 @@ hid the one thing it is for: who is here, who is home, who left and who came bac
 - The tray's actions take a line of their own where they do not fit beside the count, so a fourth one cuts none.
 - D-124 stands: a request of an archived soldier can only be cancelled, and one that waits is still listed among the requests.
 **Why:** one at a time, archiving a platoon takes four presses for each soldier.
+
+## D-506 — Staging has no band: its title and its icon tell it apart
+2026-12-30 · accepted · amends D-300 (the band) · asked by the owner
+- The black band "אתר בדיקות" is gone, with the room it took from the top inset: `--safe-top` is the device's own inset,
+  and a full-screen layer is the whole screen, as in production.
+- What D-300 says of the title "סגול · בדיקות", of the black installed icon and of its name stands.
+**Why:** the owner opens staging from its own icon and knows where he is. The band took a row of every screen, and made
+staging a screen of another height than the one being tested.
