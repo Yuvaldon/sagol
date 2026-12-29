@@ -52,7 +52,8 @@ export function placeStyle({ x, y }: Place): CSSProperties {
 
 export interface Floating {
   readonly style: CSSProperties
-  readonly onPointerDown: (event: ReactPointerEvent) => void
+  /** On the way down to the control: its own button keeps the press to itself (react-aria), so it never comes back up. */
+  readonly onPointerDownCapture: (event: ReactPointerEvent) => void
   /** Whether the press being answered ended a drag, which is no press. Asked once. */
   readonly wasDrag: () => boolean
 }
@@ -68,7 +69,7 @@ export function useFloating(
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => () => stop.current?.(), [])
 
-  const onPointerDown = (event: ReactPointerEvent) => {
+  const onPointerDownCapture = (event: ReactPointerEvent) => {
     if (!event.isPrimary || event.button !== 0 || control.current === null) return
     stop.current?.()
     drag.current = false
@@ -108,7 +109,7 @@ export function useFloating(
 
   return {
     style: placeStyle(dragged ?? kept),
-    onPointerDown,
+    onPointerDownCapture,
     wasDrag: () => {
       const answer = drag.current
       drag.current = false

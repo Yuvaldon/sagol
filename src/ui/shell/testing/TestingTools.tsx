@@ -81,7 +81,7 @@ function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
   return (
     <>
       <aside ref={frame} aria-label={t('testingTools.open')} className="under-dialogs pointer-events-none fixed inset-safe z-10 m-sm">
-        <div className="pointer-events-auto absolute w-max touch-none" style={floating.style} onPointerDown={floating.onPointerDown}>
+        <div className="pointer-events-auto absolute w-max touch-none" style={floating.style} onPointerDownCapture={floating.onPointerDownCapture}>
           <AriaButton
             ref={button}
             aria-label={label}
