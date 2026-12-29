@@ -6718,8 +6718,9 @@ where said · decided by the owner
   address), confirming the day report with its owner field (the report, its copy and its span stay), and the categories
   of tags (a new tag joins the first category; with none yet, the form still makes one).
 - **Definitions are for who manages them.** In the pilot a definition (units, levels, ranks, leave types, tags, rules,
-  roles, rotations) opens for who may create in it, where the full app asks `view`. A soldier whose role reads leave
-  types has no "ניהול" to walk into, and an administrator loses nothing. The soldiers stay on `view`.
+  roles, rotations) opens for who may create in it, where the full app asks `view`, and "חיילים" with "דוח 1" for who
+  reads the soldiers of a unit, where the full app also opens them for a soldier who reads only themself. A soldier has
+  no "ניהול" to walk into, and an administrator loses nothing.
 - **"הבקשות שלי" lists requests, in both scopes.** A routine leave of the round is planned for the soldier and shows in
   their days and in "הסבב שלי". It joins the requests only while it waits (a move they asked for) or when it was refused.
 - **Checked by:** `config.test.ts`, `roster.test.tsx`, `workflow.test.tsx`, and `e2e/pilot.spec.ts` on its own dev
