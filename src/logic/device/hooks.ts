@@ -13,24 +13,43 @@ export interface DeviceFlag {
   readonly set: (value: boolean) => void
 }
 
+export interface DeviceChoice {
+  /** What was kept, as it was written; NULL where nothing was. */
+  readonly value: string | null
+  readonly set: (value: string | null) => void
+}
+
 const TRUE = 'true'
 
-/** A yes or no kept under `key`, off by default; held in memory until a soldier is signed in. */
-export function useDeviceFlag(key: DeviceKey, lasting: DeviceLasting = 'local'): DeviceFlag {
+/** A choice kept under `key`; held in memory until a soldier is signed in. Its reader checks that it still holds. */
+export function useDeviceChoice(key: DeviceKey, lasting: DeviceLasting = 'local'): DeviceChoice {
   const { device } = usePorts()
   const session = useSession()
   const scope = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
   const store = device[lasting]
   // The value written here, so the screen follows at once; NULL reads the store.
-  const [written, setWritten] = useState<{ scope: string | null; value: boolean } | null>(null)
-  const stored = useMemo(() => (scope === null ? false : store.read(key, scope) === TRUE), [store, key, scope])
+  const [written, setWritten] = useState<{ scope: string | null; value: string | null } | null>(null)
+  const stored = useMemo(() => (scope === null ? null : store.read(key, scope)), [store, key, scope])
   const value = written !== null && written.scope === scope ? written.value : stored
   const set = useCallback(
-    (next: boolean) => {
+    (next: string | null) => {
       setWritten({ scope, value: next })
-      if (scope !== null) store.write(key, scope, next ? TRUE : null)
+      if (scope !== null) store.write(key, scope, next)
     },
     [store, key, scope],
   )
   return { value, set }
+}
+
+/** A yes or no kept under `key`, off by default; held in memory until a soldier is signed in. */
+export function useDeviceFlag(key: DeviceKey, lasting: DeviceLasting = 'local'): DeviceFlag {
+  const choice = useDeviceChoice(key, lasting)
+  const { set: write } = choice
+  const set = useCallback(
+    (next: boolean) => {
+      write(next ? TRUE : null)
+    },
+    [write],
+  )
+  return { value: choice.value === TRUE, set }
 }

@@ -1,8 +1,6 @@
-import { DAY_REPORT } from '@config'
+import { DAY_REPORT, type DayReportGroup } from '@config'
 import type {
   CalendarDate,
-  CommandRank,
-  CommandRankId,
   Deployment,
   FilterExpression,
   Leave,
@@ -22,16 +20,18 @@ import { byName, membershipsBySoldier, unitStateOn } from '../roster/roster'
 import { unitTreeRows } from '../units/tree'
 
 // The day report (D-193, D-194): who the board's soldier filter selects on a day, present or absent, who leaves and
-// who returns, overall and per unit in the tree's order, for one day or a span. Pure; the hook feeds it.
+// who returns, overall and per unit in the tree's order, for one day or a span; and the day's names in four groups, as
+// the report shows and sends them (D-504). Pure; the hook feeds it.
 
 /** One soldier in a report's lists. */
 export interface ReportEntry {
   readonly soldier: Soldier
-  readonly rank: CommandRank | null
-  /** Absent only: the types of the leaves that make the soldier absent. NULL where the viewer may not read the type. */
-  readonly absences: readonly (LeaveType | null)[]
-  /** Absent only: the reason texts of those leaves, where there is one (D-194); never of a rotation leave (D-347). */
-  readonly reasons: readonly string[]
+  /**
+   * Absent only: why, by the leaves that make the soldier absent: each one's reason text, or its type where it has none
+   * (D-194, D-504). A type the viewer may not read is left out, and so is a rotation leave: going home by turn has no
+   * reason (D-347).
+   */
+  readonly why: readonly string[]
   readonly leaving: boolean
   readonly returning: boolean
 }
@@ -71,7 +71,7 @@ export interface ReportDay extends ReportLists {
 
 export interface DayReport {
   readonly days: readonly ReportDay[]
-  /** Whether a reason or a readable type stands beside an absent soldier: the switch shows only then (D-194). */
+  /** Whether a reason stands beside someone who left on one of the days: the switch shows only then (D-194, D-504). */
   readonly hasReasons: boolean
 }
 
@@ -172,12 +172,24 @@ function listsOf(entries: readonly ReportEntry[], isAbsent: (entry: ReportEntry)
   }
 }
 
+/**
+ * The day's soldiers in the report's four groups, each soldier once (D-504). Whoever left on the day is there even when
+ * they come back on it, and whoever only comes back is there and not among those at home.
+ */
+export function reportGroups(day: ReportLists): Readonly<Record<DayReportGroup, readonly ReportEntry[]>> {
+  return {
+    present: day.present,
+    home: day.absent.filter((entry) => !entry.leaving && !entry.returning),
+    left: day.leaving,
+    returned: day.returning.filter((entry) => !entry.leaving),
+  }
+}
+
 export function dayReport(input: DayReportInput): DayReport {
   const { source, types, leaves } = input
   const context = filterContextOf(source)
   const inPopulation = populationOf(input.filter)
   const expression = input.filter ?? EVERYONE
-  const rankById = new Map<CommandRankId, CommandRank>(source.ranks.map((rank) => [rank.id, rank]))
   const typeById = new Map<LeaveTypeId, LeaveType>(types.map((type) => [type.id, type]))
   const leaveById = new Map<LeaveId, Leave>(leaves.map((leave) => [leave.id, leave]))
   // The tree holds archived units too, so a soldier in an archived sub-unit keeps its heading (D-147).
@@ -189,20 +201,17 @@ export function dayReport(input: DayReportInput): DayReport {
   let hasReasons = false
 
   const entryOf = (soldier: Soldier, movement: SoldierMovement): ReportEntry => {
-    const counted = movement.day.leaves.filter((leave) => leave.counted).map((leave) => leaveById.get(leave.leave_id))
-    const absences = counted.map((leave) => (leave === undefined ? null : (typeById.get(leave.leave_type_id) ?? null)))
-    const reasons = counted.flatMap((leave) =>
-      leave?.reason && !isRotationLeaveType(typeById.get(leave.leave_type_id), input.groups) ? [leave.reason] : [],
-    )
-    if (reasons.length > 0 || absences.some((type) => type !== null)) hasReasons = true
-    return {
-      soldier,
-      rank: soldier.command_rank_id === null ? null : (rankById.get(soldier.command_rank_id) ?? null),
-      absences,
-      reasons,
-      leaving: movement.leaving,
-      returning: movement.returning,
-    }
+    const why = movement.day.leaves
+      .filter((counted) => counted.counted)
+      .flatMap((counted) => {
+        const leave = leaveById.get(counted.leave_id)
+        const type = leave === undefined ? undefined : typeById.get(leave.leave_type_id)
+        if (leave === undefined || isRotationLeaveType(type, input.groups)) return []
+        if (leave.reason) return [leave.reason]
+        return type === undefined ? [] : [type.name]
+      })
+    if (movement.leaving && why.length > 0) hasReasons = true
+    return { soldier, why, leaving: movement.leaving, returning: movement.returning }
   }
 
   const days = input.days.map((date): ReportDay => {

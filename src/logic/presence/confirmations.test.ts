@@ -58,7 +58,7 @@ function soldier(n: number): Soldier {
   }
 }
 
-const entry = (n: number): ReportEntry => ({ soldier: soldier(n), rank: null, absences: [], reasons: [], leaving: false, returning: false })
+const entry = (n: number): ReportEntry => ({ soldier: soldier(n), why: [], leaving: false, returning: false })
 const COUNTS = { total: 0, present: 0, absent: 0, leaving: 0, returning: 0 }
 
 function section(unitId: UnitId | null, present: readonly number[]): ReportSection {

@@ -209,12 +209,16 @@ export interface PresenceDayState {
   openOn(day: CalendarDate): void
 }
 
-/** The day of the report (D-134, D-193): the URL's, else today; and the span's last day. */
-export function usePresenceDay(): PresenceDayState {
+/**
+ * The day of the report (D-134, D-193): the URL's, else today; and the span's last day. The rotations are those of the
+ * board's unit, or `scoped`, those of the unit the report itself is of (D-504).
+ */
+export function usePresenceDay(scoped?: readonly Deployment[]): PresenceDayState {
   const search = useWorkspaceSearch()
   const change = useChangeSearch()
   const today = useToday()
-  const { rotations } = useDateWindow()
+  const board = useDateWindow()
+  const rotations = scoped ?? board.rotations
   const day = search.day ?? today
   const until = day === null || search.until === undefined || compareDates(search.until, day) <= 0 ? null : search.until
   const days = useMemo(() => (day === null ? [] : reportDays(rotations, day, until)), [rotations, day, until])

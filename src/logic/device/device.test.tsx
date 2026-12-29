@@ -23,26 +23,26 @@ function portsWith(local = memoryDeviceStore()) {
 describe('a choice kept on the device (D-197)', () => {
   it('is off by default, follows a change at once, and keeps it for the signed-in soldier', async () => {
     const local = memoryDeviceStore()
-    const { result } = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportReasons), { wrapper: wrapperOf(portsWith(local)) })
+    const { result } = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportWithoutReasons), { wrapper: wrapperOf(portsWith(local)) })
     expect(result.current.value).toBe(false)
     // A change before the session answers is held in memory only, so retry until it lands under the soldier.
     await waitFor(() => {
       act(() => result.current.set(true))
-      expect(local.read(DEVICE_KEYS.dayReportReasons, ACTOR)).toBe('true')
+      expect(local.read(DEVICE_KEYS.dayReportWithoutReasons, ACTOR)).toBe('true')
     })
     expect(result.current.value).toBe(true)
     act(() => result.current.set(false))
     expect(result.current.value).toBe(false)
-    expect(local.read(DEVICE_KEYS.dayReportReasons, ACTOR)).toBeNull()
+    expect(local.read(DEVICE_KEYS.dayReportWithoutReasons, ACTOR)).toBeNull()
   })
 
   it('reads back what was kept, and anything else as off', async () => {
     const local = memoryDeviceStore()
-    local.write(DEVICE_KEYS.dayReportReasons, ACTOR, 'true')
-    const kept = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportReasons), { wrapper: wrapperOf(portsWith(local)) })
+    local.write(DEVICE_KEYS.dayReportWithoutReasons, ACTOR, 'true')
+    const kept = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportWithoutReasons), { wrapper: wrapperOf(portsWith(local)) })
     await waitFor(() => expect(kept.result.current.value).toBe(true))
-    local.write(DEVICE_KEYS.dayReportReasons, ACTOR, 'yes')
-    const other = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportReasons), { wrapper: wrapperOf(portsWith(local)) })
+    local.write(DEVICE_KEYS.dayReportWithoutReasons, ACTOR, 'yes')
+    const other = renderHook(() => useDeviceFlag(DEVICE_KEYS.dayReportWithoutReasons), { wrapper: wrapperOf(portsWith(local)) })
     await waitFor(() => expect(other.result.current.value).toBe(false))
   })
 })

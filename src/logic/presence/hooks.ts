@@ -1,4 +1,4 @@
-import { FEATURE_IDS } from '@config'
+import { DEVICE_KEYS, FEATURE_IDS } from '@config'
 import {
   ReportConfirmationId,
   type CalendarDate,
@@ -14,11 +14,14 @@ import {
   type ReportConfirmationQuery,
   type Soldier,
   type Timestamp,
+  type Unit,
   type UnitId,
 } from '@contracts'
-import { addDays, buildUnitTree, compareCodeUnits, CONFIRM_DAY_REPORT, dayReportTarget } from '@domain'
+import { addDays, buildUnitTree, compareCodeUnits, CONFIRM_DAY_REPORT, dayReportTarget, primaryUnitOn } from '@domain'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
+import { useDeployments } from '../deployments/hooks'
+import { useDeviceChoice } from '../device/hooks'
 import { useRotationScope } from '../view-state/rotation'
 import { useFilterSource } from '../filters/source'
 import { useCountedLeaves, useLeaves, useLeaveTypeGroups, useLeaveTypes } from '../leaves/hooks'
@@ -31,9 +34,11 @@ import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
 import { useFeature } from '../runtime/features'
 import { useSession } from '../session/hooks'
-import { dateWindowOf } from '../view-state/window'
+import { useToday } from '../session/today'
+import { dateWindowOf, scopeRotations } from '../view-state/window'
 import { usePlacementHints } from '../roster/hooks'
 import { useUnits } from '../units/hooks'
+import { unitTreeRows, type UnitTreeRow } from '../units/tree'
 import { filterUnitOf } from '../view-state/filter'
 import { presenceLists, type PresenceLists } from './presence'
 import { dayConfirmations, type DayConfirmations, type ReadChanges } from './confirmations'
@@ -131,6 +136,57 @@ export function useDayReport(
       },
     }
   }, [span, source, leaves, types, groups, checks, answers, placements, filter, days, rotations])
+}
+
+/** The unit the day report is of (D-504): its own choice, beside the board's unit and conditions. */
+export interface ReportScope {
+  /** NULL for everyone in sight. */
+  readonly unitId: UnitId | null
+  /** The units in sight, in the tree's order. */
+  readonly units: readonly UnitTreeRow[]
+  /** The live rotations of the unit (D-211). */
+  readonly rotations: readonly Deployment[]
+}
+
+/** What the device keeps for "everyone in sight", as nothing kept means the actor's own unit. */
+const EVERYONE = 'everyone'
+
+/** The report's unit: the one kept on the device while it is in sight, else the actor's own on the day, else everyone. */
+export function reportUnitOf(units: readonly Pick<Unit, 'id'>[], kept: string | null, own: UnitId | null): UnitId | null {
+  if (kept === EVERYONE) return null
+  const asked = units.find((unit) => unit.id === kept)
+  return asked?.id ?? units.find((unit) => unit.id === own)?.id ?? null
+}
+
+/** The report's unit and how to choose it. The choice stays on the device, so the report opens on it again. */
+export function useReportScope(): { readonly scope: Loaded<ReportScope>; readonly choose: (unitId: UnitId | null) => void } {
+  const kept = useDeviceChoice(DEVICE_KEYS.dayReportUnit)
+  const today = useToday()
+  const session = useSession()
+  const units = useUnits()
+  const deployments = useDeployments()
+  const source = useFilterSource(useRotationScope().rotation?.id ?? null)
+  const actorId = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
+  const scope = useMemo((): Loaded<ReportScope> => {
+    if (units.status !== 'ready') return units
+    if (deployments.status !== 'ready') return deployments
+    if (source.status !== 'ready') return source
+    if (today === null || actorId === null) return { status: 'loading' }
+    const own = primaryUnitOn(source.value.memberships, actorId, today)
+    const unitId = reportUnitOf(units.value, kept.value, own)
+    return {
+      status: 'ready',
+      value: { unitId, units: unitTreeRows(units.value), rotations: scopeRotations(deployments.value, units.value, unitId) },
+    }
+  }, [units, deployments, source, today, actorId, kept.value])
+  const { set } = kept
+  const choose = useCallback(
+    (unitId: UnitId | null) => {
+      set(unitId ?? EVERYONE)
+    },
+    [set],
+  )
+  return { scope, choose }
 }
 
 interface ConfirmationReads {

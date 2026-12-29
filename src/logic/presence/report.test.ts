@@ -18,7 +18,8 @@ import {
 import { DAY_REPORT } from '@config'
 import { describe, expect, it } from 'vitest'
 import type { FilterSource } from '../filters/source'
-import { dayReport, isReportable, reportDays, steppedReportDay, type DayReportInput } from './report'
+import { dayReport, isReportable, reportDays, reportGroups, steppedReportDay, type DayReportInput } from './report'
+import { reportUnitOf } from './hooks'
 import { reportText, type ReportWords } from './reportText'
 
 // Sample rows, test data only (iron rule 4).
@@ -181,12 +182,30 @@ describe('the day report (D-193)', () => {
     ])
   })
 
-  it('carries the absence’s type and reason, and says whether any stands beside a name (D-194)', () => {
-    const away = day.absent.find((entry) => entry.soldier.first_name === 'F1')
-    expect(away?.absences.map((type) => type?.name)).toEqual(['בית'])
-    expect(away?.reasons).toEqual(['חתונה'])
+  it('says why someone is absent: the reason, else the type, and whether anyone who left has one (D-194, D-504)', () => {
+    const why = (overrides: Partial<DayReportInput>, name: string) =>
+      dayReport(input(overrides)).days[0]?.absent.find((entry) => entry.soldier.first_name === name)?.why
+    expect(why({}, 'F1')).toEqual(['חתונה'])
+    expect(why({}, 'F2')).toEqual(['בית'])
     expect(dayReport(input()).hasReasons).toBe(true)
-    expect(dayReport(input({ types: [], leaves: leaves.map((row) => ({ ...row, reason: null })) })).hasReasons).toBe(false)
+    // A type the viewer may not read is left out, never named as unknown.
+    const unread = { types: [], leaves: leaves.map((row) => ({ ...row, reason: null })) }
+    expect(why(unread, 'F1')).toEqual([])
+    expect(dayReport(input(unread)).hasReasons).toBe(false)
+    // Only F2, who comes back, is absent for a reason: the report names reasons beside who left alone.
+    expect(dayReport(input({ leaves: leaves.slice(1) })).hasReasons).toBe(false)
+  })
+
+  it('puts every soldier in one group: on base, at home, left or back; a one-day leave has left (D-504)', () => {
+    const report = dayReport(input({ leaves: [...leaves.slice(0, 2), leave(3, DAY, DAY), leave(4, '2026-12-01', '2026-12-20')] }))
+    const [first] = report.days
+    if (first === undefined) throw new Error('no day')
+    const groups = reportGroups(first)
+    expect(names(groups.present)).toEqual([])
+    expect(names(groups.home)).toEqual(['F4'])
+    expect(names(groups.left)).toEqual(['F1', 'F3'])
+    expect(names(groups.returned)).toEqual(['F2'])
+    expect(groups.left.map((entry) => entry.returning)).toEqual([false, true])
   })
 
   it('shows no reason of a leave of the built-in group, still counting the soldier absent (D-347)', () => {
@@ -200,8 +219,7 @@ describe('the day report (D-193)', () => {
     }
     const [rotationDay] = dayReport(input({ types: [{ ...HOME, group_id: rotation.id }], groups: [rotation] })).days
     const away = rotationDay?.absent.find((entry) => entry.soldier.first_name === 'F1')
-    expect(away?.reasons).toEqual([])
-    expect(away?.absences.map((type) => type?.name)).toEqual(['בית'])
+    expect(away?.why).toEqual([])
     expect(rotationDay?.counts.absent).toBe(2)
   })
 
@@ -253,34 +271,60 @@ describe('the days a report runs on (D-193, D-211)', () => {
   })
 })
 
-describe('the report as text (D-195)', () => {
+describe('the unit the report is of (D-504)', () => {
+  const units = [{ id: COMPANY }, { id: SQUAD }]
+
+  it('is the one kept on the device, else the actor’s own, else everyone', () => {
+    expect(reportUnitOf(units, SQUAD, COMPANY)).toBe(SQUAD)
+    expect(reportUnitOf(units, null, COMPANY)).toBe(COMPANY)
+    expect(reportUnitOf(units, null, null)).toBeNull()
+    expect(reportUnitOf(units, 'everyone', COMPANY)).toBeNull()
+  })
+
+  it('drops a unit that is out of sight', () => {
+    expect(reportUnitOf([{ id: COMPANY }], SQUAD, COMPANY)).toBe(COMPANY)
+    expect(reportUnitOf([{ id: COMPANY }], null, SQUAD)).toBeNull()
+  })
+})
+
+describe('the report as text (D-195, D-504)', () => {
   const words: ReportWords = {
-    heading: (date) => `יום ${date}`,
-    rotations: (rows) => (rows.length === 0 ? null : `סבבים ${rows.length}`),
-    count: (category, value) => `${category} ${value}`,
-    list: (category, size) => `${category} (${size}):`,
-    unit: (label) => (label.kind === 'unit' ? label.path.join(' / ') : label.kind),
-    entry: (entry, withReasons) => `- ${entry.soldier.first_name}${withReasons && entry.reasons.length > 0 ? ` (${entry.reasons.join(', ')})` : ''}`,
-    separator: ' | ',
+    title: 'דוח · פלוגה',
+    date: (date) => `יום ${date}`,
+    group: (group, size) => `${group} (${size})`,
+    entry: (entry, withReasons) => `${entry.soldier.first_name}${withReasons && entry.leaving && entry.why.length > 0 ? ` – ${entry.why.join(', ')}` : ''}`,
   }
   const { lineStart, bold } = DAY_REPORT.text
+  const plain = (text: string) => text.split('\n').map((line) => line.replace(lineStart, ''))
 
-  it('marks every line right to left, bolds the header and the units, and lists the names', () => {
+  it('is the title, the date and the names of each group, every line marked right to left', () => {
+    const text = reportText(dayReport(input()), words, true)
+    expect(text.split('\n').every((line) => line.startsWith(lineStart))).toBe(true)
+    expect(plain(text)).toEqual([
+      `${bold}דוח · פלוגה${bold}`,
+      `${bold}יום ${DAY}${bold}`,
+      '',
+      `${bold}present (2)${bold}`,
+      'F4',
+      'F3',
+      '',
+      `${bold}left (1)${bold}`,
+      'F1 – חתונה',
+      '',
+      `${bold}returned (1)${bold}`,
+      'F2',
+    ])
+  })
+
+  it('names no unit but the report’s own, and no reason while they are off', () => {
     const text = reportText(dayReport(input()), words, false)
-    const lines = text.split('\n')
-    expect(lines.every((line) => line.startsWith(lineStart))).toBe(true)
-    expect(lines[0]).toBe(`${lineStart}${bold}יום ${DAY}${bold}`)
-    expect(text).toContain(`${bold}פלוגה / כיתה${bold}`)
-    expect(text).toContain('- F1')
+    expect(text).not.toContain('כיתה')
     expect(text).not.toContain('חתונה')
   })
 
-  it('adds the reasons only when asked and the report has them', () => {
-    expect(reportText(dayReport(input()), words, true)).toContain('- F1 (חתונה)')
-  })
-
-  it('separates the days of a span by a marked empty line', () => {
-    const text = reportText(dayReport(input({ days: [DAY, '2026-12-11'] })), words, false)
-    expect(text).toContain(`\n${lineStart}\n${lineStart}${bold}יום 2026-12-11${bold}`)
+  it('starts each day of a span with its own title and date', () => {
+    const lines = plain(reportText(dayReport(input({ days: [DAY, '2026-12-11'] })), words, false))
+    expect(lines.filter((line) => line === `${bold}דוח · פלוגה${bold}`)).toHaveLength(2)
+    expect(lines).toContain(`${bold}יום 2026-12-11${bold}`)
   })
 })
