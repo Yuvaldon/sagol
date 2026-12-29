@@ -1,3 +1,4 @@
+import { HIDDEN_FEATURES } from '@config'
 import {
   CommandRankId,
   OrganizationId,
@@ -15,6 +16,7 @@ import {
 import { renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { useModuleAccess } from '../permissions/hooks'
+import type { LogicPorts } from '../ports'
 import { fakePorts, organizationIn, wrapperOf } from '../testing/ports'
 import {
   moveFormIssues,
@@ -359,6 +361,30 @@ describe('roster hints (D-091, D-096)', () => {
       expect(result.current.soldiers).toBe(true)
     })
     expect(result.current.commandRanks).toBe(false)
+  })
+
+  it('keeps every module where the deploy hides nothing (D-502)', async () => {
+    const { result } = renderHook(() => useModuleAccess(), { wrapper: wrapperOf(portsWith((check) => check.permission.action === 'view')) })
+    await waitFor(() => {
+      expect(result.current.known).toBe(true)
+    })
+    expect(result.current).toMatchObject({ units: true, tags: true, tagCategories: true, properties: true, dashboard: true })
+  })
+
+  it('leaves who only reads with the soldiers alone in the pilot, and keeps the definitions for who manages them (D-502)', async () => {
+    const pilot = (allow: (check: PermissionCheck) => boolean): LogicPorts => ({ ...portsWith(allow), hidden: HIDDEN_FEATURES.pilot })
+    const reader = renderHook(() => useModuleAccess(), { wrapper: wrapperOf(pilot((check) => check.permission.action === 'view')) })
+    await waitFor(() => {
+      expect(reader.result.current.known).toBe(true)
+    })
+    const open = Object.entries(reader.result.current).filter(([, allowed]) => allowed)
+    expect(open.map(([name]) => name).toSorted()).toEqual(['known', 'soldiers'])
+    const manager = renderHook(() => useModuleAccess(), { wrapper: wrapperOf(pilot(() => true)) })
+    await waitFor(() => {
+      expect(manager.result.current.known).toBe(true)
+    })
+    expect(manager.result.current).toMatchObject({ units: true, roles: true, tags: true, deployments: true, rules: true })
+    expect(manager.result.current).toMatchObject({ dashboard: false, properties: false, tagCategories: false })
   })
 })
 

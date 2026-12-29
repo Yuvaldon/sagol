@@ -8,7 +8,7 @@ import { REVIEW_CHECKS } from '../accounts/hooks'
 import { leaveCreationChecks, useLeaveCreation } from '../leaves/hooks'
 import { CHECK_LIST as SETUP_CHECK_LIST } from '../organization/setup'
 import { checkOn } from '../permissions/checks'
-import { MODULE_CHECK_LIST, useCanAnswers } from '../permissions/hooks'
+import { useCanAnswers, useModuleCheckList } from '../permissions/hooks'
 import { TRANSFER_CHECK_LIST } from '../transfer/hooks'
 import { useSoldiers } from '../roster/hooks'
 import { useSession } from '../session/hooks'
@@ -133,7 +133,7 @@ export function useShellAccess(): ShellAccess {
   const grantChecks = useMemo(() => grantModuleChecks(visible), [visible])
   const creationKnown = useAllKnown(creationChecks)
   const grantsKnown = useAllKnown(grantChecks)
-  const modulesKnown = useAllKnown(MODULE_CHECK_LIST)
+  const modulesKnown = useAllKnown(useModuleCheckList())
   const setupKnown = useAllKnown(SETUP_CHECK_LIST)
   const reviewKnown = useAllKnown(REVIEW_CHECKS)
   const transferKnown = useAllKnown(TRANSFER_CHECK_LIST)

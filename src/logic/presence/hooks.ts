@@ -1,3 +1,4 @@
+import { FEATURE_IDS } from '@config'
 import {
   ReportConfirmationId,
   type CalendarDate,
@@ -28,6 +29,7 @@ import { useCommand } from '../queries/command'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { useSession } from '../session/hooks'
 import { dateWindowOf } from '../view-state/window'
 import { usePlacementHints } from '../roster/hooks'
@@ -240,19 +242,23 @@ function useReportSections(days: readonly CalendarDate[], rotations: readonly De
 
 const SECTIONS = 'sections'
 const NO_UNITS: readonly UnitId[] = []
+const NO_DAYS: readonly CalendarDate[] = []
+const NO_CONFIRMATIONS: Loaded<ReadonlyMap<CalendarDate, DayConfirmations>> = { status: 'ready', value: new Map() }
 
 /**
  * Where each unit's section of the report's days stands (D-269, D-293), by date. Read on the whole report, with no
  * view filter, from what was written after each confirmation's change number (D-373), so a leave or a placement written
  * after it shows at once as a change; `shown` is the report as the view filter shows it, whose change number a
  * confirmation sends (D-402). Loading until both reports, the confirmations, the confirmable answer and the permission
- * answers are in.
+ * answers are in. Where confirming is out of sight (D-502), nothing is asked and no day has a confirmation.
  */
 export function useReportConfirmations(
-  days: readonly CalendarDate[],
+  reportDates: readonly CalendarDate[],
   shown: Loaded<ReadDayReport>,
   rotations: readonly Deployment[],
 ): Loaded<ReadonlyMap<CalendarDate, DayConfirmations>> {
+  const confirms = useFeature(FEATURE_IDS.reportConfirmations)
+  const days = confirms ? reportDates : NO_DAYS
   const report = useDayReport(days, null, rotations)
   const reportDays = report.status === 'ready' ? report.value.days : null
   const units = useMemo((): readonly UnitId[] | null => {
@@ -273,6 +279,7 @@ export function useReportConfirmations(
   )
   const answers = useCanAnswers(checks)
   return useMemo((): Loaded<ReadonlyMap<CalendarDate, DayConfirmations>> => {
+    if (!confirms) return NO_CONFIRMATIONS
     if (report.status !== 'ready') return report
     if (shown.status !== 'ready') return shown
     if (reads.status !== 'ready') return reads
@@ -307,7 +314,7 @@ export function useReportConfirmations(
         ]),
       ),
     }
-  }, [report, shown, reads, confirmable, sectionCounts, session, tree, checks, answers])
+  }, [confirms, report, shown, reads, confirmable, sectionCounts, session, tree, checks, answers])
 }
 
 const pairKeyOf = (unitId: UnitId, date: CalendarDate) => `${date} ${unitId}`
@@ -342,5 +349,3 @@ export function useReportSentAt(day: CalendarDate | null, rotations: readonly De
   if (day === null || confirmations.status !== 'ready') return null
   return confirmations.value.get(day)?.sentAt ?? null
 }
-
-const NO_DAYS: readonly CalendarDate[] = []

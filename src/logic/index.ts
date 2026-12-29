@@ -30,6 +30,7 @@ export {
 export { useShellAccess, useShellPlace, type ShellAccess, type ShellPlace } from './shell/place'
 export { useQuickAction, type QuickAction } from './home/quickAction'
 export { LogicProvider } from './runtime/LogicProvider'
+export { useFeature } from './runtime/features'
 export { fieldNameOf, formIssues } from './forms/issues'
 export { claimIssues, timeZoneChoices, type ClaimOrganizationValues } from './organization/claim'
 export type { Loaded } from './queries/loaded'

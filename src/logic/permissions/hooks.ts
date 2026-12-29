@@ -1,9 +1,11 @@
+import { FEATURE_IDS } from '@config'
 import type { PermissionCheck } from '@contracts'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { QUERY_KEYS } from '../queries/client'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { useToday } from '../session/today'
 
 // "Can I?" for gated controls (D-085, D-091). The adapter answers, because it alone sees the whole
@@ -65,23 +67,53 @@ const MODULE_CHECKS = {
   dashboard: { permission: { resource: 'leaves', action: 'view' }, target: { kind: 'some_unit' } },
 } as const satisfies Record<string, PermissionCheck>
 
-export const MODULE_CHECK_LIST: readonly PermissionCheck[] = Object.values(MODULE_CHECKS)
+type ModuleChecks = Readonly<Record<keyof typeof MODULE_CHECKS, PermissionCheck>>
+
+/**
+ * Where the definitions are out of sight for who only reads them (D-502), a definition opens for who may add one, so
+ * whoever manages keeps the way to it. The soldiers and the dashboard are no definition.
+ */
+const MANAGED_CHECKS: ModuleChecks = {
+  ...MODULE_CHECKS,
+  units: { permission: { resource: 'units', action: 'create' }, target: { kind: 'organization' } },
+  unitLevels: { permission: { resource: 'unit_levels', action: 'create' }, target: { kind: 'organization' } },
+  commandRanks: { permission: { resource: 'command_ranks', action: 'create' }, target: { kind: 'organization' } },
+  leaveTypes: { permission: { resource: 'leave_types', action: 'create' }, target: { kind: 'organization' } },
+  tags: { permission: { resource: 'tags', action: 'create' }, target: { kind: 'organization' } },
+  rules: { permission: { resource: 'availability_rules', action: 'create' }, target: { kind: 'organization' } },
+  roles: { permission: { resource: 'roles', action: 'create' }, target: { kind: 'organization' } },
+  deployments: { permission: { resource: 'deployments', action: 'create' }, target: { kind: 'organization' } },
+}
+
+const MODULE_CHECK_LIST: readonly PermissionCheck[] = Object.values(MODULE_CHECKS)
+const MANAGED_CHECK_LIST: readonly PermissionCheck[] = Object.values(MANAGED_CHECKS)
+
+/** The questions behind the modules, as this deploy asks them: who waits for their answers asks the same list. */
+export function useModuleCheckList(): readonly PermissionCheck[] {
+  return useFeature(FEATURE_IDS.readOnlyDefinitions) ? MODULE_CHECK_LIST : MANAGED_CHECK_LIST
+}
 
 export function useModuleAccess() {
-  const { can, known } = useCanAnswers(MODULE_CHECK_LIST)
+  const list = useModuleCheckList()
+  const checks: ModuleChecks = list === MODULE_CHECK_LIST ? MODULE_CHECKS : MANAGED_CHECKS
+  const dashboard = useFeature(FEATURE_IDS.dashboard)
+  const properties = useFeature(FEATURE_IDS.properties)
+  const tagCategories = useFeature(FEATURE_IDS.tagCategories)
+  const { can, known } = useCanAnswers(list)
   return {
     /** Whether every answer is in: until then a module reads as closed, and nothing is put right for it (D-487). */
-    known: MODULE_CHECK_LIST.every(known),
-    units: can(MODULE_CHECKS.units),
-    unitLevels: can(MODULE_CHECKS.unitLevels),
-    soldiers: can(MODULE_CHECKS.soldiers),
-    commandRanks: can(MODULE_CHECKS.commandRanks),
-    leaveTypes: can(MODULE_CHECKS.leaveTypes),
-    tags: can(MODULE_CHECKS.tags),
-    properties: can(MODULE_CHECKS.properties),
-    rules: can(MODULE_CHECKS.rules),
-    roles: can(MODULE_CHECKS.roles),
-    deployments: can(MODULE_CHECKS.deployments),
-    dashboard: can(MODULE_CHECKS.dashboard),
+    known: list.every(known),
+    units: can(checks.units),
+    unitLevels: can(checks.unitLevels),
+    soldiers: can(checks.soldiers),
+    commandRanks: can(checks.commandRanks),
+    leaveTypes: can(checks.leaveTypes),
+    tags: can(checks.tags),
+    tagCategories: tagCategories && can(checks.tags),
+    properties: properties && can(checks.properties),
+    rules: can(checks.rules),
+    roles: can(checks.roles),
+    deployments: can(checks.deployments),
+    dashboard: dashboard && can(checks.dashboard),
   }
 }
