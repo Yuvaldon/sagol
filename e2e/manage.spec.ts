@@ -156,6 +156,10 @@ test('a multi-select moves several soldiers to another unit at once', async ({ p
 })
 
 test('a whole group is chosen by its heading and archived at once, and comes back from the archive (D-505)', async ({ page }) => {
+  // With one unit the list has no headings; the second makes them, and the owner shares the first.
+  await openModule(page, he.units.open)
+  await addUnit(page, 'מחלקה א')
+  await closeDrawers(page)
   await addSoldiers(page, [
     ['אורי', 'כהן'],
     ['יעל', 'שחר'],
@@ -167,6 +171,9 @@ test('a whole group is chosen by its heading and archived at once, and comes bac
   await group.locator('xpath=ancestor::label[1]').click()
   await expect(page.getByRole('checkbox', { name: 'אורי כהן' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: 'יעל שחר' })).toBeChecked()
+  await expect(tray.getByRole('status')).toHaveText(`3 ${he.manage.people.selected}`)
+  // One of the group is let go: the owner stays.
+  await soldierRow(page, OWNER.name).getByText(OWNER.name).click()
   await expect(tray.getByRole('status')).toHaveText(`2 ${he.manage.people.selected}`)
   await expectNoAxeViolations(page)
   // The tray and its last offer stay inside the screen on a phone.
