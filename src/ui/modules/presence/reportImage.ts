@@ -1,9 +1,9 @@
-import { DAY_REPORT, DAY_REPORT_CATEGORIES } from '@config'
-import type { DayReport, ReportCounts, ReportWords } from '@logic'
+import { DAY_REPORT } from '@config'
+import { reportLines, type DayReport, type ReportLine, type ReportWords } from '@logic'
 import { REPORT_IMAGE_FONT, REPORT_IMAGE_TONES, REPORT_IMAGE_WEIGHTS } from '../../theme/reportImage'
 
 // The day report as a PNG (D-196): drawn on a canvas from the report itself, in the light tokens, one tall image for a
-// span. The lines follow the text copy's order (D-195), so the two never say different things.
+// span. Its lines are the text copy's (D-195, D-504), so the two never say different things.
 
 type Style = 'title' | 'heading' | 'body' | 'strong' | 'muted'
 
@@ -36,42 +36,18 @@ const TONE: Record<Style, string> = {
 
 const fontOf = (style: Style) => `${String(WEIGHT[style])} ${String(SIZE[style])}px ${REPORT_IMAGE_FONT}`
 
-function countsText(counts: ReportCounts, words: ReportWords): string {
-  return [words.count('total', counts.total), ...DAY_REPORT_CATEGORIES.map((category) => words.count(category, counts[category]))].join(
-    words.separator,
-  )
-}
+const STYLE: Record<ReportLine['kind'], Style> = { title: 'title', date: 'strong', group: 'heading', entry: 'body' }
 
-/** The lines of the image, in the text copy's order. */
+/** The lines of the image: the text copy's own. */
 export function imageLines(report: DayReport, words: ReportWords, withReasons: boolean): ImageLine[] {
-  const shows = withReasons && report.hasReasons
-  return report.days.flatMap((day, index) =>
-    DAY_REPORT.text.sections.flatMap((section): ImageLine[] => {
-      switch (section) {
-        case 'header': {
-          const rotations = words.rotations(day.rotations)
-          return [
-            { text: words.heading(day.date), style: 'title', gap: index === 0 ? 'none' : 'day' },
-            ...(rotations === null ? [] : [{ text: rotations, style: 'muted' as const, gap: 'none' as const }]),
-          ]
-        }
-        case 'counts':
-          return [{ text: countsText(day.counts, words), style: 'strong', gap: 'none' }]
-        case 'units':
-          return day.units.flatMap((unit): ImageLine[] => [
-            { text: words.unit(unit.label), style: 'heading', gap: 'section' },
-            { text: countsText(unit.counts, words), style: 'muted', gap: 'none' },
-            ...DAY_REPORT.text.listed.flatMap((category): ImageLine[] => {
-              const entries = unit[category]
-              if (entries.length === 0) return []
-              return [
-                { text: words.list(category, entries.length), style: 'strong', gap: 'none' },
-                ...entries.map((entry): ImageLine => ({ text: words.entry(entry, shows), style: 'body', gap: 'none' })),
-              ]
-            }),
-          ])
-      }
-    }),
+  return reportLines(report, words, withReasons).flatMap((lines, day) =>
+    lines.map(
+      (line): ImageLine => ({
+        text: line.text,
+        style: STYLE[line.kind],
+        gap: line.kind === 'group' ? 'section' : line.kind === 'title' && day > 0 ? 'day' : 'none',
+      }),
+    ),
   )
 }
 

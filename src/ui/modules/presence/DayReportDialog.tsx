@@ -1,32 +1,33 @@
-import { DAY_REPORT, DAY_REPORT_CATEGORIES, DEVICE_KEYS, PANEL_IDS } from '@config'
+import { DAY_REPORT, DAY_REPORT_GROUPS, DEVICE_KEYS, FEATURE_IDS, PANEL_IDS, type DayReportGroup } from '@config'
 import type { AppError, CalendarDate, ChangeSeq, UnitId } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
-  filterUnitOf,
+  fullName,
+  reportGroups,
   reportText,
-  unitTreeRows,
+  unitFilterOf,
+  useConfirmDayReport,
   useDayReport,
   useDayViolations,
   useDeviceFlag,
+  useFeature,
   useModuleAccess,
   usePanel,
   usePresenceDay,
-  useUnits,
-  useConfirmDayReport,
   useReportConfirmations,
-  useViewFilter,
+  useReportScope,
   type ConfirmationSummary,
   type DayConfirmations,
   type DayReport,
-  type ReportCounts,
   type ReportDay,
   type ReportEntry,
+  type ReportScope,
   type ReportSection,
   type SectionConfirmation,
 } from '@logic'
-import { CheckCheck, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { Button as AriaButton, Disclosure, DisclosurePanel, Heading } from 'react-aria-components'
+import { CheckCheck, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
+import { PersonRow } from '../../kit/PersonRow'
 import { StopDrawer } from '../../kit/StopDrawer'
 import { groupLabel } from '../../board/labels'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
@@ -34,55 +35,60 @@ import { RuleViolations } from '../../patterns/rules/RuleViolations'
 import { formatDate, formatDateRange } from '../../patterns/dates'
 import { Button, IconButton } from '../../primitives/Button'
 import { DateField } from '../../primitives/DateField'
+import { SelectField, type SelectOption } from '../../primitives/SelectField'
 import { SwitchField } from '../../primitives/SwitchField'
 import { CopyActions } from './CopyActions'
 import { imageLines } from './reportImage'
-import { CATEGORY_KEYS, entryDetails, entryName, reportWords } from './reportWords'
+import { entryDetails, GROUP_KEYS, reportWords } from './reportWords'
 
-// The day report (D-193 … D-196): a centered dialog over the board, on the URL's day or span. The counts, then one
-// section per unit with its names; the reasons behind a switch kept on the device; a text copy and an image to send.
-// Each unit's section is confirmed by who may, and shows when it changed since; the owner reads the tally (D-293).
+// The day report (D-193 … D-196, D-504): a drawer on the URL's day, of the unit chosen in it. A plain list of names in
+// four groups, the same one that is copied and sent: who is on base, at home, left on the day and came back on it.
+// Where units confirm their report, each unit's line follows the list, and the owner reads the tally (D-293).
 
-/** The selected scope's name: the unit, the single root in sight, or the whole organization. */
-function useScopeName(): string {
-  const units = useUnits()
-  const { unit } = useViewFilter()
-  return useMemo(() => {
-    const rows = units.status === 'ready' ? unitTreeRows(units.value) : []
-    if (unit.kind === 'unit') return rows.find((row) => row.unit.id === unit.unitId)?.unit.name ?? t('workspace.unitUnavailable')
-    if (unit.kind === 'other') return t('workspace.otherFilter')
-    const roots = rows.filter((row) => row.depth === 0)
-    return roots.length === 1 && roots[0] !== undefined ? roots[0].unit.name : t('workspace.wholeOrganization')
-  }, [units, unit])
+/** The unit the report is of, by name. */
+function scopeName(scope: ReportScope): string {
+  return scope.units.find((row) => row.unit.id === scope.unitId)?.unit.name ?? t('workspace.wholeOrganization')
 }
 
-function Counts({ counts, size }: { readonly counts: ReportCounts; readonly size: 'large' | 'small' }) {
-  const cells = [{ key: 'total', value: counts.total }, ...DAY_REPORT_CATEGORIES.map((key) => ({ key, value: counts[key] }))] as const
-  return (
-    <dl className={`grid grid-cols-5 gap-xs ${size === 'large' ? '' : 'text-label'}`}>
-      {cells.map((cell) => (
-        <div key={cell.key} className={`flex flex-col items-center rounded-control ${size === 'large' ? 'bg-inner py-xs' : ''}`}>
-          <dt className="text-micro text-text-muted">{t(CATEGORY_KEYS[cell.key])}</dt>
-          <dd className={`tabular-nums ${size === 'large' ? 'text-body font-bold' : 'font-semibold'}`}>{cell.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
+const EVERYONE_OPTION: SelectOption<UnitId | null> = { key: 'everyone', label: { key: 'workspace.wholeOrganization' }, value: null }
+
+function UnitField({ scope, onChoose }: { readonly scope: ReportScope; readonly onChoose: (unitId: UnitId | null) => void }) {
+  const options = [
+    EVERYONE_OPTION,
+    ...scope.units.map(({ unit, depth }): SelectOption<UnitId | null> => ({ key: unit.id, label: { text: unit.name }, value: unit.id, depth })),
+  ]
+  // One unit in sight leaves nothing to choose.
+  if (scope.units.length < 2) return null
+  return <SelectField<UnitId | null> labelKey="presence.unit" name="unit" value={scope.unitId} options={options} onChange={onChoose} error={null} />
 }
 
-function Names({ entries, withReasons }: { readonly entries: readonly ReportEntry[]; readonly withReasons: boolean }) {
+function Names({
+  group,
+  entries,
+  withReasons,
+  level,
+}: {
+  readonly group: DayReportGroup
+  readonly entries: readonly ReportEntry[]
+  readonly withReasons: boolean
+  readonly level: 3 | 4
+}) {
+  const id = useId()
+  const GroupHeading = level === 3 ? 'h3' : 'h4'
+  if (entries.length === 0) return null
   return (
-    <ul className="flex flex-col">
-      {entries.map((entry) => {
-        const details = withReasons ? entryDetails(entry) : ''
-        return (
-          <li key={entry.soldier.id} className="flex min-h-control flex-col justify-center border-b border-line py-2xs last:border-b-0">
-            <span className="text-name">{entryName(entry)}</span>
-            {details === '' ? null : <span className="text-micro text-text-muted">{details}</span>}
+    <section aria-labelledby={id} className="flex flex-col">
+      <GroupHeading id={id} className="flex items-baseline gap-xs text-heading font-bold">
+        {t(GROUP_KEYS[group])} <span className="text-body font-semibold text-text-muted tabular-nums">{entries.length}</span>
+      </GroupHeading>
+      <ul className="flex flex-col">
+        {entries.map((entry) => (
+          <li key={entry.soldier.id}>
+            <PersonRow name={fullName(entry.soldier)} detail={entryDetails(entry, withReasons) || undefined} />
           </li>
-        )
-      })}
-    </ul>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -130,9 +136,9 @@ function Confirmation({
   )
 }
 
-function UnitSection({
+/** One unit's line under the list, where units confirm their report (D-293). */
+function UnitLine({
   section,
-  withReasons,
   level,
   date,
   confirmation,
@@ -140,43 +146,18 @@ function UnitSection({
   confirm,
 }: {
   readonly section: ReportSection
-  readonly withReasons: boolean
   readonly level: 3 | 4
   readonly date: CalendarDate
-  readonly confirmation: SectionConfirmation | undefined
-  readonly seenSeq: ChangeSeq | undefined
+  readonly confirmation: SectionConfirmation
+  readonly seenSeq: ChangeSeq
   readonly confirm: Confirm
 }) {
-  const ListHeading = level === 3 ? 'h4' : 'h5'
-  const lists = [...DAY_REPORT.text.listed, 'present' as const].filter((category) => section[category].length > 0)
+  const UnitHeading = level === 3 ? 'h3' : 'h4'
   return (
-    <Disclosure className="group rounded-card border border-divider-strong bg-surface">
-      <Heading level={level}>
-        <AriaButton
-          slot="trigger"
-          className="flex min-h-touch w-full cursor-pointer flex-col gap-2xs rounded-control px-sm py-xs text-start outline-focus md:min-h-control data-focus-visible:outline-2 data-hovered:bg-inner"
-        >
-          <span className="flex w-full items-center gap-sm">
-            <span className="min-w-none flex-1 truncate text-name font-bold">{groupLabel(section.label)}</span>
-            <ChevronDown aria-hidden size={14} className="shrink-0 text-text-muted group-data-expanded:rotate-180" />
-          </span>
-          <Counts counts={section.counts} size="small" />
-        </AriaButton>
-      </Heading>
-      <DisclosurePanel className="flex flex-col gap-sm px-sm pb-sm">
-        {lists.map((category) => (
-          <section key={category} className="flex flex-col gap-2xs">
-            <ListHeading className="text-label font-semibold text-text-muted">
-              {t(CATEGORY_KEYS[category])} <span className="tabular-nums">{section[category].length}</span>
-            </ListHeading>
-            <Names entries={section[category]} withReasons={withReasons && category !== 'present'} />
-          </section>
-        ))}
-      </DisclosurePanel>
-      {confirmation === undefined || seenSeq === undefined ? null : (
-        <Confirmation confirmation={confirmation} date={date} seenSeq={seenSeq} confirm={confirm} />
-      )}
-    </Disclosure>
+    <section className="flex flex-col rounded-card border border-divider-strong bg-surface">
+      <UnitHeading className="truncate px-sm py-xs text-name font-bold">{groupLabel(section.label)}</UnitHeading>
+      <Confirmation confirmation={confirmation} date={date} seenSeq={seenSeq} confirm={confirm} />
+    </section>
   )
 }
 
@@ -210,7 +191,7 @@ interface Confirm {
 }
 
 /**
- * The rules the day breaks for the board's unit, from the evaluation of the heat row (D-141, D-339). Nothing while it
+ * The rules the day breaks for the report's unit, from the evaluation of the heat row (D-141, D-339). Nothing while it
  * loads, or when nothing breaks.
  */
 function Breaches({ date, unitId }: { readonly date: CalendarDate; readonly unitId: UnitId | null }) {
@@ -234,37 +215,42 @@ function Day({
   confirm,
 }: {
   readonly day: ReportDay
-  /** The board's unit, whose rules the day is judged by; NULL for the whole organization. */
+  /** The report's unit, whose rules the day is judged by; NULL for everyone in sight. */
   readonly unitId: UnitId | null
   readonly span: boolean
   readonly withReasons: boolean
   readonly confirmations: DayConfirmations | undefined
   readonly confirm: Confirm
 }) {
-  const words = reportWords('')
-  const rotations = words.rotations(day.rotations)
+  const groups = reportGroups(day)
+  const level = span ? 4 : 3
   return (
-    <section className="flex flex-col gap-sm">
+    <section className="flex flex-col gap-lg">
       {span ? <h3 className="text-body font-bold">{formatDate(day.date, 'full')}</h3> : null}
-      {rotations === null ? null : <p className="text-name text-text-muted">{rotations}</p>}
-      {confirmations?.summary == null ? null : <Summary summary={confirmations.summary} />}
-      <Counts counts={day.counts} size="large" />
-      {day.counts.absent === 0 ? <p className="text-name text-text-muted">{t('presence.noneAbsent')}</p> : null}
+      {day.counts.total === 0 ? <p className="text-body text-text-muted">{t('presence.nobody')}</p> : null}
+      {DAY_REPORT_GROUPS.map((group) => (
+        <Names key={group} group={group} entries={groups[group]} withReasons={withReasons} level={level} />
+      ))}
       <Breaches date={day.date} unitId={unitId} />
-      <div className="flex flex-col gap-xs">
-        {day.units.map((section) => (
-          <UnitSection
-            key={section.key}
-            section={section}
-            withReasons={withReasons}
-            level={span ? 4 : 3}
-            date={day.date}
-            confirmation={confirmations?.sections.get(section.key)}
-            seenSeq={confirmations?.seenSeq}
-            confirm={confirm}
-          />
-        ))}
-      </div>
+      {confirmations === undefined ? null : (
+        <div className="flex flex-col gap-xs">
+          {confirmations.summary === null ? null : <Summary summary={confirmations.summary} />}
+          {day.units.map((section) => {
+            const confirmation = confirmations.sections.get(section.key)
+            return confirmation === undefined ? null : (
+              <UnitLine
+                key={section.key}
+                section={section}
+                level={level}
+                date={day.date}
+                confirmation={confirmation}
+                seenSeq={confirmations.seenSeq}
+                confirm={confirm}
+              />
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }
@@ -335,10 +321,9 @@ function SpanControl({ until, setUntil }: { readonly until: CalendarDate | null;
   )
 }
 
-function DayReportBody() {
-  const { day, until, today, days, rotations, canShift, shift, goToToday, setUntil } = usePresenceDay()
-  const { filter } = useViewFilter()
-  const unit = filterUnitOf(filter)
+function ScopedReport({ scope, onChoose }: { readonly scope: ReportScope; readonly onChoose: (unitId: UnitId | null) => void }) {
+  const { day, until, today, days, rotations, canShift, shift, goToToday, setUntil } = usePresenceDay(scope.rotations)
+  const filter = useMemo(() => unitFilterOf(scope.unitId) ?? null, [scope.unitId])
   const report = useDayReport(days, filter, rotations)
   const confirmations = useReportConfirmations(days, report, rotations)
   const confirmCommand = useConfirmDayReport()
@@ -356,8 +341,9 @@ function DayReportBody() {
     }),
     [confirmCommand],
   )
-  const reasons = useDeviceFlag(DEVICE_KEYS.dayReportReasons)
-  const scope = useScopeName()
+  const withoutReasons = useDeviceFlag(DEVICE_KEYS.dayReportWithoutReasons)
+  const withReasons = !withoutReasons.value
+  const spans = useFeature(FEATURE_IDS.reportSpan)
   const last = days.at(-1)
   const title = day === null ? '' : until === null || last === undefined || last === day ? formatDate(day, 'full') : formatDateRange(day, last)
 
@@ -386,29 +372,38 @@ function DayReportBody() {
           <ChevronLeft aria-hidden size={16} />
         </IconButton>
       </div>
-      <div className="flex flex-wrap items-center gap-sm">
-        {day === null || day === today ? null : <Button onPress={goToToday}>{t('presence.today')}</Button>}
-        {day === null ? null : <SpanControl key={day} until={until} setUntil={setUntil} />}
-      </div>
-      <p className="text-name text-text-muted">{t('presence.hint')}</p>
-      {day !== null && days.length === 0 ? <p className="text-name">{t('presence.notReportable')}</p> : null}
+      {day === null || (day === today && !spans) ? null : (
+        <div className="flex flex-wrap items-center gap-sm">
+          {day === today ? null : <Button onPress={goToToday}>{t('presence.today')}</Button>}
+          {spans ? <SpanControl key={day} until={until} setUntil={setUntil} /> : null}
+        </div>
+      )}
+      <UnitField scope={scope} onChoose={onChoose} />
+      {day !== null && days.length === 0 ? <p className="text-body">{t('presence.notReportable')}</p> : null}
       {report.status === 'failed' ? <FailureNotice error={report.error} /> : null}
       {confirmations.status === 'failed' ? <FailureNotice error={confirmations.error} /> : null}
       {refused === null ? null : <FailureNotice error={refused} />}
       {report.status === 'loading' && days.length > 0 ? <LoadingNotice /> : null}
       {report.status === 'ready' ? (
         <>
+          <Actions report={report.value} scope={scopeName(scope)} withReasons={withReasons} />
           {report.value.hasReasons ? (
-            <SwitchField labelKey="presence.reasons" name="reasons" value={reasons.value} onChange={reasons.set} />
+            <SwitchField
+              labelKey="presence.reasons"
+              name="reasons"
+              value={withReasons}
+              onChange={(next) => {
+                withoutReasons.set(!next)
+              }}
+            />
           ) : null}
-          <Actions report={report.value} scope={scope} withReasons={reasons.value} />
           {report.value.days.map((row) => (
             <Day
               key={row.date}
               day={row}
-              unitId={unit.kind === 'unit' ? unit.unitId : null}
+              unitId={scope.unitId}
               span={report.value.days.length > 1}
-              withReasons={reasons.value && report.value.hasReasons}
+              withReasons={withReasons}
               confirmations={confirmations.status === 'ready' ? confirmations.value.get(row.date) : undefined}
               confirm={confirm}
             />
@@ -417,6 +412,13 @@ function DayReportBody() {
       ) : null}
     </div>
   )
+}
+
+function DayReportBody() {
+  const { scope, choose } = useReportScope()
+  if (scope.status === 'failed') return <FailureNotice error={scope.error} />
+  if (scope.status === 'loading') return <LoadingNotice />
+  return <ScopedReport scope={scope.value} onChoose={choose} />
 }
 
 /**
