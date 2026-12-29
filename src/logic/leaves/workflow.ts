@@ -283,8 +283,14 @@ function isOpen(leave: Leave, today: CalendarDate): boolean {
   return leave.status === LeaveStatus.enum.approved && compareDates(leave.end_date, today) >= 0
 }
 
-/** The actor's own leaves in the two parts of "my requests" (D-167). */
-export function myLeaveGroups(leaves: readonly Leave[], today: CalendarDate): MyLeaves {
+/**
+ * The actor's own leaves in the two parts of "my requests" (D-167). A routine leave of the round is planned for them and
+ * is no request (D-502): it is here only while it waits, or when it was refused.
+ */
+export function myLeaveGroups(all: readonly Leave[], today: CalendarDate, isRequestType: (typeId: LeaveTypeId) => boolean): MyLeaves {
+  const leaves = all.filter(
+    (leave) => isRequestType(leave.leave_type_id) || leave.status === LeaveStatus.enum.pending || leave.status === LeaveStatus.enum.rejected,
+  )
   return {
     open: leaves
       .filter((leave) => isOpen(leave, today))

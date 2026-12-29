@@ -237,9 +237,25 @@ describe('the thread, the inbox and the day count (D-119, D-120)', () => {
       leave(3, { status: 'approved', start_date: '2026-11-01', end_date: '2026-11-09', updated_at: AT }),
       leave(4, { status: 'rejected', updated_at: LATER }),
     ]
-    const groups = myLeaveGroups(rows, today)
+    const groups = myLeaveGroups(rows, today, () => true)
     expect(groups.open.map((row) => row.id)).toEqual([leave(2).id, leave(1).id])
     expect(groups.history.map((row) => row.id)).toEqual([leave(4).id, leave(3).id])
+  })
+
+  it('keeps a routine leave of the round out of my requests, unless it waits or was refused (D-502)', () => {
+    const today = CalendarDate.parse('2026-11-10')
+    const round = { leave_type_id: OTHER_TYPE }
+    const rows = [
+      leave(1, { ...round, status: 'approved', start_date: '2026-11-20', end_date: '2026-11-21' }),
+      leave(2, { ...round, status: 'approved', start_date: '2026-11-01', end_date: '2026-11-02' }),
+      leave(3, { ...round, status: 'cancelled' }),
+      leave(4, { ...round, start_date: '2026-11-24', end_date: '2026-11-25' }),
+      leave(5, { ...round, status: 'rejected' }),
+      leave(6, { status: 'approved', start_date: '2026-11-28', end_date: '2026-11-28' }),
+    ]
+    const groups = myLeaveGroups(rows, today, (typeId) => typeId !== OTHER_TYPE)
+    expect(groups.open.map((row) => row.id)).toEqual([leave(4).id, leave(6).id])
+    expect(groups.history.map((row) => row.id)).toEqual([leave(5).id])
   })
 
   it('tells my next days in or out by my approved leaves only (D-265)', () => {
