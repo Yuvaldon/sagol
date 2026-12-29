@@ -40,9 +40,9 @@ async function exported(page: Page): Promise<ExportedTables> {
   await openTransfer(page)
   const download = page.waitForEvent('download')
   await drawer(page).getByRole('button', { name: he.transfer.export }).click()
-  const { tables } = JSON.parse(await readFile(await (await download).path(), 'utf8')) as { readonly tables: ExportedTables }
+  const file: { readonly tables: ExportedTables } = JSON.parse(await readFile(await (await download).path(), 'utf8'))
   await closeDrawer(page)
-  return tables
+  return file.tables
 }
 
 function idOf(rows: readonly ExportedRow[], name: string): string {
