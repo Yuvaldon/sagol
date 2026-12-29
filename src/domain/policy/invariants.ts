@@ -1,4 +1,4 @@
-import { IssueCode, SubjectRankConstraint, type AccessGrant, type Issue, type Permission, type SoldierId } from '@contracts'
+import { IssueCode, PERMISSION_ACTIONS_BY_RESOURCE, SubjectRankConstraint, type AccessGrant, type Issue, type Permission, type SoldierId } from '@contracts'
 import { compareInstants } from '../time'
 import type { PolicyContext } from './context'
 
@@ -30,6 +30,22 @@ function isAccessManager(context: PolicyContext, soldierId: SoldierId): boolean 
 /** Access managers of the snapshot (D-059). Only active, linked soldiers qualify (D-056). */
 export function accessManagers(context: PolicyContext): SoldierId[] {
   return context.soldierIds.filter((soldierId) => isAccessManager(context, soldierId))
+}
+
+/**
+ * An administrator holds every pair there is, on the whole organization and over every rank (D-507). Looking at the app
+ * as another soldier then never adds anything to what they may already see or do.
+ */
+export function isAdministrator(context: PolicyContext, soldierId: SoldierId): boolean {
+  const whole = context
+    .permissionsOf(soldierId)
+    .filter(
+      (permission) =>
+        permission.scope.kind === 'organization' && permission.subject_rank_constraint === SubjectRankConstraint.enum.any,
+    )
+  return Object.entries(PERMISSION_ACTIONS_BY_RESOURCE).every(([resource, actions]: [string, readonly string[]]) =>
+    actions.every((action) => whole.some((permission) => permission.resource === resource && permission.action === action)),
+  )
 }
 
 /**
