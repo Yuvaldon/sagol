@@ -33,6 +33,27 @@ export interface FighterOptions {
   readonly unitmates?: readonly { readonly first: string; readonly last: string }[]
 }
 
+/** The fighter role, made the baseline: what every linked soldier may do on their own record (D-003). */
+export async function makeFighterRole(page: Page, { presence = false, bare = false }: Pick<FighterOptions, 'presence' | 'bare'> = {}) {
+  await openModule(page, he.roles.open)
+  await drawer(page).getByRole('button', { name: he.roles.new }).click()
+  await page.getByLabel(he.roles.name).fill(ROLE)
+  const own = bare ? [[he.permissionLabels.resources.leaves, [he.permissionLabels.actions.view]] as const] : SELF_PERMISSIONS
+  for (const [resource, actions] of presence ? [...own, PRESENCE_PERMISSION] : own) {
+    const group = drawer(page).getByRole('group', { name: resource, exact: true })
+    for (const action of actions) {
+      await group.locator('label').filter({ has: page.getByRole('checkbox', { name: action, exact: true }) }).click()
+    }
+  }
+  await page.getByRole('button', { name: he.common.create }).click()
+  await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(ROLE, { exact: true })).toBeVisible()
+  // The baseline applies to each linked soldier on their own record (D-003).
+  await choose(page, he.roles.baseline, ROLE)
+  // The role's row says it is the baseline; the hint under the picker names the baseline too, so the row is asked.
+  await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(he.roles.isBaseline)).toBeVisible()
+  await closeDrawer(page)
+}
+
 /** The owner's setup: a unit, a type, Yael with the fields auto-link reads, the fighter role as the baseline, a rotation. */
 export async function setUpFighter(page: Page, { presence = false, bare = false, unitmates = [] }: FighterOptions = {}) {
   await page.clock.setFixedTime(NOW)
@@ -57,23 +78,7 @@ export async function setUpFighter(page: Page, { presence = false, bare = false,
     })
   }
 
-  await openModule(page, he.roles.open)
-  await drawer(page).getByRole('button', { name: he.roles.new }).click()
-  await page.getByLabel(he.roles.name).fill(ROLE)
-  const own = bare ? [[he.permissionLabels.resources.leaves, [he.permissionLabels.actions.view]] as const] : SELF_PERMISSIONS
-  for (const [resource, actions] of presence ? [...own, PRESENCE_PERMISSION] : own) {
-    const group = drawer(page).getByRole('group', { name: resource, exact: true })
-    for (const action of actions) {
-      await group.locator('label').filter({ has: page.getByRole('checkbox', { name: action, exact: true }) }).click()
-    }
-  }
-  await page.getByRole('button', { name: he.common.create }).click()
-  await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(ROLE, { exact: true })).toBeVisible()
-  // The baseline applies to each linked soldier on their own record (D-003).
-  await choose(page, he.roles.baseline, ROLE)
-  // The role's row says it is the baseline; the hint under the picker names the baseline too, so the row is asked.
-  await expect(drawer(page).getByRole('list', { name: he.roles.listLabel }).getByText(he.roles.isBaseline)).toBeVisible()
-  await closeDrawer(page)
+  await makeFighterRole(page, { presence, bare })
 
   await openRotation(page, [YAEL_NAME, ...unitmates.map((mate) => `${mate.first} ${mate.last}`)])
 }
