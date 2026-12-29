@@ -22,7 +22,7 @@ am = amends, ref = refines, ext = extends.
 | D-003 | Permissions are data: roles, rank bindings, grants | contracts, domain, data, logic, backend | sup D-028 (scope); ref D-040, D-053, D-056, D-060 |
 | D-004 | System administrator is a grant, not a flag | domain, data, backend | ref D-059, D-079 |
 | D-005 | Production bootstrap and account linking | contracts, domain, data, app, backend, ui | ref D-030; ref D-148, D-149; ref D-207, D-208; ref D-251; sup D-445 |
-| D-006 | Development mode is the real system with a local identity | app, data, tooling | ref D-086; ref D-507 |
+| D-006 | Development mode is the real system with a local identity | app, data, tooling | ref D-086; ref D-507; ref D-508 |
 | D-007 | Pure layer `domain` | domain, data, logic, tooling | am D-035; ref D-203 |
 | D-008 | Server-authoritative data layer | data, backend | ref D-090; ref D-201 |
 | D-009 | Unit hierarchy: `parent_id` only, derived ancestry | contracts, domain, data, backend | |
@@ -433,7 +433,8 @@ am = amends, ref = refines, ext = extends.
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
-| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | |
+| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508 |
+| D-508 | A review starts from staging's own commit, and names it | tooling | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6813,3 +6814,13 @@ a session by the clock. **Before this is ever offered over real people, it becom
 decision of its own.**
 **Why not a second account, or changing one's own role:** a second account needs another sign-in on every device, and a
 changed role can lock the only administrator out.
+
+## D-508 — A review starts from staging's own commit, and names it
+2026-12-30 · accepted · ext D-006, D-292 · asked by the owner
+- Whoever reviews the screens for the owner runs the exact commit that is on `staging` then, in development mode, with
+  invented data. `CLAUDE.md` holds the steps, so no one has to be reminded of them.
+- A finding or a picture names the commit it was seen on. The testing tools' menu shows the owner the same number (D-507).
+- What the run cannot show is said each time: the Google sign-in, the server and its database, live updates, a real
+  iPhone. The people and the requests are not the owner's either: his are kept on staging, a run starts empty.
+**Why:** the owner was shown pictures of invented screens and could not tell whether they were of what he had open. An
+account of the reviewer's own on staging was weighed and dropped: a person must sign it in with Google each time.

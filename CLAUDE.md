@@ -32,3 +32,12 @@ The owner writes in Hebrew: answer in Hebrew. Code, identifiers and docs are in 
 8. A choice not covered by `DECISIONS.md`: decide it yourself by these rules, the decisions and the product's
    direction, and record it. Product choices too: do not stop to ask the owner (D-170). Stop only for a credential
    or account only the owner holds, report it, and carry on with the rest.
+
+## Checking what the owner sees (D-508)
+
+- The owner looks at staging, so every review of a screen starts from staging's commit of that moment, fetched anew:
+  `git fetch origin staging`, `git worktree add --detach <dir> origin/staging`, `npm ci`, `VITE_APP_ENV=staging npm run dev`.
+  Development mode (D-006), the pilot's scope, invented data. No copy is kept from one review to the next.
+- Every finding and every picture names that commit in seven characters. It is the number at the end of the testing
+  tools' menu on staging (D-507), so the owner can compare.
+- Say what such a run cannot show: the Google sign-in, the server and its database, live updates, a real iPhone.
