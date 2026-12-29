@@ -1,6 +1,6 @@
 import { NotificationKind } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { useDeviceNotifications, useNotificationKinds } from '@logic'
+import { useDeviceNotifications, useNotificationKinds, useViewAs } from '@logic'
 import { Bell } from 'lucide-react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Card } from '../../kit/Card'
@@ -23,7 +23,9 @@ export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: 
   const approves = useInboxAccess()
   const reportSave = useReportPreferenceSave()
   const { availability } = device
-  if (availability === 'unsupported' || availability === 'checking') return null
+  // The browser is the administrator's, not the soldier's they look as (D-507).
+  const looking = (useViewAs()?.viewed ?? null) !== null
+  if (looking || availability === 'unsupported' || availability === 'checking') return null
 
   if (availability === 'ios_install') {
     return (

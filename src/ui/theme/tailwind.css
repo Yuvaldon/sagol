@@ -746,6 +746,13 @@
   inset-inline-end: var(--spacing-sm);
 }
 
+/* What floats over the workspace (D-507) steps aside while a drawer or a dialog takes the screen. */
+@utility under-dialogs {
+  body:has([data-dialog-layer]) & {
+    visibility: hidden;
+  }
+}
+
 /* Keeps a top notice below the phone's status bar and notch. */
 @utility top-safe {
   top: calc(var(--spacing-lg) + var(--safe-top));

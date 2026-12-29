@@ -1666,6 +1666,20 @@ export const dictionary = {
     reportNotYet: 'לא אושר',
     reportChanged: 'השתנה מאז',
   },
+  /* The administrator's floating button on the testing deploy (D-507). */
+  testingTools: {
+    open: 'כלי בדיקה',
+    viewAs: 'החלפת משתמש',
+    viewAsDetail: 'רואים ועושים באפליקציה בדיוק מה שהוא יכול',
+    search: 'חיפוש לפי שם',
+    nobody: 'לא נמצאו חיילים',
+    viewing: 'אתה רואה בתור',
+    version: 'גרסה',
+    someone: 'משתמש אחר',
+    back: 'חזרה אליי',
+    refusedTitle: 'לא ניתן לעבור למשתמש הזה',
+    refusedHint: 'ייתכן שהוא הועבר לארכיון. אפשר לבחור מישהו אחר.',
+  },
   myRotation: {
     baseDays: 'ימים בבסיס',
     homeDays: 'ימים בבית',
