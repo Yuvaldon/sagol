@@ -69,7 +69,7 @@ am = amends, ref = refines, ext = extends.
 | D-050 | Import and export | contracts, data | ref D-171 |
 | D-051 | Phase audits are separate, read-only sessions | docs | am D-078; ref D-126; ref D-154; ref D-170 |
 | D-052 | Next-session model and effort recommendation | docs | ref D-075; sup D-154 |
-| D-053 | What a permission scope covers (policy targets) | domain, data, backend | ref D-083, D-089, D-096; ref D-159 |
+| D-053 | What a permission scope covers (policy targets) | domain, data, backend | ref D-083, D-089, D-096; ref D-159; am D-502 |
 | D-054 | Policy unit = primary membership today | domain, backend | ref D-105 |
 | D-055 | Unresolvable anchors give an empty scope | domain, backend | |
 | D-056 | Only active, linked soldiers hold permissions | domain, backend | ref D-098 |
@@ -183,7 +183,7 @@ am = amends, ref = refines, ext = extends.
 | D-164 | Link-request candidates stay computed | data | |
 | D-165 | The roles and grants modules; "more" on a phone | config, logic, ui | ref D-173 |
 | D-166 | A grant's window is whole days in the organization's zone | logic, ui | ext D-169 |
-| D-167 | My requests: the soldier's own leaves, open and history | config, logic, ui | sup D-255 (tab); ref D-265; ref D-488 |
+| D-167 | My requests: the soldier's own leaves, open and history | config, logic, ui | sup D-255 (tab); ref D-265; ref D-488; am D-502 |
 | D-168 | A rejected link request is told to its identity | contracts, data, logic, ui | |
 | D-169 | The grants list moves to the next state on its own | logic | |
 | D-170 | Full autonomy: Claude decides product choices and runs audits without stopping | docs, tooling | ref D-172 |
@@ -271,12 +271,12 @@ am = amends, ref = refines, ext = extends.
 | D-282 | Quick entry of several soldiers: a grid that runs the soldier's own command per row | logic, ui | ref D-298; am D-482 |
 | D-283 | Approving several join requests: each one linked by its own review | logic, ui | sup D-448 |
 | D-284 | Launch order: V32 before V28, then the audit | docs | |
-| D-285 | Work and unit setup: two places, a definition apart from its use | docs, config, i18n, ui | ref D-297; am D-456; am D-468 |
+| D-285 | Work and unit setup: two places, a definition apart from its use | docs, config, i18n, ui | ref D-297; am D-456; am D-468; am D-502 |
 | D-289 | CI skips e2e and db on a draft pull request | tooling | |
 | D-290 | The board's visual language as built: a hatched hole, rounds as bands, the view by device | config, data, logic, ui | am D-317 |
 | D-291 | `NavigationModule` goes; the work sections are typed by panel id | contracts, config, ui, docs | |
 | D-292 | Staging's branch gets a new commit with main's tree, so Vercel builds it | tooling | |
-| D-293 | The daily report workflow: confirmations per unit and date, a rotation's report owner | contracts, domain, data, logic, ui, backend | D-302, D-303, D-373; ref D-475 |
+| D-293 | The daily report workflow: confirmations per unit and date, a rotation's report owner | contracts, domain, data, logic, ui, backend | D-302, D-303, D-373; ref D-475; am D-502 |
 | D-295 | Vercel builds only `main` and `staging`; other branches get no preview | tooling | am D-340 |
 | D-296 | Routine's quick action is "פתיחת סבב" in the strip; the routine band only states the mode | logic, ui | ref D-339; sup D-469 |
 | D-297 | The setup checklist lives only in "הגדרות היחידה"; the setup drawer holds only the template wizard | ui | |
@@ -408,7 +408,7 @@ am = amends, ref = refines, ext = extends.
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
 | D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
-| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491 |
+| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
@@ -428,6 +428,7 @@ am = amends, ref = refines, ext = extends.
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | |
+| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6704,3 +6705,24 @@ as the motion they want)
   (`openCalendarDay` in `e2e/support/board.ts`). Real-phone confirmation: OI-412.
 **Why:** the owner's staging video and their ask for Samsung Calendar's motion, "not even a drawer there"; the
 recommendation they accepted.
+
+## D-502 — The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted
+2026-12-29 · accepted · amends D-053 (which question opens a module), D-167 (what "my requests" lists), D-285 (a tag's
+category is chosen), D-293 (the report's confirmation) and D-482 (the planner's row), in the pilot's scope only except
+where said · decided by the owner
+- **One app, one code.** `VITE_PRODUCT_SCOPE` is `pilot` or `full`; unset means `pilot`, so a deploy shows the full app
+  only when it says so. `HIDDEN_FEATURES` (`src/config/features/`) lists what each scope hides, `app` hands the list to
+  `logic`, and `useFeature` answers it. Taking a name off the list brings that part back. No table, command, row or
+  permission changes with the scope, and the server decides every command as before.
+- **Hidden in the pilot, for everyone:** the dashboard, custom fields, the leave-round planner (its row, its card and its
+  address), confirming the day report with its owner field (the report, its copy and its span stay), and the categories
+  of tags (a new tag joins the first category; with none yet, the form still makes one).
+- **Definitions are for who manages them.** In the pilot a definition (units, levels, ranks, leave types, tags, rules,
+  roles, rotations) opens for who may create in it, where the full app asks `view`. A soldier whose role reads leave
+  types has no "ניהול" to walk into, and an administrator loses nothing. The soldiers stay on `view`.
+- **"הבקשות שלי" lists requests, in both scopes.** A routine leave of the round is planned for the soldier and shows in
+  their days and in "הסבב שלי". It joins the requests only while it waits (a move they asked for) or when it was refused.
+- **Checked by:** `config.test.ts`, `roster.test.tsx`, `workflow.test.tsx`, and `e2e/pilot.spec.ts` on its own dev
+  server with the pilot's scope; every other spec runs on the full scope, so the hidden parts stay tested.
+**Why:** the owner opens the app to one platoon first, with the parts that are ready, and moves to the full app later
+without a second code base and without losing data.

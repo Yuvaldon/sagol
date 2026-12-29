@@ -106,6 +106,8 @@ The data layer is written as if it were the server:
 - **Deploy marking (D-300):** `VITE_APP_ENV=staging`, set on Vercel for the `staging` branch only, marks the staging
   deploy: a black band "אתר בדיקות" on every screen, the title "סגול · בדיקות", and an installed app with the bison in
   black and that name. Production has no such variable and stays unmarked.
+- **Product scope (D-502):** `VITE_PRODUCT_SCOPE` is `pilot` (also when unset) or `full`. `src/config/features/` lists
+  what the pilot hides; `logic` answers it through `useFeature`. It hides screens only: data and permissions are the same.
 - **Accounts:** `soldier_accounts` links a provider identity to a soldier. Commanders may
   create soldiers with names only (personal ID and email optional). Linking is automatic
   on a verified invite email, or on the personal ID with a close name (D-445). Anything else becomes an
