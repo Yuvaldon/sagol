@@ -34,18 +34,12 @@ async function openReportOnTwelfth(page: Page) {
   await expect(page).toHaveURL(/day=2026-11-12/)
 }
 
-async function openUnits(page: Page) {
-  const closed = report(page).getByRole('heading').getByRole('button', { expanded: false })
-  await expect(closed.first()).toBeVisible()
-  while ((await closed.count()) > 0) await closed.first().click()
-}
-
 // The steps read the timeline's bars, which a phone opens only when asked (D-290).
 test.beforeEach(async ({ page, isMobile }) => {
   await openBoardOnTimeline(page, isMobile)
 })
 
-test('the day report: counts and names, reasons, a span, a text copy and an image', async ({ page, context }, testInfo) => {
+test('the day report: the names by group, reasons, a span, a text copy and an image', async ({ page, context }, testInfo) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.clock.setFixedTime(NOW)
   await enterAsOwner(page)
@@ -63,29 +57,36 @@ test('the day report: counts and names, reasons, a span, a text copy and an imag
     await openReportOnTwelfth(page)
     await expect(page).toHaveURL(/day=2026-11-12/)
     await expect(report(page).getByText('יום חמישי, 12 בנובמבר 2026')).toBeVisible()
-    await openUnits(page)
-    await expect(report(page).getByRole('heading', { name: `${he.presence.leaving} 1`, exact: true })).toBeVisible()
+    await expect(report(page).getByRole('heading', { name: `${he.presence.groups.left} 1`, exact: true })).toBeVisible()
     await expect(report(page)).toContainText(OWNER.name)
-    await expect(report(page)).not.toContainText('חתונה')
+    await expect(report(page)).toContainText('חתונה')
     await expectNoAxeViolations(page)
   })
 
-  await test.step('the reasons show behind the switch, and stay on the device', async () => {
-    await report(page).locator('label').filter({ has: page.getByRole('switch', { name: he.presence.reasons }) }).click()
-    await expect(report(page)).toContainText('חתונה')
+  await test.step('the reasons go with the switch, and stay off on the device (D-504)', async () => {
+    const reasons = report(page).locator('label').filter({ has: page.getByRole('switch', { name: he.presence.reasons }) })
+    await reasons.click()
+    await expect(report(page)).not.toContainText('חתונה')
     await page.reload()
-    await openUnits(page)
+    await expect(report(page)).toContainText(OWNER.name)
+    await expect(report(page)).not.toContainText('חתונה')
+    await reasons.click()
     await expect(report(page)).toContainText('חתונה')
     await testInfo.attach('day-report', { body: await page.screenshot(), contentType: 'image/png' })
   })
 
-  await test.step('the text copy, right to left, with the reasons', async () => {
+  await test.step('the text copy is the list itself: the unit, the date, and one name under its group', async () => {
     await report(page).getByRole('button', { name: he.presence.copy }).click()
     await expect(report(page).getByRole('status')).toHaveText(he.presence.copied)
     const text = await page.evaluate(() => navigator.clipboard.readText())
-    expect(text.split('\n').every((line) => line.startsWith('‏'))).toBe(true)
-    expect(text).toContain(OWNER.name)
-    expect(text).toContain('חתונה')
+    const lines = text.split('\n')
+    expect(lines.every((line) => line.startsWith('‏'))).toBe(true)
+    expect(lines.slice(1).map((line) => line.slice(1))).toEqual([
+      '*יום חמישי, 12 בנובמבר 2026*',
+      '',
+      `*${he.presence.groups.left} (1)*`,
+      `${OWNER.name} – חתונה`,
+    ])
   })
 
   await test.step('the image, downloaded where the device cannot share a file', async () => {

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { createSoldier, openSoldierCard } from './support/soldiers.ts'
-import { NOW, board, closeDrawer, createType, drawer, leavesOf, openRotationInNewUnit, press, requestLeave } from './support/leaves.ts'
+import { NOW, board, choose, closeDrawer, createType, drawer, leavesOf, openRotationInNewUnit, press, requestLeave } from './support/leaves.ts'
 import { addFilter, builder, chooseValues, clearConditions, closeBuilder, conditions, openBuilder, optionsMenu, pick } from './support/board.ts'
 import { enterAsOwner, expectNoAxeViolations, openBoardOnTimeline, openModule, OWNER, openTab, waitForSettledScreen } from './support/workspace.ts'
 
@@ -29,12 +29,6 @@ async function expectCondition(page: Page, condition: string, values: string) {
 }
 
 /** Opens every unit's section of the day report. */
-async function expectUnitsOpen(report: Locator) {
-  const closed = report.getByRole('heading').getByRole('button', { expanded: false })
-  await expect(closed.first()).toBeVisible()
-  while ((await closed.count()) > 0) await closed.first().click()
-}
-
 function rowNames(page: Page) {
   return board(page).getByRole('list', { name: he.timeline.names }).getByRole('button', { name: /^[^,]+$/ })
 }
@@ -228,24 +222,25 @@ test('tags, the set conditions, no "only who is missing", and who is present tod
     await openTab(page, 'today')
     await page.getByRole('button', { name: he.presence.title, exact: true }).click()
     const report = page.getByRole('dialog', { name: he.presence.title })
-    await expectUnitsOpen(report)
-    await expect(report.getByRole('heading', { name: `${he.presence.absent} 1`, exact: true })).toBeVisible()
-    await expect(report.getByRole('heading', { name: `${he.presence.present} 2`, exact: true })).toBeVisible()
+    // Two of the three have no unit: the report of everyone in sight holds them (D-504).
+    await choose(page, he.presence.unit, he.workspace.wholeOrganization, report)
+    const group = (name: string, size: number) => report.getByRole('heading', { name: `${name} ${String(size)}`, exact: true })
+    await expect(group(he.presence.groups.home, 1)).toBeVisible()
+    await expect(group(he.presence.groups.present, 2)).toBeVisible()
     await expect(report).toContainText(OWNER.name)
-    // The type stands beside a name only while the reasons show (D-194).
-    await expect(report).not.toContainText('רגילה')
-    await press(page, 'switch', he.presence.reasons)
-    await expect(report).toContainText('רגילה')
+    // A reason is of who left on the day, and nobody did (D-504).
+    await expect(report.getByRole('switch', { name: he.presence.reasons })).toHaveCount(0)
     await expectNoAxeViolations(page)
     await testInfo.attach('presence', { body: await page.screenshot(), contentType: 'image/png' })
     // Friday 13 November: the leave ended the day before.
     await report.getByRole('button', { name: he.presence.nextDay }).click()
+    await expect(group(he.presence.groups.returned, 1)).toBeVisible()
     await report.getByRole('button', { name: he.presence.nextDay }).click()
-    await expect(report.getByText(he.presence.noneAbsent)).toBeVisible()
+    await expect(group(he.presence.groups.present, 3)).toBeVisible()
     await expect(page).toHaveURL(/day=2026-11-13/)
     await report.getByRole('button', { name: he.presence.today, exact: true }).click()
     await expect(page).not.toHaveURL(/day=2026-11-13/)
-    await expect(report.getByText(he.presence.noneAbsent)).toBeHidden()
+    await expect(group(he.presence.groups.home, 1)).toBeVisible()
     // Left on another day, the report opens again on today from its destination (D-134, D-252).
     await report.getByRole('button', { name: he.presence.nextDay }).click()
     await expect(page).toHaveURL(/day=/)
@@ -266,7 +261,7 @@ test('tags, the set conditions, no "only who is missing", and who is present tod
     await expect(report).toBeHidden()
     await page.getByRole('button', { name: he.presence.title, exact: true }).click()
     await expect(page).not.toHaveURL(/day=/)
-    await expect(report.getByText(he.presence.noneAbsent)).toBeHidden()
+    await expect(group(he.presence.groups.home, 1)).toBeVisible()
     // The pointer rests where the button was, now over a control of the report: its tooltip would take the first
     // Escape, as a tooltip does. The pointer moves away and the tooltip goes, so Escape reaches the report.
     await page.mouse.move(0, 0)

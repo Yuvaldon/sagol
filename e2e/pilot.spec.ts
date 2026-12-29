@@ -16,7 +16,8 @@ async function expectNothingOpensAt(page: Page, address: string) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
-test('the pilot hides what is not in it, and a soldier sees their round and asks for a leave', async ({ page }) => {
+test('the pilot hides what is not in it, and a soldier sees their round and asks for a leave', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await setUpFighter(page)
 
   await test.step('the owner has the tools of the pilot, and none of the hidden ones', async () => {
@@ -49,6 +50,15 @@ test('the pilot hides what is not in it, and a soldier sees their round and asks
     await expect(report.getByRole('button', { name: he.presence.copy })).toBeVisible()
     await expect(report.getByRole('button', { name: he.presence.confirm })).toHaveCount(0)
     await expect(report.getByText(he.presence.statusNotYet, { exact: true })).toHaveCount(0)
+    await expect(report.getByRole('button', { name: he.presence.span })).toHaveCount(0)
+    // Yael has no unit, so the report of the owner's own unit does not hold her; the one of everyone does.
+    await choose(page, he.presence.unit, he.workspace.wholeOrganization, report)
+    // What is copied is what is on the screen: the group's name and the soldier's, with no unit beside it.
+    await expect(report.getByRole('region', { name: new RegExp(`^${he.presence.groups.present}`) })).toContainText(YAEL_NAME)
+    await report.getByRole('button', { name: he.presence.copy }).click()
+    await expect(report.getByRole('status')).toHaveText(he.presence.copied)
+    const lines = (await page.evaluate(() => navigator.clipboard.readText())).split('\n').map((line) => line.slice(1))
+    expect(lines).toContain(YAEL_NAME)
     await report.getByRole('button', { name: he.common.close }).click()
   })
 

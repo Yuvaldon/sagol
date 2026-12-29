@@ -129,22 +129,19 @@ test('journeys (c), (d) and (e): a soldier requests, a commander approves, the d
     await expectWaitingRequests(page, 0)
   })
 
-  await test.step('(e) 1–2. דוח 1 on "היום" opens today: the counts, then by unit', async () => {
+  await test.step('(e) 1–2. דוח 1 on "היום" opens today: the names by group', async () => {
     await openTab(page, 'today')
     await page.getByRole('main').getByRole('button', { name: he.presence.title, exact: true }).click()
     await expect(page).toHaveURL(/panel=presence/)
     await expect(report(page).getByText('יום רביעי, 11 בנובמבר 2026')).toBeVisible()
-    await expect(report(page).getByRole('term').first()).toHaveText(he.presence.total)
-    await expect(report(page).getByRole('heading', { level: 3, name: new RegExp(`${he.presence.leaving} 1`) }).first()).toBeVisible()
-    const closed = report(page).getByRole('heading').getByRole('button', { expanded: false })
-    while ((await closed.count()) > 0) await closed.first().click()
-    await expect(report(page)).toContainText(YAEL_NAME)
-    await expect(report(page)).not.toContainText(REASON)
+    // Yael has no unit: the report of everyone in sight holds her (D-504).
+    await choose(page, he.presence.unit, he.workspace.wholeOrganization, report(page))
+    await expect(report(page).getByRole('heading', { level: 3, name: `${he.presence.groups.left} 1`, exact: true })).toBeVisible()
+    await expect(report(page).getByRole('region', { name: new RegExp(`^${he.presence.groups.left}`) })).toContainText(YAEL_NAME)
     await expectNoAxeViolations(page)
   })
 
-  await test.step('(e) 3. "סיבות" adds the reasons; "העתקה" sends it on', async () => {
-    await report(page).locator('label').filter({ has: page.getByRole('switch', { name: he.presence.reasons }) }).click()
+  await test.step('(e) 3. the reason stands beside who left; "העתקה" sends it on', async () => {
     await expect(report(page)).toContainText(REASON)
     await report(page).getByRole('button', { name: he.presence.copy }).click()
     await expect(report(page).getByRole('status')).toHaveText(he.presence.copied)
