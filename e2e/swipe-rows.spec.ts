@@ -214,6 +214,8 @@ test('the movements: an open request grows by the impact line, and a soft rule s
   const ido = rowOf(movements, IDO)
   await expect(ido).toBeVisible()
   await page.mouse.move(0, 0)
+  // The row can be swiped once the answer of what its actor may do is in: its squares are there then.
+  await expect(square(movements, he.leaves.approve, IDO)).toHaveCount(1)
 
   await test.step('opened, the row says the day approval would take below the rule, and how many would stay', async () => {
     if (isMobile) await swipe(page, ido, 80)

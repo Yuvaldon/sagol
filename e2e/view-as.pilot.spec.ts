@@ -47,10 +47,11 @@ test('the administrator looks at the app as a soldier, acts as them, and returns
     expect(Math.abs(kept.x - moved.x)).toBeLessThan(2)
     expect(Math.abs(kept.y - moved.y)).toBeLessThan(2)
 
-    // Far past the corner, and on a phone turned on its side, it is still wholly on the screen.
-    await dragTo(page, tools(page), 5000, 5000)
+    // Pushed into the corner, and on a phone turned on its side, it is still wholly on the screen.
     const upright = page.viewportSize()
     if (upright === null) throw new Error('no viewport')
+    await dragTo(page, tools(page), upright.width - 1, upright.height - 1)
+    await expect(tools(page)).toBeInViewport({ ratio: 1 })
     await page.setViewportSize({ width: upright.height, height: upright.width })
     await expect(tools(page)).toBeInViewport({ ratio: 1 })
     await page.setViewportSize(upright)
