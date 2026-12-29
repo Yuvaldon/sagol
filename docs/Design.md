@@ -109,7 +109,7 @@ name and takes the new value, so untouched screens move with the theme.
 | Component | What it is | Used by |
 |---|---|---|
 | Tab bar | A floating glass bar of icons, no labels (house, timeline, clipboard-check, person; 26). The active tab is a glass capsule behind a night-blue icon. Collapses on scroll down, returns on scroll up. Tapping the active tab returns to the top and to today | every main screen |
-| Action circle | A separate night-blue glass circle at the bar's end, on "היום" only: a leave request for me | היום |
+| Action circle | A separate night-blue glass circle at the bar's end, on every main screen (D-503): a leave request for me | every main screen |
 | Corner circle, capsule | Glass circle (bell, back, close) and a capsule of two or three icons (search, options, add). 44, shrinking to 36 with the header on scroll. A night-blue dot on the options icon when a value is not the default | every screen |
 | "Where am I" capsule | Centered at the top once the title scrolls away; tapping it returns to the top | long pages |
 | Options menu | One floating glass menu of rows with the current value ("מיון · ותק ›"); choices open inside it with a back arrow; actions after a divider. Replaces chip rows for sort, group, filter, range and saved views (`kit/OptionsMenu`, built with the board) | לוח, חיילים, pages with a list |
@@ -167,7 +167,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   (the planner in the drawer, D-486), כללי נוכחות; then, after a gap, the tools that exist and are not yet designed,
   each opening its current screen inside the new frame (D-456): בקשות, the unit tree, deployments and rotations, the
   dashboard, and "הגדרות" (roles, leave types, tags, properties, command ranks, unit levels, organization).
-- **Creation is in context.** No global "+". Days picked on a strip, a month or a timeline row open a tray, and the
+- **Creation is in context.** The one "+" on every screen is a leave request for me (D-503). Days picked on a strip, a month or a timeline row open a tray, and the
   tray opens "יציאה חדשה". A soldier and a rule are added from the add icon in their page's capsule.
 
 ### Built so far (R5·1 … R5·5; D-465 … D-489)
@@ -299,7 +299,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
 The phone is the design; the desktop is derived, from the `md` breakpoint (768 × 512).
 
 - **Side rail** on the inline start instead of the tab bar: each destination its icon with its name under it, the one
-  in sight on the lighter capsule; the action circle first, on "היום". It never slides away; focus mode and a full
+  in sight on the lighter capsule; the action circle first (D-503). It never slides away; focus mode and a full
   screen hide it.
 - **Side panel** on the inline end instead of every drawer: the screen's height, no stops, not modal (nothing dimmed, a
   press outside keeps it), and the content narrows beside it, so another row's card replaces it in place. ✕, Escape and
