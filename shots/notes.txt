@@ -1,0 +1,14 @@
+rotation-members: TimeoutError: locator.click: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('menuitem', { name: 'החיילים בסבב' })[22m
+
+
+new-leave: Error: locator.click: Timeout 1000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('button', { name: 'היום', exact: true })[22m
+[2m    - locator resolved to <button data-rac="" tabindex="0" type="button" aria-label="היום" aria-current="false" id="react-aria9092289373-_r_p_" data-react-aria-pressable="true" class="relative inline-flex size-tab c
+
+collective: Error: locator.click: Timeout 1000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('navigation', { name: 'ניווט ראשי' }).getByRole('button', { name: 'היום', exact: true })[22m
+[2m    - locator resolved to <button data-rac="" tabindex="0" type="button" aria-label="היום" aria-current="false" id="react-aria9092289373-_r_p_" data-react-aria-pressable="true" class="relative inline-flex size-tab c
