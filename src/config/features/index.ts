@@ -14,6 +14,8 @@ export const FEATURE_IDS = {
   roundPlanner: 'round_planner',
   /** The confirmation of the day report by each unit, and who gathers it. The report itself stays. */
   reportConfirmations: 'report_confirmations',
+  /** The day report of several days at once. The report of one day stays (D-504). */
+  reportSpan: 'report_span',
   /** The definitions, for who may only read them. Who may add to them still opens them. */
   readOnlyDefinitions: 'read_only_definitions',
 } as const

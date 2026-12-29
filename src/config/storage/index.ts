@@ -23,8 +23,10 @@ export const STORAGE_KEYS = {
  * `<key>.<soldier id>`. Never data, never a permission.
  */
 export const DEVICE_KEYS = {
-  /** The day report's reasons switch (D-194). */
-  dayReportReasons: `${STORAGE_PREFIX}.day-report-reasons`,
+  /** The day report without the reasons: its switch, turned off (D-194, D-504). */
+  dayReportWithoutReasons: `${STORAGE_PREFIX}.day-report-without-reasons`,
+  /** The unit the day report was last opened for (D-504). */
+  dayReportUnit: `${STORAGE_PREFIX}.day-report-unit`,
   /** Focus mode, kept on this device (D-301, D-480). */
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */
