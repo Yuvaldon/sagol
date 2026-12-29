@@ -98,7 +98,7 @@ const GROUPS: readonly ModuleGroup[] = [
     // Tag categories are the setup's advanced part: a tag picks one, and seldom needs a new one (D-285).
     titleKey: 'tagCategories.title',
     sections: [
-      { panel: PANEL_IDS.tagCategories, labelKey: 'tagCategories.title', isAllowed: (access) => access.tags, Module: TagCategoriesModule },
+      { panel: PANEL_IDS.tagCategories, labelKey: 'tagCategories.title', isAllowed: (access) => access.tagCategories, Module: TagCategoriesModule },
     ],
   },
   {

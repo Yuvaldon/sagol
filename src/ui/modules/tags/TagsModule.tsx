@@ -1,4 +1,4 @@
-import { NEW_ENTITY, PANEL_IDS } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS } from '@config'
 import type { AppError, Tag, TagCategory, TagCategoryId } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -10,6 +10,7 @@ import {
   tagFormValues,
   tagSections,
   tagsOfCategory,
+  useFeature,
   usePanel,
   useTagCategories,
   useTagCommands,
@@ -67,6 +68,8 @@ function TagForm({
     else onDone(null)
   }
   const firstCategory = liveCategories(categories)[0]?.id ?? null
+  // Where categories are out of sight (D-502), a new tag joins the first one; with none yet, one must still be made.
+  const picksCategory = useFeature(FEATURE_IDS.tagCategories) || firstCategory === null
 
   const form = useForm({
     defaultValues: opened === null ? newTagValues(firstCategory) : tagFormValues(opened),
@@ -109,7 +112,7 @@ function TagForm({
           />
         )}
       </form.Field>
-      {opened === null ? (
+      {opened === null && picksCategory ? (
         <form.Field name="category_id">
           {(field) => (
             <>
