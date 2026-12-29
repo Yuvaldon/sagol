@@ -7,7 +7,7 @@ import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { DEVELOPMENT_ONLY_AUTH_MODES } from './src/contracts/auth/development-modes.ts'
-import { APP_STAGES, ENV_VARIABLES } from './src/config/env/names.ts'
+import { APP_STAGES, ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
 import { PWA } from './src/config/pwa/index.ts'
 import { dictionary } from './src/i18n/he/dictionary.ts'
 
@@ -165,7 +165,10 @@ function vendorTest(packages: readonly string[]): RegExp {
 // layer map is defined in exactly one place.
 export default defineConfig(({ mode }) => {
   const identity = appIdentity(mode)
+  const scope = loadEnv(mode, process.cwd(), 'VITE_')[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
   return {
+    // The browser tests run a dev server per scope (D-502): two servers never write one cache of dependencies.
+    cacheDir: `node_modules/.vite/${scope}`,
     plugins: [productionEnvGuard(), react(), tailwindcss(), installedAppHead(identity), installedApp(identity)],
     resolve: {
       tsconfigPaths: true,
