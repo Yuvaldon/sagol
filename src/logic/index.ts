@@ -121,7 +121,16 @@ export {
 } from './view-state/sort-rules'
 export { filterContextOf, populationOf, useFilterSource, type FilterSource } from './filters/source'
 export { presenceLists, type PresenceEntry, type PresenceInput, type PresenceLists } from './presence/presence'
-export { useConfirmDayReport, useDayReport, usePresence, useReportConfirmations, useReportSentAt } from './presence/hooks'
+export {
+  reportUnitOf,
+  useConfirmDayReport,
+  useDayReport,
+  usePresence,
+  useReportConfirmations,
+  useReportScope,
+  useReportSentAt,
+  type ReportScope,
+} from './presence/hooks'
 export { presentByName, usePresentWithMe } from './presence/withMe'
 export {
   dayConfirmations,
@@ -134,6 +143,7 @@ export {
   dayReport,
   isReportable,
   reportDays,
+  reportGroups,
   runsOn,
   steppedReportDay,
   type DayReport,
@@ -144,8 +154,8 @@ export {
   type ReportLists,
   type ReportSection,
 } from './presence/report'
-export { reportText, type ReportWords } from './presence/reportText'
-export { useDeviceFlag, type DeviceFlag, type DeviceLasting } from './device/hooks'
+export { reportLines, reportText, type ReportLine, type ReportWords } from './presence/reportText'
+export { useDeviceChoice, useDeviceFlag, type DeviceChoice, type DeviceFlag, type DeviceLasting } from './device/hooks'
 export { defaultViewOf, useActiveView, type ActiveViewState, type ViewDevice } from './view-state/view'
 export { useTimezone, useToday } from './session/today'
 export {
