@@ -40,6 +40,15 @@ export interface IdentitySource {
   subscribe(listener: (identity: AuthIdentity | null) => void): Unsubscribe
 }
 
+/**
+ * Whom an administrator looks at the app as, where the deploy offers it (D-507): a soldier, or NULL for themself. It
+ * says who is asked for, never that it is allowed: the data layer decides on every call.
+ */
+export interface ViewAsSource {
+  current(): SoldierId | null
+  subscribe(listener: () => void): Unsubscribe
+}
+
 /** The one source of the current time (D-083). Tests inject a fixed time. */
 export interface TimeSource {
   now(): Timestamp
@@ -93,6 +102,11 @@ export const Session = z.discriminatedUnion('status', [
     identity: AuthIdentity,
     soldier_id: SoldierId,
     organization_id: OrganizationId,
+    /**
+     * The administrator who may look at the app as other soldiers here (D-507): the soldier themself, or who looks as
+     * them. Absent for anyone else, and on a deploy that does not offer it.
+     */
+    administrator_id: SoldierId.optional(),
   }),
 ])
 export type Session = z.infer<typeof Session>
