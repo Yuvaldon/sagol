@@ -71,11 +71,10 @@ type ModuleChecks = Readonly<Record<keyof typeof MODULE_CHECKS, PermissionCheck>
 
 /**
  * Where the definitions are out of sight for who only reads them (D-502), a definition opens for who may add one, so
- * whoever manages keeps the way to it, and the soldiers open for who reads a unit's, not for who reads only themself.
+ * whoever manages keeps the way to it.
  */
 const MANAGED_CHECKS: ModuleChecks = {
   ...MODULE_CHECKS,
-  soldiers: { permission: { resource: 'soldiers', action: 'view' }, target: { kind: 'some_unit' } },
   units: { permission: { resource: 'units', action: 'create' }, target: { kind: 'organization' } },
   unitLevels: { permission: { resource: 'unit_levels', action: 'create' }, target: { kind: 'organization' } },
   commandRanks: { permission: { resource: 'command_ranks', action: 'create' }, target: { kind: 'organization' } },
@@ -95,6 +94,7 @@ export function useModuleCheckList(): readonly PermissionCheck[] {
 }
 
 export function useModuleAccess() {
+  const readers = useFeature(FEATURE_IDS.readOnlyDefinitions)
   const list = useModuleCheckList()
   const checks: ModuleChecks = list === MODULE_CHECK_LIST ? MODULE_CHECKS : MANAGED_CHECKS
   const dashboard = useFeature(FEATURE_IDS.dashboard)
@@ -106,7 +106,8 @@ export function useModuleAccess() {
     known: list.every(known),
     units: can(checks.units),
     unitLevels: can(checks.unitLevels),
-    soldiers: can(checks.soldiers),
+    // In the pilot the soldiers are a commander's: who reads the leaves of a unit (D-362), not who reads only themself.
+    soldiers: can(checks.soldiers) && (readers || can(checks.dashboard)),
     commandRanks: can(checks.commandRanks),
     leaveTypes: can(checks.leaveTypes),
     tags: can(checks.tags),

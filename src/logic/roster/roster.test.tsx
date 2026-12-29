@@ -373,7 +373,7 @@ describe('roster hints (D-091, D-096)', () => {
 
   it('opens nothing for a soldier in the pilot, the soldiers for a commander, and the definitions for who manages them (D-502)', async () => {
     const pilot = (allow: (check: PermissionCheck) => boolean): LogicPorts => ({ ...portsWith(allow), hidden: HIDDEN_FEATURES.pilot })
-    // A soldier reads the organization's lists and their own record; a commander also reads a unit's soldiers.
+    // A soldier reads the organization's lists and their own record; a commander also reads a unit's leaves.
     const own = renderHook(() => useModuleAccess(), {
       wrapper: wrapperOf(pilot((check) => check.permission.action === 'view' && check.target.kind === 'organization')),
     })
