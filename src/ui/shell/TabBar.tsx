@@ -9,8 +9,8 @@ import { useShellChrome } from './chrome'
 
 // The tab bar (D-455): the destinations as icons on one floating glass capsule, each with its name read aloud and
 // shown as a tooltip. The one in sight sits in a lighter capsule with a night-blue icon. The bar slides away while a
-// page scrolls down and returns when it scrolls up, or as soon as the keyboard reaches it. On "היום" the action circle
-// stands at the bar's end. On a wide screen the same destinations stand in the side rail on the inline start, each
+// page scrolls down and returns when it scrolls up, or as soon as the keyboard reaches it. The action circle stands at
+// the bar's end on every destination, so the bar keeps its place between them (D-503). On a wide screen the same destinations stand in the side rail on the inline start, each
 // with its name under its icon, the action circle first (D-460, D-491); the rail never slides away.
 
 const TABS: Readonly<Record<TabId, { readonly Icon: LucideIcon; readonly labelKey: I18nKey }>> = {
@@ -102,7 +102,7 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
           )
         })}
       </GlassCapsule>
-      {action && current === 'today' ? (
+      {action ? (
         <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
           <AriaButton
             aria-label={newLeaveLabel}
@@ -120,14 +120,14 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
 
 /**
  * The side rail of a wide screen (D-460, D-491): the destinations stacked on the inline start, each its icon with its
- * name under it, the one in sight on the lighter capsule. On "היום" the action circle comes first, as the bar's own
- * circle does there. The rail stays while a page scrolls and while a tray is up: the tray has its own place.
+ * name under it, the one in sight on the lighter capsule. The action circle comes first, on every destination, as the
+ * bar's own circle does (D-503). The rail stays while a page scrolls and while a tray is up: the tray has its own place.
  */
 export function SideRail({ tabs, current, action }: TabBarProps) {
   const { press, nameOf, counted, newLeave } = useTabs(current)
   return (
     <nav aria-label={t('workspace.navigation')} className="rail-safe flex w-rail shrink-0 flex-col items-center gap-md border-e border-divider-strong">
-      {action && current === 'today' ? (
+      {action ? (
         <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
           <AriaButton
             aria-label={t('leaves.new')}

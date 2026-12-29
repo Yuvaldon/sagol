@@ -381,7 +381,7 @@ am = amends, ref = refines, ext = extends.
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | |
 | D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500 |
-| D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469 |
+| D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
 | D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498 |
@@ -429,6 +429,7 @@ am = amends, ref = refines, ext = extends.
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | |
 | D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | |
+| D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6727,3 +6728,12 @@ where said · decided by the owner
   (an invented platoon loaded through the import) on their own dev server with the pilot's scope; every other spec runs on the full scope, so the hidden parts stay tested.
 **Why:** the owner opens the app to one platoon first, with the parts that are ready, and moves to the full app later
 without a second code base and without losing data.
+
+## D-503 — The action circle stays on every destination, so the tab bar never moves
+2026-12-30 · accepted · amends D-455 (the circle on "היום" only) · decided by the owner
+- The bar is centered together with its action circle, so on the destinations without the circle the whole bar jumped
+  sideways. The circle now stands on every destination, on the phone's bar and the desktop's rail alike. It keeps its one
+  meaning, "יציאה חדשה" for oneself, and still shows only to who may ask for one while a rotation takes requests.
+- "חיילים" and "כללי נוכחות" keep the add icon of their own thing in the top capsule: another place, another shape and
+  another name.
+**Why:** a menu that moves between screens is pressed by mistake; the owner saw it on staging.

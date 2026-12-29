@@ -113,7 +113,17 @@ test('"ניהול" and the scope label', async ({ page }, testInfo) => {
     await openRotation(page, [OWNER.name])
     // With a rotation that takes requests, "היום" offers one, and the updates of the owner's own requests.
     await openTab(page, 'today')
-    await expect(page.getByRole('button', { name: he.leaves.new, exact: true })).toBeVisible()
+    const plus = page.getByRole('button', { name: he.leaves.new, exact: true })
+    await expect(plus).toBeVisible()
+    // The "+" stays on every destination, so neither it nor the bar moves between them (D-503).
+    const barOnToday = await tab(page, 'today').boundingBox()
+    const plusOnToday = await plus.boundingBox()
+    for (const destination of ['board', 'manage', 'me', 'today'] as const) {
+      await openTab(page, destination)
+      await expect(plus).toBeVisible()
+      expect(await tab(page, 'today').boundingBox()).toEqual(barOnToday)
+      expect(await plus.boundingBox()).toEqual(plusOnToday)
+    }
     await expect(page.getByRole('main').getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })).toBeVisible()
     await openTab(page, 'board')
   })
