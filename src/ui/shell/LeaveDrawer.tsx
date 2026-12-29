@@ -1,6 +1,6 @@
-import { NEW_ENTITY, PANEL_IDS, ROUND_ENTITY } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS, ROUND_ENTITY } from '@config'
 import { t } from '@i18n'
-import { useLeave, useLeaveTypes, usePanel } from '@logic'
+import { useFeature, useLeave, useLeaveTypes, usePanel } from '@logic'
 import { Suspense, lazy } from 'react'
 import { StopDrawer } from '../kit/StopDrawer'
 import { typeNameOf } from '../modules/leaves/leaveText'
@@ -35,8 +35,10 @@ function LeaveCard({ id, onClose }: { readonly id: string; readonly onClose: () 
 
 export function LeaveDrawer() {
   const panel = usePanel()
+  const plans = useFeature(FEATURE_IDS.roundPlanner)
   if (panel.panel !== PANEL_IDS.leaves) return null
   if (panel.entity === ROUND_ENTITY) {
+    if (!plans) return null
     return (
       <StopDrawer inUrl title={t('manage.round.title')} opensAt="full" onClose={panel.close}>
         <Body />

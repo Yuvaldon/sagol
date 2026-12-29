@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
-import { ENV_VARIABLES } from './src/config/env/names.ts'
+import { ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
 
 // The slice demos, in a real browser (D-075): desktop and mobile, RTL, with axe. They run against
 // the dev server, because a production build refuses the local identity (D-006). The installed app (D-182, D-183)
@@ -8,6 +8,9 @@ import { ENV_VARIABLES } from './src/config/env/names.ts'
 const BASE_URL = 'http://localhost:5173'
 /** A sample P-256 public key, test data: the dev server offers phone notifications with it (D-356). */
 const SAMPLE_PUSH_PUBLIC_KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'
+/** The same app with the pilot's scope (D-502): what is hidden there is checked by its own spec alone. */
+const PILOT_URL = 'http://localhost:5174'
+const PILOT_ONLY = /pilot\.spec\.ts/
 const PREVIEW_URL = 'http://localhost:4173'
 const PRODUCTION_ONLY = /pwa\.spec\.ts/
 /** A phone on its side gets the layout checks only: the demos already walk the same bars upright (D-190). */
@@ -34,9 +37,10 @@ export default defineConfig({
     timezoneId: 'Asia/Jerusalem',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: PRODUCTION_ONLY },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: PRODUCTION_ONLY },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY] },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY] },
     { name: 'landscape', use: { ...devices['Pixel 7 landscape'] }, testMatch: LAYOUT },
+    { name: 'pilot', use: { ...devices['Pixel 7'], baseURL: PILOT_URL }, testMatch: PILOT_ONLY },
     { name: 'installable', use: { ...devices['Pixel 7'], baseURL: PREVIEW_URL }, testMatch: PRODUCTION_ONLY },
   ],
   webServer: [
@@ -45,7 +49,13 @@ export default defineConfig({
       url: BASE_URL,
       // A sample public key, so the profile offers phone notifications where a spec stubs the push manager (D-356).
       // The dev server has no service worker, so every other spec still sees no group.
-      env: { [ENV_VARIABLES.pushPublicKey]: SAMPLE_PUSH_PUBLIC_KEY },
+      env: { [ENV_VARIABLES.pushPublicKey]: SAMPLE_PUSH_PUBLIC_KEY, [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.full },
+      reuseExistingServer: !onCi,
+    },
+    {
+      command: 'npm run dev -- --port 5174 --strictPort',
+      url: PILOT_URL,
+      env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.pilot },
       reuseExistingServer: !onCi,
     },
     {

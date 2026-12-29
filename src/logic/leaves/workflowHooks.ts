@@ -367,11 +367,16 @@ export function useMyLeaveRows(): Loaded<readonly Leave[]> {
 export function useMyLeaves(): Loaded<MyLeaves> {
   const today = useToday()
   const leaves = useMyLeaveRows()
+  const types = useLeaveTypes()
+  const groups = useLeaveTypeGroups()
   return useMemo((): Loaded<MyLeaves> => {
     if (leaves.status !== 'ready') return leaves
+    if (types.status !== 'ready') return types
+    if (groups.status !== 'ready') return groups
     if (today === null) return { status: 'loading' }
-    return { status: 'ready', value: myLeaveGroups(leaves.value, today) }
-  }, [leaves, today])
+    const typeOf = new Map(types.value.map((type) => [type.id, type]))
+    return { status: 'ready', value: myLeaveGroups(leaves.value, today, (typeId) => !isRotationLeaveType(typeOf.get(typeId), groups.value)) }
+  }, [leaves, types, groups, today])
 }
 
 /** The actor's next days, in or out (D-265); NULL when the actor is not linked. */

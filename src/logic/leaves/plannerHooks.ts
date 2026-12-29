@@ -1,4 +1,4 @@
-import { DATE_WINDOW } from '@config'
+import { DATE_WINDOW, FEATURE_IDS } from '@config'
 import type { AvailabilityRuleId, Deployment, Leave, LeaveBatch, Result, Soldier } from '@contracts'
 import { addDays } from '@domain'
 import { useMemo } from 'react'
@@ -7,6 +7,7 @@ import type { WithProperties } from '../properties/properties'
 import { QUERY_KEYS } from '../queries/client'
 import { useCommand } from '../queries/command'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { scopeRotation, useDateWindow } from '../view-state/window'
 import { useSoldiers } from '../roster/hooks'
 import { useLeaveCreation, useLeaves } from './hooks'
@@ -73,13 +74,14 @@ export interface RoundPlanning {
 /**
  * The planner's own entry: for who may create leaves for more than one soldier while an open rotation exists (D-316),
  * as the new-leave form offered it; NULL for anyone else. A leave of a round is a leave of a batch (D-268) in the
- * rotation, waiting or approved; nothing is stored for "planned" (rule 3).
+ * rotation, waiting or approved; nothing is stored for "planned" (rule 3). NULL too where the planner is out of sight (D-502).
  */
 export function useRoundPlanning(): RoundPlanning | null {
   const soldiers = useSoldiers()
   const creation = useLeaveCreation(soldiers.status === 'ready' ? soldiers.value : NO_SOLDIERS)
   const { context, preferred } = useLeaveRoundSetup()
-  const plans = creation.soldiers.length > 1
+  const shown = useFeature(FEATURE_IDS.roundPlanner)
+  const plans = shown && creation.soldiers.length > 1
   // Only who plans reads the rotation's leaves: "היום" asks this of everyone.
   const span = useMemo(
     () => (preferred === null || !plans ? null : { from: preferred.start_date, to: preferred.end_date ?? addDays(preferred.start_date, DATE_WINDOW.maxDays - 1) }),
@@ -87,7 +89,7 @@ export function useRoundPlanning(): RoundPlanning | null {
   )
   const leaves = useLeaves(span)
   return useMemo(() => {
-    if (context === null || preferred === null || creation.soldiers.length < 2) return null
+    if (context === null || preferred === null || !plans) return null
     if (leaves.status !== 'ready') return { rotation: preferred, unplanned: null }
     const planned = new Set(leaves.value.filter((leave) => leave.batch_id !== null && leave.deployment_id === preferred.id).map((leave) => leave.soldier_id))
     const serving = rotationSoldiers(
@@ -96,7 +98,7 @@ export function useRoundPlanning(): RoundPlanning | null {
       creation.soldiers.map((soldier) => soldier.id),
     )
     return { rotation: preferred, unplanned: serving.filter((soldierId) => !planned.has(soldierId)).length }
-  }, [context, preferred, creation.soldiers, leaves])
+  }, [context, preferred, plans, creation.soldiers, leaves])
 }
 
 const NO_SOLDIERS: readonly Soldier[] = []

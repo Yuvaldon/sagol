@@ -119,7 +119,7 @@ export function useSetupEntries(): ReadonlyMap<SetupPanel, ModuleEntry> {
       onPress: opener(PANEL_IDS.dataTransfer),
       count: null,
     },
-    tag_categories: access.tags && {
+    tag_categories: access.tagCategories && {
       id: 'tagCategories',
       labelKey: 'tagCategories.open',
       onPress: opener(PANEL_IDS.tagCategories),

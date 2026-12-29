@@ -9,7 +9,7 @@ import type {
   SessionService,
   TimeSource,
 } from '@contracts'
-import type { DeviceKey } from '@config'
+import type { DeviceKey, FeatureId } from '@config'
 
 // What `logic` needs from the outside, narrowed to what exists (D-076). `app` provides it, and
 // `logic` never imports `data`. Each slice widens these ports as it adds a group.
@@ -146,4 +146,6 @@ export interface LogicPorts {
   readonly shell: ShellPort
   readonly push: PushPort
   readonly device: DevicePort
+  /** What this deploy keeps out of sight (D-502); absent means nothing. */
+  readonly hidden?: readonly FeatureId[]
 }

@@ -37,6 +37,11 @@ jobs:
     # Skipped on a draft pull request, to save Actions minutes; they run once it is ready, and on main (D-289).
     if: github.event_name == 'push' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    # The whole suite, split over runners: each has its own servers, and one that fails leaves the others to finish.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,7 +53,7 @@ jobs:
           LEFTHOOK: '0'
       - run: npx playwright install --with-deps chromium
       - name: Slice demos (desktop, mobile, RTL, axe)
-        run: npm run e2e
+        run: npm run e2e -- --shard=${{ matrix.shard }}/4
 
   db:
     # Skipped on a draft pull request, to save Actions minutes; they run once it is ready, and on main (D-289).

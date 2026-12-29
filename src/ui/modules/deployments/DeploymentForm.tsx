@@ -1,6 +1,6 @@
-import { PANEL_IDS } from '@config'
+import { FEATURE_IDS, PANEL_IDS } from '@config'
 import type { CalendarDate, Deployment, Soldier, Unit, UnitId } from '@contracts'
-import { deploymentFormIssues, deploymentFormValues, fullName, newDeploymentValues, useDeploymentCommands, usePanel } from '@logic'
+import { deploymentFormIssues, deploymentFormValues, fullName, newDeploymentValues, useDeploymentCommands, useFeature, usePanel } from '@logic'
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { EntityForm } from '../../patterns/EntityForm'
@@ -33,6 +33,8 @@ export interface DeploymentFormProps {
 export function DeploymentForm({ deployment, units, soldiers, today, others, placeable, onReload, onCreated }: DeploymentFormProps) {
   const panel = usePanel()
   const { create, update } = useDeploymentCommands()
+  // Who gathers the confirmations is asked only where a report is confirmed (D-502); a saved owner stays as it is.
+  const confirms = useFeature(FEATURE_IDS.reportConfirmations)
   const [opened] = useState(deployment)
   const [state, setState] = useState(CLEAN_FORM)
   const backToList = () => {
@@ -124,21 +126,23 @@ export function DeploymentForm({ deployment, units, soldiers, today, others, pla
           )}
         </form.Field>
       </div>
-      <form.Field name="report_owner_id">
-        {(field) => (
-          <ComboField
-            labelKey="deployments.reportOwner"
-            toggleLabelKey="deployments.reportOwnerToggle"
-            name={field.name}
-            value={field.state.value}
-            options={soldiers.map((soldier) => ({ key: soldier.id, label: fullName(soldier) }))}
-            onChange={(key) => {
-              field.handleChange(soldiers.find((soldier) => soldier.id === key)?.id ?? null)
-            }}
-            error={error(field.state.meta.errors, field.name)}
-          />
-        )}
-      </form.Field>
+      {confirms ? (
+        <form.Field name="report_owner_id">
+          {(field) => (
+            <ComboField
+              labelKey="deployments.reportOwner"
+              toggleLabelKey="deployments.reportOwnerToggle"
+              name={field.name}
+              value={field.state.value}
+              options={soldiers.map((soldier) => ({ key: soldier.id, label: fullName(soldier) }))}
+              onChange={(key) => {
+                field.handleChange(soldiers.find((soldier) => soldier.id === key)?.id ?? null)
+              }}
+              error={error(field.state.meta.errors, field.name)}
+            />
+          )}
+        </form.Field>
+      ) : null}
     </EntityForm>
   )
 }
