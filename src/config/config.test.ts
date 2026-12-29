@@ -23,6 +23,8 @@ import {
   SETUP_SECTIONS,
   WORK_SECTIONS,
   ENV_VARIABLES,
+  FEATURE_IDS,
+  HIDDEN_FEATURES,
   ICON_KEYS,
   INDEXED_DB_NAME,
   LEAVE_BATCH,
@@ -70,7 +72,7 @@ describe('env', () => {
   it('parses the local development environment', () => {
     expect(parseEnv(LOCAL, DEV)).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot' },
     })
   })
 
@@ -82,6 +84,7 @@ describe('env', () => {
         dataAdapter: 'remote',
         remote: { url: 'https://example.test', anonKey: 'anon' },
         pushPublicKey: null,
+        productScope: 'pilot',
       },
     })
   })
@@ -93,7 +96,7 @@ describe('env', () => {
     )
     expect(result).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot' },
     })
   })
 
@@ -135,6 +138,17 @@ describe('env', () => {
       ok: false,
       issues: [{ variable: 'VITE_PUSH_PUBLIC_KEY', code: 'invalid' }],
     })
+  })
+
+  it('shows the pilot unless the deploy asks for the full app (D-502)', () => {
+    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: 'full' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'full' } })
+    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: ' ' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'pilot' } })
+    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: 'half' }, DEV)).toEqual({
+      ok: false,
+      issues: [{ variable: 'VITE_PRODUCT_SCOPE', code: 'invalid' }],
+    })
+    expect(HIDDEN_FEATURES.full).toEqual([])
+    expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS))
   })
 
   it('marks staging only for its exact stage name (D-300)', () => {

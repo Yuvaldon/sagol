@@ -9,6 +9,7 @@ export const ENV_VARIABLES = {
   remoteAnonKey: 'VITE_REMOTE_ANON_KEY',
   appStage: 'VITE_APP_ENV',
   pushPublicKey: 'VITE_PUSH_PUBLIC_KEY',
+  productScope: 'VITE_PRODUCT_SCOPE',
 } as const
 
 export type EnvVariable = (typeof ENV_VARIABLES)[keyof typeof ENV_VARIABLES]
@@ -19,3 +20,10 @@ export type EnvVariable = (typeof ENV_VARIABLES)[keyof typeof ENV_VARIABLES]
  */
 export const APP_STAGES = { staging: 'staging' } as const
 export type AppStageName = (typeof APP_STAGES)[keyof typeof APP_STAGES]
+
+/**
+ * How much of the app a deploy shows (D-502). Unset means `pilot`: what is not part of the pilot is out of sight, and
+ * nothing is deleted. `full` brings every screen back.
+ */
+export const PRODUCT_SCOPES = { pilot: 'pilot', full: 'full' } as const
+export type ProductScopeName = (typeof PRODUCT_SCOPES)[keyof typeof PRODUCT_SCOPES]
