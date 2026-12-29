@@ -106,6 +106,9 @@ The data layer is written as if it were the server:
 - **Deploy marking (D-300):** `VITE_APP_ENV=staging`, set on Vercel for the `staging` branch only, marks the staging
   deploy: the title "סגול · בדיקות", and an installed app with the bison in black and that name. No screen carries a
   mark of it (D-506). Production has no such variable and stays unmarked.
+- **Testing tools (D-507):** on that same deploy an administrator may look at the app as another soldier. The client
+  sends `x-sagol-view-as`; the gateway takes it only where the function's `VIEW_AS` is `on` (set by `staging.yml` alone)
+  and only from a holder of every permission over the organization, and records each write in `audit.viewed_acts`.
 - **Product scope (D-502):** `VITE_PRODUCT_SCOPE` is `pilot` (also when unset) or `full`. `src/config/features/` lists
   what the pilot hides; `logic` answers it through `useFeature`. It hides screens only: data and permissions are the same.
 - **Accounts:** `soldier_accounts` links a provider identity to a soldier. Commanders may

@@ -22,7 +22,7 @@ am = amends, ref = refines, ext = extends.
 | D-003 | Permissions are data: roles, rank bindings, grants | contracts, domain, data, logic, backend | sup D-028 (scope); ref D-040, D-053, D-056, D-060 |
 | D-004 | System administrator is a grant, not a flag | domain, data, backend | ref D-059, D-079 |
 | D-005 | Production bootstrap and account linking | contracts, domain, data, app, backend, ui | ref D-030; ref D-148, D-149; ref D-207, D-208; ref D-251; sup D-445 |
-| D-006 | Development mode is the real system with a local identity | app, data, tooling | ref D-086 |
+| D-006 | Development mode is the real system with a local identity | app, data, tooling | ref D-086; ref D-507 |
 | D-007 | Pure layer `domain` | domain, data, logic, tooling | am D-035; ref D-203 |
 | D-008 | Server-authoritative data layer | data, backend | ref D-090; ref D-201 |
 | D-009 | Unit hierarchy: `parent_id` only, derived ancestry | contracts, domain, data, backend | |
@@ -205,7 +205,7 @@ am = amends, ref = refines, ext = extends.
 | D-200 | Backend: Supabase and Vercel, free plans | backend, app | ext D-209 |
 | D-201 | One command gateway runs the adapter's own code on Postgres | data, backend, tooling | ref D-203; ref D-204; ref D-208, D-209; ref D-188; ref D-354; ref D-410 |
 | D-202 | The database's own guarantees: triggers | backend | am D-203 |
-| D-203 | No client reaches a table: the policy stays in the domain | backend, data, tooling | ref D-188; ref D-348; ref D-351; ref D-412; ref D-437 |
+| D-203 | No client reaches a table: the policy stays in the domain | backend, data, tooling | ref D-188; ref D-348; ref D-351; ref D-412; ref D-437; ref D-507 |
 | D-204 | The remote adapter: one POST per call to the command gateway | data, config, app | ref D-207; ref D-348 |
 | D-205 | The inbox's closed section reads a span of dates around today | config, logic | |
 | D-206 | A local export loads into the backend once, through a SQL function | backend, data | |
@@ -282,7 +282,7 @@ am = amends, ref = refines, ext = extends.
 | D-297 | The setup checklist lives only in "הגדרות היחידה"; the setup drawer holds only the template wizard | ui | |
 | D-298 | Quick entry of soldiers as built: the unit is required, paste goes in its own box | ui | |
 | D-299 | "בקשות" for who approves another soldier; "אשר עכשיו" for who approves their own requests | logic, ui | ref D-488 |
-| D-300 | The staging deploy is marked: a black band, its own title, a black installed icon | config, i18n, ui, app, tooling | am D-506 |
+| D-300 | The staging deploy is marked: a black band, its own title, a black installed icon | config, i18n, ui, app, tooling | am D-506; ref D-507 |
 | D-301 | Focus mode | config, i18n, ui, e2e | am D-480 |
 | D-302 | A leave batch, a set of copies and a report's window are bounded by config, checked in the command | config, data, logic | |
 | D-303 | A rotation report's summary counts the sections outside the owner's view, without naming them | contracts, data, logic, i18n, ui | |
@@ -321,7 +321,7 @@ am = amends, ref = refines, ext = extends.
 | D-345 | "יציאת סבב": a rotation's routine home leave, and the built-in "סבב יציאות" group | docs | ref D-347 |
 | D-346 | A row the contracts reject: the call's log line names its table and issue paths | data | |
 | D-347 | The built-in group is a marker on `leave_type_groups`; its names are stored user data; its types are fixed absences in calm colors | contracts, domain, data, logic, ui | ref D-430 |
-| D-348 | Live changes: a committed write is broadcast on its organization's private Realtime topic | data, config, backend | ref D-437 |
+| D-348 | Live changes: a committed write is broadcast on its organization's private Realtime topic | data, config, backend | ref D-437; ref D-507 |
 | D-349 | The command dashboard: a fixed catalogue of modules, three templates, a stored layout per person | docs | ref D-361; ref D-362; ref D-404 |
 | D-350 | "הסבב שלי": a fixed personal board on top of "שלי" for every soldier | docs | ref D-362; sup D-488 |
 | D-351 | Phone notifications are Web Push with VAPID; browser installs are rows of `push_subscriptions` | contracts, data, backend, app | ref D-411 |
@@ -432,7 +432,8 @@ am = amends, ref = refines, ext = extends.
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
-| D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | |
+| D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
+| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6778,3 +6779,37 @@ hid the one thing it is for: who is here, who is home, who left and who came bac
 - What D-300 says of the title "סגול · בדיקות", of the black installed icon and of its name stands.
 **Why:** the owner opens staging from its own icon and knows where he is. The band took a row of every screen, and made
 staging a screen of another height than the one being tested.
+
+## D-507 — Testing tools on staging: a floating button, and looking at the app as another soldier
+2026-12-30 · accepted · ext D-300, D-348 · asked by the owner
+- **What it is.** On a deploy marked staging, an administrator has one small floating button over every screen. It is
+  dragged anywhere, stays where it was left (per device), stays inside the screen through a turn or a resize, and starts
+  at the middle of the side where neither the bar nor the plus is. It opens a menu of actions; an action is one row of
+  `TestingTools`. The first is "החלפת משתמש"; the menu's last line is the commit the app was built from.
+- **Looking as.** The administrator picks an active soldier and the app is that soldier's: their screens, their
+  permissions, their data. While it lasts the button is amber and says the name, and one press returns. Nothing about
+  the administrator's own permissions, role or link changes, so nothing has to be put back.
+- **The server decides.** The app sends the soldier's id beside its own session, in one header. The gateway takes it only
+  where the function's `VIEW_AS` is `on`, which `staging.yml` sets and `production.yml` does not: anywhere else, a call
+  with the header is refused, whoever sends it. It then takes it only from an administrator, a soldier who holds every
+  permission over the whole organization with no limit: looking as anyone can add nothing to what they may already do. The
+  viewed soldier must be active and of the same organization. From there the call runs through the same policy as theirs.
+- **Acting is allowed**, not only reading: what is tested is asking for a leave and approving it. A write is stored as the
+  soldier's, as if they had made it, and in the same transaction one row of `audit.viewed_acts` says which administrator
+  made it, as whom, by which call, and the ids it changed. The table is outside `public`, like `live`: no API role
+  reaches it.
+- **What stays the administrator's own:** phone notifications, which belong to a device and a person. Their settings are
+  refused and out of sight while looking as another.
+- **How it ends:** by the one press, by signing out, or with the browser tab. There is no clock. A soldier who can no
+  longer be looked as (archived since) is let go, and the app opens as the administrator.
+- **A soldier with no account is read as if they had joined.** Test soldiers never sign in, and D-056 gives permissions
+  only to a linked soldier. This holds for the viewed soldier's own policy inside such a call, and nowhere else.
+- The gateway's function dropped the writer's `origin` on its way in, so a tab read back its own write (D-348). It is passed on now.
+- In development (D-006) the local adapter offers the same, when `VITE_APP_ENV=staging`.
+**Weighed against practice:** Pigment's and WorkOS's accounts of user impersonation agree on limits kept by the server, a
+log that names both people, a sign that is always on screen, an end that comes by itself, and off by default for a few
+people. These are kept. Two are not, because staging holds invented people only: Pigment starts read-only, and both end
+a session by the clock. **Before this is ever offered over real people, it becomes read-only and gets a time limit, by a
+decision of its own.**
+**Why not a second account, or changing one's own role:** a second account needs another sign-in on every device, and a
+changed role can lock the only administrator out.
