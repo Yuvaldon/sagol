@@ -1,5 +1,5 @@
 import { ROUTES, type RoutePath } from '@config'
-import type { AuthIdentity, Session } from '@contracts'
+import type { AuthIdentity, Session, SoldierId } from '@contracts'
 import { WorkspaceSearch, useSession } from '@logic'
 import {
   Navigate,
@@ -10,7 +10,7 @@ import {
   createRouter,
   useLocation,
 } from '@tanstack/react-router'
-import { FailureScreen, LoadingScreen, OnboardingScreen, SignInScreen, WorkspaceScreen } from '@ui'
+import { FailureScreen, LoadingScreen, OnboardingScreen, SignInScreen, TestingTools, WorkspaceScreen } from '@ui'
 
 // One workspace route, plus sign-in and onboarding outside it (D-023). The session decides which
 // one applies: a URL never gets anyone past the adapter, it only decides what to show.
@@ -28,7 +28,13 @@ function SessionGate() {
   const destination = destinationOf(session.value)
   // The search stays, so a deep link to a panel survives signing in (D-092).
   if (pathname !== destination) return <Navigate to={destination} search={true} replace />
-  return <Outlet />
+  // The testing tools stand beside every screen, so the way back from another soldier is never lost with one (D-507).
+  return (
+    <>
+      <Outlet />
+      <TestingTools />
+    </>
+  )
 }
 
 function useSignedInIdentity(): AuthIdentity | null {
@@ -42,9 +48,16 @@ function OnboardingRoute() {
   return identity === null ? null : <OnboardingScreen identity={identity} />
 }
 
+function useActor(): SoldierId | null {
+  const session = useSession()
+  return session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
+}
+
 function WorkspaceRoute() {
   const identity = useSignedInIdentity()
-  return identity === null ? null : <WorkspaceScreen identity={identity} />
+  const actor = useActor()
+  // Another soldier is another workspace: nothing chosen or typed in one is carried to the other (D-507).
+  return identity === null ? null : <WorkspaceScreen key={actor} identity={identity} />
 }
 
 const rootRoute = createRootRoute({ component: SessionGate, validateSearch: WorkspaceSearch })
