@@ -17,6 +17,7 @@ import {
   type PushPayload,
   type Result,
 } from '@contracts'
+import { NOTIFICATIONS } from '@config'
 import postgres from 'postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ContractHarness } from '../contract-tests/harness'
@@ -92,6 +93,13 @@ let rotation: string
 let typeId: LeaveTypeId
 let sender: FakeSender
 let logs: string[]
+let waited: number[]
+/** What happens while an answer waits to be news. */
+let meanwhile: () => Promise<void> = () => Promise.resolve()
+const wait = async (milliseconds: number) => {
+  waited.push(milliseconds)
+  await meanwhile()
+}
 let dispatch: (call: CommittedCall) => Promise<void>
 
 /** Runs the dispatch of every call committed since the last one. */
@@ -177,7 +185,9 @@ beforeEach(() => {
   committed = []
   sender = new FakeSender()
   logs = []
-  dispatch = createPushDispatch({ transact, catalog, time: { now: () => NOW }, sender, log: (line) => logs.push(line) })
+  waited = []
+  meanwhile = () => Promise.resolve()
+  dispatch = createPushDispatch({ transact, catalog, time: { now: () => NOW }, sender, wait, log: (line) => logs.push(line) })
 })
 
 afterAll(async () => {
@@ -216,6 +226,25 @@ describe('push dispatch (D-354, D-355)', () => {
       [devices.noa.endpoint, 'my_request', 'approved'],
       [devices.noa.endpoint, 'my_request', 'comment'],
     ])
+  })
+
+  it('waits before an answer is told, and tells nothing of one taken back in time (D-529)', async () => {
+    const leave = await pendingLeave()
+    await dispatchCommitted()
+    expect(waited).toEqual([])
+    sender.sent = []
+    const step = (transition: string, version: number) =>
+      command(owner, 'leaves', 'transition', { id: leave.id, expected_version: version, transition, acknowledged_rule_ids: [], comment: null })
+    const rejected = valueOf((await step('reject', leave.version)).result) as { version: number }
+    meanwhile = async () => {
+      valueOf((await step('reopen', rejected.version)).result)
+    }
+    await dispatchCommitted()
+    expect(waited).toEqual([NOTIFICATIONS.answerHoldMs])
+    // The taking back is a call of its own, and no news either.
+    meanwhile = () => Promise.resolve()
+    expect(await dispatchCommitted()).toBe(1)
+    expect(sender.sent).toEqual([])
   })
 
   it('hands over nothing for a refused call, a read, or a write the clients never sync', async () => {
@@ -267,6 +296,7 @@ describe('push dispatch (D-354, D-355)', () => {
       catalog,
       time: { now: () => NOW },
       sender: { send: () => Promise.reject(new Error('down')) },
+      wait,
       log: (line) => logs.push(line),
     })
     await pendingLeave()
@@ -284,6 +314,7 @@ describe('push dispatch (D-354, D-355)', () => {
       catalog,
       time: { now: () => NOW },
       sender,
+      wait,
       log: (line) => logs.push(line),
     })
     await expect(broken({ identity: owner, viewAs: null, changes: [{ table: 'leave_events', ids: [crypto.randomUUID()] }] })).resolves.toBeUndefined()

@@ -11,7 +11,7 @@ import {
   type TimeSource,
 } from '@contracts'
 import { NOTIFICATIONS } from '@config'
-import { pushPayloadOf, pushRecipients, type PushAudience, type PushCommandEffect } from '@domain'
+import { isAnswer, pushPayloadOf, pushRecipients, toldEvents, type PushAudience, type PushCommandEffect } from '@domain'
 import { parsedRow } from '../local/failure'
 import { resolveSession } from '../local/session'
 import { loadPolicySnapshot } from '../local/snapshot'
@@ -38,6 +38,8 @@ export interface PushDispatchDependencies {
   readonly catalog: StoreCatalog
   readonly time: TimeSource
   readonly sender: PushSender
+  /** Settles after so many milliseconds: an answer may still be taken back (D-529). */
+  readonly wait: (milliseconds: number) => Promise<void>
   /** The function's log: counts and codes only, never an endpoint or a payload (D-335). */
   readonly log: (line: string) => void
 }
@@ -84,6 +86,19 @@ async function rowsById<T extends TableName>(store: Store, table: T, ids: readon
   return rows.filter((row) => row !== undefined).map((row) => parsedRow(table, row))
 }
 
+/**
+ * The events of the call that are news, once its answers can no longer be taken back unheard (D-529). The dispatch has waited
+ * for them: what is left out is what was taken back meanwhile, by every other step of their leaves.
+ */
+async function newsOf(store: Store, call: CommittedCall): Promise<TableRow<'leave_events'>[]> {
+  const written = await rowsById(store, 'leave_events', idsOf(call.changes, 'leave_events'))
+  const leaveIds = [...new Set(written.map((event) => event.leave_id))]
+  const steps = await Promise.all(leaveIds.map((id) => tableOf(store, 'leave_events').where('leave_id').equals(id).toArray()))
+  const all = steps.flat().map((row) => parsedRow('leave_events', row))
+  const told = new Set(toldEvents(all, { now: null, holdMs: NOTIFICATIONS.answerHoldMs }).events.map((event) => event.id))
+  return written.filter((event) => told.has(event.id))
+}
+
 /** Everything the pushes of one call need, from one read of the committed state. */
 async function deliveriesOf(store: Store, call: CommittedCall, time: TimeSource): Promise<Delivery[]> {
   const now = time.now()
@@ -95,7 +110,7 @@ async function deliveriesOf(store: Store, call: CommittedCall, time: TimeSource)
     ...(call.viewAs === null ? {} : { viewAs: { current: () => call.viewAs, ...still } }),
   })
   if (session.status !== 'linked') return []
-  const events = await rowsById(store, 'leave_events', idsOf(call.changes, 'leave_events'))
+  const events = await newsOf(store, call)
   const comments = await rowsById(store, 'leave_comments', idsOf(call.changes, 'leave_comments'))
   if (events.length === 0 && comments.length === 0) return []
   const leaveIds = [...new Set([...events, ...comments].map((row) => row.leave_id))]
@@ -153,13 +168,18 @@ async function deliveriesOf(store: Store, call: CommittedCall, time: TimeSource)
   return deliveries
 }
 
-export function createPushDispatch({ transact, catalog, time, sender, log }: PushDispatchDependencies) {
+export function createPushDispatch({ transact, catalog, time, sender, wait, log }: PushDispatchDependencies) {
   const write = (line: Record<string, unknown>) => {
     log(JSON.stringify({ push: line }))
   }
   return async function dispatch(call: CommittedCall): Promise<void> {
     try {
       if (idsOf(call.changes, 'leave_events').length === 0 && idsOf(call.changes, 'leave_comments').length === 0) return
+      const answers = await transact(async (client) => {
+        const store = createPostgresStore(client, catalog)
+        return store.transaction('r', ['leave_events'], async () => (await rowsById(store, 'leave_events', idsOf(call.changes, 'leave_events'))).some(isAnswer))
+      })
+      if (answers) await wait(NOTIFICATIONS.answerHoldMs)
       const all = await transact(async (client) => {
         const store = createPostgresStore(client, catalog)
         return store.transaction('r', READ_TABLES, () => deliveriesOf(store, call, time))
