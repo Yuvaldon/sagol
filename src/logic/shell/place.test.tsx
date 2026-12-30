@@ -1,3 +1,4 @@
+import { FEATURE_IDS, type FeatureId } from '@config'
 import { DeploymentId, OrganizationId, SoldierId, UnitId, UnitLevelId, type Deployment, type Unit, type PermissionCheck, type Result, type Soldier } from '@contracts'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { act, render, screen, waitFor } from '@testing-library/react'
@@ -138,17 +139,22 @@ function PlaceProbe() {
       <div data-testid="place">{shown}</div>
       <button type="button" data-testid="page" onClick={() => place.openPage('requests')} />
       <button type="button" data-testid="me" onClick={() => place.openTab('me')} />
+      <button type="button" data-testid="day" onClick={() => place.openBoardOn('2026-11-12')} />
       <button type="button" data-testid="today" onClick={() => place.openTab('today')} />
     </div>
   )
 }
 
-async function placeAt(url: string) {
+async function placeAt(url: string, hidden: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]) {
   const rootRoute = createRootRoute()
   const route = createRoute({ getParentRoute: () => rootRoute, path: '/', component: PlaceProbe, validateSearch: WorkspaceSearch })
   const history = createMemoryHistory({ initialEntries: [url] })
   const router = createRouter({ routeTree: rootRoute.addChildren([route]), history })
-  const view = render(<RouterProvider router={router as never} />)
+  const view = render(
+    <LogicProvider ports={{ ...fakePorts(), hidden }}>
+      <RouterProvider router={router as never} />
+    </LogicProvider>,
+  )
   await screen.findByTestId('place')
   const press = async (id: string) => {
     await act(async () => {
@@ -169,6 +175,20 @@ describe('the destination and its page live in the URL (D-455, D-459)', () => {
     expect(known.shown()).toBe('manage/-')
     known.unmount()
     expect((await placeAt('/?tab=nowhere')).shown()).toBe('today/-')
+  })
+
+  it('opens the board on a day in the view it was left on, and in its calendar where that holds a day (D-521)', async () => {
+    const before = await placeAt('/?view=timeline')
+    await before.press('day')
+    await waitFor(() => expect(before.history.location.search).toContain('day=2026-11-12'))
+    expect(before.history.location.search).toContain('view=timeline')
+    before.unmount()
+    const { shown, history, press } = await placeAt('/?view=timeline', [])
+    await press('today')
+    await press('day')
+    await waitFor(() => expect(shown()).toBe('board/-'))
+    expect(history.location.search).toContain('view=calendar')
+    expect(history.location.search).toContain('day=2026-11-12')
   })
 
   it('opens the board on an address that names a view of it, and still reaches "היום" from there', async () => {
@@ -226,7 +246,11 @@ describe('whoever is looked as next (D-507)', () => {
     const root = createRootRoute()
     const index = createRoute({ getParentRoute: () => root, path: '/', validateSearch: WorkspaceSearch, component: Probe })
     const router = createRouter({ routeTree: root.addChildren([index]), history: createMemoryHistory({ initialEntries: ['/?tab=manage&page=soldiers'] }) })
-    render(<RouterProvider router={router as never} />)
+    render(
+      <LogicProvider ports={fakePorts()}>
+        <RouterProvider router={router as never} />
+      </LogicProvider>,
+    )
     const probe = await screen.findByText('manage soldiers')
     act(() => {
       probe.click()

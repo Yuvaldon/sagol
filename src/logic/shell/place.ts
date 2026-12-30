@@ -1,4 +1,4 @@
-import { DEFAULT_TAB, PAGE_PARENTS, PAGE_TABS, type PageId, type TabId } from '@config'
+import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, type PageId, type TabId } from '@config'
 import type { CalendarDate, PermissionCheck, Soldier, SoldierId } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -12,6 +12,7 @@ import { useCanAnswers, useModuleCheckList } from '../permissions/hooks'
 import { TRANSFER_CHECK_LIST } from '../transfer/hooks'
 import { useSoldiers } from '../roster/hooks'
 import { useSession } from '../session/hooks'
+import { useFeature } from '../runtime/features'
 import { selectedDayChange } from '../view-state/boardDay'
 import { useRotationScope } from '../view-state/rotation'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from '../view-state/search'
@@ -31,7 +32,10 @@ export interface ShellPlace {
   openPage(page: PageId): void
   /** Closes the page: back to the page it opened over, else to the destination's first screen. */
   closePage(): void
-  /** Opens the board on a day, selected (the handoff's board spec, §1.13: a day column of the commander's block). */
+  /**
+   * Opens the board on a day, selected (the handoff's board spec, §1.13: a day column of the commander's block). Where the
+   * new board of a phone is on, that is its calendar, which holds the day itself (D-521).
+   */
   openBoardOn(day: CalendarDate): void
 }
 
@@ -59,6 +63,7 @@ export function useShellPlace(): ShellPlace {
   // A page names its destination: a link to it opens there, whatever else the address holds.
   const tab = search.tab ?? (search.page !== undefined ? PAGE_TABS[search.page] : namesBoard(search) ? 'board' : DEFAULT_TAB)
   const page = search.page !== undefined && PAGE_TABS[search.page] === tab ? search.page : null
+  const holdsDay = useFeature(FEATURE_IDS.phoneBoard)
   const openTab = useCallback(
     (next: TabId) => {
       change((current) => ({ tab: tabParam(next, current), page: undefined, people: undefined }))
@@ -73,9 +78,9 @@ export function useShellPlace(): ShellPlace {
   )
   const openBoardOn = useCallback(
     (day: CalendarDate) => {
-      change((current) => ({ tab: 'board', page: undefined, ...selectedDayChange(current, day, null) }))
+      change((current) => ({ tab: 'board', page: undefined, ...(holdsDay ? { view: 'calendar' as const } : {}), ...selectedDayChange(current, day, null) }))
     },
-    [change],
+    [change, holdsDay],
   )
   // A page opened over another returns to it (D-482); the list's options live only while its page does.
   const closePage = useCallback(() => {
