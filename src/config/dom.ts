@@ -9,4 +9,9 @@ export const DOM = {
   calendarWeeks: '[data-weeks]',
   /** The calendar's selected day, which the split keeps in sight while the month is shorter than its weeks (D-501). */
   selectedDay: '[aria-pressed="true"]',
+  /** What a row opens in its place, and what is folding back (D-517). */
+  unfold: '[data-unfold]',
+  folding: '[data-folding]',
+  /** A group of a day's rows, under its heading (D-517). */
+  dayGroup: '[data-group]',
 } as const
