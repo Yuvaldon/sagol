@@ -602,6 +602,13 @@
   border: 1.5px dashed var(--color-board-waiting);
 }
 
+/* Where a marked name and a marked date meet (D-514): the one place asked for. All of its strength is here. */
+@utility board-crossing {
+  background: var(--color-board-touch);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-chip);
+}
+
 /*
  * A phone's timeline (D-511). Every place on it is made of `--names`, the names' column, and `--day`, the width of a day,
  * so a pinch moves the whole board by changing one number, with no render. The browser stops a scroll on a whole day.
