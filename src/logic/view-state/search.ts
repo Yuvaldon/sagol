@@ -4,6 +4,7 @@ import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
 import { LeaveConditions } from './conditions'
+import { BoardMark } from './boardMark'
 import { NewLeaveDraft } from './draft'
 import { isOverlayEntry, overlayState } from './overlay'
 import { BoardGrouping } from './grouping'
@@ -37,6 +38,7 @@ const WorkspaceSearchFields = z.object({
   [SEARCH_PARAMS.day]: CalendarDate.optional().catch(undefined),
   [SEARCH_PARAMS.until]: CalendarDate.optional().catch(undefined),
   [SEARCH_PARAMS.draft]: NewLeaveDraft.optional().catch(undefined),
+  [SEARCH_PARAMS.mark]: BoardMark.optional().catch(undefined),
   // The dashboard's unit and "כולל מתוכנן" (D-349); its span is the window above.
   [SEARCH_PARAMS.unit]: UnitId.optional().catch(undefined),
   [SEARCH_PARAMS.planned]: z.literal(true).optional().catch(undefined),

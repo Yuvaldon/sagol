@@ -191,6 +191,9 @@ export {
   type RowPresence,
   type SignKind,
 } from './board/presence'
+export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
+export type { BoardMark } from './view-state/boardMark'
+export { useRowSize } from './view-state/rowSize'
 export { insideReach, middleDay, openingDay, reachFor, reachWindow, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {

@@ -45,6 +45,8 @@ export interface BoardInput extends FilterSource {
   readonly sorts: readonly SortRule[]
   /** With the `absent` sort key: the soldier's approved days away in the window (D-214). NULL otherwise. */
   readonly daysAway: ((soldierId: SoldierId) => number) | null
+  /** With the `present` sort key: whether the soldier is present today (D-511). NULL otherwise. */
+  readonly presentToday: ((soldierId: SoldierId) => boolean) | null
   /** The grouping the board applies (D-452): the URL's, or the default. */
   readonly grouping: BoardGrouping
   /** Every tag and category, archived ones too: a held tag keeps its group (D-130). */
@@ -97,6 +99,7 @@ interface SortValues {
   readonly rank: number | null
   readonly seniority: number | null
   readonly daysAway: number
+  readonly presentToday: boolean
   /** The place of the soldier's unit in the tree, then the states of D-106 after every unit. */
   readonly unit: { readonly state: number; readonly place: number }
 }
@@ -169,6 +172,8 @@ function rowOrder(
         return stored((row) => row.seniority)
       case 'absent':
         return stored((row) => row.daysAway)
+      case 'present':
+        return stored((row) => Number(row.presentToday))
       case 'unit':
         return (a, b) => {
           const x = values.get(a.key)?.unit
@@ -308,6 +313,7 @@ export function boardItems(input: BoardInput): BoardItem[] {
           ? (rank?.seniority ?? null)
           : effectiveSeniority(rank?.seniority ?? null, input.seniorityOverrides, soldier.id, seniorityDay),
       daysAway: input.daysAway === null ? 0 : input.daysAway(soldier.id),
+      presentToday: input.presentToday === null || input.presentToday(soldier.id),
       unit:
         state.kind === 'unit'
           ? { state: 0, place: treePlace.get(unitKey) ?? treeOrder.length }

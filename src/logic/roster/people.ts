@@ -98,6 +98,7 @@ export function usePeopleList(view: PeopleView, query: string): Loaded<PeopleLis
       marked: null,
       sorts: view.sort === 'name' ? BY_NAME : BY_RANK,
       daysAway: null,
+      presentToday: null,
       grouping,
       tags: tags.value,
       tagCategories: categories.value,

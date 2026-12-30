@@ -213,6 +213,7 @@ describe('the rows of the board (D-105)', () => {
     marked: null,
     sorts: [{ key: 'seniority', order: 'desc' }],
     daysAway: null,
+    presentToday: null,
     grouping: UNIT_GROUPING,
     tags: [],
     tagCategories: [],
@@ -261,7 +262,7 @@ describe('the rows of the board (D-105)', () => {
   it('sorts inside each group by the chosen key and direction, and orders the groups by unit (D-214)', () => {
     const fighter = CommandRankId.parse(uuid(20))
     const commander = CommandRankId.parse(uuid(21))
-    const input = (sort: BoardInput['sorts'][number], daysAway: BoardInput['daysAway'] = null) =>
+    const input = (sort: BoardInput['sorts'][number], daysAway: BoardInput['daysAway'] = null, presentToday: BoardInput['presentToday'] = null) =>
       describeItems(
         boardItems(
           base({
@@ -279,6 +280,7 @@ describe('the rows of the board (D-105)', () => {
             ],
             sorts: [sort],
             daysAway,
+            presentToday,
           }),
         ),
       )
@@ -290,6 +292,9 @@ describe('the rows of the board (D-105)', () => {
     expect(input({ key: 'rank', order: 'asc' })).toEqual([...first, 'אבי ■■■■■■■', 'בני ■■■■■■■', 'גיל ■■■■■■■', ...second])
     const away = (soldierId: SoldierId) => (soldierId === SoldierId.parse(uuid(3)) ? 4 : soldierId === SoldierId.parse(uuid(1)) ? 1 : 0)
     expect(input({ key: 'absent', order: 'desc' }, away)).toEqual([...first, 'גיל ■■■■■■■', 'אבי ■■■■■■■', 'בני ■■■■■■■', ...second])
+    // Who is present today first, by name inside each half (D-511, G9).
+    const here = (soldierId: SoldierId) => soldierId !== SoldierId.parse(uuid(2))
+    expect(input({ key: 'present', order: 'desc' }, null, here)).toEqual([...first, 'גיל ■■■■■■■', 'אבי ■■■■■■■', 'בני ■■■■■■■', ...second])
     // The unit orders the groups; inside one, the rows keep the default, most senior first (D-214, D-313).
     expect(input({ key: 'unit', order: 'desc' })).toEqual([...second, ...first, 'בני ■■■■■■■', 'אבי ■■■■■■■', 'גיל ■■■■■■■'])
   })
