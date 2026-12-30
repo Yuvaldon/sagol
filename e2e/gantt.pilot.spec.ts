@@ -124,13 +124,15 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNothingPressed(page)
   })
 
-  await test.step('the phone turned and turned back keeps whole days', async () => {
+  await test.step('the phone turned and turned back keeps whole days, and the bars return with it', async () => {
     await openTimeline(page)
     const upright = await expectWholeDays(page)
     await page.setViewportSize({ width: 932, height: 430 })
     await expectWholeDays(page, 28)
+    await expect(navigation(page)).toHaveCount(0)
     await page.setViewportSize({ width: 430, height: 932 })
     expect(Math.round((await expectWholeDays(page)).count)).toBe(Math.round(upright.count))
+    await expect(navigation(page)).toBeVisible()
   })
 
   await test.step('a name and a date only mark, a second press clears, and "+" fills what is marked', async () => {
