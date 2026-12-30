@@ -187,6 +187,7 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
                     moves={moves}
                     size={size}
                     marked={mark?.soldier_id === item.soldier.id}
+                    crossed={mark?.soldier_id === item.soldier.id && markedIndex >= 0 ? markedIndex : null}
                     onMark={markRow.get(item.soldier.id) ?? NOTHING}
                     pressOf={pressOf.get(item.soldier.id) ?? NO_PRESS}
                     onPress={press.get(item.soldier.id) ?? NOTHING}

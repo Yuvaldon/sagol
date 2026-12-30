@@ -96,6 +96,8 @@ export interface PhoneRowProps {
   readonly moves: ReadonlyMap<LeaveId, RoundMove>
   readonly size: RowSize
   readonly marked: boolean
+  /** The marked day, by its place, where the row is marked too: the two meet there. */
+  readonly crossed: number | null
   readonly onMark: () => void
   /** What a press on a day of the row starts, before it is done: a day that starts nothing does not light. */
   readonly pressOf: (day: CalendarDate, leave: BoardLeave | null) => BoardPress
@@ -111,7 +113,7 @@ function dayUnder(event: { readonly clientX: number }, element: HTMLElement, cou
 
 const NO_LEAVES: readonly BoardLeave[] = []
 
-export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves = NO_LEAVES, moves, size, marked, onMark, pressOf, onPress }: PhoneRowProps) {
+export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves = NO_LEAVES, moves, size, marked, crossed, onMark, pressOf, onPress }: PhoneRowProps) {
   const { rowPx, barPx } = BOARD.phone.rows[size]
   const [first] = days
   const drawn = useMemo(() => {
@@ -204,6 +206,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
           />
         ))}
       </div>
+      {crossed === null ? null : <span aria-hidden data-crossing className="board-crossing pointer-events-none absolute inset-y-none z-1" style={across(crossed, crossed + 1)} />}
       {drawn.pills.map(({ sign, span, at, lane }) =>
         lane === 0 ? null : (
           <div key={`${sign.leave.id}:${sign.start_date}`} className="absolute inset-x-none" style={{ top: rowPx * lane, height: rowPx }}>
