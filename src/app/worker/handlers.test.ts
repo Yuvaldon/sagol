@@ -62,7 +62,8 @@ describe('a push (D-357)', () => {
 
   it('writes one day without a range', () => {
     expect(daysText('2026-11-09', '2026-11-09')).not.toMatch(/[–-]/)
-    expect(daysText('2026-11-09', '2026-11-12')).toMatch(/9.*12/)
+    // The same words as `daysSpanText` of the ui writes (D-531).
+    expect(daysText('2026-11-09', '2026-11-12')).toBe('שני 9.11 - חמישי 12.11')
   })
 })
 
