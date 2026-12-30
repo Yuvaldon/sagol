@@ -61,6 +61,23 @@ export const BOARD = {
    * how near an end the days in sight come before others are read. Within `DATE_WINDOW.maxDays`.
    */
   reach: { weeksBefore: 8, weeksAfter: 12, nearDays: 28 },
+  /**
+   * A phone's calendar (D-518), in pixels: a week once the day has risen, the air above the day, and a leave in a cell as
+   * a name in the month and as a line above the day: how far under the cell's top the first stands, how far apart two
+   * are, and how high each is. At most `names` of them to a cell, and `morePx` for the count of the rest.
+   */
+  calendar: {
+    weekPx: 40,
+    gapPx: 6,
+    names: 2,
+    morePx: 13,
+    /** The air above a day's number, in the month and above the day. */
+    airPx: { month: 4, day: 1 },
+    name: { topPx: 33, stepPx: 21, heightPx: 18 },
+    line: { topPx: 28, stepPx: 5, heightPx: 4 },
+    slopPx: 6,
+    flickPxPerMs: 0.35,
+  },
 } as const
 
 /**

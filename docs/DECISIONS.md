@@ -443,6 +443,8 @@ am = amends, ref = refines, ext = extends.
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
 | D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
+| D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | |
+| D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6943,3 +6945,32 @@ would be cut on his phone.
   the screen is the phone's own "back". The owner will tune the numbers by finger.
 **Why:** the owner swipes by mistake often, so a swipe must do nothing by itself, and colored blocks under a sliding row looked
 heavy to him.
+
+## D-517 — One row for every leave and request, and one rule for a day
+2026-12-30 · accepted · amends D-480, D-498 on a phone's new board · decided by the owner
+- **The row** (`ui/board/day/LeaveRow`): name, reason, and a clock while it waits. A press opens it **in its place**, with its two
+  dates and its actions side by side; what is under it moves down. One row of a list is open at a time. There is no drawer, and a
+  row on which nothing may be done is no control at all.
+- **What a row offers is one list, from logic** (`useRowActions`): who decides on another's request gets the answers; changing
+  and cancelling are for its owner, or for an approved leave. The screen never asks who someone is or what the status is. A
+  waiting move of the round is approved or refused as a move (D-481), never declined, and is not declined before it is known.
+- **A day's events are one function** (`dayEvents`), read by the calendar and by the movements. Approved leaves that touch are one
+  absence: it leaves on its first day, returns on its last, and where one ends and the next begins nobody moves. A request that
+  waits stands in its own group and is **never** among who leaves. The ordinary leaves of a day are one event of "N soldiers";
+  a leave with a reason, and any request, is always a row of its own.
+**Why:** a drawer opened only to read; three screens each decided for themselves who leaves and who returns.
+**Impact:** the leave card stays as it was where the old lists open it.
+
+## D-518 — A phone's calendar is a month and a day that rises from it
+2026-12-30 · accepted · amends D-480, D-497, D-501 on a phone's new board · decided by the owner
+- **One number places everything** (`place`): 0 is the month, 1 half a screen of the day, 2 the whole day under its own week. A
+  finger, a press and a row that opens move that number and nothing else, so no two parts can disagree.
+- **The day is a part of the page**: the same ground, no card, no edge, no grip. A press on a day raises it, on another changes
+  it, on the same one sends it back; its title does the same as a drag (D-458).
+- **A row that opens raises the day with it** and comes to the top; closing it returns to where the reader was.
+- **A cell names at most two** and counts the rest; they are who is away for a reason and what waits. Ordinary leaves are the
+  regular state and are not drawn (D-480).
+- **The month's name opens the year**: small months, each pressed whole. A swipe between months stays.
+- Not on it: the count of who is present, the amber of a day below a rule, and picking a range by holding a day. Their code stays
+  in the calendar of a wide screen and of a deploy without the new board.
+**Why:** the day was a drawer over the month that showed what the month already said, and hid it.

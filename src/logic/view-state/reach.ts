@@ -1,7 +1,7 @@
 import { BOARD, DATE_WINDOW, FIRST_DAY_OF_WEEK, WEEKEND_DAYS } from '@config'
 import type { CalendarDate } from '@contracts'
-import { addDays, daysBetween, startOfWeek, weekdayOf } from '@domain'
-import { freeWindow, type DateWindow } from './window'
+import { addDays, addMonths, daysBetween, startOfMonth, startOfWeek, weekdayOf } from '@domain'
+import { freeWindow, monthGridSpan, type DateWindow } from './window'
 
 // The days a phone's timeline holds (D-511, G2 and G3): it shows any whole number of days from any first day, scrolls
 // freely, and reads more on either side before an end comes near. What it reads is decided here; where a scroll or a
@@ -61,4 +61,54 @@ export function isWeekend(day: CalendarDate): boolean {
 
 export function reachWindow(reach: Reach, today: CalendarDate): DateWindow {
   return freeWindow(reach, today)
+}
+
+/**
+ * The days a phone's calendar reads for a month (D-518): its whole weeks and a day on either side, so a leave that goes on
+ * from the day before the first is known to, and nobody seems to leave on it.
+ */
+export function monthReach(month: CalendarDate): Reach {
+  const { from, to } = monthGridSpan(month)
+  return { from: addDays(from, -1), to: addDays(to, 1) }
+}
+
+/** The month's whole weeks. */
+export function monthWeeks(month: CalendarDate): readonly (readonly CalendarDate[])[] {
+  const { from, to } = monthGridSpan(month)
+  return Array.from({ length: (daysBetween(from, to) + 1) / DATE_WINDOW.days }, (_, week) =>
+    Array.from({ length: DATE_WINDOW.days }, (_day, index) => addDays(from, week * DATE_WINDOW.days + index)),
+  )
+}
+
+/** The day that rises when none was chosen: today in its own month, the first of any other. */
+export function dayOfMonth(month: CalendarDate, today: CalendarDate): CalendarDate {
+  return startOfMonth(month) === startOfMonth(today) ? today : startOfMonth(month)
+}
+
+/** Whether the calendar opens on the board's day, risen: another view was left on it, so it was asked for. */
+export function opensRisen(day: CalendarDate, today: CalendarDate): boolean {
+  return day !== dayOfMonth(day, today)
+}
+
+/** A small month of the year view: its days, and how many places stand empty before the first. */
+export interface YearMonth {
+  readonly first: CalendarDate
+  readonly lead: number
+  readonly days: readonly CalendarDate[]
+}
+
+/** The year of a month with the one before it and the one after (D-518), each by its months. */
+export function yearMonths(month: CalendarDate): readonly { readonly year: string; readonly months: readonly YearMonth[] }[] {
+  const january = `${month.slice(0, 4)}-01-01`
+  return [-1, 0, 1].map((offset) => {
+    const start = addMonths(january, offset * 12)
+    return {
+      year: start.slice(0, 4),
+      months: Array.from({ length: 12 }, (_, index) => {
+        const first = addMonths(start, index)
+        const count = daysBetween(first, addMonths(first, 1))
+        return { first, lead: daysBetween(startOfWeek(first, FIRST_DAY_OF_WEEK), first), days: Array.from({ length: count }, (_day, place) => addDays(first, place)) }
+      }),
+    }
+  })
 }

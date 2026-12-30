@@ -1,0 +1,27 @@
+import { DOM } from '@config'
+
+// Where a row that opens in its place will stand (D-517), once it is open and whatever folds above it has folded: what a
+// list needs to know to bring it into sight in the same movement.
+
+export interface Revealed {
+  /** The row's top inside the list's content. */
+  readonly top: number
+  /** Its height once open. */
+  readonly height: number
+  /** The height of all of the list's content once it is still. */
+  readonly content: number
+}
+
+export function revealed(list: HTMLElement, row: HTMLElement): Revealed {
+  const box = row.getBoundingClientRect()
+  const panel = row.querySelector<HTMLElement>(DOM.unfold)
+  const grows = panel === null ? 0 : (panel.firstElementChild?.scrollHeight ?? 0) - panel.offsetHeight
+  const folds = [...list.querySelectorAll<HTMLElement>(DOM.folding)].filter((folding) => !row.contains(folding))
+  const above = folds.filter((folding) => folding.getBoundingClientRect().top < box.top)
+  const sum = (panels: readonly HTMLElement[]) => panels.reduce((total, folding) => total + folding.offsetHeight, 0)
+  return {
+    top: box.top - list.getBoundingClientRect().top + list.scrollTop - sum(above),
+    height: box.height + grows,
+    content: list.scrollHeight + grows - sum(folds),
+  }
+}

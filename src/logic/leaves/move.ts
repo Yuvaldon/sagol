@@ -69,11 +69,8 @@ export function roundMovesOf(leaves: readonly Leave[], events: readonly LeaveEve
   return moves
 }
 
-/**
- * The moves of the round's leaves that wait among `leaves` (OI-398): the board draws where each came from while its move
- * waits. One read of their events; none while there is nothing to read, and none until the answer is in.
- */
-export function useRoundMoves(leaves: readonly Leave[]): ReadonlyMap<LeaveId, RoundMove> {
+/** The moves of the round's leaves that wait among `leaves`, from one read of their events; NULL until it is in. */
+export function useWaitingMoves(leaves: readonly Leave[]): ReadonlyMap<LeaveId, RoundMove> | null {
   const { data } = usePorts()
   const waiting = useMemo(() => waitingRoundLeaves(leaves), [leaves])
   const query = useMemo(() => (waiting.length === 0 ? null : { leave_ids: waiting.map((leave) => leave.id).toSorted(), after_seq: 0 }), [waiting])
@@ -83,5 +80,10 @@ export function useRoundMoves(leaves: readonly Leave[]): ReadonlyMap<LeaveId, Ro
       queryFn: () => (query === null ? Promise.resolve([]) : unwrap(data.repositories.leave_events.list(query))),
     }),
   )
-  return useMemo(() => (events.status === 'ready' ? roundMovesOf(waiting, events.value) : NO_MOVES), [events, waiting])
+  return useMemo(() => (events.status === 'ready' ? roundMovesOf(waiting, events.value) : null), [events, waiting])
+}
+
+/** The same moves for a board, which draws where each came from while its move waits (OI-398), and none until they are in. */
+export function useRoundMoves(leaves: readonly Leave[]): ReadonlyMap<LeaveId, RoundMove> {
+  return useWaitingMoves(leaves) ?? NO_MOVES
 }

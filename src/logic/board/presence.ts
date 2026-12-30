@@ -136,8 +136,13 @@ export function boardPress({
   readonly mayAsk: boolean
 }): BoardPress {
   if (leave !== null) return mayAct(leave.id) ? { kind: 'leave', leaveId: leave.id } : { kind: 'mark' }
-  if (!mayAsk || day < today) return { kind: 'none' }
-  return { kind: 'new', draft: { soldier_id: soldierId, start_date: day, end_date: day } }
+  const draft = startsLeave(soldierId, day, today, mayAsk)
+  return draft === null ? { kind: 'none' } : { kind: 'new', draft }
+}
+
+/** The leave a press on a day someone is present starts, that day alone; NULL on a past day, or for who may not ask. */
+export function startsLeave(soldierId: SoldierId, day: CalendarDate, today: CalendarDate, mayAsk: boolean): NewLeaveDraft | null {
+  return mayAsk && day >= today ? { soldier_id: soldierId, start_date: day, end_date: day } : null
 }
 
 /** Whether a new leave may take these days: from today on, and over no leave away and no request of the soldier. */

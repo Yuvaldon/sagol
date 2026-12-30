@@ -149,12 +149,16 @@
   --text-title: 28px;
   /* The month above the board of a phone (D-511). */
   --text-month: 24px;
+  /* The day a phone's calendar or movements stand on (D-517). */
+  --text-day: 20px;
   --text-heading: 17px;
   --text-body: 15px;
   --text-small: 13px;
   /* A name on the board of a phone (D-511): one size for all of them. */
   --text-row: 13.5px;
   --text-caption: 12px;
+  /* The days of a small month, a picture more than text (D-518). */
+  --text-year: 9px;
   --text-name: 13px;
   --text-control: 12.5px;
   --text-label: 11.5px;
@@ -493,7 +497,32 @@
 
 /* What stands at a swipe row's end, such as the clock of a request that waits: it gives way as the end is pushed in. */
 @utility swipe-end {
+  overflow: hidden;
+  max-width: calc(var(--spacing-xl) * (1 - var(--swiped, 0)));
   opacity: calc(1 - var(--swiped, 0));
+}
+
+/* A row that opens in its place (D-517): what is under it moves down as it grows, in the tempo of a drawer. */
+@utility unfold {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: grid-template-rows var(--transition-duration-drawer) var(--ease-standard);
+
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  &[data-folding] {
+    grid-template-rows: 0fr;
+  }
 }
 
 /* The board's fan (D-480): the other views open out of the one in sight, each a beat after the one before. */
@@ -596,11 +625,62 @@
   border: 1.5px dashed var(--color-board-waiting);
 }
 
+/* What waits, where nothing lies under it: the dashed edge alone (D-518). */
+@utility asked-edge {
+  border: 1.5px dashed var(--color-board-waiting);
+}
+
 /* Where a marked name and a marked date meet (D-514): the one place asked for. All of its strength is here. */
 @utility board-crossing {
   background: var(--color-board-touch);
   border: 2px solid var(--color-text);
   border-radius: var(--radius-chip);
+}
+
+/*
+ * A phone's calendar (D-518). Every height on it is a number its one movement writes (`place`), so the month, a leave in
+ * a cell and the day that rises over them move together, with no render.
+ */
+@utility cal-week {
+  height: var(--week);
+}
+
+@utility cal-month {
+  height: var(--month);
+}
+
+@utility cal-rise {
+  transform: translateY(calc(-1 * var(--rise, 0px)));
+}
+
+@utility cal-day {
+  height: var(--day-height);
+  transform: translateY(var(--day-top));
+}
+
+/* The air above a day's number: a little less over the lines than over the names. */
+@utility cal-number {
+  margin-top: var(--air);
+}
+
+/* A leave over its days: its line from the cell's top, and how high it is, a name in the month and a line above the day. */
+@utility cal-pill {
+  top: calc(var(--pill-top) + var(--line) * var(--pill-step));
+  height: var(--pill);
+}
+
+@utility cal-more {
+  top: calc(var(--pill-top) + var(--line) * var(--pill-step));
+}
+
+/* The words of a cell leave first, before there is no room for them. */
+@utility cal-words {
+  opacity: var(--words, 1);
+}
+
+/* The chosen day: a thin outline, never a fill (D-518). */
+@utility cal-chosen {
+  box-shadow: inset 0 0 0 1.5px var(--color-text);
 }
 
 /*

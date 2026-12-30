@@ -188,17 +188,35 @@ export {
   isAwayOn,
   leaveOnDay,
   rowPresence,
+  startsLeave,
   type BoardPress,
   type DaySign,
   type RowPresence,
   type SignKind,
 } from './board/presence'
 export { useOnDay, type OnDay } from './board/onDay'
+export {
+  boardPeople,
+  dayEvents,
+  dayRest,
+  moreOn,
+  movementDays,
+  weekLanes,
+  type BoardPerson,
+  type DayEvent,
+  type DayGroup,
+  type DayGroupKind,
+  type DayRow,
+  type MovementsOfDay,
+  type WeekLane,
+} from './board/dayEvents'
+export { useKeepRoundDates } from './leaves/keepDates'
+export { decides, useRowActions, type RowAction } from './leaves/rowActions'
 export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
-export { dayInSight, insideReach, isWeekend, middleDay, openingDay, reachFor, reachWindow, startsWeek, type Reach } from './view-state/reach'
+export { dayInSight, dayOfMonth, insideReach, isWeekend, middleDay, monthReach, monthWeeks, openingDay, opensRisen, reachFor, reachWindow, startsWeek, yearMonths, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,

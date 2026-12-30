@@ -1,0 +1,123 @@
+import type { CalendarDate, Leave, LeaveId } from '@contracts'
+import { t, type I18nKey } from '@i18n'
+import { fullName, type DayEvent, type DayGroup, type DayGroupKind, type DayRow, type RowAction } from '@logic'
+import { ArrowDownRight, ArrowUpLeft, ChevronDown, Clock, type LucideIcon } from 'lucide-react'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { LeaveRow } from './LeaveRow'
+import { reasonOf } from './reason'
+import { useRowList, useUnfolded } from './openRow'
+
+// A day in rows (D-517), the same in the calendar and in the movements: what waits, who leaves and who returns, each group
+// under a sign and a word together. The ordinary leaves of a day are one row that opens to its names.
+
+const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
+const WORD = ' '
+const SIGN = 14
+const CHEVRON = 20
+
+/** What the rows are drawn from, beside the day itself. */
+export interface RowSource {
+  readonly today: CalendarDate
+  readonly stored: ReadonlyMap<string, Leave>
+  readonly actionsOf: (leaveId: LeaveId) => readonly RowAction[]
+}
+
+const HEADINGS: Readonly<Record<DayGroupKind, { readonly labelKey: I18nKey; readonly Icon: LucideIcon; readonly look: string }>> = {
+  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'asked-edge text-text' },
+  leaving: { labelKey: 'board.groups.leaving', Icon: ArrowUpLeft, look: 'bg-board-away text-text' },
+  returning: { labelKey: 'board.groups.returning', Icon: ArrowDownRight, look: 'bg-board-present text-on-board-present' },
+}
+
+export function EventRow({ event, source, inside = false }: { readonly event: DayEvent; readonly source: RowSource; readonly inside?: boolean }) {
+  const { entry } = event
+  const stored = source.stored.get(entry.leave.id)
+  if (stored === undefined) return null
+  return (
+    <LeaveRow
+      leave={stored}
+      name={fullName(entry.soldier)}
+      reason={reasonOf(event)}
+      note={event.sameDay ? t('board.sameDay') : null}
+      today={source.today}
+      actions={source.actionsOf(entry.leave.id)}
+      inside={inside}
+    />
+  )
+}
+
+/** A row that opens to other rows: the soldiers of one event, or whoever did not move that day. */
+export function Fold({ label, card, children }: { readonly label: string; readonly card: boolean; readonly children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  const { shown, folding } = useUnfolded(open)
+  const panel = useId()
+  const box = useRef<HTMLDivElement>(null)
+  const list = useRowList()
+  return (
+    <div ref={box} className={card ? 'rounded-card bg-surface' : ''}>
+      <AriaButton
+        aria-expanded={open}
+        {...(shown ? { 'aria-controls': panel } : {})}
+        onPress={() => {
+          setOpen(!open)
+          list.unfolded(open ? null : box.current)
+        }}
+        className={`flex min-h-tab w-full cursor-pointer items-center justify-between gap-md rounded-card px-lg text-start text-heading font-semibold data-pressed:bg-board-away ${FOCUS}`}
+      >
+        {label}
+        <ChevronDown aria-hidden size={CHEVRON} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-drawer ease-standard ${open ? 'rotate-180' : ''}`} />
+      </AriaButton>
+      {shown ? (
+        <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>
+          <div>
+            <ul className="flex flex-col pb-sm">{children}</ul>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function Row({ row, source }: { readonly row: DayRow; readonly source: RowSource }) {
+  const [only] = row.events
+  if (only === undefined) return null
+  if (row.events.length === 1) return <EventRow event={only} source={source} />
+  return (
+    <Fold label={[String(row.events.length), t('board.soldiers')].join(WORD)} card>
+      {row.events.map((event) => (
+        <li key={event.entry.leave.id}>
+          <EventRow event={event} source={source} inside />
+        </li>
+      ))}
+    </Fold>
+  )
+}
+
+/** The groups of a day. `headingClass` is where a list lets a heading wait while its rows pass under it. */
+export function DayGroups({ groups, source, headingClass }: { readonly groups: readonly DayGroup[]; readonly source: RowSource; readonly headingClass: string }) {
+  if (groups.length === 0) return <p className="px-cozy pb-sm text-body text-text-muted">{t('board.noMovements')}</p>
+  return (
+    <div className="flex flex-col gap-sm">
+      {groups.map(({ kind, rows }) => {
+        const { labelKey, Icon, look } = HEADINGS[kind]
+        return (
+          <section key={kind} data-group={kind}>
+            <h4 className={`flex h-control items-center gap-sm px-cozy text-body font-bold text-text-muted ${headingClass}`}>
+              <span aria-hidden className={`inline-flex size-xl items-center justify-center rounded-full ${look}`}>
+                <Icon size={SIGN} strokeWidth={2.5} />
+              </span>
+              {t(labelKey)}
+            </h4>
+            <ul className="flex flex-col gap-sm pt-2xs">
+              {rows.map((row) => (
+                <li key={row.key}>
+                  <Row row={row} source={source} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
