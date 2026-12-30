@@ -457,6 +457,7 @@ am = amends, ref = refines, ext = extends.
 | D-528 | A day in rows is one line with its signs on it, and a row that waits is an outline | ui, e2e | |
 | D-529 | An answer asks nothing first: it can be taken back for a few seconds, and is news only after them | domain, config, logic, data, ui, e2e | |
 | D-530 | The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it | config, ui, e2e | |
+| D-531 | The days of a leave are written one way: `שישי 22.1 - שבת 23.1` | i18n, ui, app, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7140,3 +7141,11 @@ their order did not change.
 - The floating button of the testing tools can no longer be dragged over the bar.
 - Under reduced motion the bar folds with no movement.
 **Why:** the bar took a strip of every screen that is read downward. One circle still says where the reader is, and gives the way back.
+
+## D-531 — The days of a leave are written one way: `שישי 22.1 - שבת 23.1`
+2026-12-30 · accepted · amends D-074, D-357 · decided by the owner
+- **Every place that shows a leave's days writes them by weekday and date**, the first and the last with a hyphen between them, and one
+  day once: rows, cards, notices, the drag's card, the name of a bar read aloud and the phone's notification.
+- One function writes them (`daysSpanText`). The service worker cannot load `ui` and has the same words, and one test holds both.
+- The days of a rotation and of a window of the board are no leave, and keep the short range of the locale.
+**Why:** a soldier plans by the day of the week, and two ways to write the same days read as two different things.

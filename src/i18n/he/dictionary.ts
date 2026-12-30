@@ -397,6 +397,15 @@ export const dictionary = {
     dragNew: 'בקשה חדשה',
     dragNewHint: 'בשחרור ייפתח טופס לבחירת סוג ההיעדרות.',
   },
+  weekdays: {
+    sunday: 'ראשון',
+    monday: 'שני',
+    tuesday: 'שלישי',
+    wednesday: 'רביעי',
+    thursday: 'חמישי',
+    friday: 'שישי',
+    saturday: 'שבת',
+  },
   common: {
     close: 'סגירה',
     cancel: 'ביטול',

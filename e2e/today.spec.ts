@@ -69,7 +69,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await drawer(page).getByRole('button', { name: he.leaves.submit, exact: true }).click()
     await expect(drawer(page)).toBeHidden()
     const mine = page.getByRole('region', { name: he.today.myRequest })
-    await expect(mine).toContainText('23–24 בנוב׳')
+    await expect(mine).toContainText('שני 23.11 - שלישי 24.11')
     await expect(mine.getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
   })
 
@@ -77,7 +77,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await page.getByRole('region', { name: he.today.myRequest }).getByRole('button', { name: new RegExp(TYPE) }).click()
     const card = page.getByRole('dialog', { name: TYPE })
     const details = card.getByRole('region', { name: he.leaves.detailsLabel })
-    await expect(details).toContainText('23–24 בנוב׳')
+    await expect(details).toContainText('שני 23.11 - שלישי 24.11')
     await expect(details).toContainText(`${TYPE} · 2 ${he.leaves.days}`)
     await expect(details.getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
     // Her role may neither edit nor cancel, so the card offers no action.

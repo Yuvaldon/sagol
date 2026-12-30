@@ -61,7 +61,7 @@ test('leave types, a new leave, and its bar on the board', async ({ page }, test
     await expect(drawer(page)).toHaveCount(0)
     await backToBoard(page)
     await expect(leavesOf(page)).toHaveCount(1)
-    await expect(leavesOf(page).first()).toHaveAccessibleName(`רגילה, ${he.leaves.statusPending}, 9–10 בנוב׳`)
+    await expect(leavesOf(page).first()).toHaveAccessibleName(`רגילה, ${he.leaves.statusPending}, שני 9.11 - שלישי 10.11`)
     await expectNoAxeViolations(page)
   })
 
@@ -75,7 +75,7 @@ test('leave types, a new leave, and its bar on the board', async ({ page }, test
     await expect(drawer(page)).toHaveCount(0)
     await backToBoard(page)
     await expect(leavesOf(page)).toHaveCount(2)
-    await expect(leavesOf(page).nth(1)).toHaveAccessibleName(`מחלה, ${he.leaves.statusApproved}, 10–12 בנוב׳`)
+    await expect(leavesOf(page).nth(1)).toHaveAccessibleName(`מחלה, ${he.leaves.statusApproved}, שלישי 10.11 - חמישי 12.11`)
     const after = await row.boundingBox()
     if (before === null || after === null) throw new Error('no row')
     expect(after.height).toBeGreaterThan(before.height)
@@ -84,7 +84,7 @@ test('leave types, a new leave, and its bar on the board', async ({ page }, test
   await test.step('a marker is a badge, and the soldier stays present', async () => {
     await requestLeave(page, { type: 'מבחן', from: ['12', '11', '2026'], to: ['12', '11', '2026'] })
     await expect(leavesOf(page)).toHaveCount(3)
-    await expect(leavesOf(page).nth(2)).toHaveAccessibleName(`מבחן, ${he.leaves.marker}, ${he.leaves.statusPending}, 12 בנוב׳`)
+    await expect(leavesOf(page).nth(2)).toHaveAccessibleName(`מבחן, ${he.leaves.marker}, ${he.leaves.statusPending}, חמישי 12.11`)
     await expectNoAxeViolations(page)
   })
 

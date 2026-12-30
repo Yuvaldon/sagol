@@ -2,7 +2,7 @@ import type { Leave, LeaveEventType, LeaveType, Soldier, SoldierId } from '@cont
 import { t, type I18nKey } from '@i18n'
 import { fullName, type MyUpdateLine } from '@logic'
 import { daysText } from '../../board/labels'
-import { formatDate, formatDateRange } from '../../patterns/dates'
+import { daysSpanText } from '../../patterns/dates'
 
 // How a leave is written wherever it is listed: its days, its type and the people around it (D-119, D-120). The
 // details drawer and the inbox say the same thing.
@@ -10,7 +10,7 @@ import { formatDate, formatDateRange } from '../../patterns/dates'
 const DAYS_SEPARATOR = ' '
 
 export function leaveDatesText(leave: Pick<Leave, 'start_date' | 'end_date'>): string {
-  return leave.start_date === leave.end_date ? formatDate(leave.start_date, 'dayMonth') : formatDateRange(leave.start_date, leave.end_date)
+  return daysSpanText(leave.start_date, leave.end_date)
 }
 
 export function leaveDaysText(leave: Pick<Leave, 'start_date' | 'end_date'>): string {
