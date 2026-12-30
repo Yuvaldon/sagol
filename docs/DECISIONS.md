@@ -438,8 +438,9 @@ am = amends, ref = refines, ext = extends.
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
-| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | |
+| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | |
+| D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6905,3 +6906,13 @@ the one for being present, and presses that opened what he did not ask for.
   keep their short ones.
 **Why:** the owner found that things jumped and drifted as he scrolled, and that a bell and glass everywhere made every screen
 as loud as the next.
+
+## D-514 — Where a marked name and a marked date meet stands out
+2026-12-30 · accepted · amends D-512 · decided by the owner
+- **The crossing.** On a phone's timeline a marked name and a marked date are both faint. The day where they meet gets a light
+  of its own and an edge, over a bar and over an empty day alike. Nothing opens and nothing else dims. All of its strength is
+  in one place, `board-crossing`.
+- **A date clears as a name does:** a second press always takes the mark off, and no press on a date moves the board.
+- **What stays.** The names, the dates and the ground behind them keep their place over all the days, and the number of days
+  asked for is the number seen beside the names. Browser tests hold these with a finger, on five widths of a phone.
+**Why:** who marked both was looking for one day of one soldier.
