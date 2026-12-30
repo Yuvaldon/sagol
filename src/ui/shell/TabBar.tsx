@@ -45,12 +45,10 @@ function useTabs(current: TabId) {
   const links = useLinkReviewAccess()
   const waiting = links.allowed ? links.pending : 0
   const press = (tab: TabId) => {
-    if (tab !== current) {
-      place.openTab(tab)
-      return
-    }
-    // The tab in sight leads back to where the destination starts: its first screen at its top, the board on today.
-    place.closePage()
+    place.openTab(tab)
+    if (tab !== current) return
+    // The tab in sight leads back to where the destination starts: its first screen at its top, the board on today. It is
+    // not the way back of the page that is open, which a notification may have led to (D-523).
     chrome.toTop()
     if (tab === 'board') goToToday()
   }

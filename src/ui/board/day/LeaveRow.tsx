@@ -102,9 +102,13 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const offers = actions.length > 0
   useEffect(() => {
     if (!named || led.current) return
+    // What it offers may come a moment after the row itself.
+    if (!offers) {
+      unfolded(box.current)
+      return
+    }
     led.current = true
-    if (offers) toggle(id, box.current)
-    else unfolded(box.current)
+    toggle(id, box.current)
   }, [named, offers, toggle, unfolded, id])
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} />
