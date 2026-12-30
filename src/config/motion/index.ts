@@ -10,7 +10,7 @@ export const MOTION = {
   /** A menu, a row, a segmented control. */
   uiMs: 200,
   /** A drawer, a change of day. */
-  drawerMs: 280,
+  drawerMs: 320,
   /** What leaves quickly: a toast, a menu on its way out. */
   exitMs: 160,
   /** Reduced motion: a short crossfade only. */
