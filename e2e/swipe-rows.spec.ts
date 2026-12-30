@@ -15,8 +15,8 @@ const PLATOON = 'מחלקה ב'
 const TYPE = 'רגילה'
 const IDO = 'עידו שפירא'
 const SHIRA = 'שירה שרעבי'
-/** The room two squares take (the theme's `swipe-open`). */
-const OPEN_PX = 112
+/** The room two circles take (the theme's `swipe-open`). */
+const OPEN_PX = 102
 /** A frame of a 60 Hz screen, in seconds: the time between two touches of a swipe. */
 const FRAME_S = 1 / 60
 
@@ -56,7 +56,7 @@ async function widthOf(locator: Locator): Promise<number> {
 }
 
 /**
- * A finger drags sideways across a row, by `distance` px toward the inline end (left), through the browser's touch
+ * A finger drags sideways across a row, by `distance` px to the right, through the browser's touch
  * input, as a phone's finger does.
  */
 async function swipe(page: Page, row: Locator, distance: number) {
@@ -72,7 +72,7 @@ async function swipe(page: Page, row: Locator, distance: number) {
     .toBe(true)
   if (box === null) throw new Error('the row is not on screen')
   const y = box.y + box.height / 2
-  const from = box.x + box.width * 0.8
+  const from = box.x + box.width * 0.4
   const session = await page.context().newCDPSession(page)
   // Each touch carries its own time, a frame apart: a loaded runner then cannot make the finger slower or faster.
   const begin = Date.now() / 1000
@@ -81,7 +81,7 @@ async function swipe(page: Page, row: Locator, distance: number) {
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }], timestamp: at() })
   const steps = 8
   for (let step = 1; step <= steps; step++) {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from - (distance * step) / steps, y }], timestamp: at() })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + (distance * step) / steps, y }], timestamp: at() })
   }
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: at() })
   await session.detach()
