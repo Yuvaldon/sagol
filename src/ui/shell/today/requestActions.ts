@@ -1,4 +1,4 @@
-import type { Leave } from '@contracts'
+import type { Leave, LeaveId } from '@contracts'
 import type { RowAction } from '@logic'
 import { createContext, useContext } from 'react'
 
@@ -8,12 +8,20 @@ import { createContext, useContext } from 'react'
 
 export interface RequestActions {
   readonly approve: (leave: Leave) => void
-  readonly reject: (leave: Leave) => void
-  /** Whatever a row offers (D-517): the answers above, a change or a cancelling. */
-  readonly run: (action: RowAction, leave: Leave) => void
+  /**
+   * Whatever a row offers (D-517): an answer, a change or a cancelling. `inRow` is a row that shows its own answer for the
+   * seconds it can be taken back (D-529); from anywhere else a toast does.
+   */
+  readonly run: (action: RowAction, leave: Leave, inRow?: boolean) => void
+  /** Takes back the answer a row shows. */
+  readonly takeBack: (id: LeaveId) => void
+  /** Someone is on a row that shows its answer: its time stands still. */
+  readonly hold: (id: LeaveId, held: boolean) => void
 }
 
-export const RequestActionsContext = createContext<RequestActions>({ approve: () => undefined, reject: () => undefined, run: () => undefined })
+const NOTHING = () => undefined
+
+export const RequestActionsContext = createContext<RequestActions>({ approve: NOTHING, run: NOTHING, takeBack: NOTHING, hold: NOTHING })
 
 export function useRequestActions(): RequestActions {
   return useContext(RequestActionsContext)

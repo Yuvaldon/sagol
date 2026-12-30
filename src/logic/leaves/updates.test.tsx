@@ -15,7 +15,7 @@ import {
   type SoldierPreferencesRecord,
   type UpdateMyPreferencesInput,
 } from '@contracts'
-import { HIDDEN_FEATURES } from '@config'
+import { HIDDEN_FEATURES, NOTIFICATIONS } from '@config'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { LogicPorts } from '../ports'
@@ -132,6 +132,33 @@ describe('the updates on שלי (D-352)', () => {
     // The window starts at the organization's midnight, `updatesDays` back.
     expect(feed.mock.calls[0]?.[0]).toMatchObject({ soldier_id: ACTOR })
     expect(feed.mock.calls[0]?.[0].since.endsWith('Z')).toBe(true)
+  })
+})
+
+describe('an answer that can still be taken back (D-529)', () => {
+  it('comes to the bell once its seconds pass, and not at all when it is taken back', async () => {
+    const answers = [event(1, DAN, '2026-11-08T09:59:58.000Z')]
+    const { ports } = portsWith({ events: answers })
+    let now = AT
+    const moving: LogicPorts = { ...ports, time: { now: () => now } }
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const { result } = renderHook(() => useMyUpdates(), { wrapper: wrapperOf(moving) })
+    const kinds = () => (result.current?.status === 'ready' ? result.current.value.lines.map((line) => line.update.kind) : null)
+    await waitFor(() => {
+      expect(kinds()).toEqual(['comment'])
+    })
+    now = '2026-11-08T10:00:06.000Z'
+    act(() => {
+      vi.advanceTimersByTime(NOTIFICATIONS.answerHoldMs)
+    })
+    expect(kinds()).toEqual(['approved', 'comment'])
+    vi.useRealTimers()
+    const back: LeaveEvent = { ...event(2, DAN, '2026-11-08T10:00:01.000Z'), event_type: 'reopened' }
+    const taken = renderHook(() => useMyUpdates(), { wrapper: wrapperOf({ ...portsWith({ events: [...answers, back] }).ports, time: { now: () => now } }) })
+    await waitFor(() => {
+      expect(taken.result.current?.status).toBe('ready')
+    })
+    expect(taken.result.current?.status === 'ready' ? taken.result.current.value.lines.map((line) => line.update.kind) : null).toEqual(['comment'])
   })
 })
 

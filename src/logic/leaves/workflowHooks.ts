@@ -44,6 +44,7 @@ import { useCurrentOrganization, useSession } from '../session/hooks'
 import { useToday } from '../session/today'
 import { useLeaveTypeGroups, useLeaveTypes } from './hooks'
 import { useDeployments, useLoadedRotationMembership } from '../deployments/hooks'
+import { useGivenAnswers, withAsked } from './given'
 import { cachedLeaves, leaveKey, leaveListKey, restoreLeaves, showLeave } from './cache'
 import {
   EDIT_PERMISSION,
@@ -144,6 +145,7 @@ export function useLeaveActions(leave: Leave) {
       ...[...steps.values()].map((permission) => checkOn(permission, leave.soldier_id)),
       checkOn(EDIT_PERMISSION, leave.soldier_id),
       checkOn(LEAVE_PERMISSIONS.approve, leave.soldier_id),
+      checkOn(LEAVE_PERMISSIONS.create, leave.soldier_id),
       checkOn(COMMENT_PERMISSIONS.shared.create, leave.soldier_id),
       checkOn(COMMENT_PERMISSIONS.internal.create, leave.soldier_id),
     ],
@@ -160,6 +162,8 @@ export function useLeaveActions(leave: Leave) {
     return {
       approve: step('approve'),
       reject: step('reject'),
+      /** A decline is stored at once by who can take it back, and asks first otherwise (D-529). */
+      asksToDecline: !can(checkOn(LEAVE_PERMISSIONS.create, leave.soldier_id)),
       cancel: step('cancel'),
       reopen: step('reopen'),
       /** Only pending and approved leaves of a soldier who is not archived are edited (D-064, D-124). */
@@ -314,7 +318,9 @@ export function usePendingRequests(): Loaded<readonly Leave[]> {
       queryFn: () => unwrap(data.repositories.leaves.list(PENDING_QUERY)),
     }),
   )
-  const leaves = pending.status === 'ready' ? pending.value : NO_LEAVES
+  // An answer that can still be taken back keeps its place among them (D-529).
+  const given = useGivenAnswers()
+  const leaves = useMemo(() => withAsked(pending.status === 'ready' ? pending.value : NO_LEAVES, given, null), [pending, given])
   const checks = useMemo(
     () => [...new Set(leaves.map((leave) => leave.soldier_id))].map((soldierId) => checkOn(LEAVE_PERMISSIONS.approve, soldierId)),
     [leaves],
@@ -322,8 +328,8 @@ export function usePendingRequests(): Loaded<readonly Leave[]> {
   const can = useCan(checks)
   return useMemo((): Loaded<readonly Leave[]> => {
     if (pending.status !== 'ready') return pending
-    return { status: 'ready', value: pendingRequests(pending.value, (soldierId) => can(checkOn(LEAVE_PERMISSIONS.approve, soldierId))) }
-  }, [pending, can])
+    return { status: 'ready', value: pendingRequests(leaves, (soldierId) => can(checkOn(LEAVE_PERMISSIONS.approve, soldierId))) }
+  }, [pending, leaves, can])
 }
 
 /** The rejected and cancelled leaves the actor sees near today, the last changed first (D-120, D-205). */

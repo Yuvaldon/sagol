@@ -41,7 +41,7 @@ function RequestRow({ leave, name, detail }: { readonly leave: Leave; readonly n
             ? {
                 label: [t('leaves.reject'), name].join(WORD),
                 onAnswer: () => {
-                  actions.reject(leave)
+                  actions.run(may.asksToDecline ? 'declineAsked' : 'decline', leave)
                 },
               }
             : null

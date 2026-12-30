@@ -3,6 +3,11 @@
 export const NOTIFICATIONS = {
   /** The "עדכונים" section shows the updates of this many days back (D-352). */
   updatesDays: 30,
+  /**
+   * An answer is news only this long after it was given (D-529): the seconds of its "ביטול" on the screen (`SHELL.toastMs`),
+   * and two more for the taking back to reach the server.
+   */
+  answerHoldMs: 8_000,
   /** One command sends at most this many pushes, to stay inside the free plan's CPU per call (D-354). */
   maxPushesPerCommand: 150,
   /** A push the service could not deliver within this many seconds is dropped: a day-old update is in the app (D-411). */

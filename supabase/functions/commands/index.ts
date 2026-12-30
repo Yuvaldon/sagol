@@ -55,9 +55,15 @@ const pushEnabled = vapidPrivateKey !== '' && vapidSubject !== ''
 if (!pushEnabled) log(JSON.stringify({ push: { code: 'push_not_configured' } }))
 const dispatchOnce: () => Promise<(call: CommittedCall) => Promise<void>> = onceRetrying(() =>
   Promise.all([catalogOnce(), createWebPushSender({ privateJwk: vapidPrivateKey, subject: vapidSubject, fetch, time })]).then(([loaded, sender]) =>
-    createPushDispatch({ transact, catalog: loaded, time, sender, log }),
+    createPushDispatch({ transact, catalog: loaded, time, sender, wait, log }),
   ),
 )
+
+/** Within what the runtime gives a call's work after its answer. */
+const wait = (milliseconds: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, milliseconds)
+  })
 
 /** The push runs after the answer is sent; the runtime keeps the worker alive until it settles. */
 const runtime: { waitUntil(work: Promise<unknown>): void } | undefined = Reflect.get(globalThis, 'EdgeRuntime')

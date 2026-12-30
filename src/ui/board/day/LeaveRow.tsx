@@ -1,19 +1,21 @@
 import type { Leave, LeaveStatus } from '@contracts'
 import { t } from '@i18n'
-import type { RowAction } from '@logic'
+import { useGivenAnswers, type RowAction } from '@logic'
 import { Check, Clock } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../../shell/today/requestActions'
 import { ACTION_LABELS } from './actionLabels'
+import { AnsweredRow } from './AnsweredRow'
 import { LeaveActions, LeaveFacts } from './LeaveFacts'
 import type { RowReason } from './reason'
 import { useRowList, useUnfolded } from './openRow'
 
 // A row of a leave or a request, one for every list of the app (D-517): who and why, and a clock at its end while it
 // waits. A press opens it in its place, with its two dates and what may be done; with nothing to do, it is no control. A
-// swipe to the right on a request uncovers the two answers (D-516). What a row offers is the logic's (`useRowActions`).
+// swipe to the right on a request uncovers the two answers (D-516), and an answer shows in the row's own place while it can
+// be taken back (D-529). What a row offers is the logic's (`useRowActions`).
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const WORD = ' '
@@ -89,6 +91,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const panel = useId()
   const list = useRowList()
   const { run } = useRequestActions()
+  const given = useGivenAnswers().get(leave.id)
   const box = useRef<HTMLDivElement>(null)
   const open = list.open === id && actions.length > 0
   const { shown, folding } = useUnfolded(open)
@@ -115,15 +118,16 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} />
   const ground = inside ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'
+  if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   if (actions.length === 0) return <div ref={box} className={`${row} ${ground}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
-      run(action, leave)
+      run(action, leave, true)
     },
   })
   const yes = actions.find((action) => action === 'approve' || action === 'approveMove')
-  const no = actions.find((action) => action === 'decline')
+  const no = actions.find((action) => action === 'decline' || action === 'declineAsked')
   return (
     <div ref={box} className={shown ? ground : ''}>
       <SwipeRow
@@ -149,7 +153,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
               <LeaveActions
                 actions={actions}
                 onAction={(action) => {
-                  run(action, leave)
+                  run(action, leave, true)
                 }}
               />
             </div>

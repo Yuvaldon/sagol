@@ -33,6 +33,7 @@ import { useSession } from '../session/hooks'
 import type { DateWindow } from '../view-state/window'
 import { toCreateLeaveBatchInput, toDuplicateLeaveInput, type DuplicateLeaveValues, type LeaveBatchValues } from './batch'
 import { optimisticLeave } from './forms'
+import { useGivenAnswers, withAsked } from './given'
 import { leavesOfInput, sheetIssues, toCreateLeavesInput, type LeaveSheetValues, type RotationOf } from './sheet'
 import {
   toCreateLeaveTypeGroupInput,
@@ -90,13 +91,19 @@ function leaveQueryOf(window: LeaveSpan): LeaveQuery {
 export function useLeaves(window: LeaveSpan | null): Loaded<readonly Leave[]> {
   const { data } = usePorts()
   const query = useMemo(() => (window === null ? null : leaveQueryOf(window)), [window])
-  return loaded(
+  const given = useGivenAnswers()
+  const stored: Loaded<readonly Leave[]> = loaded(
     useQuery({
       queryKey: leaveListKey(query ?? NO_WINDOW_QUERY),
-      queryFn: () => (query === null ? Promise.resolve([]) : unwrap(data.repositories.leaves.list(query))),
+      queryFn: (): Promise<readonly Leave[]> => (query === null ? Promise.resolve([]) : unwrap(data.repositories.leaves.list(query))),
       enabled: query !== null,
     }),
   )
+  // An answer that can still be taken back shows as it was asked, in its place (D-529).
+  return useMemo((): Loaded<readonly Leave[]> => {
+    if (stored.status !== 'ready' || given.size === 0) return stored
+    return { status: 'ready', value: withAsked(stored.value, given, window) }
+  }, [stored, given, window])
 }
 
 /**
@@ -131,7 +138,7 @@ export function useLeavesOfAnyStatus(window: LeaveSpan | null): Loaded<readonly 
   return loaded(
     useQuery({
       queryKey: leaveListKey(query ?? NO_WINDOW_QUERY),
-      queryFn: () => (query === null ? Promise.resolve([]) : unwrap(data.repositories.leaves.list(query))),
+      queryFn: (): Promise<readonly Leave[]> => (query === null ? Promise.resolve([]) : unwrap(data.repositories.leaves.list(query))),
       enabled: query !== null,
     }),
   )

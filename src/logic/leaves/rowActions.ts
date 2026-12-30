@@ -1,4 +1,5 @@
 import type { Leave, LeaveId } from '@contracts'
+import { LEAVE_PERMISSIONS } from '@domain'
 import { useCallback, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
 import { useCan } from '../permissions/hooks'
@@ -11,8 +12,11 @@ import { useActor } from './workflowHooks'
 // draws it, and never asks who the person is or what the leave's status is. With nothing to offer, the row does not
 // open; where an answer is offered, it may be swiped. Pure first, then the hook.
 
-/** `keepDates`: a move refused, its first dates kept. `withdraw`: a request that waits, taken back. */
-export type RowAction = 'approve' | 'approveMove' | 'keepDates' | 'decline' | 'edit' | 'askMove' | 'withdraw' | 'cancel'
+/**
+ * `keepDates`: a move refused, its first dates kept. `withdraw`: a request that waits, taken back. `declineAsked`: a decline
+ * by who could not take it back, so it asks first (D-529).
+ */
+export type RowAction = 'approve' | 'approveMove' | 'keepDates' | 'decline' | 'declineAsked' | 'edit' | 'askMove' | 'withdraw' | 'cancel'
 
 export interface RowActionsInput {
   readonly waiting: boolean
@@ -22,7 +26,7 @@ export interface RowActionsInput {
   readonly round: boolean
   /** Whether a waiting leave of the round was moved; NULL until it is known. */
   readonly move: 'moved' | 'still' | null
-  readonly may: { readonly approve: boolean; readonly reject: boolean; readonly cancel: boolean; readonly edit: boolean }
+  readonly may: { readonly approve: boolean; readonly reject: boolean; readonly takeBack: boolean; readonly cancel: boolean; readonly edit: boolean }
 }
 
 function answersOf({ round, move, may }: RowActionsInput): RowAction[] {
@@ -30,7 +34,7 @@ function answersOf({ round, move, may }: RowActionsInput): RowAction[] {
     // Keeping the first dates edits the leave, so it takes that permission too (D-481).
     return may.approve ? ['approveMove', ...(may.edit ? (['keepDates'] as const) : [])] : []
   }
-  return [...(may.approve ? (['approve'] as const) : []), ...(may.reject && (!round || move === 'still') ? (['decline'] as const) : [])]
+  return [...(may.approve ? (['approve'] as const) : []), ...(may.reject && (!round || move === 'still') ? [may.takeBack ? ('decline' as const) : ('declineAsked' as const)] : [])]
 }
 
 export function rowActions(input: RowActionsInput): readonly RowAction[] {
@@ -45,11 +49,14 @@ export function rowActions(input: RowActionsInput): readonly RowAction[] {
   ]
 }
 
-const ANSWERS: ReadonlySet<RowAction> = new Set(['approve', 'approveMove', 'keepDates', 'decline'])
+const ANSWERS: ReadonlySet<RowAction> = new Set(['approve', 'approveMove', 'keepDates', 'decline', 'declineAsked'])
 
 export function decides(actions: readonly RowAction[]): boolean {
   return actions.some((action) => ANSWERS.has(action))
 }
+
+/** Reopening a declined request is a request again (D-063). */
+const TAKE_BACK = LEAVE_PERMISSIONS.create
 
 const NOTHING: readonly RowAction[] = []
 
@@ -71,7 +78,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
   )
   const checks = useMemo(() => {
     const all = asked.flatMap(({ leave, steps }) =>
-      [...(steps?.values() ?? []), ...(steps !== null && isEditable(leave) ? [EDIT_PERMISSION] : [])].map((permission) =>
+      [...(steps?.values() ?? []), ...(steps?.has('reject') === true ? [TAKE_BACK] : []), ...(steps !== null && isEditable(leave) ? [EDIT_PERMISSION] : [])].map((permission) =>
         checkOn(permission, leave.soldier_id),
       ),
     )
@@ -97,6 +104,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
               may: {
                 approve: step('approve'),
                 reject: step('reject'),
+                takeBack: can(checkOn(TAKE_BACK, leave.soldier_id)),
                 cancel: step('cancel'),
                 edit: isEditable(leave) && can(checkOn(EDIT_PERMISSION, leave.soldier_id)),
               },

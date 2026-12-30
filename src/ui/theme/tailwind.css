@@ -749,12 +749,12 @@
   height: clamp(18px, var(--day), 20px);
 }
 
-/* What lies under the head of the board: it comes in as the list is scrolled (D-511, S11). */
 /* How much of a day's own words still shows above its rows as the last of them goes (D-528). */
 @utility day-left {
   opacity: var(--left, 1);
 }
 
+/* What lies under the head of the board: it comes in as the list is scrolled (D-511, S11). */
 @utility board-under {
   height: 44px;
   opacity: var(--under, 0);
