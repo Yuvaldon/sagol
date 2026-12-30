@@ -1,6 +1,6 @@
 import type { Leave, LeaveComment, LeaveEvent, LeaveFeedQuery, Result, SoldierPreferences, SoldierPreferencesRecord, Timestamp } from '@contracts'
 import { FEATURE_IDS, NOTIFICATIONS } from '@config'
-import { addDays, compareInstants, isUnread, startOfDay, unreadCount, updatesFor, type LeaveUpdate } from '@domain'
+import { addDays, compareInstants, isUnread, startOfDay, toldEvents, unreadCount, updatesFor, type LeaveUpdate } from '@domain'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QUERY_KEYS } from '../queries/client'
@@ -57,6 +57,27 @@ function useFeed(query: LeaveFeedQuery | null) {
   return { events, comments }
 }
 
+/** The events that are news by now (D-529): an answer that may still be taken back joins them when its seconds pass. */
+function useToldEvents(events: Loaded<readonly LeaveEvent[]>): Loaded<readonly LeaveEvent[]> {
+  const { time } = usePorts()
+  const [passed, setPassed] = useState(0)
+  const { told, waitsMs } = useMemo((): { readonly told: Loaded<readonly LeaveEvent[]>; readonly waitsMs: number | null; readonly passed: number } => {
+    if (events.status !== 'ready') return { told: events, waitsMs: null, passed }
+    const news = toldEvents(events.value, { now: time.now(), holdMs: NOTIFICATIONS.answerHoldMs })
+    return { told: { status: 'ready', value: news.events }, waitsMs: news.waitsMs, passed }
+  }, [events, time, passed])
+  useEffect(() => {
+    if (waitsMs === null) return undefined
+    const timer = setTimeout(() => {
+      setPassed((count) => count + 1)
+    }, waitsMs)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [waitsMs, passed])
+  return told
+}
+
 /** The actor's updates; NULL when the actor is not linked. A comment is none where comments are out of sight (D-526). */
 export function useMyUpdates(): Loaded<MyUpdates> | null {
   const written = useFeature(FEATURE_IDS.leaveComments)
@@ -65,7 +86,8 @@ export function useMyUpdates(): Loaded<MyUpdates> | null {
   const soldierId = actor?.soldier_id ?? null
   const query = useMemo(() => (soldierId === null || since === null ? null : { soldier_id: soldierId, since }), [soldierId, since])
   const leaves = useMyLeaveRows()
-  const { events, comments } = useFeed(query)
+  const { events: steps, comments } = useFeed(query)
+  const events = useToldEvents(steps)
   const preferences = useMyPreferences()
   return useMemo((): Loaded<MyUpdates> | null => {
     if (soldierId === null) return null
