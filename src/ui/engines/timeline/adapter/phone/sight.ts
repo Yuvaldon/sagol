@@ -76,6 +76,8 @@ export class SightController {
   private restTimer: ReturnType<typeof setTimeout> | undefined
   private scrolledAt = Number.NEGATIVE_INFINITY
   private pinchedAt = Number.NEGATIVE_INFINITY
+  /** Where the board last stood: by its own move, or as a scroll left it. */
+  private stood = { left: 0, top: 0 }
 
   private readonly scroller: HTMLElement
   private readonly latest: () => SightOptions
@@ -167,6 +169,12 @@ export class SightController {
     return Math.max(0, this.signed(this.scroller.scrollLeft))
   }
 
+  /** The board's own move: its scroll is no finger's, so it takes no press away. */
+  private move(offset: number): void {
+    this.scroller.scrollLeft = this.signed(offset)
+    this.stood = { left: this.scroller.scrollLeft, top: this.scroller.scrollTop }
+  }
+
   private indexOf(day: CalendarDate): number | null {
     const { days } = this.latest()
     const at = days.findIndex((held) => held >= day)
@@ -183,7 +191,7 @@ export class SightController {
   private place(day: CalendarDate): void {
     const index = this.indexOf(day)
     if (index === null) return
-    this.scroller.scrollLeft = this.signed(index * this.dayPx)
+    this.move(index * this.dayPx)
     this.see(index)
     this.rested()
   }
@@ -202,8 +210,11 @@ export class SightController {
   }
 
   private onScroll = () => {
-    this.scrolledAt = performance.now()
-    this.scroller.style.setProperty(UNDER, String(Math.min(1, Math.max(0, this.scroller.scrollTop / UNDER_PX))))
+    const { scrollLeft: left, scrollTop: top } = this.scroller
+    // The board moves itself when more days are read or its width changes; what the browser then tells of is no scroll.
+    if (Math.abs(left - this.stood.left) > NEAR_PX || Math.abs(top - this.stood.top) > NEAR_PX) this.scrolledAt = performance.now()
+    this.stood = { left, top }
+    this.scroller.style.setProperty(UNDER, String(Math.min(1, Math.max(0, top / UNDER_PX))))
     if (this.pinch !== null || this.settling !== null || this.dayPx === 0) return
     this.see(restIndex(this.offset(), this.dayPx, this.latest().days.length, this.count))
     this.calm()
@@ -246,7 +257,7 @@ export class SightController {
     if (at === null) return
     pinch.place = this.placeOf(at.x)
     this.wear(pinchedWidth(pinch.startPx, at.span / pinch.span, this.free()))
-    this.scroller.scrollLeft = this.signed(Math.max(0, pinch.day * this.dayPx - pinch.place))
+    this.move(Math.max(0, pinch.day * this.dayPx - pinch.place))
   }
 
   private onTouchEnd = (event: TouchEvent) => {
@@ -271,14 +282,14 @@ export class SightController {
     const start = this.offset()
     const show = (share: number) => {
       this.wear(from + (to - from) * share)
-      this.scroller.scrollLeft = this.signed(start + (index * to - start) * share)
+      this.move(start + (index * to - start) * share)
     }
     const finish = () => {
       this.settling = null
       // The room may have changed on the way: the phone turned, or the names found another width.
       const settled = dayWidth(count, this.free())
       this.wear(settled)
-      this.scroller.scrollLeft = this.signed(index * settled)
+      this.move(index * settled)
       this.scroller.toggleAttribute('data-pinched', false)
       this.see(index)
       this.latest().onCount(this.count)
