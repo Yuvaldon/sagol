@@ -203,6 +203,7 @@
   --spacing-dock: 64px;
   --spacing-dock-low: 52px;
   --spacing-action: 56px;
+  --spacing-notices: 372px;
   /* The room a swipe row's circles take when it is open (D-516): 44 each, 6 between two, 8 before the row. */
   --spacing-swipe-one: 52px;
   --spacing-swipe-open: 102px;
@@ -249,6 +250,8 @@
   --radius-sheet: 24px;
   /* A drawer that floats over a phone's screen (D-521), round as the screen itself. */
   --radius-float: 38px;
+  /* The window of the bell on a wide screen (D-523). */
+  --radius-notices: 30px;
 
   --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(27, 26, 31, 0.1);
   --shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 8px 28px rgba(27, 26, 31, 0.12);

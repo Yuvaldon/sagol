@@ -223,6 +223,8 @@ export const dictionary = {
     notificationsTitle: 'התראות',
     notificationsEmpty: 'אין עדכונים מהימים האחרונים',
     notificationsAbout: 'מה שאחרים עשו בבקשות שלך',
+    notificationsNone: 'אין התראות',
+    notificationNew: 'חדש.',
   },
   profile: {
     edit: 'עריכת הפרטים',
