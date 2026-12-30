@@ -116,7 +116,7 @@ async function closeWhatOpened(page: Page) {
 test.use({ actionTimeout: 8_000 })
 
 test('the timeline of a phone: whole days, marks that open nothing, and what a press opens', async ({ page }) => {
-  test.setTimeout(SETUP_MS + 240_000)
+  test.setTimeout(SETUP_MS + 480_000)
   await setUpPlatoon(page)
 
   await test.step('it opens on whole days on every phone, names whole and of one size', async () => {
@@ -205,6 +205,111 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await date(page, /21 בנובמבר/).tap()
     await nameOf(page, 'יואב דהן').tap()
     await expectNothingPressed(page)
+  })
+
+  await test.step('a date is marked and cleared the same way each time, and no press on it moves the board', async () => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openTimeline(page)
+    const pressed = date(page, /18 בנובמבר/)
+    const twice = async (press: () => Promise<void>) => {
+      const { offset } = await expectWholeDays(page)
+      for (const marked of ['true', 'false', 'true', 'false']) {
+        await press()
+        await expect(pressed).toHaveAttribute('aria-pressed', marked)
+        expect((await expectWholeDays(page)).offset).toBe(offset)
+      }
+      await expectNothingPressed(page)
+    }
+    const spot = async () => {
+      const box = await pressed.boundingBox()
+      if (box === null) throw new Error('no date')
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    }
+    await twice(async () => { await pressed.tap() })
+    // A finger is never still: a few pixels on the way are still a press.
+    await twice(async () => {
+      const from = await spot()
+      await drag(page, from, { x: from.x + 5, y: from.y + 4 }, { steps: 3 })
+    })
+    const at = await middle(page)
+    const { day } = await expectWholeDays(page)
+    await drag(page, at, { x: at.x + day + 20, y: at.y }, { hold: 120 })
+    await twice(async () => { await pressed.tap() })
+    await pinch(page, at, 220, 160)
+    await twice(async () => { await pressed.tap() })
+    await pinch(page, at, 120, 260)
+    await date(page, /18 בנובמבר/).scrollIntoViewIfNeeded()
+    await twice(async () => { await pressed.tap() })
+  })
+
+  await test.step('where a marked name and a marked date meet stands out, and only there', async () => {
+    await openTimeline(page)
+    const crossing = board(page).locator('[data-crossing]')
+    await nameOf(page, 'יואב דהן').tap()
+    await expect(crossing).toHaveCount(0)
+    await date(page, /18 בנובמבר/).tap()
+    const [cell, column, line] = [await crossing.boundingBox(), await date(page, /18 בנובמבר/).boundingBox(), await row(page, 'יואב דהן').boundingBox()]
+    if (cell === null || column === null || line === null) throw new Error('no crossing')
+    expect(Math.abs(cell.x - column.x)).toBeLessThan(NEAR_PX)
+    expect(Math.abs(cell.y - line.y)).toBeLessThan(NEAR_PX)
+    await expect(crossing).toHaveCSS('border-top-style', 'solid')
+    await nameOf(page, 'יואב דהן').tap()
+    await expect(crossing).toHaveCount(0)
+    await date(page, /18 בנובמבר/).tap()
+    await expectNothingPressed(page)
+  })
+
+  await test.step('the names, the dates and their ground stay in place over all the days, both ways, at every row size', async () => {
+    const places = () =>
+      board(page).evaluate((element, group) => {
+        const box = element.getBoundingClientRect()
+        const names = parseFloat(getComputedStyle(element).getPropertyValue('--names'))
+        const head = element.querySelector(`[role=group][aria-label="${group}"]`)
+        if (head === null) throw new Error('no dates')
+        const top = head.getBoundingClientRect()
+        const under = (x: number, y: number) => document.elementFromPoint(x, y)
+        // The names in sight, by their own column: every one stands against the edge of the screen.
+        const columns = [...element.querySelectorAll('[data-row-name]')].flatMap((name) => {
+          const at = name.closest('button')?.getBoundingClientRect()
+          return at === undefined || at.bottom < top.bottom || at.top > box.bottom ? [] : [Math.round(box.right - at.right)]
+        })
+        return {
+          names: [...new Set(columns)],
+          many: columns.length > 3,
+          headTop: Math.round(top.top - box.top),
+          // The dates' own ground, at both ends of the screen and in the corner over the names.
+          ground: [box.left + 6, box.left + box.width / 3, box.right - names / 2].every((x) => head.contains(under(x, top.top + top.height / 2))),
+          painted: getComputedStyle(head).backgroundColor !== 'rgba(0, 0, 0, 0)' && top.left <= box.left + 1 && top.right >= box.right - 1,
+        }
+      }, he.board.days)
+    const inPlace = { names: [0], many: true, headTop: 0, ground: true, painted: true }
+    for (const size of Object.values(he.board.rowSizes)) {
+      await page.getByRole('button', { name: he.board.options, exact: true }).tap()
+      await page.getByRole('radio', { name: size, exact: true }).tap()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      expect(await places()).toEqual(inPlace)
+      for (const end of ['first', 'last'] as const) {
+        // More days are read as an end comes near, so it is asked for until there are no more.
+        let held = -1
+        for (let turn = 0; turn < 8; turn += 1) {
+          const width = await board(page).evaluate((element, to) => {
+            element.scrollTo({ left: to === 'first' ? 0 : -element.scrollWidth, top: 120 })
+            return element.scrollWidth
+          }, end)
+          await page.waitForTimeout(REST_MS)
+          expect(await places(), `${size}, ${end}`).toEqual(inPlace)
+          if (width === held) break
+          held = width
+        }
+      }
+      // Sideways and down in one move of a finger.
+      const at = await middle(page)
+      await drag(page, at, { x: at.x - 90, y: at.y - 90 }, { steps: 6 })
+      await expectWholeDays(page)
+      expect(await places()).toEqual(inPlace)
+      await openTimeline(page)
+    }
   })
 
   await test.step('a day present opens a new leave, a leave opens its own, a day that passed opens nothing', async () => {
