@@ -5,7 +5,7 @@ import { setUpPlatoon } from './support/platoon.ts'
 import { drag, pinch, type Point } from './support/touch.ts'
 import { expectNoAxeViolations, navigation, waitForSettledScreen } from './support/workspace.ts'
 
-// The new timeline of a phone (D-511, D-512), with a platoon of 18 and a finger: whole days however it is left, names
+// The new timeline of a phone and the bar under it (D-511, D-512, D-513), with a platoon of 18 and a finger: whole days however it is left, names
 // whole and of one size, a head that covers what passes under it, marks that open nothing, and presses that open only
 // what there is to do. RTL, with axe. Sample data, tests only.
 
@@ -65,6 +65,18 @@ async function expectWholeDays(page: Page, count?: number) {
 async function expectNothingPressed(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(board(page).getByRole('button', { pressed: true })).toHaveCount(0)
+}
+
+/** Where the bar's buttons stand: the middle of each, in whole pixels, and the bar's own height and top. */
+async function barPlaces(page: Page) {
+  return navigation(page).evaluate((bar) => {
+    const buttons = [...bar.querySelectorAll('button')].map((button) => button.getBoundingClientRect())
+    return {
+      middles: buttons.map((box) => [Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)]),
+      height: Math.round(buttons[0]?.height ?? 0),
+      top: Math.round(Math.min(...buttons.map((box) => box.top))),
+    }
+  })
 }
 
 async function middle(page: Page): Promise<Point> {
@@ -174,26 +186,31 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await closeWhatOpened(page)
   })
 
-  await test.step('the rows pass under the head, the last one clears the bar, and the head keeps its place', async () => {
+  await test.step('the rows pass under the head, the last one clears the bar, and nothing around the board moves', async () => {
     await page.setViewportSize({ width: 360, height: 640 })
     const { x, y } = await middle(page)
     const today = page.getByRole('button', { name: `${he.workspace.today} 11`, exact: true })
-    const before = await today.boundingBox()
+    const headBefore = await today.boundingBox()
+    const barBefore = await barPlaces(page)
     for (let turn = 0; turn < 4; turn += 1) await drag(page, { x, y: y + 160 }, { x, y: y - 160 }, { steps: 6 })
     const at = await expectWholeDays(page)
     expect(at.top).toBeGreaterThan(0)
-    expect(await today.boundingBox()).toEqual(before)
+    expect(await today.boundingBox()).toEqual(headBefore)
     const head = await days(page).boundingBox()
     if (head === null) throw new Error('no dates')
     // The strip of dates is wider than the phone, so it is asked for at a place in sight.
     const over = await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('[role=group]')?.getAttribute('aria-label'), [x, head.y + head.height / 2] as const)
     expect(over).toBe(he.board.days)
+    // The bar only lost height, around its own middle (D-513, S8).
+    const barLow = await barPlaces(page)
+    expect(barLow.middles).toEqual(barBefore.middles)
+    expect(barLow.height).toBeLessThan(barBefore.height)
     const last = await board(page).getByRole('listitem').last().boundingBox()
-    await drag(page, { x, y: y - 40 }, { x, y: y + 10 }, { hold: 80 })
-    await waitForSettledScreen(page)
-    const bar = await navigation(page).boundingBox()
-    if (last === null || bar === null) throw new Error('no bar')
-    expect(last.y + last.height).toBeLessThanOrEqual(bar.y)
+    if (last === null) throw new Error('no rows')
+    expect(last.y + last.height).toBeLessThanOrEqual(barLow.top)
+    await drag(page, { x, y: y - 60 }, { x, y: y + 60 }, { hold: 80 })
+    await page.waitForTimeout(REST_MS)
+    expect(await barPlaces(page)).toEqual(barBefore)
     await expectNothingPressed(page)
   })
 })
