@@ -12,4 +12,7 @@ export const INBOX = {
 export const MINE = {
   /** How many days, from today, "my next days" shows. */
   nextDays: 7,
+  /** The weeks of "הסבב שלי" before it opens to the whole round, and the months it shows of a round with no end (D-533). */
+  nearWeeks: 2,
+  openRoundMonths: 2,
 } as const
