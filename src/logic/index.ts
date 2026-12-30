@@ -185,6 +185,7 @@ export {
   boardPress,
   byPrecedence,
   freeForLeave,
+  isAwayOn,
   leaveOnDay,
   rowPresence,
   type BoardPress,
