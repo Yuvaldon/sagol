@@ -6,6 +6,8 @@ import {
   SWIPE_ROW,
   GESTURE,
   MOTION,
+  NOTIFICATIONS,
+  SHELL,
   BREAKPOINTS_PX,
   DASHBOARD,
   DASHBOARD_TEMPLATES,
@@ -360,5 +362,11 @@ describe('dashboard (D-349)', () => {
 
   it('keeps the thresholds positive', () => {
     for (const value of Object.values(DASHBOARD)) expect(value).toBeGreaterThan(0)
+  })
+})
+
+describe('an answer that can be taken back (D-529)', () => {
+  it('is news only once its "ביטול" is gone from the screen and had time to arrive', () => {
+    expect(NOTIFICATIONS.answerHoldMs).toBeGreaterThan(SHELL.toastMs)
   })
 })
