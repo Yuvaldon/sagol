@@ -66,9 +66,10 @@ test('the drawer of a phone: one shape, only what may be done, and every way to 
     await expectNoAxeViolations(page)
   })
 
-  await test.step('its history opens in it', async () => {
-    await dialog(page).getByRole('button', { name: he.leaves.threadTitle }).tap()
+  await test.step('its history opens in it, with nowhere to write (D-526)', async () => {
+    await dialog(page).getByRole('button', { name: he.leaves.historyOnly, exact: true }).tap()
     await expect(dialog(page)).toContainText(he.leaves.eventCreated)
+    await expect(dialog(page).getByRole('textbox')).toHaveCount(0)
   })
 
   await test.step('a pull down, a press beside it, Escape and back each close it, and nothing else happens', async () => {
@@ -112,6 +113,7 @@ test('the drawer of a phone: one shape, only what may be done, and every way to 
     await expect(sheet(page)).toHaveCount(0)
     const asks = page.getByRole('alertdialog').or(dialog(page))
     await expect(asks).toHaveCount(1)
+    await expect(asks.getByRole('textbox')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(asks).toHaveCount(0)
     await pressRequest(page, 'יואב דהן')
