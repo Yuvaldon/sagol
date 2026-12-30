@@ -173,7 +173,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
   await test.step('the rows pass under the head, the last one clears the bar, and the head keeps its place', async () => {
     await page.setViewportSize({ width: 360, height: 640 })
     const { x, y } = await middle(page)
-    const today = page.getByRole('button', { name: he.workspace.today, exact: true })
+    const today = page.getByRole('button', { name: `${he.workspace.today} 11`, exact: true })
     const before = await today.boundingBox()
     for (let turn = 0; turn < 4; turn += 1) await drag(page, { x, y: y + 160 }, { x, y: y - 160 }, { steps: 6 })
     const at = await expectWholeDays(page)
