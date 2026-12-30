@@ -2,7 +2,8 @@ import { LeaveId, SoldierId, type CalendarDate } from '@contracts'
 import { describe, expect, it } from 'vitest'
 import type { BoardLeave } from '../board/leaves'
 import { NewLeaveDraft } from './draft'
-import { markedLeaveDraft, toggledMark } from './mark'
+import { BoardMark } from './boardMark'
+import { markedLeaveDraft, shownMark, toggledMark } from './mark'
 
 // Sample rows, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -21,6 +22,23 @@ describe('the marked soldier and the marked day (D-511, G5)', () => {
     expect(toggledMark(both, { soldier_id: TWO })).toEqual({ soldier_id: TWO, day: TODAY })
     expect(toggledMark(both, { soldier_id: ONE })).toEqual({ day: TODAY })
     expect(toggledMark({ day: TODAY }, { day: TODAY })).toBeUndefined()
+  })
+
+  it('shows who is present or away while a day is marked, one of them or everyone (D-515)', () => {
+    const present = shownMark({ soldier_id: ONE, day: TODAY }, 'present')
+    expect(present).toEqual({ soldier_id: ONE, day: TODAY, only: 'present' })
+    expect(shownMark(present, 'away')).toEqual({ soldier_id: ONE, day: TODAY, only: 'away' })
+    expect(shownMark(present, 'present')).toEqual({ soldier_id: ONE, day: TODAY })
+    expect(shownMark({ soldier_id: ONE }, 'present')).toEqual({ soldier_id: ONE })
+    expect(shownMark(undefined, 'present')).toBeUndefined()
+  })
+
+  it('goes on showing them on another day and with another soldier, and lets go with the day', () => {
+    const held = { soldier_id: ONE, day: TODAY, only: 'away' } as const
+    expect(toggledMark(held, { day: LATER })).toEqual({ soldier_id: ONE, day: LATER, only: 'away' })
+    expect(toggledMark(held, { soldier_id: ONE })).toEqual({ day: TODAY, only: 'away' })
+    expect(toggledMark(held, { day: TODAY })).toEqual({ soldier_id: ONE })
+    expect(BoardMark.safeParse({ soldier_id: ONE, only: 'away' }).success).toBe(false)
   })
 })
 
