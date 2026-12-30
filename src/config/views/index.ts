@@ -71,6 +71,8 @@ export const BOARD = {
     gapPx: 6,
     names: 2,
     morePx: 13,
+    /** The air above a day's number, in the month and above the day. */
+    airPx: { month: 4, day: 1 },
     name: { topPx: 33, stepPx: 21, heightPx: 18 },
     line: { topPx: 28, stepPx: 5, heightPx: 4 },
     slopPx: 6,
