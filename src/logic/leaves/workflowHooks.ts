@@ -70,6 +70,7 @@ import {
   type LeaveEditValues,
   type ThreadEntry,
 } from './workflow'
+import { myRound, type MyRound } from './myRound'
 
 // Reading and changing one leave, and the lists of the inbox (D-117 … D-120).
 
@@ -451,6 +452,8 @@ export function useMyDays(from: CalendarDate | null, count: number): Loaded<read
 export interface MyRotation {
   readonly rotation: Deployment
   readonly figures: MyRotationFigures
+  /** The same rotation as a calendar of the soldier's own days (D-533). */
+  readonly round: MyRound
 }
 
 /**
@@ -523,6 +526,7 @@ export function useMyRotation(): Loaded<MyRotation> | null {
       leaves: inRotation,
       isRequestType: (typeId) => !isRotationLeaveType(typeOf.get(typeId), groups.value),
     })
-    return { status: 'ready', value: { rotation, figures } }
+    const round = myRound({ soldierId, leaves: leaves.value, types: types.value, served, today })
+    return { status: 'ready', value: { rotation, figures, round } }
   }, [soldierId, deployments, membership, leaves, types, groups, today])
 }

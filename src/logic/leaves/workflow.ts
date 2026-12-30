@@ -285,6 +285,8 @@ export interface MyLeaves {
   readonly current: readonly Leave[]
   /** The rest, the last changed first. */
   readonly history: readonly Leave[]
+  /** All of them, as "אני" shows them (D-533): what is still ahead, then what was. */
+  readonly all: readonly Leave[]
 }
 
 function isOpen(leave: Leave, today: CalendarDate): boolean {
@@ -302,14 +304,16 @@ export function myLeaveGroups(all: readonly Leave[], today: CalendarDate, isRequ
   )
   const byStart = (a: Leave, b: Leave) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id)
   const open = leaves.filter((leave) => isOpen(leave, today)).toSorted(byStart)
+  const history = leaves
+    .filter((leave) => !isOpen(leave, today))
+    .toSorted((a, b) => compareInstants(b.updated_at, a.updated_at) || a.id.localeCompare(b.id))
   return {
     open,
     waiting: open.filter((leave) => leave.status === LeaveStatus.enum.pending),
     // One that was cancelled is no longer asked for.
     current: leaves.filter((leave) => leave.status !== LeaveStatus.enum.cancelled && compareDates(leave.end_date, today) >= 0).toSorted(byStart),
-    history: leaves
-      .filter((leave) => !isOpen(leave, today))
-      .toSorted((a, b) => compareInstants(b.updated_at, a.updated_at) || a.id.localeCompare(b.id)),
+    history,
+    all: [...open, ...history],
   }
 }
 
