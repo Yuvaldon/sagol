@@ -290,6 +290,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expect(names).toHaveCount(here)
     await expect(nameOf(page, 'יואב דהן')).toHaveCount(0)
     await expect(away).toHaveAttribute('aria-pressed', 'false')
+    expect((await expectWholeDays(page)).offset).toBe(offset)
     // It goes by the marked date, wherever the board is scrolled to.
     for (let turn = 0; turn < 3; turn += 1) {
       await board(page).evaluate((element) => { element.scrollTo({ left: -element.scrollWidth }) })
@@ -297,11 +298,11 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     }
     await expect(names).toHaveCount(here)
     expect([await count(present), await count(away)]).toEqual([here, gone])
-    await openTimeline(page)
     await present.tap()
     await expect(names).toHaveCount(listed)
-    expect((await expectWholeDays(page)).offset).toBe(offset)
     // The mark goes, and with it the numbers and what they show.
+    await openTimeline(page)
+    await date(page, /18 בנובמבר/).tap()
     await away.tap()
     await expect(names).toHaveCount(gone)
     await date(page, /18 בנובמבר/).tap()
