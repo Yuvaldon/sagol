@@ -163,7 +163,8 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
         const asked = Math.round(count)
         expect(await drawnDates(page), `${String(asked)} days at ${String(width)}`).toEqual({ seen: asked, whole: asked })
         const before = await expectWholeDays(page)
-        await drag(page, at, { x: at.x + day, y: at.y }, { hold: 120 })
+        // The browser keeps the first pixels of a drag for itself.
+        await drag(page, at, { x: at.x + day + 20, y: at.y }, { hold: 120 })
         expect((await expectWholeDays(page)).offset).toBeGreaterThan(before.offset)
         expect(await drawnDates(page), `${String(asked)} days at ${String(width)}, scrolled`).toEqual({ seen: asked, whole: asked })
       }
