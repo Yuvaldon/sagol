@@ -48,7 +48,7 @@ export function DateField({ labelKey, name, value, onChange, error, hideLabel = 
       className="flex flex-col gap-xs"
     >
       <Label className={hideLabel ? 'sr-only' : 'text-label font-semibold text-text-muted'}>{fieldLabel(labelKey)}</Label>
-      <Group className="flex min-h-touch w-full items-center justify-between gap-sm rounded-control border border-line bg-surface ps-md text-input text-text outline-focus outline-offset-1 md:min-h-control md:text-control data-focus-within:outline-2 data-invalid:border-status-rejected">
+      <Group className="flex min-h-touch w-full items-center justify-between rounded-control border border-line bg-surface ps-cozy text-input text-text outline-focus outline-offset-1 md:min-h-control md:text-control data-focus-within:outline-2 data-invalid:border-status-rejected">
         <DateInput dir="ltr" className="flex">
           {(segment) => (
             <DateSegment

@@ -215,6 +215,8 @@ describe('who the new-leave form offers (D-125, OI-078)', () => {
       expect(result.current.approvesOthers).toBe(true)
     })
     expect(result.current.soldiers.map((soldier) => soldier.id)).toEqual([active.id])
+    // One soldier who is not the actor: the form still says who.
+    expect(result.current.selfOnly).toBe(false)
   })
 
   it('does not count approving oneself as an inbox to work through (D-299)', async () => {
@@ -241,5 +243,7 @@ describe('who the new-leave form offers (D-125, OI-078)', () => {
       expect(result.current.any).toBe(true)
     })
     expect(result.current.approvesOthers).toBe(false)
+    // Who may ask for themself alone is not asked who (D-524).
+    expect(result.current.selfOnly).toBe(true)
   })
 })

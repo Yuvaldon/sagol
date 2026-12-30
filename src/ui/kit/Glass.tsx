@@ -33,7 +33,7 @@ export function GlassCircle({ labelKey, onPress, count = 0, countKey, quiet = fa
         className={`pointer-events-auto relative inline-flex size-tab shrink-0 cursor-pointer items-center justify-center rounded-full text-text ${quiet ? 'border border-transparent data-hovered:bg-inner data-pressed:bg-inner' : 'glass-clear'} ${FOCUS}`}
       >
         {children}
-        {count > 0 ? <span aria-hidden className="absolute end-sm top-sm size-dot rounded-full border border-surface bg-status-pending-line" /> : null}
+        {count > 0 ? <span aria-hidden className="absolute end-sm top-sm size-dot rounded-full border border-surface bg-action-solid" /> : null}
       </AriaButton>
       <NameTooltip>{label}</NameTooltip>
     </TooltipTrigger>

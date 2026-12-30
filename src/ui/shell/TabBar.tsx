@@ -64,7 +64,7 @@ function useTabs(current: TabId) {
 
 /** The dot of what waits behind a destination. */
 function WaitingDot() {
-  return <span aria-hidden className="absolute end-sm top-sm size-dot rounded-full border border-surface bg-status-pending-line" />
+  return <span aria-hidden className="absolute end-sm top-sm size-dot rounded-full border border-surface bg-action-solid" />
 }
 
 export function TabBar({ tabs, current, action }: TabBarProps) {

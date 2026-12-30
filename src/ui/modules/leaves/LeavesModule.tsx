@@ -104,6 +104,7 @@ function NewLeave() {
           // A new drag starts the form over from its own draft.
           key={draft === null ? 'blank' : `${draft.soldier_id ?? ''}:${draft.start_date}:${draft.end_date}`}
           draft={draft}
+          selfOnly={creation.selfOnly}
           {...shared}
         />
       )}

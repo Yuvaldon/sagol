@@ -1,12 +1,12 @@
 import { PANEL_IDS } from '@config'
 import { t } from '@i18n'
 import { nextSetupStep, usePanel, useSetupAccess, useSetupProgress, useShellPlace } from '@logic'
-import { ArrowRight, ChevronLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useId } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { SetupChecklist } from '../../modules/setup/SetupModule'
-import { IconButton } from '../../primitives/Button'
-import { PageFrame, PageHeading } from '../PageFrame'
+import { PageFrame } from '../PageFrame'
+import { PageTop } from './PageTop'
 import { useSettingsSections, type SettingsItem, type SettingsSection } from './rows'
 
 // "הגדרות" (D-456, D-285): what a unit defines once, grouped by what it is, each module with one plain line saying
@@ -36,8 +36,8 @@ function Item({ item }: { readonly item: SettingsItem }) {
 
 /** The checklist of the unit's setup, while a step is open. Mounted only for who has a step. */
 function Checklist() {
-  const panel = usePanel()
   const place = useShellPlace()
+  const panel = usePanel()
   const progress = useSetupProgress()
   const id = useId()
   if (progress.status !== 'ready' || nextSetupStep(progress.value) === null) return null
@@ -75,19 +75,11 @@ function Section({ section }: { readonly section: SettingsSection }) {
 }
 
 export function SettingsPage() {
-  const place = useShellPlace()
   const sections = useSettingsSections()
   const stepsAllowed = useSetupAccess().length > 0
   return (
     <PageFrame>
-      <header className="flex items-center gap-xs">
-        <IconButton labelKey="shell.back" onPress={place.closePage}>
-          <ArrowRight aria-hidden size={20} />
-        </IconButton>
-        <PageHeading opens className="text-title font-bold tracking-tight">
-          {t('navigation.setupOpen')}
-        </PageHeading>
-      </header>
+      <PageTop titleKey="navigation.setupOpen" />
       {stepsAllowed ? <Checklist /> : null}
       {sections.map((section) => (
         <Section key={section.id} section={section} />

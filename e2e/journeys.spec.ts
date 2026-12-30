@@ -74,7 +74,8 @@ test('journeys (c), (d) and (e): a soldier requests, a commander approves, the d
     await expectNoAxeViolations(page)
     await navigation(page).getByRole('button', { name: he.leaves.new, exact: true }).click()
     await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
-    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveValue(YAEL_NAME)
+    // Who asks for themself alone is not asked who (D-524).
+    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveCount(0)
     await expectNoAxeViolations(page)
   })
 

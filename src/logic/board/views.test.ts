@@ -142,6 +142,8 @@ describe('the board of the new interface (D-480)', () => {
       '2026-11-12',
       '2026-11-13..2026-11-13',
     ])
+    // The new boards leave the quiet days out, and keep today (D-524).
+    expect(movementRuns(movements, '2026-11-12', false).map((run) => run.kind === 'day' && run.day.day)).toEqual(['2026-11-10', '2026-11-12'])
   })
 
   it('names the first day a step would break, with who would be left on base', () => {

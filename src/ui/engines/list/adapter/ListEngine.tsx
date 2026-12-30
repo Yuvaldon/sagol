@@ -88,7 +88,7 @@ function DayHeader({ day, today, onOpen }: { readonly day: CalendarDate; readonl
 
 function Quiet({ from, to }: { readonly from: CalendarDate; readonly to: CalendarDate }) {
   return (
-    <p className="mx-lg my-sm flex min-h-touch items-center justify-center rounded-card border border-dashed border-line-dashed text-small text-text-muted tabular-nums">
+    <p className="mx-lg flex min-h-touch items-center px-xs text-body text-text-muted tabular-nums">
       {[t('board.noMovement'), from === to ? formatDate(from, 'dayMonthDigits') : formatDateRange(from, to, 'dayMonthDigits')].join(' · ')}
     </p>
   )
@@ -146,7 +146,9 @@ function Movements({
   const [drawerDay, setDrawerDay] = useState<CalendarDate | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const counted = useMemo(() => boardDays(frame.model), [frame.model])
-  const runs = useMemo(() => movementRuns(boardMovements(counted), frame.model.today), [counted, frame.model.today])
+  // The new boards list only days with movements, and today (D-519, D-524).
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  const runs = useMemo(() => movementRuns(boardMovements(counted), frame.model.today, !renewed), [counted, frame.model.today, renewed])
   const first = frame.model.days[0]
   // Days read before the ones in sight push them down: the scroll keeps what was in sight where it was.
   const before = useRef<{ readonly first: CalendarDate | undefined; readonly height: number } | null>(null)

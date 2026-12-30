@@ -450,6 +450,7 @@ am = amends, ref = refines, ext = extends.
 | D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | |
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
 | D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
+| D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7048,3 +7049,22 @@ their order did not change.
 - In the dark appearance a menu, the main button and the marked tab wore the light edge of the light one: a shadow's class held its
   value inside it. What changes with the appearance has a name of its own now (`--shade-*`).
 **Why:** the drawer only told, and hid the screen to do it; what can be done about a request is in its row.
+
+## D-524 — One language on the other screens of the pilot
+2026-12-30 · accepted · amends D-268, D-454, D-482, OI-395 · decided by the owner
+- **A day is drawn one way everywhere** (`DAY_LOOKS`): full on base, empty at home by the round, pale for another absence, a dashed
+  edge while a request waits. It was the boards' (D-511); the strip, the month of "הסבב שלי", the person card, the dots of
+  "חיילים" and the boards of a wide screen had colors of their own.
+- **The month of "הסבב שלי" now shows the round**: a day on base is full, so a day at home by the round is told by being empty. It
+  was not told at all.
+- **Days alike are one bar**, as in the gantt, and a run of one leave ends with it.
+- The movements of a wide screen show only days with movements, and today, as a phone's do (D-519). A dashed box said there was
+  nothing; dashed means waiting.
+- **Amber is for a rule that breaks**, and for nothing that waits: counts, badges, the bell and the tab's dot are quiet or in the
+  main color.
+- **One head for an inner page** (`PageTop`): "בקשות לאישור" and "הגדרות" had their own.
+- **A press shows on every control**, a light wash of its own ink, in one place of the theme.
+- **Who may ask for themself alone is not asked who** (S16): the form has no field "חייל". Decided in logic (`selfOnly`); with one
+  soldier who is someone else the field stays. The reasons to choose from wrap instead of running off the drawer.
+- "ימים בבסיס" of the summary is "ימים נוכח" (D-509). "בבית" beside it stays an open point.
+**Why:** a screen that draws the same day another way reads as another app.

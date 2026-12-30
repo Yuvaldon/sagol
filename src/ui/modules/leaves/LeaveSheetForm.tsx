@@ -48,6 +48,7 @@ function sheetFields(rowCount: number): string[] {
 
 export function LeaveSheetForm({
   soldiers,
+  selfOnly,
   canApprove,
   groups,
   types,
@@ -56,6 +57,8 @@ export function LeaveSheetForm({
   draft,
 }: {
   readonly soldiers: readonly Soldier[]
+  /** The actor may ask for themself and for nobody else. */
+  readonly selfOnly: boolean
   readonly canApprove: (soldierId: SoldierId) => boolean
   readonly groups: readonly LeaveTypeGroup[]
   readonly types: readonly LeaveType[]
@@ -114,21 +117,24 @@ export function LeaveSheetForm({
         void form.handleSubmit()
       }}
     >
-      <form.Field name="soldier_id">
-        {(field) => (
-          <ComboField
-            labelKey="leaves.soldier"
-            toggleLabelKey="leaves.soldierToggle"
-            name={field.name}
-            value={field.state.value}
-            options={soldiers.map((soldier) => ({ key: soldier.id, label: fullName(soldier) }))}
-            onChange={(key) => {
-              field.handleChange(soldiers.find((soldier) => soldier.id === key)?.id ?? null)
-            }}
-            error={fieldError(field.state.meta.errors, field.name, state.answered)}
-          />
-        )}
-      </form.Field>
+      {/* Who asks for themself alone is not asked who (S16). */}
+      {selfOnly ? null : (
+        <form.Field name="soldier_id">
+          {(field) => (
+            <ComboField
+              labelKey="leaves.soldier"
+              toggleLabelKey="leaves.soldierToggle"
+              name={field.name}
+              value={field.state.value}
+              options={soldiers.map((soldier) => ({ key: soldier.id, label: fullName(soldier) }))}
+              onChange={(key) => {
+                field.handleChange(soldiers.find((soldier) => soldier.id === key)?.id ?? null)
+              }}
+              error={fieldError(field.state.meta.errors, field.name, state.answered)}
+            />
+          )}
+        </form.Field>
+      )}
       <form.Field name="rows" mode="array">
         {(rowsField) => (
           <>
