@@ -186,7 +186,7 @@ am = amends, ref = refines, ext = extends.
 | D-167 | My requests: the soldier's own leaves, open and history | config, logic, ui | sup D-255 (tab); ref D-265; ref D-488; am D-502 |
 | D-168 | A rejected link request is told to its identity | contracts, data, logic, ui | |
 | D-169 | The grants list moves to the next state on its own | logic | |
-| D-170 | Full autonomy: Claude decides product choices and runs audits without stopping | docs, tooling | ref D-172 |
+| D-170 | Full autonomy: Claude decides product choices and runs audits without stopping | docs, tooling | ref D-172; am D-511 |
 | D-171 | Import runs the built commands and stops at the first refusal | contracts, data, logic, ui | ref D-173 |
 | D-172 | Parallel tracks: two sessions build the roadmap at once | docs, tooling | |
 | D-173 | Navigation rebalance: daily work in the bar, setup in a side panel | contracts, config, logic, ui | ref D-175; ref D-178; ext D-181; sup D-189 (bars); ref D-213; sup D-254 (pins, sections); ref D-252, D-253, D-256; ref D-278; ref D-291; sup D-310 (rules row) |
@@ -379,7 +379,7 @@ am = amends, ref = refines, ext = extends.
 | D-450 | The reviewer of a join request is who approves over its best candidate; platoon commanders review | domain, config, data | ref D-451 |
 | D-451 | Join linking hardened: a verified email to ask, no automatic return to an unlinked soldier, details held elsewhere | contracts, domain, data | |
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
-| D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | |
+| D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | am D-511 |
 | D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500 |
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
@@ -437,6 +437,7 @@ am = amends, ref = refines, ext = extends.
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
+| D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6849,3 +6850,18 @@ account of the reviewer's own on staging was weighed and dropped: a person must 
   may look as, that they are themself again before they choose, and that phone notifications wait meanwhile. Where the
   next person starts moved with them.
 **Why:** the owner asked that the separation of layers holds without his asking each time.
+
+## D-511 — The owner's rules for a screen are written once and win; what a screen shows is decided with him first
+2026-12-30 · accepted · amends D-170, D-453 · decided by the owner
+- **The list.** What the owner decided about the interface stands in `docs/Design.md`, "The owner's rules for a screen", with
+  what it replaced and what is still open. It comes before the handoff package (D-453), which was his too and is older,
+  and before a decision of ours.
+- **The check.** A pull request that changes a screen says for each rule it touches whether it is kept and how that was
+  checked (`CLAUDE.md`, rule 10), beside the reading of its `ui` diff (D-510).
+- **First talk, then do** (amends D-170). What a screen shows and how it behaves is decided together with him, and is built
+  once it is decided. Everything that is not seen stays ours to decide, by the rules and the decisions, as D-170 says.
+- **The older decisions** that a rule replaces are marked by the entry of the change that builds the screen, not here, so
+  the log says at every moment what the app does.
+**Why:** the owner's words of 2026-12-30: he feared that what was settled in the talks would be designed well and lost on the
+way to the app, and asked that it be written down, that only what still holds be taken, and that things be done once they
+are decided together.
