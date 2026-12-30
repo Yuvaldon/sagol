@@ -4,11 +4,14 @@ import { useFeature, useLeave, useLeaveTypes, usePanel } from '@logic'
 import { Suspense, lazy } from 'react'
 import { StopDrawer } from '../kit/StopDrawer'
 import { typeNameOf } from '../modules/leaves/leaveText'
+import { useFloats } from '../patterns/floats'
 import { LoadingNotice } from '../patterns/Notices'
+import { RequestsScope } from './today/RequestsScope'
 
 // The `leaves` panel in the drawer of the new interface (D-454): "יציאה חדשה", and the leave card, which the drawer
 // names by the leave's type. Both live in the URL, as every module panel does (D-092).
 
+const ActCard = lazy(() => import('../modules/leaves/LeaveCard').then((module) => ({ default: module.LeaveCard })))
 const LeavesModule = lazy(() => import('../modules/leaves/LeavesModule').then((module) => ({ default: module.LeavesModule })))
 
 function Body() {
@@ -33,8 +36,9 @@ function LeaveCard({ id, onClose }: { readonly id: string; readonly onClose: () 
   )
 }
 
-export function LeaveDrawer() {
+function Panel() {
   const panel = usePanel()
+  const floats = useFloats()
   const plans = useFeature(FEATURE_IDS.roundPlanner)
   if (panel.panel !== PANEL_IDS.leaves) return null
   if (panel.entity === ROUND_ENTITY) {
@@ -45,10 +49,29 @@ export function LeaveDrawer() {
       </StopDrawer>
     )
   }
+  if (floats && panel.entity !== null && panel.entity !== NEW_ENTITY) {
+    return (
+      <Suspense fallback={null}>
+        <ActCard key={panel.entity} id={panel.entity} onClose={panel.close} />
+      </Suspense>
+    )
+  }
   if (panel.entity !== null && panel.entity !== NEW_ENTITY) return <LeaveCard key={panel.entity} id={panel.entity} onClose={panel.close} />
   return (
     <StopDrawer inUrl title={t('leaves.newTitle')} opensAt="full" onClose={panel.close}>
       <Body />
     </StopDrawer>
+  )
+}
+
+export function LeaveDrawer() {
+  const floats = useFloats()
+  // The answers of the gantt's card outlive it (D-521): their questions and their toast stand here.
+  return floats ? (
+    <RequestsScope>
+      <Panel />
+    </RequestsScope>
+  ) : (
+    <Panel />
   )
 }

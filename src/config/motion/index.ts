@@ -28,6 +28,8 @@ export const MOTION = {
  * coast in `projectionMs`. Past a limit the surface gives `rubberBand` of the distance, less and less.
  */
 export const GESTURE = {
+  /** How far down a drawer that floats is pulled, in px, before letting go closes it (D-521). */
+  closeAfterPx: 60,
   slopPx: 8,
   velocityWindowMs: 100,
   flingPxPerMs: 0.5,

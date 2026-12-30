@@ -20,6 +20,8 @@ export interface SheetGestureOptions {
   readonly stops: readonly string[]
   readonly stop: number
   readonly onStop: (stop: number) => void
+  /** Set where a pull this long closes the sheet, however tall it is (D-521). */
+  readonly closeAfterPx?: number | undefined
   readonly onClose: () => void
 }
 
@@ -286,7 +288,10 @@ class SheetController {
     this.measure(current)
     swallowNextClick({ x: event.clientX, y: event.clientY })
     const growth = -this.tracker.velocity()
-    const landing = snapIndex([0, ...current.heights], current.height, growth, GESTURE)
+    const { closeAfterPx } = this.latest()
+    // Let go while it moves back up, it stays.
+    const pulled = closeAfterPx !== undefined && current.startHeight - current.height > closeAfterPx && growth <= 0
+    const landing = pulled ? 0 : snapIndex([0, ...current.heights], current.height, growth, GESTURE)
     const tallest = current.heights.at(-1) ?? current.startHeight
     if (landing <= 0) {
       this.slideOut(Math.max(0, tallest - current.height))
@@ -323,10 +328,10 @@ class SheetController {
   }
 }
 
-export function useSheetGesture({ sheet, stops, stop, onStop, onClose }: SheetGestureOptions): { readonly close: () => void } {
-  const latest = useRef({ stops, stop, onStop, onClose })
+export function useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfterPx }: SheetGestureOptions): { readonly close: () => void } {
+  const latest = useRef({ stops, stop, onStop, onClose, closeAfterPx })
   useLayoutEffect(() => {
-    latest.current = { stops, stop, onStop, onClose }
+    latest.current = { stops, stop, onStop, onClose, closeAfterPx }
   })
   const controller = useRef<SheetController | null>(null)
   useEffect(() => {

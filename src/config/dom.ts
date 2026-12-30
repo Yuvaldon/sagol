@@ -14,4 +14,6 @@ export const DOM = {
   folding: '[data-folding]',
   /** A group of a day's rows, under its heading (D-517). */
   dayGroup: '[data-group]',
+  /** A drawer that floats over the foot of a phone's screen (D-521). */
+  floatingSheet: '[data-floating-sheet]',
 } as const

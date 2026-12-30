@@ -1,5 +1,6 @@
-import { SHELL } from '@config'
+import { FEATURE_IDS, SHELL, type FeatureId } from '@config'
 import { dictionary as he } from '@i18n'
+import { LogicProvider, type LogicPorts } from '@logic'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -302,22 +303,33 @@ describe('the tray', () => {
   })
 })
 
+/** The drawer, open, in a deploy that keeps `hidden` out of sight. */
+function openDrawer(hidden: readonly FeatureId[]) {
+  const onClose = vi.fn()
+  // An overlay holds a history entry while it is open (D-337), so it lives under a router.
+  const rootRoute = createRootRoute()
+  const route = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    component: () => (
+      <StopDrawer title={TITLE} detail={DETAIL} onClose={onClose}>
+        <p>{BODY}</p>
+      </StopDrawer>
+    ),
+  })
+  const router = createRouter({ routeTree: rootRoute.addChildren([route]), history: createMemoryHistory({ initialEntries: ['/'] }) })
+  const ports = { data: { changes: { subscribe: () => () => undefined }, session: { subscribe: () => () => undefined } }, hidden } as unknown as LogicPorts
+  render(
+    <LogicProvider ports={ports}>
+      <RouterProvider router={router as never} />
+    </LogicProvider>,
+  )
+  return { onClose }
+}
+
 describe('the drawer with stops', () => {
   it('opens at its half stop, grows and shrinks from its handle, and closes from ✕', async () => {
-    const onClose = vi.fn()
-    // An overlay holds a history entry while it is open (D-337), so it lives under a router.
-    const rootRoute = createRootRoute()
-    const route = createRoute({
-      getParentRoute: () => rootRoute,
-      path: '/',
-      component: () => (
-        <StopDrawer title={TITLE} detail={DETAIL} onClose={onClose}>
-          <p>{BODY}</p>
-        </StopDrawer>
-      ),
-    })
-    const router = createRouter({ routeTree: rootRoute.addChildren([route]), history: createMemoryHistory({ initialEntries: ['/'] }) })
-    render(<RouterProvider router={router as never} />)
+    const { onClose } = openDrawer([FEATURE_IDS.phoneBoard])
     const dialog = await screen.findByRole('dialog', { name: TITLE })
     expect(within(dialog).getByText(BODY)).toBeTruthy()
     const grow = within(dialog).getByRole('button', { name: he.kit.drawerGrow })
@@ -340,6 +352,15 @@ describe('the drawer with stops', () => {
     expect(onClose).toHaveBeenCalledOnce()
     fireEvent.click(within(dialog).getByRole('button', { name: he.common.close }))
     expect(onClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('floats with one height where the new board of a phone is on: no grip to press, and ✕ closes it (D-521)', async () => {
+    const { onClose } = openDrawer([])
+    const dialog = await screen.findByRole('dialog', { name: TITLE })
+    expect(within(dialog).queryByRole('button', { name: he.kit.drawerGrow })).toBeNull()
+    expect(within(dialog).getByText(BODY)).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole('button', { name: he.common.close }))
+    expect(onClose).toHaveBeenCalledOnce()
   })
 })
 

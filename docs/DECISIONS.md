@@ -447,6 +447,7 @@ am = amends, ref = refines, ext = extends.
 | D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
 | D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
 | D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
+| D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6999,3 +7000,18 @@ heavy to him.
 **Why:** the same request looked and opened in three ways, and a drawer came up only to read.
 **Impact:** a leave's history and its comments are read from its card, which the gantt opens. How many requests a card shows and
 their order did not change.
+
+## D-521 — One drawer, and only for something to do
+2026-12-30 · accepted · amends D-454, D-458, D-476, D-500, D-501 where the new board of a phone is on · decided by the owner
+- **One shape** for every drawer of a phone, the new ones and the modules' (`BottomSheet`): it floats 8 px from the sides and the
+  bottom, round as the screen, as tall as what it holds and never over 60 px from the top. The screen behind it is not dimmed.
+  It has no stops and no grip. ✕, a press beside it, a pull down, Escape and back close it, and a press beside it does only that.
+  On a wide screen it is the side panel (D-460), which covers nothing.
+- **The leave a press on the gantt opens** says whose it is, its two dates, why, and what may be done: the actions of the rows
+  (D-517), from the same rule. A change takes the same drawer. Any other action closes it first, so its question never stands
+  over a drawer. The history and the comments are folded at its end.
+- **A row the drawer would cover comes up above it** and goes back when it closes.
+- **The unit's number on "היום"** opened a drawer that only told: it opens the board's calendar on that day.
+- Not offered from this card any more: duplicating a leave, and returning an approved one to waiting. Their code stays, and
+  "בטל" of the toast still takes an answer back.
+**Why:** drawers of three shapes, some of which hid the screen only to tell something.

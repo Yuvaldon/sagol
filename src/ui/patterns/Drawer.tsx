@@ -7,6 +7,7 @@ import { BottomSheet } from './BottomSheet'
 import { useDrawerClose } from './drawerClose'
 import { DrawerScrollContext } from './drawerScroll'
 import { DrawerWidthContext } from './drawerWidth'
+import { useFloats } from './floats'
 import { useIsDesktop } from './media'
 import { SidePanel } from './SidePanel'
 
@@ -46,14 +47,15 @@ export function Drawer(props: DrawerProps) {
 function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps & { readonly onWide: (wide: boolean) => void }) {
   const [body, setBody] = useState<HTMLElement | null>(null)
   const close = useDrawerClose(onClose)
+  const floats = useFloats()
   return (
     <>
-      <header className="flex shrink-0 flex-col gap-sm px-lg pb-md md:pt-lg">
+      <header className={`flex shrink-0 flex-col gap-sm pb-md ${floats ? 'pt-lg ps-xl pe-lg' : 'px-lg md:pt-lg'}`}>
         <div className="flex items-center justify-between gap-sm">
-          <Heading slot="title" className="text-title font-bold tracking-tight">
+          <Heading slot="title" className={floats ? 'text-day font-bold' : 'text-title font-bold tracking-tight'}>
             {t(titleKey)}
           </Heading>
-          <IconButton labelKey="common.close" onPress={close}>
+          <IconButton labelKey="common.close" {...(floats ? { variant: 'circle' as const } : {})} onPress={close}>
             <X aria-hidden size={18} />
           </IconButton>
         </div>
@@ -72,12 +74,15 @@ function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps &
 function Sheet(props: DrawerProps) {
   const { onClose, inUrl = false } = props
   const dialog = useRef<HTMLElement>(null)
+  const floats = useFloats()
   return (
     <BottomSheet inUrl={inUrl} onClose={onClose} stops={SHEET_STOPS} stop={0} onStop={ONE_STOP} dialog={dialog}>
       {/* The grip shows the sheet moves; the whole sheet drags. */}
-      <div aria-hidden className="flex h-xl shrink-0 cursor-grab items-center justify-center">
-        <span className="h-xs w-grip rounded-pill bg-line" />
-      </div>
+      {floats ? null : (
+        <div aria-hidden className="flex h-xl shrink-0 cursor-grab items-center justify-center">
+          <span className="h-xs w-grip rounded-pill bg-line" />
+        </div>
+      )}
       <Contents {...props} onWide={NO_WIDE} />
     </BottomSheet>
   )
