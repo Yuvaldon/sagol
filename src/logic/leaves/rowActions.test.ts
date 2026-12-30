@@ -3,7 +3,7 @@ import { decides, rowActions, type RowActionsInput } from './rowActions'
 
 const ALL = { approve: true, reject: true, takeBack: true, cancel: true, edit: true }
 const NONE = { approve: false, reject: false, takeBack: false, cancel: false, edit: false }
-const input = (overrides: Partial<RowActionsInput>): RowActionsInput => ({ waiting: true, own: false, round: false, move: null, may: NONE, ...overrides })
+const input = (overrides: Partial<RowActionsInput>): RowActionsInput => ({ waiting: true, own: false, round: false, move: null, note: false, may: NONE, ...overrides })
 
 describe('what a row of a leave offers (D-517)', () => {
   it('offers who decides on a request the two answers, and nothing else', () => {
@@ -42,6 +42,11 @@ describe('what a row of a leave offers (D-517)', () => {
   it('declines with a question first only for who could not take it back (D-529)', () => {
     expect(rowActions(input({ may: { ...ALL, takeBack: false } }))).toEqual(['approve', 'declineAsked'])
     expect(decides(['declineAsked'])).toBe(true)
+  })
+
+  it('offers who declined a request the note to themself, last (D-534)', () => {
+    expect(rowActions(input({ waiting: false, note: true }))).toEqual(['note'])
+    expect(decides(['note'])).toBe(false)
   })
 
   it('changes a leave of the round by asking to move it', () => {

@@ -6,6 +6,7 @@ import { useCan } from '../permissions/hooks'
 import { usePorts } from '../runtime/context'
 import { useWaitingMoves } from './move'
 import { EDIT_PERMISSION, isEditable, leaveSteps } from './workflow'
+import { useMayNote } from './ownNote'
 import { useActor } from './workflowHooks'
 
 // What a row of a leave offers whoever looks at it (D-517), the same in every list: the screen asks for the list and
@@ -14,9 +15,12 @@ import { useActor } from './workflowHooks'
 
 /**
  * `keepDates`: a move refused, its first dates kept. `withdraw`: a request that waits, taken back. `declineAsked`: a decline
- * by who could not take it back, so it asks first (D-529).
+ * by who could not take it back, so it asks first (D-529). `note`: to oneself, on a request one declined (D-534).
  */
-export type RowAction = 'approve' | 'approveMove' | 'keepDates' | 'decline' | 'declineAsked' | 'edit' | 'askMove' | 'withdraw' | 'cancel'
+export type RowAction = 'approve' | 'approveMove' | 'keepDates' | 'decline' | 'declineAsked' | 'edit' | 'askMove' | 'withdraw' | 'cancel' | 'note'
+
+/** What a press on an action does at once, or asks. The note is written in its place (D-534). */
+export type RowStep = Exclude<RowAction, 'note'>
 
 export interface RowActionsInput {
   readonly waiting: boolean
@@ -26,6 +30,8 @@ export interface RowActionsInput {
   readonly round: boolean
   /** Whether a waiting leave of the round was moved; NULL until it is known. */
   readonly move: 'moved' | 'still' | null
+  /** The actor declined it, and may note to themself why. */
+  readonly note: boolean
   readonly may: { readonly approve: boolean; readonly reject: boolean; readonly takeBack: boolean; readonly cancel: boolean; readonly edit: boolean }
 }
 
@@ -38,7 +44,7 @@ function answersOf({ round, move, may }: RowActionsInput): RowAction[] {
 }
 
 export function rowActions(input: RowActionsInput): readonly RowAction[] {
-  const { waiting, own, round, may } = input
+  const { waiting, own, round, note, may } = input
   const answers = waiting ? answersOf(input) : []
   // Who decides on another's request answers it; changing it is its owner's.
   if (answers.length > 0 && !own) return answers
@@ -46,6 +52,7 @@ export function rowActions(input: RowActionsInput): readonly RowAction[] {
     ...answers,
     ...(may.edit ? [round ? ('askMove' as const) : ('edit' as const)] : []),
     ...(may.cancel ? [waiting ? ('withdraw' as const) : ('cancel' as const)] : []),
+    ...(note ? (['note'] as const) : []),
   ]
 }
 
@@ -68,6 +75,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
   const { time } = usePorts()
   const actor = useActor()
   const moves = useWaitingMoves(leaves)
+  const mayNote = useMayNote()
   const asked = useMemo(
     () =>
       leaves.map((leave) => ({
@@ -101,6 +109,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
               own: leave.soldier_id === actor?.soldier_id,
               round: leave.batch_id !== null,
               move: moves === null ? null : moves.has(leave.id) ? 'moved' : 'still',
+              note: mayNote(leave),
               may: {
                 approve: step('approve'),
                 reject: step('reject'),
@@ -112,7 +121,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
           ] as const
         }),
       ),
-    [asked, can, moves, actor],
+    [asked, can, moves, actor, mayNote],
   )
   return useCallback((leaveId) => offered.get(leaveId) ?? NOTHING, [offered])
 }
