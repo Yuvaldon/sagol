@@ -186,6 +186,8 @@
   --spacing-hairline: 1px;
   --spacing-grip: 36px;
   --spacing-sheet-height: 88dvh;
+  /* The most a drawer that floats takes of the screen (D-521): 60 px of what is behind it always show. */
+  --spacing-float-height: calc(100dvh - 60px);
   /* The board's head: where its view starts under it (D-108, D-480). */
   --spacing-under-bars: 76px;
   --spacing-under-bars-md: 62px;
@@ -242,6 +244,8 @@
   --radius-panel: 16px;
   --radius-pill: 20px;
   --radius-sheet: 24px;
+  /* A drawer that floats over a phone's screen (D-521), round as the screen itself. */
+  --radius-float: 38px;
 
   --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(27, 26, 31, 0.1);
   --shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 8px 28px rgba(27, 26, 31, 0.12);
@@ -924,6 +928,12 @@
 /* A bottom sheet keeps clear of a cutout on the side of a phone on its side (D-191). */
 @utility px-safe {
   padding-inline: var(--safe-inline);
+}
+
+/* What floats over the foot of a phone's screen (D-521): 8 px from its sides and its bottom, inside the safe area. */
+@utility float-safe {
+  padding-inline: calc(var(--spacing-sm) + var(--safe-inline));
+  padding-block-end: calc(var(--spacing-sm) + var(--safe-bottom));
 }
 
 /* A full-screen layer: the whole screen. */

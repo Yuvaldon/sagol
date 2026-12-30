@@ -18,6 +18,7 @@ import { headingLabel } from '../../../../board/labels'
 import { useShellChrome } from '../../../../shell/chrome'
 import { DayHead, DayLines, DayTints } from './PhoneDays'
 import { PhoneRow } from './PhoneRow'
+import { useLift } from './lift'
 import { useRowNames } from './names'
 import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
 
@@ -112,11 +113,15 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
     return byId
   }, [soldiers, today, mayAct, creatable])
   const { open } = panel
+  /** Whose row was pressed last: the drawer that is open belongs to it. */
+  const [pressed, setPressed] = useState<SoldierId | null>(null)
+  const room = useLift(scroller, panel.panel === PANEL_IDS.leaves ? pressed : null)
   const press = useMemo(() => {
     const byId = new Map<SoldierId, (press: BoardPress) => void>()
     for (const { id } of soldiers) {
       byId.set(id, (started) => {
         if (sight.consumed()) return
+        if (started.kind === 'leave' || started.kind === 'new') setPressed(id)
         if (started.kind === 'leave') openLeave(started.leaveId)
         if (started.kind === 'new') open(PANEL_IDS.leaves, { entity: NEW_ENTITY, draft: started.draft })
         if (started.kind === 'mark') toggle({ soldier_id: id })
@@ -182,7 +187,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
                   <h2 className="sticky start-none z-2 flex w-fit px-lg pt-lg pb-xs text-small font-bold text-text-muted">{headingLabel(item.label)}</h2>
                 </li>
               ) : (
-                <li key={item.key}>
+                <li key={item.key} data-soldier={item.soldier.id}>
                   <PhoneRow
                     item={item}
                     name={names.of(item.soldier)}
@@ -210,6 +215,8 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
       </div>
       {/* The last row scrolls clear of the tab bar (S12). */}
       <div aria-hidden className="h-page-end" />
+      {/* The room that lets a last row come up above its drawer (D-521). */}
+      {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
     </div>
   )
 }

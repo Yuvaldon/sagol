@@ -158,10 +158,13 @@ export function LeaveThread({
   leave,
   types,
   nameOf,
+  titled = true,
 }: {
   readonly leave: Leave
   readonly types: readonly LeaveType[]
   readonly nameOf: (id: SoldierId | null) => string
+  /** Whether it says its own name; what folds it may already have. */
+  readonly titled?: boolean
 }) {
   const thread = useLeaveThread(leave.id)
   const actions = useLeaveActions(leave)
@@ -171,7 +174,7 @@ export function LeaveThread({
 
   return (
     <section className="flex flex-col gap-md">
-      <h3 id="leave-thread" className="text-body font-bold">
+      <h3 id="leave-thread" className={titled ? 'text-body font-bold' : 'sr-only'}>
         {t('leaves.threadTitle')}
       </h3>
       {thread.status === 'failed' ? <FailureNotice error={thread.error} /> : null}

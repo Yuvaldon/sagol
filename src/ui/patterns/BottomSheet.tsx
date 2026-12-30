@@ -2,12 +2,21 @@ import { useRef, type ReactNode, type RefObject } from 'react'
 import { Dialog, Modal } from 'react-aria-components'
 import { ModalOverlay } from '../primitives/overlays'
 import { DrawerCloseContext } from './drawerClose'
+import { useFloats } from './floats'
 import { useFocusRecovery } from './focusRecovery'
 import { useSheetGesture } from './sheetGesture'
 
 // The phone's sheet from the bottom (D-454, D-500): glass over a dimmed screen, at one of its stops. A finger drags it
 // from anywhere on it (`sheetGesture`); ✕, the dim layer, Escape and the back button slide it back down before it
 // closes. What is open lives in the URL for some callers, whose back button already closes it (D-332).
+
+//
+// Where the new board of a phone is on (D-521), every sheet has one shape: it floats 8 px from the sides and the bottom,
+// as tall as what it holds, over a screen that is not dimmed, with no stops and no grip.
+
+/** The one height of a sheet that floats. */
+const FLOATS = ['max-h-float-height'] as const
+const NO_STOP = () => undefined
 
 export interface BottomSheetProps {
   readonly inUrl: boolean
@@ -21,7 +30,9 @@ export interface BottomSheetProps {
   readonly children: ReactNode
 }
 
-export function BottomSheet({ inUrl, onClose, stops, stop, onStop, dialog, children }: BottomSheetProps) {
+export function BottomSheet({ inUrl, onClose, dialog, children, ...given }: BottomSheetProps) {
+  const floats = useFloats()
+  const { stops, stop, onStop } = floats ? { stops: FLOATS, stop: 0, onStop: NO_STOP } : given
   const sheet = useRef<HTMLDivElement>(null)
   const { close } = useSheetGesture({ sheet, stops, stop, onStop, onClose })
   // The keyboard stays in the drawer when the button that held it answered and left (approve, reopen, edit).
@@ -34,11 +45,12 @@ export function BottomSheet({ inUrl, onClose, stops, stop, onStop, dialog, child
       onOpenChange={(open) => {
         if (!open) close()
       }}
-      className="enter-scrim fixed inset-screen flex items-end justify-center bg-scrim px-safe"
+      className={`enter-scrim fixed inset-screen flex items-end justify-center ${floats ? 'float-safe' : 'bg-scrim px-safe'}`}
     >
       <Modal
         ref={sheet}
-        className={`enter-surface glass-drawer flex w-full max-w-drawer flex-col overflow-hidden rounded-t-sheet ${stops[stop] ?? ''}`}
+        {...(floats ? { 'data-floating-sheet': '' } : {})}
+        className={`enter-surface glass-drawer flex w-full max-w-drawer flex-col overflow-hidden ${floats ? 'rounded-float' : 'rounded-t-sheet'} ${stops[stop] ?? ''}`}
       >
         <Dialog ref={dialog} className="flex min-h-none flex-col outline-none">
           <DrawerCloseContext value={close}>{children}</DrawerCloseContext>

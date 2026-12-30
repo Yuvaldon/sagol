@@ -1,7 +1,7 @@
-import { TODAY } from '@config'
+import { FEATURE_IDS, TODAY } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
-import { daysFrom, unitTreeRows, useDayReport, useHeatRow, useModuleAccess, usePresenceDay, useRotationScope, useShellPlace, useToday, useUnits } from '@logic'
+import { daysFrom, unitTreeRows, useDayReport, useFeature, useHeatRow, useModuleAccess, usePresenceDay, useRotationScope, useShellPlace, useToday, useUnits } from '@logic'
 import { useMemo, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { useSheetIntent } from '../../board/sheetIntent'
@@ -15,7 +15,7 @@ import { UnitDrawer } from './UnitDrawer'
 
 // The open block of a commander's "היום" (D-454): the unit's name, how many of it are on base today at display size,
 // and the seven days from today as columns. A day whose rule is broken is amber. The fraction opens the unit's drawer
-// on today; a column opens the board on its day, with the calendar split open on it (D-501; the handoff's board spec,
+// on today, or the board's calendar on it where that calendar holds a day (D-521); a column opens the board on its day, with the calendar split open on it (D-501; the handoff's board spec,
 // §1.13; D-480). "דוח 1" opens today's report, for who reads the unit's soldiers while a rotation runs (D-222).
 
 const WORD = ' '
@@ -49,6 +49,11 @@ export function UnitBlock({ name }: { readonly name: string }) {
   const [open, setOpen] = useState<CalendarDate | null>(null)
   const place = useShellPlace()
   const intent = useSheetIntent()
+  const holdsDay = useFeature(FEATURE_IDS.phoneBoard)
+  const openBoard = (day: CalendarDate) => {
+    intent.ask('open')
+    place.openBoardOn(day)
+  }
 
   const reportButton = rotation !== null && access.soldiers ? <ReportButton labelKey="presence.title" /> : null
   const broken = new Set(heat.status === 'ready' && heat.value !== null ? heat.value.filter((day) => day.broken > 0).map((day) => day.date) : [])
@@ -65,7 +70,8 @@ export function UnitBlock({ name }: { readonly name: string }) {
         ) : (
           <AriaButton
             onPress={() => {
-              setOpen(first.date)
+              if (holdsDay) openBoard(first.date)
+              else setOpen(first.date)
             }}
             className="flex cursor-pointer flex-col rounded-control text-start outline-focus outline-offset-2 data-focus-visible:outline-2"
           >
@@ -92,8 +98,7 @@ export function UnitBlock({ name }: { readonly name: string }) {
               <li key={day.date} className="min-w-none flex-1">
                 <AriaButton
                   onPress={() => {
-                    intent.ask('open')
-                    place.openBoardOn(day.date)
+                    openBoard(day.date)
                   }}
                   className={`flex min-h-action w-full cursor-pointer flex-col items-center justify-center gap-2xs rounded-chip outline-focus outline-offset-2 data-focus-visible:outline-2 ${
                     day.date === today

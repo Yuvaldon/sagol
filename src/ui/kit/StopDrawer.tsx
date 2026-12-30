@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton, Heading } from 'react-aria-components'
 import { BottomSheet } from '../patterns/BottomSheet'
 import { useDrawerClose } from '../patterns/drawerClose'
+import { useFloats } from '../patterns/floats'
 import { useIsDesktop } from '../patterns/media'
 import { SidePanel } from '../patterns/SidePanel'
 import { IconButton } from '../primitives/Button'
@@ -13,7 +14,7 @@ import { DrawerStopContext } from './drawerStop'
 // its half stop and grows to the full one; the handle is a real button, so the stop also changes by a tap or a key
 // (D-458). A finger drags it from anywhere on it (D-500): up grows it, down shrinks it and then closes it, and a fling
 // goes one stop on. Escape, the dim layer and ✕ close it, sliding it down first. On a wide screen it is the side panel
-// (D-460, D-491), as the modules' drawer is, with no stops.
+// (D-460, D-491), as the modules' drawer is, with no stops. Where the sheets of a phone float (D-521) it has none either.
 
 const CLOSE_ICON = 18
 
@@ -41,11 +42,12 @@ export interface StopDrawerProps {
 /** The drawer's head and its content, the same in the sheet and in the side panel. */
 function Contents({ title, detail, onClose, tools, grow, children }: Pick<StopDrawerProps, 'title' | 'detail' | 'onClose' | 'tools' | 'children'> & { readonly grow: () => void }) {
   const close = useDrawerClose(onClose)
+  const floats = useFloats()
   return (
     <>
-      <header className="flex shrink-0 items-center justify-between gap-sm px-lg pb-md md:pt-lg">
+      <header className={`flex shrink-0 items-center justify-between gap-sm pb-md ${floats ? 'pt-lg ps-xl pe-lg' : 'px-lg md:pt-lg'}`}>
         <div className="flex min-w-none flex-col">
-          <Heading slot="title" level={2} className="truncate text-heading font-bold">
+          <Heading slot="title" level={2} className={`truncate font-bold ${floats ? 'text-day' : 'text-heading'}`}>
             {title}
           </Heading>
           {detail === undefined ? null : <p className="text-small text-text-muted tabular-nums">{detail}</p>}
@@ -82,6 +84,7 @@ export function StopDrawer(props: StopDrawerProps) {
 /** The phone's drawer: a sheet from the bottom, with its stops. */
 function Sheet({ title, detail, onClose, opensAt = 'half', inUrl = false, tools = null, children }: StopDrawerProps) {
   const [stop, setStop] = useState<Stop>(opensAt)
+  const floats = useFloats()
   const dialog = useRef<HTMLElement>(null)
   const grow = useCallback(() => {
     setStop('full')
@@ -91,6 +94,7 @@ function Sheet({ title, detail, onClose, opensAt = 'half', inUrl = false, tools 
   }, [])
   return (
     <BottomSheet inUrl={inUrl} onClose={onClose} stops={STOP_CLASSES} stop={STOP_ORDER.indexOf(stop)} onStop={onStop} dialog={dialog}>
+      {floats ? null : (
       <div className="flex shrink-0 justify-center">
         <AriaButton
           aria-label={t(stop === 'half' ? 'kit.drawerGrow' : 'kit.drawerShrink')}
@@ -103,6 +107,7 @@ function Sheet({ title, detail, onClose, opensAt = 'half', inUrl = false, tools 
           <span aria-hidden className="h-xs w-grip rounded-full bg-line" />
         </AriaButton>
       </div>
+      )}
       <Contents title={title} detail={detail} onClose={onClose} tools={tools} grow={grow}>
         {children}
       </Contents>

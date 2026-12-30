@@ -1,13 +1,13 @@
 import type { Leave, LeaveStatus } from '@contracts'
-import { t, type I18nKey } from '@i18n'
+import { t } from '@i18n'
 import type { RowAction } from '@logic'
 import { Check, Clock } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
-import { Button, type ButtonProps } from '../../primitives/Button'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../../shell/today/requestActions'
-import { dayText } from './dayText'
+import { ACTION_LABELS } from './actionLabels'
+import { LeaveActions, LeaveFacts } from './LeaveFacts'
 import type { RowReason } from './reason'
 import { useRowList, useUnfolded } from './openRow'
 
@@ -21,19 +21,6 @@ const SUB_ICON = 15
 const CLOCK = 20
 const STROKE = 2.1
 
-const LABELS: Readonly<Record<RowAction, I18nKey>> = {
-  approve: 'leaves.approve',
-  approveMove: 'leaves.approveMove',
-  keepDates: 'leaves.keepOriginal',
-  decline: 'leaves.reject',
-  edit: 'leaves.edit',
-  askMove: 'leaves.requestMove',
-  withdraw: 'leaves.cancel',
-  cancel: 'board.cancelLeave',
-}
-
-const LOOKS: Readonly<Partial<Record<RowAction, ButtonProps['variant']>>> = { approve: 'tileSolid', approveMove: 'tileSolid' }
-
 export interface LeaveRowProps {
   readonly leave: Leave
   readonly name: string
@@ -46,31 +33,6 @@ export interface LeaveRowProps {
   readonly inside?: boolean
   /** In a list of requests, where what became of each is the question: an approved one too has its sign. */
   readonly answered?: boolean
-}
-
-function Fact({ labelKey, day }: { readonly labelKey: I18nKey; readonly day: string }) {
-  return (
-    <div className="flex min-w-none flex-1 flex-col">
-      <dt className="text-small text-text-muted">{t(labelKey)}</dt>
-      <dd className="text-heading font-bold tabular-nums">{dayText(day)}</dd>
-    </div>
-  )
-}
-
-/** The leave's two dates, or the one day it takes. */
-function Facts({ leave, today }: { readonly leave: Leave; readonly today: string }) {
-  return (
-    <dl className="flex gap-lg">
-      {leave.start_date === leave.end_date ? (
-        <Fact labelKey="board.oneDay" day={leave.start_date} />
-      ) : (
-        <>
-          <Fact labelKey={leave.start_date < today ? 'board.left' : 'board.leaves'} day={leave.start_date} />
-          <Fact labelKey={leave.end_date < today ? 'board.returned' : 'board.returns'} day={leave.end_date} />
-        </>
-      )}
-    </dl>
-  )
 }
 
 const END = 'shrink-0 text-text-muted'
@@ -138,7 +100,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const ground = inside ? '' : 'rounded-card bg-surface'
   if (actions.length === 0) return <div className={`${row} ${ground}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({
-    label: [t(LABELS[action]), name].join(WORD),
+    label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
       run(action, leave)
     },
@@ -165,21 +127,13 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
         <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>
           <div>
             <div className="flex flex-col gap-md px-lg pt-xs pb-lg">
-              <Facts leave={leave} today={today} />
-              <div role="group" aria-label={t('leaves.actionsLabel')} className="grid grid-cols-2 gap-sm">
-                {actions.map((action, index) => (
-                  <span key={action} className={`grid ${actions.length % 2 === 1 && index === actions.length - 1 ? 'col-span-2' : ''}`}>
-                    <Button
-                      variant={LOOKS[action] ?? 'tile'}
-                      onPress={() => {
-                        run(action, leave)
-                      }}
-                    >
-                      {t(LABELS[action])}
-                    </Button>
-                  </span>
-                ))}
-              </div>
+              <LeaveFacts leave={leave} today={today} />
+              <LeaveActions
+                actions={actions}
+                onAction={(action) => {
+                  run(action, leave)
+                }}
+              />
             </div>
           </div>
         </div>
