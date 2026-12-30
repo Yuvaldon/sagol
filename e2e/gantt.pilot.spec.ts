@@ -61,6 +61,20 @@ async function expectWholeDays(page: Page, count?: number) {
   return at
 }
 
+/** The dates a person sees beside the names, by where they are drawn: each one whole, or not counted as whole. */
+async function drawnDates(page: Page) {
+  await page.waitForTimeout(REST_MS)
+  return board(page).evaluate((element, group) => {
+    const box = element.getBoundingClientRect()
+    const name = element.querySelector('[data-row-name]')?.closest('button, [class*=sticky]')
+    if (name === null || name === undefined) throw new Error('no names')
+    const edge = name.getBoundingClientRect().left
+    const dates = [...element.querySelectorAll(`[role=group][aria-label="${group}"] button`)].map((date) => date.getBoundingClientRect())
+    const seen = dates.filter((date) => Math.min(date.right, edge) - Math.max(date.left, box.left) > 1)
+    return { seen: seen.length, whole: seen.filter((date) => date.left >= box.left - 1 && date.right <= edge + 1).length }
+  }, he.board.days)
+}
+
 /** Nothing opened, and nothing was marked. */
 async function expectNothingPressed(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -102,7 +116,7 @@ async function closeWhatOpened(page: Page) {
 test.use({ actionTimeout: 8_000 })
 
 test('the timeline of a phone: whole days, marks that open nothing, and what a press opens', async ({ page }) => {
-  test.setTimeout(SETUP_MS + 120_000)
+  test.setTimeout(SETUP_MS + 240_000)
   await setUpPlatoon(page)
 
   await test.step('it opens on whole days on every phone, names whole and of one size', async () => {
@@ -136,6 +150,26 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await pinch(page, at, 260, 60)
     expect(Math.round((await expectWholeDays(page)).count)).toBeGreaterThan(Math.round(between.count))
     await expectNothingPressed(page)
+  })
+
+  await test.step('the number of days asked for is the number seen, on every phone, before and after a scroll of a day', async () => {
+    for (const [width, height] of [[320, 640], [360, 780], [390, 844], [412, 915], [430, 932]] as const) {
+      await page.setViewportSize({ width, height })
+      await openTimeline(page)
+      for (const [from, to] of [[80, 300], [220, 150], [220, 160]] as const) {
+        const at = await middle(page)
+        await pinch(page, at, from, to)
+        const { count, day } = await expectWholeDays(page, from < to ? 7 : undefined)
+        const asked = Math.round(count)
+        expect(await drawnDates(page), `${String(asked)} days at ${String(width)}`).toEqual({ seen: asked, whole: asked })
+        const before = await expectWholeDays(page)
+        await drag(page, at, { x: at.x + day, y: at.y }, { hold: 120 })
+        expect((await expectWholeDays(page)).offset).toBeGreaterThan(before.offset)
+        expect(await drawnDates(page), `${String(asked)} days at ${String(width)}, scrolled`).toEqual({ seen: asked, whole: asked })
+      }
+      await expectNothingPressed(page)
+    }
+    await page.setViewportSize({ width: 430, height: 932 })
   })
 
   await test.step('the phone turned and turned back keeps whole days, and the bars return with it', async () => {
