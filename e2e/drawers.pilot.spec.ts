@@ -136,6 +136,7 @@ test('the drawer of a phone: one shape, only what may be done, and every way to 
     await page.getByRole('main').getByRole('button', { name: new RegExp(`${he.today.present}$`) }).first().tap()
     await expect(page).toHaveURL(/view=calendar/)
     await expect(dialog(page)).toHaveCount(0)
-    await expect(page.locator('[data-group]').first()).toBeVisible()
+    // The month, with today marked in it: it rises only for another day (D-518).
+    await expect(page.getByRole('group', { name: he.engines.calendarLabel }).getByRole('button', { name: /היום/ })).toBeVisible()
   })
 })
