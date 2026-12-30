@@ -49,7 +49,7 @@ export function UnitDrawer({ name, day, onClose }: { readonly name: string; read
             String(presence.value.present.length),
             t('kit.fractionOf'),
             String(presence.value.present.length + presence.value.absent.length),
-            t('today.onBase'),
+            t('today.present'),
           ].join(WORD),
         ].join(SEPARATOR)
       : formatDate(day, 'full')

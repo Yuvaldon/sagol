@@ -21,7 +21,7 @@ export const REPORT_STATUS_KEYS = {
   changed_since: 'dashboard.reportChanged',
 } as const satisfies Record<ReportSectionStatus['status'], I18nKey>
 
-/** "נוכחים 40 · חסרים 12": the report's totals. */
+/** "נוכחים 40 · לא נוכחים 12": the report's totals. */
 export function reportTotals(present: number, absent: number): string {
   return [`${t('presence.present')} ${numberText(present)}`, `${t('presence.absent')} ${numberText(absent)}`].join(separator)
 }

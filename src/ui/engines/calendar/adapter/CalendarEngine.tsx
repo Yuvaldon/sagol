@@ -141,7 +141,7 @@ function dayName(day: BoardDay, today: CalendarDate, low: boolean): string {
   return [
     formatDate(day.day, 'full'),
     ...(day.day === today ? [t('board.todayTag')] : []),
-    [String(present), t('kit.fractionOf'), String(day.total), t('board.onBase')].join(WORD),
+    [String(present), t('kit.fractionOf'), String(day.total), t('board.present')].join(WORD),
     ...(low ? [t('kit.fractionLow')] : []),
     ...cellRequests(day).map((entry) => [entry.soldier.first_name, entry.soldier.last_name].join(WORD)),
   ].join(SEPARATOR)
@@ -319,7 +319,7 @@ function DayPanelContent({
               }}
               className={`flex cursor-pointer items-center gap-2xs rounded-control ${FOCUS}`}
             >
-              <span className="sr-only">{t('board.onBase')}</span>
+              <span className="sr-only">{t('board.present')}</span>
               <Fraction value={shown.total - shown.away} of={shown.total} low={low} />
               <ChevronLeft aria-hidden size={18} className="text-text-muted" />
             </AriaButton>
