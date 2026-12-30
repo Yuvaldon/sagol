@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { decides, rowActions, type RowActionsInput } from './rowActions'
 
-const ALL = { approve: true, reject: true, cancel: true, edit: true }
-const NONE = { approve: false, reject: false, cancel: false, edit: false }
+const ALL = { approve: true, reject: true, takeBack: true, cancel: true, edit: true }
+const NONE = { approve: false, reject: false, takeBack: false, cancel: false, edit: false }
 const input = (overrides: Partial<RowActionsInput>): RowActionsInput => ({ waiting: true, own: false, round: false, move: null, may: NONE, ...overrides })
 
 describe('what a row of a leave offers (D-517)', () => {
@@ -37,6 +37,11 @@ describe('what a row of a leave offers (D-517)', () => {
   it('does not decline a waiting leave of the round before it is known whether it moved', () => {
     expect(rowActions(input({ round: true, move: null, may: ALL }))).toEqual(['approve'])
     expect(rowActions(input({ round: true, move: 'still', may: ALL }))).toEqual(['approve', 'decline'])
+  })
+
+  it('declines with a question first only for who could not take it back (D-529)', () => {
+    expect(rowActions(input({ may: { ...ALL, takeBack: false } }))).toEqual(['approve', 'declineAsked'])
+    expect(decides(['declineAsked'])).toBe(true)
   })
 
   it('changes a leave of the round by asking to move it', () => {
