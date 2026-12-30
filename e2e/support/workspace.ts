@@ -136,6 +136,10 @@ export async function openMePage(page: Page, which: 'preferences' | 'requests' |
   // A press on the tab in sight returns "אני" to its first screen (D-465), where the rows are.
   if (/[?&]page=/.test(page.url())) await tab(page, 'me').click()
   const main = page.getByRole('main')
+  // A soldier of the pilot has all of it on one page, down to the way out (D-533).
+  const onePage = main.getByRole('button', { name: he.account.signOut, exact: true })
+  await expect(onePage.or(main.getByRole('button', { name: he.me.preferences, exact: true }))).toBeVisible()
+  if (await onePage.isVisible()) return
   if (which === 'preferences') await main.getByRole('button', { name: he.me.preferences, exact: true }).click()
   else if (which === 'requests') await main.getByRole('button', { name: he.me.myRequests, exact: true }).click()
   else await main.getByRole('button', { name: he.me.myRotation, exact: true }).click()
@@ -157,7 +161,9 @@ export async function openMyLeaves(page: Page) {
 
 /** The open part of "כל הבקשות", or its history. */
 export function myRequestsList(page: Page, part: 'open' | 'history' = 'open') {
-  return page.getByRole('main').getByRole('region', { name: part === 'open' ? he.me.openTab : he.me.historyTab })
+  const list = page.getByRole('main').getByRole('region', { name: part === 'open' ? he.me.openTab : he.me.historyTab, exact: true })
+  // On a soldier's one page they are all together (D-533).
+  return list.or(page.getByRole('main').getByRole('region', { name: he.me.myRequests, exact: true }))
 }
 
 /** A row of "כל הבקשות" by its leave type: the row's button, and its badge beside it. */

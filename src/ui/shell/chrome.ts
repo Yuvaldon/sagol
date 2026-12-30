@@ -6,9 +6,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 // page back to its top. The keyboard follows the screen: a page that opens takes it on its heading, and a page that
 // closes hands it back to the control that opened it.
 
+/** Days marked on a page for a new request (D-533): the action circle carries them, and asks for them. */
+export interface Asking {
+  readonly text: string
+  readonly onAsk: () => void
+  readonly onClear: () => void
+}
+
 export interface ShellChrome {
   /** The bar is folded to the place in sight: the page is being read downward (D-530). */
   readonly barFolded: boolean
+  /** Days are marked: the bar stays folded to the place in sight, and the action circle widens with them. */
+  readonly asking: Asking | null
+  readonly ask: (asking: Asking | null) => void
   /** The page is scrolled past its title: a list's title gives way to the centered capsule (§1.5, OI-399). */
   readonly scrolled: boolean
   /** A tray stands in the bar's place. */
@@ -34,6 +44,8 @@ export interface ShellChrome {
 
 const NONE: ShellChrome = {
   barFolded: false,
+  asking: null,
+  ask: () => undefined,
   scrolled: false,
   covered: false,
   bindScroller: () => undefined,
@@ -56,6 +68,7 @@ export function useShellChrome(): ShellChrome {
 
 export function useShellChromeScope(): ShellChrome {
   const [barFolded, setBarFolded] = useState(false)
+  const [asking, setAsking] = useState<Asking | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [covered, setCovered] = useState(false)
   const scroller = useRef<HTMLElement | null>(null)
@@ -104,8 +117,8 @@ export function useShellChromeScope(): ShellChrome {
     return true
   }, [])
   return useMemo(
-    () => ({ barFolded, scrolled, covered, bindScroller, onScroll, showBar, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
-    [barFolded, scrolled, covered, bindScroller, onScroll, showBar, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
+    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
+    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
   )
 }
 

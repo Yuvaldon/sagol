@@ -10,7 +10,8 @@ import { useShellChrome } from './chrome'
 // The tab bar (D-455): the destinations as icons on one floating glass capsule at the inline start, each with its name read
 // aloud and shown as a tooltip. The one in sight sits in a lighter capsule, which slides to the next. While a page scrolls
 // down the bar folds, where it stands, to one circle with the icon of the place in sight, and the action circle at the
-// other end goes with it; a press on the circle, a small scroll up or the keyboard brings both back (D-530). The action
+// other end goes with it; a press on the circle, a small scroll up or the keyboard brings both back (D-530). While days are marked for a request the bar is
+// folded too, and the action circle stays and widens with them (D-533). The action
 // circle is on every destination (D-503). On a wide screen the same destinations stand in the side rail on the inline
 // start, each with its name under its icon, the action circle first (D-460, D-491).
 
@@ -71,7 +72,8 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
   const { chrome, press, nameOf, counted, newLeave } = useTabs(current)
   if (chrome.covered) return null
   const newLeaveLabel = t('leaves.new')
-  const { barFolded, showBar } = chrome
+  const { asking, showBar } = chrome
+  const folded = chrome.barFolded || asking !== null
   return (
     <nav
       aria-label={t('workspace.navigation')}
@@ -79,7 +81,7 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
       onFocus={(event) => {
         if (event.target.matches(':focus-visible')) showBar()
       }}
-      data-folded={barFolded}
+      data-folded={folded}
       className="pointer-events-none absolute inset-x-lg bottom-lg mx-auto flex h-dock max-w-drawer items-center justify-between gap-sm"
     >
       <div className="glass-bar pointer-events-auto relative flex h-dock items-center rounded-full px-xs">
@@ -87,7 +89,7 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
         <span
           aria-hidden
           className="dock-place absolute inset-y-xs w-tab rounded-full bg-tab-active shadow-rim"
-          style={{ insetInlineStart: `calc(var(--spacing-xs) + var(--spacing-tab) * ${String(barFolded ? 0 : tabs.indexOf(current))})` }}
+          style={{ insetInlineStart: `calc(var(--spacing-xs) + var(--spacing-tab) * ${String(folded ? 0 : tabs.indexOf(current))})` }}
         />
         {tabs.map((tab) => {
           const { Icon, labelKey } = TABS[tab]
@@ -97,10 +99,11 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
               <AriaButton
                 aria-label={nameOf(tab)}
                 aria-current={active ? 'page' : false}
-                {...(barFolded ? { 'aria-expanded': false } : {})}
+                {...(folded ? { 'aria-expanded': false } : {})}
                 onPress={() => {
-                  // Folded, the circle only brings the bar back; it leads nowhere.
-                  if (barFolded) showBar()
+                  // Folded, the circle only brings the bar back; it leads nowhere. Marked days go with it.
+                  asking?.onClear()
+                  if (folded) showBar()
                   else press(tab)
                 }}
                 className={`dock-tab relative inline-flex h-full cursor-pointer items-center justify-center rounded-full ${FOCUS} ${
@@ -118,11 +121,13 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
       {action ? (
         <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
           <AriaButton
-            aria-label={newLeaveLabel}
-            onPress={newLeave}
-            className={`dock-action glass-bar-action pointer-events-auto inline-flex size-dock shrink-0 cursor-pointer items-center justify-center rounded-full ${FOCUS}`}
+            aria-label={asking === null ? newLeaveLabel : [newLeaveLabel, asking.text].join(WORD)}
+            onPress={asking === null ? newLeave : asking.onAsk}
+            data-asking={asking !== null}
+            className={`dock-action glass-bar-action pointer-events-auto inline-flex h-dock min-w-dock shrink-0 cursor-pointer items-center justify-center gap-sm rounded-full ${asking === null ? '' : 'px-lg'} ${FOCUS}`}
           >
-            <Plus aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.action} />
+            <Plus aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.action} className="shrink-0" />
+            {asking === null ? null : <span className="ask-days text-body font-bold whitespace-nowrap tabular-nums">{asking.text}</span>}
           </AriaButton>
           <NameTooltip>{newLeaveLabel}</NameTooltip>
         </TooltipTrigger>

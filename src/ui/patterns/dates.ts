@@ -35,6 +35,12 @@ export function daysSpanText(first: CalendarDate, last: CalendarDate): string {
   return first === last ? dayText(first) : [dayText(first), dayText(last)].join(SPAN)
 }
 
+/** The same days in little room, a letter for the weekday (D-533): `ג׳ 12.1 - ה׳ 14.1`. */
+export function daysShortText(first: CalendarDate, last: CalendarDate): string {
+  const text = (day: CalendarDate) => [formatDate(day, 'weekdayNarrow'), formatDate(day, 'dayMonthDigits')].join(WORD)
+  return first === last ? text(first) : [text(first), text(last)].join(SPAN)
+}
+
 /** Two stored days as one range, the way the locale writes it (`8–14 בנוב׳`). */
 export function formatDateRange(from: CalendarDate, to: CalendarDate, format: DateFormat = 'dayMonth'): string {
   return formatterOf(format).formatRange(parseDate(from).toDate(CALENDAR_DATE_ZONE), parseDate(to).toDate(CALENDAR_DATE_ZONE))

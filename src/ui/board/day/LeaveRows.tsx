@@ -22,9 +22,10 @@ interface RowsProps {
   readonly own?: boolean
   /** The request a notification led to: its row opens once, or only comes into sight when it offers nothing (D-523). */
   readonly named?: LeaveId | null
+  readonly onLed?: () => void
 }
 
-export function LeaveRows({ leaves, own = false, named = null }: RowsProps) {
+export function LeaveRows({ leaves, own = false, named = null, onLed }: RowsProps) {
   const soldiers = useSoldiersWithArchived()
   const types = useLeaveTypes()
   const today = useToday()
@@ -56,6 +57,7 @@ export function LeaveRows({ leaves, own = false, named = null }: RowsProps) {
                 answered={own}
                 beside={own}
                 named={page !== null && leave.id === named}
+                {...(onLed === undefined ? {} : { onLed })}
               />
             </li>
           )

@@ -811,7 +811,7 @@
 }
 
 @utility dock-action {
-  [data-folded='true'] & {
+  [data-folded='true'] &:not([data-asking='true']) {
     opacity: 0;
     scale: 0.8;
     visibility: hidden;
@@ -822,6 +822,55 @@
     transition-duration: var(--transition-duration-ui);
     transition-timing-function: var(--ease-standard);
   }
+}
+
+/* The marked days beside the "+" (D-533): the circle widens to them from its own end. */
+@keyframes ask-days-in {
+  from {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+
+@utility ask-days {
+  max-width: var(--spacing-list);
+  overflow: hidden;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ask-days-in var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+/* A day of "הסבב שלי" (D-533): days in a row that are one thing are one shape, round where it starts and where it ends,
+   and it goes on straight over the end of a week. */
+@utility round-run {
+  &[data-starts='true'] {
+    border-start-start-radius: var(--radius-full);
+    border-end-start-radius: var(--radius-full);
+  }
+
+  &[data-ends='true'] {
+    border-start-end-radius: var(--radius-full);
+    border-end-end-radius: var(--radius-full);
+  }
+}
+
+@utility round-edge {
+  border-block: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+
+  &[data-starts='true'] {
+    border-inline-start: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+  }
+
+  &[data-ends='true'] {
+    border-inline-end: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+  }
+}
+
+/* The days marked for a request: the main color, whole. */
+@utility round-marked {
+  --run-style: solid;
+  --run-color: var(--color-action-solid);
 }
 
 /* The band at the top of a scrolled page (D-455): the content blurs out under the status bar and the corner circle. */

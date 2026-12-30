@@ -112,7 +112,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
               <PageMotionContext value={pageMotion}>
               {tab === 'today' ? <TodayPage name={name} commands={access.board} requests={access.requestsForSelf} approvals={access.approvals} /> : null}
               {tab === 'manage' ? <ManagePage name={name} /> : null}
-              {tab === 'me' ? <MePage identity={identity} requests={access.requestsForSelf} /> : null}
+              {tab === 'me' ? <MePage identity={identity} commands={access.board} requests={access.requestsForSelf} /> : null}
               </PageMotionContext>
             </>
           )}

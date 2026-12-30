@@ -459,6 +459,7 @@ am = amends, ref = refines, ext = extends.
 | D-530 | The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it | config, ui, e2e | |
 | D-531 | The days of a leave are written one way: `שישי 22.1 - שבת 23.1` | i18n, ui, app, e2e | |
 | D-532 | "היום" of a soldier: every request by itself until its last day passes, and everyone who is with them by name | logic, i18n, ui, e2e | |
+| D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7164,3 +7165,21 @@ their order did not change.
   of a day have the same one.
 - This is the page of who has no board. A commander's is as it was, until it is talked through.
 **Why:** a soldier opens the app to see what became of a request, or to ask for one, and should not have to look for it.
+
+## D-533 — "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences
+2026-12-30 · accepted · amends D-350, D-458, D-488, D-490, D-521 · decided by the owner
+- **One page for who has no board**: the name, the unit, the tags and the details, all open; "הסבב שלי"; "הבקשות שלי" with everything
+  they ever asked for, what is ahead first; and under a line what was on "העדפות". The pages behind it keep their addresses, which
+  a notification may still lead to. A commander's "אני" is as it was, until it is talked through.
+- **Only what is known shows in the profile**: a detail that was never filled in is absent, and so is a unit its soldier may not read.
+- **"הסבב שלי" speaks the language of the board** (`myRound`): days of presence are filled, a request is a pale shape, dashed while it
+  waits, and days at home are empty. Today has a ring. No grid and no cells; days in a row that are one thing are one shape, which
+  goes on straight over the end of a week.
+- **Two whole weeks from the one of today**, and an arrow opens every month of the round in its place, one under the other. Of a
+  round that has not begun, or is over, the weeks nearest to it; of one with no end, two months ahead.
+- **A soldier marks days to ask for them**, and sets nothing: only days they are present, from today on (`mayMark`), the first and then the
+  last. A press on a marked day clears (`markDay`). While days are marked the bar is folded, and "+" stays and widens with them; it opens
+  the form with those days. A scroll changes none of it, and the folded place, or Escape, clears. A wide screen has the tray it had.
+- **A press on a request opens its row** in the list under the calendar, and one on a day at home the leave of the round, where a move of
+  it is asked for (D-481).
+**Why:** three short pages behind three doors each held little. A soldier looks for one thing here, themselves.
