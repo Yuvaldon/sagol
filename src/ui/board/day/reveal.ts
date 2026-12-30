@@ -33,10 +33,11 @@ const UNDER = '--under'
 export function fadeUnder(list: HTMLElement, line: number): void {
   const top = list.getBoundingClientRect().top + line
   for (const group of list.querySelectorAll<HTMLElement>(DOM.dayGroup)) {
-    const box = group.getBoundingClientRect()
-    if (box.bottom < top) continue
-    group.style.setProperty(UNDER, Math.max(0, Math.min(1, (top - box.top) / FADE_PX)).toFixed(2))
-    if (box.top > top) return
+    // From the rows' own top: at rest they start at the line, and nothing is under the heading yet.
+    const rows = (group.lastElementChild ?? group).getBoundingClientRect()
+    if (rows.bottom < top) continue
+    group.style.setProperty(UNDER, Math.max(0, Math.min(1, (top - rows.top) / FADE_PX)).toFixed(2))
+    if (rows.top > top) return
   }
 }
 
@@ -46,18 +47,23 @@ const LEFT = '--left'
 
 /**
  * How much of each day is left under its words, which wait at the list's top: they go with the end of its last row, so a day
- * never stands there with nothing under it, as if it were empty (D-528).
+ * never stands there with nothing under it, as if it were empty (D-528). `line` is where the rows of a group pass under its
+ * heading, and `dayLine` where they do on a day that has none.
  */
-export function fadeDay(list: HTMLElement, days: readonly HTMLElement[], headPx: number): void {
-  const top = list.getBoundingClientRect().top + headPx
+export function fadeDay(list: HTMLElement, days: readonly HTMLElement[], { line, dayLine }: { readonly line: number; readonly dayLine: number }): void {
+  const top = list.getBoundingClientRect().top
   let whole = false
   for (const day of days) {
     if (whole) {
       day.style.removeProperty(LEFT)
       continue
     }
-    const under = day.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(day).paddingBottom) - top
-    whole = under >= LAST_PX
-    day.style.setProperty(LEFT, Math.max(0, Math.min(1, under / LAST_PX)).toFixed(2))
+    const rows = day.lastElementChild
+    if (rows === null) continue
+    const box = rows.getBoundingClientRect()
+    const last = Math.min(LAST_PX, box.height)
+    const under = box.bottom - top - (rows.querySelector(DOM.dayGroup) === null ? dayLine : line)
+    whole = under >= last
+    day.style.setProperty(LEFT, Math.max(0, Math.min(1, under / last)).toFixed(2))
   }
 }

@@ -76,7 +76,7 @@ test('the movements of a phone: days with something on them, lines that stay, an
     const scrollTo = async (left: number) => {
       await day(page, '11-13').evaluate((element, px) => {
         const at = element.closest('[role=region]')
-        if (at !== null) at.scrollTop += element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom) - at.getBoundingClientRect().top - 40 - px
+        if (at !== null) at.scrollTop += element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom) - at.getBoundingClientRect().top - 72 - px
       }, left)
       await page.waitForTimeout(REST_MS)
     }

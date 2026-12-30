@@ -104,7 +104,7 @@ function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: Boar
     const day = inSight?.getAttribute(DAY)
     if (day !== null && day !== undefined) onDay(day)
     fadeUnder(element, LINES_PX)
-    fadeDay(element, sections, DAY_PX)
+    fadeDay(element, sections, { line: LINES_PX, dayLine: DAY_PX })
     if (element.scrollTop < NEAR_PX) onNear('before')
     if (element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_PX) onNear('after')
   }, [onDay, onNear])
