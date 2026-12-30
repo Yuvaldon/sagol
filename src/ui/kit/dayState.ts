@@ -33,6 +33,31 @@ export const DAY_LOOKS: Readonly<Record<DayState, string>> = {
   pending: 'asked-edge',
 }
 
+type Drawn = Pick<StripDay, 'state' | 'leave_id'>
+
+/**
+ * How many days, from each day, the run that starts there is drawn across; 0 for a day inside a run. Days alike are one run,
+ * as a bar of the gantt is, a run of one leave ends with it, and a row of `perRow` days ends every run.
+ */
+export function runLengths(days: readonly (Partial<Drawn> | null)[], perRow = days.length): number[] {
+  const goesOn = (index: number) => {
+    const [before, day] = [days[index - 1], days[index]]
+    if (index % perRow === 0 || before === null || before === undefined || day === null || day === undefined || day.state === undefined) return false
+    return before.state === day.state && (before.leave_id ?? null) === (day.leave_id ?? null)
+  }
+  return days.map((_, index) => {
+    if (goesOn(index)) return 0
+    let length = 1
+    while (index + length < days.length && goesOn(index + length)) length += 1
+    return length
+  })
+}
+
+/** The width of a run's ground, from its first day: each day a column, the gap between them included. */
+export function runWidth(length: number, gap = '0px'): string {
+  return `calc(${String(length)} * 100% + ${String(length - 1)} * ${gap})`
+}
+
 /** A day of a month: with what the soldier's day is, or with no state where the month only picks days. */
 export interface MonthDay {
   readonly date: CalendarDate

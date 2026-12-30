@@ -88,7 +88,7 @@ function DayHeader({ day, today, onOpen }: { readonly day: CalendarDate; readonl
 
 function Quiet({ from, to }: { readonly from: CalendarDate; readonly to: CalendarDate }) {
   return (
-    <p className="mx-lg my-sm flex min-h-touch items-center justify-center rounded-card border border-dashed border-line-dashed text-small text-text-muted tabular-nums">
+    <p className="mx-lg flex min-h-touch items-center px-xs text-body text-text-muted tabular-nums">
       {[t('board.noMovement'), from === to ? formatDate(from, 'dayMonthDigits') : formatDateRange(from, to, 'dayMonthDigits')].join(' · ')}
     </p>
   )
@@ -198,6 +198,8 @@ function Movements({
   useEffect(() => {
     read()
   }, [read, runs])
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  const shown = renewed ? runs.filter((run) => run.kind === 'day') : runs
   return (
     <>
       <div
@@ -216,7 +218,8 @@ function Movements({
         className="relative h-full snap-y overflow-y-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
       >
         <ol className="flex flex-col pb-page-end">
-          {runs.map((run) =>
+          {/* Only days with movements, and today (D-519): a quiet stretch is said only by the board of before. */}
+          {shown.map((run) =>
             run.kind === 'day' ? (
               <Day
                 key={run.day.day}

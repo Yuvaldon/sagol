@@ -7057,11 +7057,14 @@ their order did not change.
   "חיילים" and the boards of a wide screen had colors of their own.
 - **The month of "הסבב שלי" now shows the round**: a day on base is full, so a day at home by the round is told by being empty. It
   was not told at all.
+- **Days alike are one bar**, as in the gantt, and a run of one leave ends with it.
+- The movements of a wide screen show only days with movements, and today, as a phone's do (D-519). A dashed box said there was
+  nothing; dashed means waiting.
 - **Amber is for a rule that breaks**, and for nothing that waits: counts, badges, the bell and the tab's dot are quiet or in the
   main color.
 - **One head for an inner page** (`PageTop`): "בקשות לאישור" and "הגדרות" had their own.
 - **A press shows on every control**, a light wash of its own ink, in one place of the theme.
 - **Who may ask for themself alone is not asked who** (S16): the form has no field "חייל". Decided in logic (`selfOnly`); with one
-  soldier who is someone else the field stays.
+  soldier who is someone else the field stays. The reasons to choose from wrap instead of running off the drawer.
 - "ימים בבסיס" of the summary is "ימים נוכח" (D-509). "בבית" beside it stays an open point.
 **Why:** a screen that draws the same day another way reads as another app.

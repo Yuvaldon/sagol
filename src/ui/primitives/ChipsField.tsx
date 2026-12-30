@@ -35,12 +35,12 @@ export function ChipsField<Value>({ labelKey, name, value, options, onChange, er
       className="flex flex-col gap-xs"
     >
       <Label className="text-label font-semibold text-text-muted">{t(labelKey)}</Label>
-      <div className="-mx-lg flex gap-sm overflow-x-auto px-lg py-2xs">
+      <div className="flex flex-wrap gap-sm">
         {options.map((option) => (
           <Radio
             key={option.key}
             value={option.key}
-            className="inline-flex min-h-touch shrink-0 cursor-pointer items-center rounded-full bg-surface px-lg text-body font-semibold whitespace-nowrap text-text outline-focus outline-offset-2 data-focus-visible:outline-2 data-selected:bg-action-solid data-selected:text-on-action"
+            className="inline-flex min-h-touch shrink-0 cursor-pointer items-center rounded-full bg-inner px-lg text-body font-semibold whitespace-nowrap text-text outline-focus outline-offset-2 data-focus-visible:outline-2 data-selected:bg-action-solid data-selected:text-on-action"
           >
             {'text' in option.label ? option.label.text : t(option.label.key)}
           </Radio>

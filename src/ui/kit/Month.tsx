@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../patterns/dates'
-import { DAY_LOOKS, DAY_STATE_KEYS, type MonthDay } from './dayState'
+import { DAY_LOOKS, DAY_STATE_KEYS, runLengths, runWidth, type MonthDay } from './dayState'
 
 // The month the strip opens into (D-454): seven columns, the month's name between two arrows. Where days can be
 // chosen it is a grid: one day takes the Tab key, the arrow keys move between the days (and on to the next month at
@@ -42,10 +42,27 @@ function nameOf(day: MonthDay): string {
   return day.state === undefined ? date : [date, t(DAY_STATE_KEYS[day.state])].join(WORD)
 }
 
-function lookOf(day: MonthDay, today: CalendarDate, chosen: boolean): string {
-  return `flex size-touch items-center justify-center rounded-full text-small tabular-nums ${
-    chosen ? 'bg-action-solid font-bold text-on-action' : `${day.state === undefined ? '' : DAY_LOOKS[day.state]} ${day.date === today ? 'font-bold ring-2 ring-action-solid' : ''} ${day.state === 'base' ? 'text-on-board-present' : 'text-text'}`
-  }`
+const CELL = 'relative flex h-touch w-full items-center justify-center rounded-control text-small tabular-nums'
+
+function numberLook(day: MonthDay, today: CalendarDate, chosen: boolean, past: boolean): string {
+  if (chosen) return 'bg-action-solid font-bold text-on-action'
+  const ink = day.state === 'base' ? 'text-on-board-present' : past ? 'text-past' : 'text-text'
+  return `${ink} ${day.date === today ? 'font-bold ring-2 ring-action-solid' : ''}`
+}
+
+/** A day of the month: the ground of the run that starts on it, under the days it covers, and its number over it. */
+function Day({ day, run, today, chosen = false, past = false }: { readonly day: MonthDay; readonly run: number; readonly today: CalendarDate; readonly chosen?: boolean; readonly past?: boolean }) {
+  return (
+    <>
+      {run === 0 || day.state === undefined || day.state === 'round' ? null : (
+        <span aria-hidden style={{ inlineSize: runWidth(run) }} className={`absolute inset-y-xs start-none rounded-full ${DAY_LOOKS[day.state]}`} />
+      )}
+      <span aria-hidden className={`relative z-1 flex size-control items-center justify-center rounded-full ${numberLook(day, today, chosen, past)}`}>
+        {formatDate(day.date, 'day')}
+      </span>
+      <span className="sr-only">{nameOf(day)}</span>
+    </>
+  )
 }
 
 /** Where a key moves the day in sight, in days; the inline direction follows the page (right to left). */
@@ -111,7 +128,7 @@ function Grid({ weeks, today, select, onPrevious, onNext }: Pick<MonthProps, 'we
 
   return weeks.map((week, row) => (
     // A month's weeks never reorder, so their place is their key.
-    <div key={row} role="row" className="grid grid-cols-7 justify-items-center">
+    <div key={row} role="row" className="grid grid-cols-7">
       {week.map((day, column) => {
         if (day === null) return <span key={column} role="gridcell" />
         const chosen = select.covers(day.date)
@@ -140,10 +157,9 @@ function Grid({ weeks, today, select, onPrevious, onNext }: Pick<MonthProps, 'we
               }
               move(event, index, column)
             }}
-            className={`${lookOf(day, today, chosen)} ${allowed ? 'cursor-pointer' : 'text-past'} ${DAY_FOCUS}`}
+            className={`${CELL} ${allowed ? 'cursor-pointer' : ''} ${DAY_FOCUS}`}
           >
-            <span aria-hidden>{formatDate(day.date, 'day')}</span>
-            <span className="sr-only">{nameOf(day)}</span>
+            <Day day={day} run={runLengths(week)[column] ?? 0} today={today} chosen={chosen} past={!allowed} />
           </div>
         )
       })}
@@ -153,14 +169,13 @@ function Grid({ weeks, today, select, onPrevious, onNext }: Pick<MonthProps, 'we
 
 function Table({ weeks, today }: Pick<MonthProps, 'weeks' | 'today'>) {
   return weeks.map((week, row) => (
-    <div key={row} role="row" className="grid grid-cols-7 justify-items-center">
+    <div key={row} role="row" className="grid grid-cols-7">
       {week.map((day, column) =>
         day === null ? (
           <span key={column} role="cell" />
         ) : (
-          <span key={day.date} role="cell" className={lookOf(day, today, false)}>
-            <span aria-hidden>{formatDate(day.date, 'day')}</span>
-            <span className="sr-only">{nameOf(day)}</span>
+          <span key={day.date} role="cell" className={CELL}>
+            <Day day={day} run={runLengths(week)[column] ?? 0} today={today} />
           </span>
         ),
       )}
