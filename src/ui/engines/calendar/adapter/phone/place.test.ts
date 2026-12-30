@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { dayTop, landing, linesOf, monthWeekPx, placed, placeOf } from './place'
+
+const FRAME = { height: 700, reserve: 80, weeks: 5 }
+
+describe('where a phone’s calendar stands (D-518)', () => {
+  it('shares the room above the bar between the weeks, and keeps them low once the day rises', () => {
+    expect(placed(0, FRAME, 0)).toMatchObject({ weekPx: 124, monthPx: 620, dayTopPx: 700, words: 1, pillPx: 18 })
+    expect(placed(1, FRAME, 2)).toMatchObject({ weekPx: 40, monthPx: 200, dayTopPx: 206, dayPx: 494, risePx: 0, words: 0, pillPx: 4 })
+    expect(placed(2, FRAME, 2)).toMatchObject({ weekPx: 40, monthPx: 40, dayTopPx: 46, dayPx: 654, risePx: 80 })
+  })
+
+  it('never squeezes a week under its low height', () => {
+    expect(monthWeekPx({ height: 260, reserve: 80, weeks: 6 })).toBe(40)
+  })
+
+  it('finds the number a finger asks for, all along the way and back', () => {
+    for (const at of [0, 0.3, 1, 1.4, 2]) expect(placeOf(dayTop(at, FRAME), FRAME)).toBeCloseTo(at)
+    expect(placeOf(900, FRAME)).toBe(0)
+    expect(placeOf(-50, FRAME)).toBe(2)
+  })
+
+  it('lands on the nearest stop, and a throw goes one stop on in its direction', () => {
+    expect([0.2, 0.6, 1.4, 1.6].map((at) => landing(at, 1, 0))).toEqual([0, 1, 1, 2])
+    expect(landing(0.2, 0, -1)).toBe(1)
+    expect(landing(1.2, 1, -1)).toBe(2)
+    expect(landing(1.8, 2, 1)).toBe(1)
+    expect(landing(0.8, 1, 1)).toBe(0)
+    expect(landing(0.1, 0, 1)).toBe(0)
+  })
+
+  it('names as many as fit whole, and leaves the count its room', () => {
+    expect(linesOf(124, 5)).toBe(2)
+    expect(linesOf(80, 2)).toBe(2)
+    expect(linesOf(80, 3)).toBe(1)
+    expect(linesOf(60, 3)).toBe(1)
+  })
+})

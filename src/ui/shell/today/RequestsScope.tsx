@@ -1,10 +1,11 @@
 import type { AppError, Leave } from '@contracts'
 import { t } from '@i18n'
-import { useLeaveActions, useLeaveTransition } from '@logic'
+import { useKeepRoundDates, useLeaveActions, useLeaveTransition, type RowAction } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
-import { LeaveStepDialog } from '../../modules/leaves/LeaveStepDialog'
+import { LeaveEditDrawer } from '../../modules/leaves/LeaveEditDrawer'
+import { LeaveStepDialog, type ClosingStep } from '../../modules/leaves/LeaveStepDialog'
 import { RuleGateDialog } from '../../patterns/rules/RuleGate'
 import { useRuleGate } from '../../patterns/rules/ruleAnswer'
 import { useShellChrome } from '../chrome'
@@ -18,8 +19,10 @@ import { REQUEST_ATTRIBUTE, RequestActionsContext, type RequestActions } from '.
 
 interface Done {
   readonly leave: Leave
-  readonly step: 'approve' | 'reject'
+  readonly step: 'approve' | 'reject' | 'cancel'
 }
+
+const DONE_KEYS = { approve: 'today.approved', reject: 'today.rejected', cancel: 'today.cancelled' } as const
 
 type Shown = { readonly kind: 'done'; readonly done: Done } | { readonly kind: 'failed'; readonly error: AppError }
 
@@ -44,8 +47,8 @@ function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly
   return (
     <>
       <Toast
-        message={t(done.step === 'approve' ? 'today.approved' : 'today.rejected')}
-        {...(actions.reopen
+        message={t(DONE_KEYS[done.step])}
+        {...(actions.reopen && done.step !== 'cancel'
           ? {
               actionKey: 'common.cancel' as const,
               onAction: () => {
@@ -66,7 +69,9 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   const transition = useLeaveTransition()
   const gate = useRuleGate()
   const chrome = useShellChrome()
-  const [rejecting, setRejecting] = useState<Leave | null>(null)
+  const [closing, setClosing] = useState<{ readonly leave: Leave; readonly step: ClosingStep } | null>(null)
+  const [editing, setEditing] = useState<Leave | null>(null)
+  const keep = useKeepRoundDates()
   const [shown, setShown] = useState<Shown | null>(null)
   /** The place among the rows of the request being answered: the row that takes it gets the keyboard. */
   const answered = useRef<number | null>(null)
@@ -81,7 +86,8 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   const note = useCallback((leave: Leave) => {
     answered.current = rowButtons().findIndex((button) => button.getAttribute(REQUEST_ATTRIBUTE) === leave.id)
   }, [])
-  const busy = transition.isPending
+  const { run: keepDates } = keep
+  const busy = transition.isPending || keep.isPending
   const approve = useCallback(
     (leave: Leave) => {
       // One answer at a time: a press while another is on its way is let go, and the button keeps the keyboard.
@@ -98,15 +104,60 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     },
     [busy, run, send, note, fail],
   )
-  const reject = useCallback(
-    (leave: Leave) => {
+  /** A step that asks first, with a note (D-119). */
+  const close = useCallback(
+    (leave: Leave, step: ClosingStep) => {
       setShown(null)
       note(leave)
-      setRejecting(leave)
+      setClosing({ leave, step })
     },
     [note],
   )
-  const actions = useMemo<RequestActions>(() => ({ approve, reject }), [approve, reject])
+  const reject = useCallback(
+    (leave: Leave) => {
+      close(leave, 'reject')
+    },
+    [close],
+  )
+  /** The round's own dates kept, and approved: a refused move (D-481). */
+  const keepOriginal = useCallback(
+    (leave: Leave) => {
+      if (busy) return
+      setShown(null)
+      note(leave)
+      void run(
+        (acknowledged) => keepDates(leave, acknowledged),
+        (result) => {
+          if (result.ok) setShown({ kind: 'done', done: { leave: result.value, step: 'approve' } })
+          else fail(result.error)
+        },
+      )
+    },
+    [busy, run, keepDates, note, fail],
+  )
+  const actions = useMemo<RequestActions>(() => {
+    const steps: Readonly<Record<RowAction, (leave: Leave) => void>> = {
+      approve,
+      approveMove: approve,
+      keepDates: keepOriginal,
+      decline: reject,
+      edit: setEditing,
+      askMove: setEditing,
+      withdraw: (leave) => {
+        close(leave, 'cancel')
+      },
+      cancel: (leave) => {
+        close(leave, 'cancel')
+      },
+    }
+    return {
+      approve,
+      reject,
+      run: (action, leave) => {
+        steps[action](leave)
+      },
+    }
+  }, [approve, keepOriginal, reject, close])
 
   // The answered row is gone, and with it the button that held the keyboard: the row now in its place takes it, or
   // the one before it, or the page's heading. The keyboard is never left on nothing.
@@ -135,16 +186,24 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
         )}
       </ToastRegion>
       {children}
-      <RuleGateDialog gate={gate} isPending={transition.isPending} />
-      {rejecting === null ? null : (
+      <RuleGateDialog gate={gate} isPending={busy} />
+      {closing === null ? null : (
         <LeaveStepDialog
-          leave={rejecting}
-          step="reject"
+          leave={closing.leave}
+          step={closing.step}
           onDone={(leave) => {
-            setShown({ kind: 'done', done: { leave, step: 'reject' } })
+            setShown({ kind: 'done', done: { leave, step: closing.step } })
           }}
           onClose={() => {
-            setRejecting(null)
+            setClosing(null)
+          }}
+        />
+      )}
+      {editing === null ? null : (
+        <LeaveEditDrawer
+          leave={editing}
+          onClose={() => {
+            setEditing(null)
           }}
         />
       )}

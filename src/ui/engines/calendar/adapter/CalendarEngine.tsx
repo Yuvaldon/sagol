@@ -1,4 +1,4 @@
-import { BOARD, NEW_ENTITY, PANEL_IDS } from '@config'
+import { BOARD, FEATURE_IDS, NEW_ENTITY, PANEL_IDS } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -13,10 +13,12 @@ import {
   useBoardDay,
   useBoardWindow,
   useDateWindow,
+  useFeature,
   useHeatRow,
   useLeaveCreation,
   useOverlayLayer,
   useRulesDay,
+  useToday,
   usePanel,
   type BoardDay,
   type DaySelection,
@@ -40,6 +42,7 @@ import { RequestsScope } from '../../../shell/today/RequestsScope'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
 import { iconOf } from '../../../theme/icons'
 import { useDaySplit } from './daySplit'
+import { PhoneCalendarEngine } from './phone/PhoneCalendarEngine'
 
 // The calendar (the handoff's board spec, §3 "Calendar — where the gaps are"; D-480, D-501): the month fills the
 // height above the tab bar. A cell names its requests in the lines its height holds, at most three, the last line "+N"
@@ -529,9 +532,16 @@ function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onSt
   )
 }
 
-/** The calendar engine: the month of the selected day, on every device (D-480). */
+/** The calendar engine: on a phone the new board's (D-518), once this deploy shows it; the one of before otherwise. */
 export function CalendarEngine() {
   const desktop = useIsDesktop()
+  const today = useToday()
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  return !desktop && renewed && today !== null ? <PhoneCalendarEngine today={today} /> : <SplitCalendarEngine desktop={desktop} />
+}
+
+/** The month of the selected day, on every device (D-480). */
+function SplitCalendarEngine({ desktop }: { readonly desktop: boolean }) {
   const board = useBoardWindow('calendar', !desktop)
   const { day, today } = useBoardDay()
   const { goToToday } = useDateWindow()

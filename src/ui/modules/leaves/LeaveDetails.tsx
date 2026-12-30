@@ -1,8 +1,7 @@
 import type { AppError, Leave, LeaveTransition, LeaveType, LeaveTypeGroup, Soldier } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
-  movedLeaveValues,
-  useEditLeave,
+  useKeepRoundDates,
   useTimezone,
   useLeave,
   useLeaveActions,
@@ -59,7 +58,7 @@ function LeaveView({
 }) {
   const actions = useLeaveActions(leave)
   const transition = useLeaveTransition()
-  const edit = useEditLeave()
+  const keep = useKeepRoundDates()
   const move = useLeaveMove(leave)
   const moved = move.status === 'ready' ? move.value : null
   const round = leave.batch_id !== null
@@ -86,24 +85,13 @@ function LeaveView({
     )
   }
 
-  /** The original dates back from the thread, then the approval: two steps the actor may take, in one press. */
+  /** The original dates back, then the approval, in one press. */
   async function keepOriginal() {
-    if (moved === null) return
     setFailure(null)
     await gate.run(
-      (acknowledged) => edit.run(leave, movedLeaveValues(leave, moved.from), acknowledged),
-      async (result) => {
-        if (!result.ok) {
-          setFailure(result.error)
-          return
-        }
-        if (result.value.status !== 'pending') return
-        await gate.run(
-          (acknowledged) => transition.run(result.value, 'approve', '', acknowledged),
-          (approved) => {
-            if (!approved.ok) setFailure(approved.error)
-          },
-        )
+      (acknowledged) => keep.run(leave, acknowledged),
+      (result) => {
+        if (!result.ok) setFailure(result.error)
       },
     )
   }
@@ -189,7 +177,7 @@ function LeaveView({
           {steps.keepOriginal ? (
             <Button
               variant="tile"
-              isDisabled={transition.isPending || edit.isPending}
+              isDisabled={transition.isPending || keep.isPending}
               onPress={() => {
                 void keepOriginal()
               }}
