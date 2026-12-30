@@ -160,8 +160,8 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
       // Two fingers scale the days here, so the browser does not zoom the page under them.
       className="board-days group/board isolate h-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
     >
-      <div className="relative" style={{ width: `calc(var(${NAMES}) + var(${DAY}) * ${String(days.length)})` }}>
-        <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar bg-canvas">
+      <div className="relative flex min-h-full flex-col" style={{ width: `calc(var(${NAMES}) + var(${DAY}) * ${String(days.length)})` }}>
+        <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar shrink-0 bg-canvas">
           <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
           {/* Over the first days as they pass under the names. */}
           <span aria-hidden className="fade-dates sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
@@ -173,7 +173,8 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
             style={markedIndex < 0 ? undefined : { background: groundBeside(markedIndex) }}
           />
         </div>
-        <div className="relative">
+        {/* The days run on to the end of the screen, under the last row too (D-527). */}
+        <div className={`relative ${shown.length > 0 ? 'flex-1' : ''}`}>
           <DayTints days={days} marked={mark?.day} />
           <DayLines days={days} today={today} />
           {/* The names' own ground: opaque, and soft where the days pass under it. */}
@@ -206,6 +207,10 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
               ),
             )}
           </ul>
+          {/* The last row scrolls clear of the tab bar (S12). */}
+          <div aria-hidden className="h-board-end" />
+          {/* The room that lets a last row come up above its drawer (D-521). */}
+          {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
         </div>
         {shown.length > 0 ? null : (
           <div className="sticky start-none flex justify-center pt-2xl" style={{ width: screenPx }}>
@@ -213,10 +218,6 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
           </div>
         )}
       </div>
-      {/* The last row scrolls clear of the tab bar (S12). */}
-      <div aria-hidden className="h-page-end" />
-      {/* The room that lets a last row come up above its drawer (D-521). */}
-      {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
     </div>
   )
 }

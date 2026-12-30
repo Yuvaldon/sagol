@@ -453,6 +453,7 @@ am = amends, ref = refines, ext = extends.
 | D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
 | D-525 | One set of text sizes on every screen, and one motion for a page that opens over another | ui | |
 | D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
+| D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7090,3 +7091,11 @@ their order did not change.
 - A decline therefore carries no words of its own: the note beside it was a comment, and one nobody can read must not be asked for.
 - Decided in logic: `useLeaveThread`, `useLeaveActions` and `useMyUpdates` answer without comments, so no screen has a rule of its own.
 **Why:** they load the drawer, and the reason of the request already shows.
+
+## D-527 — The end of a phone's boards, and two numbers that keep their colors
+2026-12-30 · accepted · amends D-515 · decided by the owner, after he tried it on his phone
+- **The last row ends 16 above the bar**, on the timeline, the movements and a day of the calendar. The days of the timeline, their
+  lines and the weekend's tint run on under it to the end of the screen, also when the rows are few.
+- **The two numbers of a marked date never change color**: present is the bar's, away is the absence's. A ring alone says which
+  one is chosen; the other no longer steps back.
+**Why:** the board looked cut off above an empty strip, and a color that fades reads as another meaning.

@@ -209,6 +209,8 @@
   --spacing-swipe-open: 102px;
   --spacing-badge: 26px;
   --spacing-page-end: 120px;
+  /* The same on a phone's boards, where a row ends 16 above the bar and no more (D-527): the bar, its 16 from the edge, and 16. */
+  --spacing-board-end: 96px;
   --spacing-stop-half: 56dvh;
   /* The desktop (D-460, D-491): the side rail on the inline start, the side panel on the inline end and the room the
      content leaves it (the panel and its gap), and the column of "ניהול"'s rows beside its open page. */
