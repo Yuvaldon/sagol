@@ -33,6 +33,8 @@ export interface LeaveRowProps {
   readonly inside?: boolean
   /** In a list of requests, where what became of each is the question: an approved one too has its sign. */
   readonly answered?: boolean
+  /** Under the line of its day, whose sign says what the row is (D-528): one that waits is an outline, with no clock of its own. */
+  readonly onLine?: boolean
   /** The row a link led to: it opens once by itself. */
   readonly named?: boolean
 }
@@ -40,11 +42,11 @@ export interface LeaveRowProps {
 const END = 'shrink-0 text-text-muted'
 
 /** The end of a row: a clock while it waits; on the boards an approved leave has no sign, and a refused one is not there. */
-function End({ status, answered }: { readonly status: LeaveStatus; readonly answered: boolean }): ReactNode {
+function End({ status, answered, onLine }: { readonly status: LeaveStatus; readonly answered: boolean; readonly onLine: boolean }): ReactNode {
   if (status === 'pending') {
     return (
       <span className={`swipe-end ${END}`}>
-        <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />
+        {onLine ? null : <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />}
         <span className="sr-only">{t('board.waits')}</span>
       </span>
     )
@@ -59,7 +61,7 @@ function End({ status, answered }: { readonly status: LeaveStatus; readonly answ
   )
 }
 
-function Words({ leave, name, reason, note, inside, answered }: Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered'>): ReactNode {
+function Words({ leave, name, reason, note, inside, answered, onLine }: Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'onLine'>): ReactNode {
   const sub = reason !== null || (note !== null && note !== undefined)
   return (
     <>
@@ -77,12 +79,12 @@ function Words({ leave, name, reason, note, inside, answered }: Pick<LeaveRowPro
           </span>
         ) : null}
       </span>
-      <End status={leave.status} answered={answered === true} />
+      <End status={leave.status} answered={answered === true} onLine={onLine === true} />
     </>
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, named = false }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, onLine = false, named = false }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -111,8 +113,8 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     toggle(id, box.current)
   }, [named, offers, toggle, unfolded, id])
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
-  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} />
-  const ground = inside ? '' : 'rounded-card bg-surface'
+  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} />
+  const ground = inside ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'
   if (actions.length === 0) return <div ref={box} className={`${row} ${ground}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
@@ -134,7 +136,8 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
         buttonProps={{ [REQUEST_ATTRIBUTE]: leave.id, 'aria-expanded': String(open), ...(shown ? { 'aria-controls': panel } : {}) }}
         on="page"
         className={`${row} cursor-pointer rounded-card data-pressed:bg-board-away ${FOCUS}`}
-        layerClassName={ground}
+        // Open, the ground is around the row and what it opened to.
+        layerClassName={shown ? '' : ground}
       >
         {() => words}
       </SwipeRow>

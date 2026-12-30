@@ -8,7 +8,7 @@ import { useComeUp } from '../../../../board/day/comeUp'
 import { DayGroups, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
 import { RowListContext, useOpenRow } from '../../../../board/day/openRow'
-import { fadeUnder } from '../../../../board/day/reveal'
+import { fadeDay, fadeUnder } from '../../../../board/day/reveal'
 import { useEscape } from '../../../../board/escape'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { YearJump } from '../../../../board/YearJump'
@@ -23,18 +23,18 @@ import { RequestsScope } from '../../../../shell/today/RequestsScope'
 const DAY = 'data-movements'
 /** The day's line, under which a group's heading waits: the two heights the theme gives them. */
 const LINES_PX = 72
+/** The day's line alone. */
+const DAY_PX = 40
 const NEAR_PX = 600
 
 const Day = memo(function Day({ day, groups, source }: MovementsOfDay & { readonly source: RowSource }) {
   const { today } = source
   return (
-    <li {...{ [DAY]: day }}>
-      <h3 className={`sticky top-none z-3 flex h-bar items-center bg-canvas px-cozy text-day font-bold tabular-nums ${day === today ? 'text-action-solid' : day < today ? 'text-text-muted' : ''}`}>
-        {dayText(day, today)}
+    <li {...{ [DAY]: day }} className="pb-lg">
+      <h3 className={`sticky top-none z-3 flex h-bar items-center bg-canvas text-day font-bold tabular-nums ${day === today ? 'text-action-solid' : day < today ? 'text-text-muted' : ''}`}>
+        <span className="day-left">{dayText(day, today)}</span>
       </h3>
-      <div className="pb-lg">
-        <DayGroups groups={groups} source={source} headingClass="sticky top-bar z-2 bg-canvas" />
-      </div>
+      <DayGroups groups={groups} source={source} headingClass="sticky top-bar z-2 bg-canvas" />
     </li>
   )
 })
@@ -104,6 +104,7 @@ function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: Boar
     const day = inSight?.getAttribute(DAY)
     if (day !== null && day !== undefined) onDay(day)
     fadeUnder(element, LINES_PX)
+    fadeDay(element, sections, { line: LINES_PX, dayLine: DAY_PX })
     if (element.scrollTop < NEAR_PX) onNear('before')
     if (element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_PX) onNear('after')
   }, [onDay, onNear])

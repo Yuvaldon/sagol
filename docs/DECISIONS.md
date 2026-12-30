@@ -454,6 +454,7 @@ am = amends, ref = refines, ext = extends.
 | D-525 | One set of text sizes on every screen, and one motion for a page that opens over another | ui | |
 | D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
 | D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
+| D-528 | A day in rows is one line with its signs on it, and a row that waits is an outline | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7099,3 +7100,14 @@ their order did not change.
 - **The two numbers of a marked date never change color**: present is the bar's, away is the absence's. A ring alone says which
   one is chosen; the other no longer steps back.
 **Why:** the board looked cut off above an empty strip, and a color that fades reads as another meaning.
+
+## D-528 — A day in rows is one line with its signs on it, and a row that waits is an outline
+2026-12-30 · accepted · amends D-517, D-519 · decided by the owner, after he tried it on his phone
+- **One quiet line runs beside each day**, from the day to the end of its last row, and the signs of waiting, leaving and returning
+  sit on it. No line for each group and none between them: a small space and a small quiet heading are enough. The same in the
+  movements and in a day of the calendar.
+- **The words of a day go with its last row.** They waited above an empty place until the next day pushed them out, and the day
+  looked empty.
+- **A row that waits has no ground**, only the dashed edge, and one clock: the sign on the line, not another in the row. Whatever
+  else can be pressed stays a card. In a list of requests alone there is no line, so the row keeps its clock.
+**Why:** nothing said where a day ends, and the owner took a day whose rows had passed for one with nobody in it.
