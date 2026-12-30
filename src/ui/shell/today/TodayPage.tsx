@@ -1,6 +1,6 @@
-import { NEW_ENTITY, PANEL_IDS } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS } from '@config'
 import { t } from '@i18n'
-import { usePanel, usePresentWithMe, useSession, useShellPlace, type DaySelection } from '@logic'
+import { useFeature, usePanel, usePresentWithMe, useSession, useShellPlace, type DaySelection } from '@logic'
 import { useEffect, useState } from 'react'
 import { Tray } from '../../kit/Tray'
 import { leaveDaysText } from '../../modules/leaves/leaveText'
@@ -9,6 +9,7 @@ import { useNoBoard } from '../boardShown'
 import { useOpenerFallback } from '../chrome'
 import { PageFrame, PageHeading } from '../PageFrame'
 import { ApprovalsCard, JoinsCard, MyRequestCard, MyStatusCard, ReportCard, RoundCard, RoutineCard, WithMeCard } from './cards'
+import { Greeting } from './Greeting'
 import { REQUESTS_OPENER } from './requestActions'
 import { RequestsScope } from './RequestsScope'
 import { RequestsPage } from './RequestsPage'
@@ -65,18 +66,22 @@ function Today({ name, commands, requests, approvals }: TodayPageProps) {
       />
     )
   const select = requests && own !== null ? setSelection : null
+  // The greeting is everyone's head (D-522): a commander's screen is a soldier's with more in it.
+  const greets = useFeature(FEATURE_IDS.phoneBoard)
   return (
     <PageFrame updates tray={tray}>
       {/* The page's heading, for readers, is the organization's name, as on the board (D-175). */}
       <PageHeading className="sr-only">{name}</PageHeading>
-      {commands ? <UnitBlock name={name} /> : <SoldierBlock selection={selection} onSelect={select} />}
+      {greets ? <Greeting /> : null}
+      {commands ? <UnitBlock name={name} /> : greets ? null : <SoldierBlock selection={selection} onSelect={select} />}
       <RoutineCard />
+      {greets ? <MyRequestCard /> : null}
       {approvals ? <ApprovalsCard /> : null}
       <JoinsCard />
-      <MyRequestCard />
+      {greets ? null : <MyRequestCard />}
       {commands ? null : <ReportCard />}
       <WithMeCard board={commands} />
-      {commands && hasStatus ? <MyStatusCard /> : null}
+      {commands && hasStatus && !greets ? <MyStatusCard /> : null}
       <RoundCard />
     </PageFrame>
   )

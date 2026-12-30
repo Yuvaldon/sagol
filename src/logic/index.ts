@@ -29,7 +29,9 @@ export {
   type MonthSpan,
 } from './leaves/calendar'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
+export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
 export { useQuickAction, type QuickAction } from './home/quickAction'
+export type { DayPart, Move, NextMove, When } from './leaves/nextMove'
 export { LogicProvider } from './runtime/LogicProvider'
 export { useFeature } from './runtime/features'
 export { fieldNameOf, formIssues } from './forms/issues'

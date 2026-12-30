@@ -1,10 +1,11 @@
-import { MANAGE } from '@config'
+import { MANAGE, TODAY } from '@config'
 import type { CalendarDate, CommandRank, FilterExpression, Soldier, SoldierId, Tag, TagCategory, Unit, UnitId } from '@contracts'
 import { LEAVE_PERMISSIONS, addDays } from '@domain'
 import { useMemo, useState } from 'react'
 import { boardItems, type BoardGroupItem, type BoardSoldierItem } from '../board/rows'
 import { useFilterSource } from '../filters/source'
 import { useLeaves, useLeaveTypes } from '../leaves/hooks'
+import { nextMove, type NextMove } from '../leaves/nextMove'
 import { myDays, type MyDay } from '../leaves/workflow'
 import { checkOn } from '../permissions/checks'
 import { useCanAnswers } from '../permissions/hooks'
@@ -136,15 +137,16 @@ export function usePeopleList(view: PeopleView, query: string): Loaded<PeopleLis
 
 /**
  * One soldier's days from today (the person card, D-482): NULL where the actor does not read the soldier's leaves, so
- * the card says nothing of where they are rather than "on base" it cannot know (rule 4).
+ * the card says nothing of where they are rather than "on base" it cannot know (rule 4). `move` is when they leave or
+ * return next (D-522).
  */
-export function useSoldierDays(soldierId: SoldierId, count: number): Loaded<{ readonly today: CalendarDate; readonly days: readonly MyDay[] }> | null {
+export function useSoldierDays(soldierId: SoldierId, count: number): Loaded<{ readonly today: CalendarDate; readonly days: readonly MyDay[]; readonly move: NextMove | null }> | null {
   const today = useToday()
   const checks = useMemo(() => [checkOn(LEAVE_PERMISSIONS.view, soldierId)], [soldierId])
   const { can, known } = useCanAnswers(checks)
   const [question] = checks
   const reads = question !== undefined && can(question)
-  const span = useMemo(() => (today === null || !reads ? null : { from: today, to: addDays(today, count - 1) }), [today, reads, count])
+  const span = useMemo(() => (today === null || !reads ? null : { from: addDays(today, -1), to: addDays(today, Math.max(count, TODAY.moveDays)) }), [today, reads, count])
   const leaves = useLeaves(span)
   const types = useLeaveTypes()
   return useMemo(() => {
@@ -152,7 +154,11 @@ export function useSoldierDays(soldierId: SoldierId, count: number): Loaded<{ re
     if (today === null || !known(question)) return { status: 'loading' }
     if (leaves.status !== 'ready') return leaves
     if (types.status !== 'ready') return types
-    return { status: 'ready', value: { today, days: myDays(soldierId, leaves.value, types.value, today, count) } }
+    return { status: 'ready', value: {
+        today,
+        days: myDays(soldierId, leaves.value, types.value, today, count),
+        move: nextMove(myDays(soldierId, leaves.value, types.value, addDays(today, -1), TODAY.moveDays), today),
+      } }
   }, [question, known, reads, today, leaves, types, soldierId, count])
 }
 

@@ -246,6 +246,8 @@ describe('the thread, the inbox and the day count (D-119, D-120)', () => {
       leave(4, { status: 'rejected', updated_at: LATER }),
     ]
     const groups = myLeaveGroups(rows, today, () => true)
+    expect(groups.waiting.map((leave) => leave.id)).toEqual(groups.open.filter((leave) => leave.status === 'pending').map((leave) => leave.id))
+    expect(groups.waiting.length).toBeLessThan(groups.open.length)
     expect(groups.open.map((row) => row.id)).toEqual([leave(2).id, leave(1).id])
     expect(groups.history.map((row) => row.id)).toEqual([leave(4).id, leave(3).id])
   })

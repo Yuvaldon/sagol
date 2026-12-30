@@ -188,6 +188,8 @@ export const dictionary = {
     nextMonth: 'החודש הבא',
     selection: 'הימים שנבחרו',
     requestDays: 'בקשת יציאה',
+    greetings: { morning: 'בוקר טוב', noon: 'צהריים טובים', evening: 'ערב טוב', night: 'לילה טוב' },
+    moves: { out: 'יוצא', back: 'חוזר', today: 'היום', tomorrow: 'מחר', inTwo: 'בעוד יומיים', in: 'בעוד', days: 'ימים', on: 'ב' },
     clearSelection: 'ניקוי הבחירה',
     unitDays: 'הנוכחות בימים הקרובים',
     approvals: 'בקשות לאישור',

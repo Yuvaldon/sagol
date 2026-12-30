@@ -1,7 +1,7 @@
 import { FEATURE_IDS, PANEL_IDS, TODAY } from '@config'
 import type { AuthIdentity, Leave, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useFeature, useLeaveTypes, useMyLeaves, useMyLeavesAccess, usePanel, useMyDays, usePerson, useSession, useShellPlace, useToday, type Person } from '@logic'
+import { fullName, useFeature, useLeaveTypes, useMyLeaves, useMyLeavesAccess, useMyMove, usePanel, useMyDays, usePerson, useSession, useShellPlace, useToday, type Person } from '@logic'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -17,6 +17,7 @@ import { IconButton } from '../../primitives/Button'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { EditControls, ProfileBody } from '../person/Profile'
 import { useProfileEdit } from '../person/useProfileEdit'
+import { moveText } from '../today/moveText'
 import { RequestsScope } from '../today/RequestsScope'
 import { standingOf } from '../today/standing'
 import { MyRequestsPage } from './MyRequestsPage'
@@ -72,6 +73,8 @@ function RotationCard() {
   const today = useToday()
   const days = useMyDays(today, TODAY.stripDays)
   const types = useLeaveTypes()
+  const move = useMyMove()
+  const says = useFeature(FEATURE_IDS.phoneBoard)
   // A card for who has days of their own; a read that fails or waits says so, and the title stays the door (D-490).
   if (days === null || mine?.view !== true) return null
   const standing = today !== null && days.status === 'ready' ? standingOf(today, days.value, types.status === 'ready' ? types.value : NO_TYPES) : null
@@ -88,7 +91,7 @@ function RotationCard() {
         <LoadingNotice />
       ) : (
         <>
-          <p className="text-body font-semibold tabular-nums">{[standing.place, standing.next].join(SEPARATOR)}</p>
+          <p className="text-body font-semibold tabular-nums">{says ? (move === null ? standing.next : moveText(move)) : [standing.place, standing.next].join(SEPARATOR)}</p>
           <DayStrip days={standing.days} today={standing.today} labelKey="myLeaves.nextDaysTitle" />
         </>
       )}

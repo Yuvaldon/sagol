@@ -60,9 +60,12 @@ export function UnitBlock({ name }: { readonly name: string }) {
   const first = report.status === 'ready' ? report.value.days[0] : undefined
   return (
     <section className="flex flex-col gap-md">
-      <PageHead>
-        <p className="text-body text-text-muted tabular-nums">{today === null ? unitName : [unitName, dayLine(today)].join(SEPARATOR)}</p>
-      </PageHead>
+      {/* Under the greeting (D-522) the date is at the top of the page, and the figure says whose it is by where it stands. */}
+      {holdsDay ? null : (
+        <PageHead>
+          <p className="text-body text-text-muted tabular-nums">{today === null ? unitName : [unitName, dayLine(today)].join(SEPARATOR)}</p>
+        </PageHead>
+      )}
       {/* "דוח 1" does not wait for the counts: it is offered as soon as the block is. */}
       <div className="flex min-h-touch items-end justify-between gap-md">
         {first === undefined ? (

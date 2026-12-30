@@ -1,8 +1,9 @@
-import { PANEL_IDS, SHELL } from '@config'
-import { useMyLeavesAccess, useMyUpdates, usePanel } from '@logic'
+import { FEATURE_IDS, PANEL_IDS, SHELL } from '@config'
+import { useFeature, useMyLeavesAccess, useMyUpdates, usePanel, useToday } from '@logic'
 import { Bell } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { GlassCircle } from '../kit/Glass'
+import { formatDate } from '../patterns/dates'
 import { useShellChrome } from './chrome'
 import { PageScrollContext } from './pageScroll'
 
@@ -34,6 +35,20 @@ function UpdatesCircle({ quiet }: { readonly quiet: boolean }) {
         <Bell aria-hidden size={SHELL.cornerIconPx} />
       </GlassCircle>
     </div>
+  )
+}
+
+const WORD = ' '
+
+/** Today's date, across from the bell (D-522): it keeps its place, and stands on glass once the page passes under it. */
+function DateCapsule({ quiet }: { readonly quiet: boolean }) {
+  const today = useToday()
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  if (!renewed || today === null) return null
+  return (
+    <p className={`pointer-events-none absolute start-sm top-sm flex h-tab items-center rounded-full px-md text-body font-semibold tabular-nums ${quiet ? 'border border-transparent' : 'glass-clear'}`}>
+      {[formatDate(today, 'weekdayLong'), formatDate(today, 'dayMonthDigits')].join(WORD)}
+    </p>
   )
 }
 
@@ -86,6 +101,7 @@ export function PageFrame({ updates = false, tray = null, wide = false, children
         aria-hidden
         className={`blur-band pointer-events-none absolute inset-x-none top-none h-band transition-opacity duration-ui ease-standard motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`}
       />
+      {updates ? <DateCapsule quiet={!scrolled} /> : null}
       {updates ? <UpdatesCircle quiet={!scrolled} /> : null}
       {hasTray ? <div className="pointer-events-none absolute inset-x-lg bottom-lg flex justify-center">{tray}</div> : null}
     </main>

@@ -279,6 +279,8 @@ export function myLeavesQuery(soldierId: SoldierId): LeaveQuery {
 export interface MyLeaves {
   /** Pending, and approved ones that have not ended, the earliest first. */
   readonly open: readonly Leave[]
+  /** Of those, the ones that still wait for an answer. */
+  readonly waiting: readonly Leave[]
   /** The rest, the last changed first. */
   readonly history: readonly Leave[]
 }
@@ -296,10 +298,10 @@ export function myLeaveGroups(all: readonly Leave[], today: CalendarDate, isRequ
   const leaves = all.filter(
     (leave) => isRequestType(leave.leave_type_id) || leave.status === LeaveStatus.enum.pending || leave.status === LeaveStatus.enum.rejected,
   )
+  const open = leaves.filter((leave) => isOpen(leave, today)).toSorted((a, b) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id))
   return {
-    open: leaves
-      .filter((leave) => isOpen(leave, today))
-      .toSorted((a, b) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id)),
+    open,
+    waiting: open.filter((leave) => leave.status === LeaveStatus.enum.pending),
     history: leaves
       .filter((leave) => !isOpen(leave, today))
       .toSorted((a, b) => compareInstants(b.updated_at, a.updated_at) || a.id.localeCompare(b.id)),
