@@ -832,6 +832,13 @@
   }
 }
 
+/* Two dates side by side, one under the other where a date and its calendar's icon do not fit in half the width (D-525). */
+@utility date-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr));
+  gap: var(--spacing-md);
+}
+
 @keyframes page-moves {
   from {
     opacity: 0;

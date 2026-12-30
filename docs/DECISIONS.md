@@ -7076,4 +7076,7 @@ their order did not change.
   modules and their drawers read as the rest of the app, and no text of a control is under 12.
 - **A page that opens over another comes in from the end side** in the one tempo of the system, 320 ms, and going back brings the one
   under it from the other side. Moving between destinations has no motion, nor has a wide screen, or a device that asks for less.
+- **A drawer that floats stands on the solid color of a card** (S10): on its glass the bar and the rows behind it could be read through
+  it. Glass stays on what floats over content and holds no text to read.
+- Two dates of a form stand one under the other on a narrow phone, where a date's icon left its box.
 **Why:** a small, dense form behind a large, calm screen reads as another app; and a page that only appears does not say where back is.

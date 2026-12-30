@@ -193,7 +193,7 @@ export function LeaveSheetForm({
                       </>
                     )}
                   </form.Field>
-                  <div className="grid grid-cols-2 gap-md">
+                  <div className="date-pair">
                     <form.Field name={`rows[${index}].start_date`}>
                       {(field) => (
                         <DateField
@@ -256,7 +256,7 @@ export function LeaveSheetForm({
                     {(field) => <SwitchField labelKey="leaves.repeats" name={field.name} value={field.state.value} onChange={field.handleChange} />}
                   </form.Field>
                   {row.repeats ? (
-                    <div className="grid grid-cols-2 gap-md">
+                    <div className="date-pair">
                       <form.Field name={`rows[${index}].every_days`}>
                         {(field) => (
                           <TextField

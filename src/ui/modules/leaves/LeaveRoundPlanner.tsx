@@ -161,7 +161,7 @@ export function LeaveRoundPlanner({
           />
         )}
       </form.Field>
-      <div className="grid grid-cols-2 gap-md">
+      <div className="date-pair">
         <form.Field name="start_date">
           {(field) => (
             <DateField

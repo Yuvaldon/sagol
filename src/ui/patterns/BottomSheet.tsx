@@ -51,7 +51,7 @@ export function BottomSheet({ inUrl, onClose, dialog, children, ...given }: Bott
       <Modal
         ref={sheet}
         {...(floats ? { 'data-floating-sheet': '' } : {})}
-        className={`enter-surface glass-drawer flex w-full max-w-drawer flex-col overflow-hidden ${floats ? 'rounded-float' : 'rounded-t-sheet'} ${stops[stop] ?? ''}`}
+        className={`enter-surface flex w-full max-w-drawer flex-col overflow-hidden ${floats ? 'rounded-float bg-surface shadow-float' : 'glass-drawer rounded-t-sheet'} ${stops[stop] ?? ''}`}
       >
         <Dialog ref={dialog} className="flex min-h-none flex-col outline-none">
           <DrawerCloseContext value={close}>{children}</DrawerCloseContext>

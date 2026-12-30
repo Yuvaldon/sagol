@@ -119,7 +119,7 @@ export function DeploymentMembersForm({
           {rows.map((row, index) => (
             <div key={row.soldier_id} className="flex flex-col gap-xs border-b border-line pb-sm">
               <span className="text-name font-semibold">{nameOf.get(row.soldier_id) ?? t('deployments.hiddenSoldier')}</span>
-              <div className="grid grid-cols-2 gap-md">
+              <div className="date-pair">
                 <DateField
                   labelKey="deployments.from"
                   name={`members.${String(index)}.start_date`}
