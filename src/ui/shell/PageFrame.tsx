@@ -1,13 +1,14 @@
 import { FEATURE_IDS, PANEL_IDS, SHELL } from '@config'
 import { useFeature, useMyLeavesAccess, useMyUpdates, usePanel, useShellPlace, useToday } from '@logic'
 import { Bell } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { GlassCircle } from '../kit/Glass'
 import { formatDate } from '../patterns/dates'
 import { useFloats } from '../patterns/floats'
 import { useIsDesktop } from '../patterns/media'
 import { useShellChrome } from './chrome'
 import { NoticesWindow } from './NoticesWindow'
+import { PageMotionContext } from './pageMotion'
 import { PageScrollContext } from './pageScroll'
 
 // A page of the shell (D-455): one column on the canvas that scrolls under the floating bar. Once scrolled, its top
@@ -74,8 +75,12 @@ export interface PageFrameProps {
   readonly children: ReactNode
 }
 
+const MOTIONS = { in: 'page-in', back: 'page-back' } as const
+
 export function PageFrame({ updates = false, tray = null, wide = false, children }: PageFrameProps) {
   const chrome = useShellChrome()
+  // As it came into sight: a page that stays never moves again.
+  const [motion] = useState(useContext(PageMotionContext))
   const [scrolled, setScrolled] = useState(false)
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
   const { cover, bindScroller, onScroll } = chrome
@@ -103,9 +108,9 @@ export function PageFrame({ updates = false, tray = null, wide = false, children
           onScroll(top)
         }}
         // The scroller holds what is placed in it, a reader's hidden text too, so nothing hangs below the screen (D-497).
-        className="relative h-full overflow-y-auto"
+        className="relative h-full overflow-x-hidden overflow-y-auto"
       >
-        <div className={`mx-auto flex w-full flex-col gap-lg px-lg pt-xl pb-page-end ${wide ? 'md:max-w-wide-page' : 'max-w-drawer'}`}>
+        <div className={`mx-auto flex w-full flex-col gap-lg px-lg pt-xl pb-page-end ${wide ? 'md:max-w-wide-page' : 'max-w-drawer'} ${motion === null ? '' : MOTIONS[motion]}`}>
           <PageScrollContext value={scroller}>{children}</PageScrollContext>
         </div>
       </div>

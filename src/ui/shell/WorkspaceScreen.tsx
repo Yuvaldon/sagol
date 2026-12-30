@@ -10,6 +10,7 @@ import { BoardPlace } from './BoardPlace'
 import { useBoardShown, useNoBoard } from './boardShown'
 import { BuilderOpenContext, type BuilderOpen, type BuilderTarget } from './builderOpen'
 import { ShellChromeContext, useShellChromeScope } from './chrome'
+import { PageMotionContext, usePageMotion } from './pageMotion'
 import { FocusModeContext, useFocusModeScope } from './focusMode'
 import { InstallInvitation } from './InstallInvitation'
 import { LeaveDrawer } from './LeaveDrawer'
@@ -40,6 +41,7 @@ import { TodayPage } from './today/TodayPage'
 export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity }) {
   const organization = useCurrentOrganization()
   const place = useShellPlace()
+  const pageMotion = usePageMotion(place)
   const answered = useShellAccess()
   // The answers are asked again whenever the soldiers in sight change. Until the new ones arrive the last ones stand,
   // so the screen and what is open over it never give way to a loading screen in the middle of work.
@@ -107,9 +109,11 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
             />
           ) : (
             <>
+              <PageMotionContext value={pageMotion}>
               {tab === 'today' ? <TodayPage name={name} commands={access.board} requests={access.requestsForSelf} approvals={access.approvals} /> : null}
               {tab === 'manage' ? <ManagePage name={name} /> : null}
               {tab === 'me' ? <MePage identity={identity} requests={access.requestsForSelf} /> : null}
+              </PageMotionContext>
             </>
           )}
           {!desktop && barShown ? (

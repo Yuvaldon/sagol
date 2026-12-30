@@ -143,7 +143,7 @@
   --font-sans: "Heebo Variable", system-ui, sans-serif;
 
   /* The new interface's steps (D-454): the open block's figure, a screen's title, a card's title, and the two below
-     the body. The four after them belong to the screens not yet rebuilt (D-464). */
+     the body. Four older names below (name, control, label, micro) are the same steps now (D-525). */
   --text-display: 48px;
   --text-display--line-height: 1.1;
   --text-title: 28px;
@@ -162,10 +162,10 @@
   --text-caption: 12px;
   /* The days of a small month, a picture more than text (D-518). */
   --text-year: 9px;
-  --text-name: 13px;
-  --text-control: 12.5px;
-  --text-label: 11.5px;
-  --text-micro: 11px;
+  --text-name: 15px;
+  --text-control: 15px;
+  --text-label: 13px;
+  --text-micro: 12px;
   /* Below 16px, phones zoom the page when an input takes focus. */
   --text-input: 16px;
 
@@ -829,6 +829,35 @@
   from {
     opacity: 0;
     transform: scale(0.96);
+  }
+}
+
+/* Two dates side by side, one under the other where a date and its calendar's icon do not fit in half the width (D-525). */
+@utility date-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.375rem, 1fr));
+  gap: var(--spacing-md);
+}
+
+@keyframes page-moves {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-shift));
+  }
+}
+
+/* A page of a phone that opens over another, and the one under it as it is gone back to (D-525). On a wide screen it only stands. */
+@utility page-in {
+  @media (prefers-reduced-motion: no-preference) and (width < 48rem) {
+    animation: page-moves var(--transition-duration-drawer) var(--ease-standard);
+    --page-shift: calc(var(--spacing-2xl) * -1);
+  }
+}
+
+@utility page-back {
+  @media (prefers-reduced-motion: no-preference) and (width < 48rem) {
+    animation: page-moves var(--transition-duration-drawer) var(--ease-standard);
+    --page-shift: var(--spacing-2xl);
   }
 }
 
