@@ -448,6 +448,7 @@ am = amends, ref = refines, ext = extends.
 | D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
 | D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
 | D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | |
+| D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7015,3 +7016,19 @@ their order did not change.
 - Not offered from this card any more: duplicating a leave, and returning an approved one to waiting. Their code stays, and
   "בטל" of the toast still takes an answer back.
 **Why:** drawers of three shapes, some of which hid the screen only to tell something.
+
+## D-522 — "היום" greets, and says when you leave
+2026-12-30 · accepted · amends D-454, D-459, D-478 where the new board of a phone is on · decided by the owner
+- **The head** is the greeting of the hour with the reader's first name, large, and under it one sentence: "יוצא בעוד 3 ימים, ביום
+  שישי". Today, tomorrow, in so many days with the weekday, and from a week on the date, since the weekday would be today's
+  again. On the day of a move it says the next one too: "יוצא היום, חוזר ביום ראשון". With nothing known ahead there is no
+  sentence.
+- **It is all decided in logic** (`nextMove`, `whenOf`, `dayPartOf`): an absence leaves on its first day and returns on its last, as
+  on the boards (D-517), and only approved leaves move anyone. The old words said the first day back on base; the person card
+  and "הסבב שלי" say this sentence now.
+- **No strip of days, no month and no "בבסיס" on "היום"**: the board has the days, and "אני" the rotation. A request starts from "+".
+- **Today's date** stands at the top across from the bell; as the page scrolls both keep their place and only gain their glass.
+- **Then what waits**: the reader's own requests, with no title, and the requests for their approval.
+- **A commander's screen is the same with more in it**: the unit's number and its days come under the greeting, and the card of
+  their own status is gone, since the sentence says it.
+**Why:** a large weekday read as today's, and a soldier opens the app to learn one thing.
