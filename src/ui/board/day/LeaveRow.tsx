@@ -41,6 +41,8 @@ export interface LeaveRowProps {
   readonly beside?: boolean
   /** The row a link led to: it opens once by itself. */
   readonly named?: boolean
+  /** Told once it has opened, for whoever may lead to it again. */
+  readonly onLed?: () => void
 }
 
 /** Dashed while it waits, whole once approved, faint once it is not to be. */
@@ -96,7 +98,7 @@ function Words({ leave, name, reason, note, inside, answered, onLine }: Pick<Lea
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, onLine = false, beside = false, named = false }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, onLine = false, beside = false, named = false, onLed }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -116,6 +118,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const { toggle, unfolded } = list
   const offers = actions.length > 0
   useEffect(() => {
+    if (!named) led.current = false
     if (!named || led.current) return
     // What it offers may come a moment after the row itself.
     if (!offers) {
@@ -123,8 +126,9 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
       return
     }
     led.current = true
-    toggle(id, box.current)
-  }, [named, offers, toggle, unfolded, id])
+    if (!open) toggle(id, box.current)
+    onLed?.()
+  }, [named, offers, open, toggle, unfolded, onLed, id])
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} />
   const ground = beside || inside ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'

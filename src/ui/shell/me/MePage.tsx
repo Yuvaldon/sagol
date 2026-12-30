@@ -20,9 +20,11 @@ import { useProfileEdit } from '../person/useProfileEdit'
 import { moveText } from '../today/moveText'
 import { RequestsScope } from '../today/RequestsScope'
 import { standingOf } from '../today/standing'
+import { AccountHead } from './AccountHead'
 import { MyRequestsPage } from './MyRequestsPage'
 import { PreferencesPage } from './PreferencesPage'
 import { RotationPage } from './RotationPage'
+import { SoldierMe } from './SoldierMe'
 
 // "אני" (the handoff's Me, D-488): personal things over time, one screen for everyone. Its open block is the profile,
 // the soldier's own person card (D-489); then two fixed cards, "הסבב שלי" and "הבקשות שלי", in that order, and the
@@ -161,16 +163,6 @@ function PageRow({ onPress }: { readonly onPress: () => void }) {
   )
 }
 
-/** The name the account carries, for a soldier whose own record is not read. */
-function AccountHead({ identity }: { readonly identity: AuthIdentity }) {
-  const named = identity.display_name !== null && identity.display_name !== ''
-  return (
-    <PageHead>
-      <PageHeading className="truncate text-title font-bold tracking-tight">{named ? identity.display_name : t('shell.tabMe')}</PageHeading>
-    </PageHead>
-  )
-}
-
 function OwnProfile({ soldierId, identity }: { readonly soldierId: SoldierId; readonly identity: AuthIdentity }) {
   const person = usePerson(soldierId)
   // A soldier who may not read their own record still has their account here (D-076).
@@ -178,10 +170,13 @@ function OwnProfile({ soldierId, identity }: { readonly soldierId: SoldierId; re
   return <Profile person={person.value} />
 }
 
-function Index({ identity }: { readonly identity: AuthIdentity }) {
+function Index({ identity, commands, requests }: MePageProps) {
   const place = useShellPlace()
   const session = useSession()
   const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
+  // One page for who has no board (D-533); a commander's is as it was, until it is talked through.
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  if (renewed && !commands && own !== null) return <SoldierMe identity={identity} soldierId={own} requests={requests} />
   return (
     <PageFrame>
       {own === null ? <AccountHead identity={identity} /> : <OwnProfile soldierId={own} identity={identity} />}
@@ -198,11 +193,13 @@ function Index({ identity }: { readonly identity: AuthIdentity }) {
 
 export interface MePageProps {
   readonly identity: AuthIdentity
+  /** Whether the actor has "לוח". */
+  readonly commands: boolean
   /** Whether the soldier may request a leave for themself now: days chosen on "הסבב שלי" become one. */
   readonly requests: boolean
 }
 
-export function MePage({ identity, requests }: MePageProps) {
+export function MePage({ identity, commands, requests }: MePageProps) {
   const place = useShellPlace()
   const mine = useMyLeavesAccess()
   const { page, closePage } = place
@@ -224,7 +221,7 @@ export function MePage({ identity, requests }: MePageProps) {
   if (page === 'rotation' && !stray) return <RotationPage requests={requests} />
   return (
     <RequestsScope>
-      <Index identity={identity} />
+      <Index identity={identity} commands={commands} requests={requests} />
     </RequestsScope>
   )
 }

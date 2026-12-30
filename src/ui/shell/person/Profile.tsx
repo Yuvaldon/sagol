@@ -207,7 +207,8 @@ function Contact({ edit }: { readonly edit: ProfileEdit }) {
   )
 }
 
-function DetailRow({ label, value, ltr = false }: { readonly label: string; readonly value: string; readonly ltr?: boolean }) {
+function DetailRow({ label, value, known, ltr = false }: { readonly label: string; readonly value: string; readonly known: boolean; readonly ltr?: boolean }) {
+  if (known && value === '') return null
   return (
     <div className="flex min-h-touch items-center justify-between gap-md border-b border-divider py-xs">
       <dt className="shrink-0 text-body text-text-muted">{label}</dt>
@@ -244,7 +245,7 @@ function propertyText(definition: PropertyDefinition, value: JsonValue | undefin
 }
 
 /** "שדות נוספים": the organization's custom fields, in its order (D-016); inputs in the edit, for who may change them. */
-function MoreFields({ edit }: { readonly edit: ProfileEdit }) {
+function MoreFields({ edit, known }: { readonly edit: ProfileEdit; readonly known: boolean }) {
   const definitions = usePropertyDefinitions()
   const soldiers = useSoldiers()
   const units = useUnits()
@@ -266,10 +267,10 @@ function MoreFields({ edit }: { readonly edit: ProfileEdit }) {
   const names = { soldier: (id: string) => soldierNames.get(id) ?? '', unit: (id: string) => unitNames.get(id) ?? '' }
   return (
     <section className="flex flex-col">
-      <h2 className="text-small font-bold text-text-muted">{t('profile.moreFields')}</h2>
+      {known ? null : <h2 className="text-small font-bold text-text-muted">{t('profile.moreFields')}</h2>}
       <dl className="flex flex-col">
         {defs.map((definition) => (
-          <DetailRow key={definition.id} label={definition.label} value={propertyText(definition, edit.soldier.properties[definition.id], names)} />
+          <DetailRow key={definition.id} known={known} label={definition.label} value={propertyText(definition, edit.soldier.properties[definition.id], names)} />
         ))}
       </dl>
     </section>
@@ -277,7 +278,7 @@ function MoreFields({ edit }: { readonly edit: ProfileEdit }) {
 }
 
 /** "פרטים": the name and the command rank in the edit, the nickname, since when in the unit, the email. */
-function Details({ edit }: { readonly edit: ProfileEdit }) {
+function Details({ edit, known }: { readonly edit: ProfileEdit; readonly known: boolean }) {
   const units = useUnits()
   const permissions = useSoldierPagePermissions(edit.soldier, units.status === 'ready' ? units.value : NO_ROWS)
   const memberships = useMemberships()
@@ -288,7 +289,7 @@ function Details({ edit }: { readonly edit: ProfileEdit }) {
   const rankList: readonly CommandRank[] = ranks.status === 'ready' ? ranks.value : NO_ROWS
   return (
     <section className="flex flex-col gap-xs">
-      <h2 className="text-small font-bold text-text-muted">{t('profile.details')}</h2>
+      {known ? null : <h2 className="text-small font-bold text-text-muted">{t('profile.details')}</h2>}
       {profile ? (
         <div className="flex flex-col gap-md">
           <div className="grid grid-cols-2 gap-md">
@@ -309,9 +310,9 @@ function Details({ edit }: { readonly edit: ProfileEdit }) {
         </div>
       ) : null}
       <dl className="flex flex-col">
-        {profile ? null : <DetailRow label={t('soldiers.nickname')} value={edit.soldier.nickname ?? ''} />}
-        {open === null ? null : <DetailRow label={t('profile.placedSince')} value={formatDate(open.valid_from)} />}
-        {email || !edit.viewPrivate ? null : <DetailRow label={t('profile.email')} value={edit.row?.invite_email ?? ''} ltr />}
+        {profile ? null : <DetailRow known={known} label={t('soldiers.nickname')} value={edit.soldier.nickname ?? ''} />}
+        {open === null ? null : <DetailRow known={known} label={t('profile.placedSince')} value={formatDate(open.valid_from)} />}
+        {email || !edit.viewPrivate ? null : <DetailRow known={known} label={t('profile.email')} value={edit.row?.invite_email ?? ''} ltr />}
       </dl>
       {email ? (
         <TextField labelKey="profile.email" name="invite_email" inputMode="email" dir="ltr" value={edit.values.invite_email} onChange={(value) => { edit.set('invite_email', value) }} error={errorOf(edit, 'invite_email')} />
@@ -324,15 +325,24 @@ function Details({ edit }: { readonly edit: ProfileEdit }) {
  * The profile's body: the tags, the contact, and, expanded or in the edit, the details and the custom fields. The name,
  * the unit and the controls are the holder's: the open block of "אני", or the card's head.
  */
-export function ProfileBody({ edit, tags, expanded }: { readonly edit: ProfileEdit; readonly tags: readonly string[]; readonly expanded: boolean }) {
+export interface ProfileBodyProps {
+  readonly edit: ProfileEdit
+  readonly tags: readonly string[]
+  readonly expanded: boolean
+  /** Only what was filled in, as a soldier reads their own (D-533): a row with nothing in it is absent, and so are the titles over the rows. */
+  readonly known?: boolean
+}
+
+export function ProfileBody({ edit, tags, expanded, known = false }: ProfileBodyProps) {
+  const plain = known && !edit.editing
   return (
-    <div className="flex flex-col gap-lg">
+    <div className={`flex flex-col ${plain ? 'gap-md empty:hidden' : 'gap-lg'}`}>
       <Tags edit={edit} names={tags} />
       <Contact edit={edit} />
       {expanded || edit.editing ? (
         <>
-          <Details edit={edit} />
-          <MoreFields edit={edit} />
+          <Details edit={edit} known={plain} />
+          <MoreFields edit={edit} known={plain} />
         </>
       ) : null}
       {edit.failure === null ? null : <FailureNotice error={edit.failure} />}

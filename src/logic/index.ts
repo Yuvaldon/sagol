@@ -337,6 +337,7 @@ export {
   type MyLeaves,
   type ThreadEntry,
 } from './leaves/workflow'
+export { markDay, mayMark, type MyRound, type RoundDay, type RoundDayKind, type RoundWeek } from './leaves/myRound'
 export {
   useClosedLeaves,
   useEditLeave,

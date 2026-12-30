@@ -51,7 +51,8 @@ function Work() {
   )
 }
 
-export function PreferencesPage({ identity }: { readonly identity: AuthIdentity }) {
+/** All of them, on their own page and at the foot of a soldier's "אני" (D-533). */
+export function Preferences({ identity }: { readonly identity: AuthIdentity }) {
   const place = useShellPlace()
   const { signOut } = useSignOut()
   const appearance = useAppearance()
@@ -59,8 +60,7 @@ export function PreferencesPage({ identity }: { readonly identity: AuthIdentity 
   const { offer, install } = useInstallOffer()
   const [iosHintOpen, setIosHintOpen] = useState(false)
   return (
-    <PageFrame>
-      <PageTop titleKey="me.preferences" />
+    <>
       {appearance.editable ? (
         <section className="flex flex-col gap-xs">
           <h2 className="px-xs text-small font-bold text-text-muted">{t('account.appearance')}</h2>
@@ -120,6 +120,15 @@ export function PreferencesPage({ identity }: { readonly identity: AuthIdentity 
           }}
         />
       ) : null}
+    </>
+  )
+}
+
+export function PreferencesPage({ identity }: { readonly identity: AuthIdentity }) {
+  return (
+    <PageFrame>
+      <PageTop titleKey="me.preferences" />
+      <Preferences identity={identity} />
     </PageFrame>
   )
 }

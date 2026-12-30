@@ -4,7 +4,7 @@ import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { YAEL, YAEL_NAME, enterAsYael, makeFighterRole, signOut } from './support/fighter.ts'
 import { NOW, ROTATION, closeDrawer, createType, drawer, openRotation } from './support/leaves.ts'
 import { leavesFile, soldiersFile, type LoadLeave, type LoadSoldier } from './support/load.ts'
-import { addUnit, enterAsOwner, myRequestsList, openMePage, openModule, openMyLeaves } from './support/workspace.ts'
+import { addUnit, enterAsOwner, myRequestsList, openModule, openMyLeaves } from './support/workspace.ts'
 
 // The pilot's load, rehearsed with invented people (D-502): a platoon of 18 and its rotation's days at home enter through
 // the import screen, by the commands a person's own typing runs; then one of the soldiers signs in and sees theirs.
@@ -121,7 +121,8 @@ test('a platoon and its days at home load through the import, and a soldier sees
   await enterAsYael(page)
 
   await test.step('Yael sees her days at home in her month, and only her request among her requests', async () => {
-    await openMePage(page, 'rotation')
+    // The month has its own address still; a soldier's one page has the round itself (D-533).
+    await page.goto('/?tab=me&page=rotation')
     const day = (date: string) => page.getByRole('main').getByRole('gridcell', { name: new RegExp(`, ${date} בנובמבר`) }).first()
     await expect(day('8')).toHaveAccessibleName(new RegExp(he.kit.dayAway))
     await expect(day('13')).toHaveAccessibleName(new RegExp(he.kit.dayAway))
