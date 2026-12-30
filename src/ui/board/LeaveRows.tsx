@@ -116,8 +116,8 @@ function PendingRow({
       whenOpen={() => <ImpactLine leave={stored} counted={counted} frame={frame} />}
       buttonProps={{ [REQUEST_ATTRIBUTE]: stored.id }}
       className={`${ROW} flex-col justify-center px-sm`}
-      // The amber outline is drawn inside the layer, so the row is as tall as a plain one.
-      layerClassName="rounded-control bg-surface asked-edge"
+      // The dashed edge is drawn inside the layer, so the row is as tall as a plain one.
+      layerClassName="rounded-control bg-surface asked-edge-inside"
       rowClassName="-mx-sm rounded-control"
     >
       {children}

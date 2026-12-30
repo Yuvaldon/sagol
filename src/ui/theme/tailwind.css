@@ -653,6 +653,12 @@
   border: 1.5px dashed var(--color-board-waiting);
 }
 
+/* The same edge drawn inside what it is on, which stays as tall as without it (D-524). */
+@utility asked-edge-inside {
+  outline: 1.5px dashed var(--color-board-waiting);
+  outline-offset: -1.5px;
+}
+
 /* Where a marked name and a marked date meet (D-514): the one place asked for. All of its strength is here. */
 @utility board-crossing {
   background: var(--color-board-touch);
