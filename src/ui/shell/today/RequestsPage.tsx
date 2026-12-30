@@ -1,7 +1,8 @@
-import { PANEL_IDS } from '@config'
+import { FEATURE_IDS, PANEL_IDS } from '@config'
 import { t } from '@i18n'
-import { usePanel, usePendingRequests, useShellPlace } from '@logic'
+import { useFeature, usePanel, usePendingRequests, useShellPlace } from '@logic'
 import { ArrowRight } from 'lucide-react'
+import { LeaveRows } from '../../board/day/LeaveRows'
 import { CardDoor } from '../../kit/Card'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { IconButton } from '../../primitives/Button'
@@ -16,6 +17,7 @@ export function RequestsPage() {
   const place = useShellPlace()
   const panel = usePanel()
   const pending = usePendingRequests()
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   return (
     <PageFrame>
       <header className="flex items-center gap-xs">
@@ -27,13 +29,15 @@ export function RequestsPage() {
         </PageHeading>
       </header>
       <ApproveNowSwitch />
-      <section aria-label={t('inbox.pendingLabel')} className="flex flex-col rounded-card bg-surface p-lg">
+      <section aria-label={t('inbox.pendingLabel')} className={`flex flex-col ${rows ? '' : 'rounded-card bg-surface p-lg'}`}>
         {pending.status === 'failed' ? (
           <FailureNotice error={pending.error} />
         ) : pending.status === 'loading' ? (
           <LoadingNotice />
         ) : pending.value.length === 0 ? (
           <EmptyNotice titleKey="inbox.emptyPendingTitle" bodyKey="inbox.emptyPendingBody" headingLevel={2} />
+        ) : rows ? (
+          <LeaveRows leaves={pending.value} />
         ) : (
           <RequestRows leaves={pending.value} />
         )}

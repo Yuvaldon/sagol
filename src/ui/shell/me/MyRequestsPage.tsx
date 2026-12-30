@@ -1,8 +1,9 @@
-import { PANEL_IDS } from '@config'
+import { FEATURE_IDS, PANEL_IDS } from '@config'
 import type { Leave } from '@contracts'
 import { t } from '@i18n'
-import { useLeaveTypes, useMyLeaves, usePanel } from '@logic'
+import { useFeature, useLeaveTypes, useMyLeaves, usePanel } from '@logic'
 import { useState } from 'react'
+import { LeaveRows } from '../../board/day/LeaveRows'
 import { PersonRow } from '../../kit/PersonRow'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
 import { leaveDatesText, leaveDaysText, typeNameOf } from '../../modules/leaves/leaveText'
@@ -29,8 +30,10 @@ const PARTS = [
 function Rows({ leaves, emptyKey }: { readonly leaves: readonly Leave[]; readonly emptyKey: 'me.noOpenRequests' | 'me.emptyHistory' }) {
   const panel = usePanel()
   const types = useLeaveTypes()
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   const typeList = types.status === 'ready' ? types.value : NO_TYPES
   if (leaves.length === 0) return <p className="py-sm text-body text-text-muted">{t(emptyKey)}</p>
+  if (rows) return <LeaveRows leaves={leaves} own />
   return (
     <ul className="flex flex-col">
       {leaves.map((leave) => (
@@ -52,11 +55,12 @@ function Rows({ leaves, emptyKey }: { readonly leaves: readonly Leave[]; readonl
 export function MyRequestsPage() {
   const mine = useMyLeaves()
   const [part, setPart] = useState<Part>('open')
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   return (
     <PageFrame>
       <PageTop titleKey="me.myRequests" />
       <Segmented labelKey="me.requestsTabs" options={PARTS} value={part} onChange={setPart} />
-      <section aria-label={t(part === 'open' ? 'me.openTab' : 'me.historyTab')} className="flex flex-col rounded-card bg-surface px-lg py-xs">
+      <section aria-label={t(part === 'open' ? 'me.openTab' : 'me.historyTab')} className={`flex flex-col ${rows ? '' : 'rounded-card bg-surface px-lg py-xs'}`}>
         {mine.status === 'failed' ? (
           <FailureNotice error={mine.error} />
         ) : mine.status === 'loading' ? (

@@ -106,6 +106,9 @@ test('the pilot hides what is not in it, and a soldier sees their round and asks
     await drawer(page).getByRole('button', { name: he.leaves.submit, exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await openMyLeaves(page)
-    await expect(myRequestRow(page, TYPE).getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
+    const row = myRequestRow(page, TYPE)
+    await expect(row).toContainText(he.board.waits)
+    // Her role here changes nothing once asked, so the row is no control (D-517).
+    await expect(row.getByRole('button')).toHaveCount(0)
   })
 })

@@ -1,10 +1,11 @@
-import { PANEL_IDS, TODAY } from '@config'
+import { FEATURE_IDS, PANEL_IDS, TODAY } from '@config'
 import type { AuthIdentity, Leave, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useLeaveTypes, useMyLeaves, useMyLeavesAccess, usePanel, useMyDays, usePerson, useSession, useShellPlace, useToday, type Person } from '@logic'
+import { fullName, useFeature, useLeaveTypes, useMyLeaves, useMyLeavesAccess, usePanel, useMyDays, usePerson, useSession, useShellPlace, useToday, type Person } from '@logic'
 import { ChevronDown, ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { LeaveRows } from '../../board/day/LeaveRows'
 import { Card } from '../../kit/Card'
 import { DayStrip } from '../../kit/DayStrip'
 import { PersonRow } from '../../kit/PersonRow'
@@ -16,6 +17,7 @@ import { IconButton } from '../../primitives/Button'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { EditControls, ProfileBody } from '../person/Profile'
 import { useProfileEdit } from '../person/useProfileEdit'
+import { RequestsScope } from '../today/RequestsScope'
 import { standingOf } from '../today/standing'
 import { MyRequestsPage } from './MyRequestsPage'
 import { PreferencesPage } from './PreferencesPage'
@@ -101,6 +103,7 @@ function RequestsCard() {
   const mine = useMyLeavesAccess()
   const leaves = useMyLeaves()
   const types = useLeaveTypes()
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   if (mine?.view !== true) return null
   const typeList = types.status === 'ready' ? types.value : NO_TYPES
   const typeOf = (leave: Leave) => typeList.find((type) => type.id === leave.leave_type_id) ?? null
@@ -109,6 +112,7 @@ function RequestsCard() {
   return (
     <Card
       titleKey="me.myRequests"
+      plain={rows}
       onOpen={() => {
         place.openPage('my_requests')
       }}
@@ -119,6 +123,8 @@ function RequestsCard() {
         <LoadingNotice />
       ) : open.length === 0 ? (
         <p className="text-body text-text-muted">{t('me.noOpenRequests')}</p>
+      ) : rows ? (
+        <LeaveRows leaves={open.slice(0, TODAY.cardRows)} own />
       ) : (
         <ul className="flex flex-col">
           {open.slice(0, TODAY.cardRows).map((leave) => (
@@ -205,7 +211,17 @@ export function MePage({ identity, requests }: MePageProps) {
     if (stray) closePage()
   }, [stray, closePage])
   if (page === 'preferences') return <PreferencesPage identity={identity} />
-  if (page === 'my_requests' && !stray) return <MyRequestsPage />
+  if (page === 'my_requests' && !stray) {
+    return (
+      <RequestsScope>
+        <MyRequestsPage />
+      </RequestsScope>
+    )
+  }
   if (page === 'rotation' && !stray) return <RotationPage requests={requests} />
-  return <Index identity={identity} />
+  return (
+    <RequestsScope>
+      <Index identity={identity} />
+    </RequestsScope>
+  )
 }

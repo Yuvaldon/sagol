@@ -1,8 +1,9 @@
-import type { Leave } from '@contracts'
+import type { Leave, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import type { RowAction } from '@logic'
-import { Clock } from 'lucide-react'
+import { Check, Clock } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
 import { Button, type ButtonProps } from '../../primitives/Button'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../../shell/today/requestActions'
@@ -43,6 +44,8 @@ export interface LeaveRowProps {
   readonly actions: readonly RowAction[]
   /** Inside an event of several: a name alone, on the event's own ground. */
   readonly inside?: boolean
+  /** In a list of requests, where what became of each is the question: an approved one too has its sign. */
+  readonly answered?: boolean
 }
 
 function Fact({ labelKey, day }: { readonly labelKey: I18nKey; readonly day: string }) {
@@ -70,7 +73,29 @@ function Facts({ leave, today }: { readonly leave: Leave; readonly today: string
   )
 }
 
-function Words({ name, reason, note, waits, inside }: Pick<LeaveRowProps, 'name' | 'reason' | 'note' | 'inside'> & { readonly waits: boolean }): ReactNode {
+const END = 'shrink-0 text-text-muted'
+
+/** The end of a row: a clock while it waits; on the boards an approved leave has no sign, and a refused one is not there. */
+function End({ status, answered }: { readonly status: LeaveStatus; readonly answered: boolean }): ReactNode {
+  if (status === 'pending') {
+    return (
+      <span className={`swipe-end ${END}`}>
+        <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />
+        <span className="sr-only">{t('board.waits')}</span>
+      </span>
+    )
+  }
+  if (!answered) return null
+  if (status !== 'approved') return <LeaveBadge status={status} />
+  return (
+    <span className={END}>
+      <Check aria-hidden size={CLOCK} strokeWidth={STROKE} />
+      <span className="sr-only">{t('leaves.badgeApproved')}</span>
+    </span>
+  )
+}
+
+function Words({ leave, name, reason, note, inside, answered }: Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered'>): ReactNode {
   const sub = reason !== null || (note !== null && note !== undefined)
   return (
     <>
@@ -88,17 +113,12 @@ function Words({ name, reason, note, waits, inside }: Pick<LeaveRowProps, 'name'
           </span>
         ) : null}
       </span>
-      {waits ? (
-        <span className="swipe-end shrink-0 text-text-muted">
-          <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />
-          <span className="sr-only">{t('board.waits')}</span>
-        </span>
-      ) : null}
+      <End status={leave.status} answered={answered === true} />
     </>
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -113,9 +133,8 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     },
     [gone, id],
   )
-  const waits = leave.status === 'pending'
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
-  const words = <Words name={name} reason={reason} note={note} waits={waits} inside={inside} />
+  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} />
   const ground = inside ? '' : 'rounded-card bg-surface'
   if (actions.length === 0) return <div className={`${row} ${ground}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({

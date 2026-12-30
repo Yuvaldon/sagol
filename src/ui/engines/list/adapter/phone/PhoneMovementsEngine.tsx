@@ -1,19 +1,18 @@
-import { MOTION } from '@config'
 import type { CalendarDate } from '@contracts'
+import { MOTION } from '@config'
 import { t } from '@i18n'
 import { boardPeople, dayOfMonth, movementDays, movementsReach, reachWindow, useBoardDay, useOverlayLayer, useRowActions, widerReach, type MovementsOfDay, type Reach } from '@logic'
-import { animate } from 'motion/react'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
+import { useComeUp } from '../../../../board/day/comeUp'
 import { DayGroups, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
-import { RowListContext, useOpenRow, type OnRow } from '../../../../board/day/openRow'
-import { fadeUnder, revealed } from '../../../../board/day/reveal'
+import { RowListContext, useOpenRow } from '../../../../board/day/openRow'
+import { fadeUnder } from '../../../../board/day/reveal'
 import { useEscape } from '../../../../board/escape'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { YearJump } from '../../../../board/YearJump'
 import { YearTitle } from '../../../../board/YearTitle'
-import { reducedMotion } from '../../../../patterns/pointer'
 import { useShellChrome } from '../../../../shell/chrome'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 
@@ -24,10 +23,7 @@ import { RequestsScope } from '../../../../shell/today/RequestsScope'
 const DAY = 'data-movements'
 /** The day's line, under which a group's heading waits: the two heights the theme gives them. */
 const LINES_PX = 72
-/** What the floating bar keeps clear of a row that opens. */
-const BAR_PX = 94
 const NEAR_PX = 600
-const EASE = [0.2, 0.8, 0.2, 1] as const
 
 const Day = memo(function Day({ day, groups, source }: MovementsOfDay & { readonly source: RowSource }) {
   const { today } = source
@@ -115,29 +111,7 @@ function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: Boar
     read()
   }, [read, days])
 
-  // A row whose end would open behind the bar brings the list up by just enough, never past the headings above it.
-  const motion = useRef<{ readonly stop: () => void } | null>(null)
-  const onRow: OnRow = ({ opened }) => {
-    const element = list.current
-    if (element === null || opened === null) return
-    const { top, height } = revealed(element, opened)
-    const from = element.scrollTop
-    const over = top + height - (from + element.clientHeight - BAR_PX)
-    const to = over > 0 ? Math.min(from + over, top - LINES_PX) : from
-    if (to <= from) return
-    motion.current?.stop()
-    if (reducedMotion()) {
-      element.scrollTop = to
-      return
-    }
-    motion.current = animate(from, to, {
-      duration: MOTION.drawerMs / 1000,
-      ease: [...EASE],
-      onUpdate: (value) => {
-        element.scrollTop = value
-      },
-    })
-  }
+  const { onRow, stop } = useComeUp(() => list.current, LINES_PX)
   const rows = useOpenRow(onRow)
   return (
     <RowListContext value={rows}>
@@ -148,7 +122,7 @@ function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: Boar
         // A region that scrolls must be reachable by keyboard.
         tabIndex={0}
         onPointerDown={() => {
-          motion.current?.stop()
+          stop()
         }}
         onScroll={(event) => {
           if (placed.current) placed.current = false

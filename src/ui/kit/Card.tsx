@@ -16,14 +16,16 @@ export interface CardProps {
   readonly openRef?: Ref<HTMLButtonElement>
   /** Beside the title, at its inline end: a count or a badge. */
   readonly aside?: ReactNode
+  /** What it holds are cards themselves, such as the rows of leaves (D-520): the title alone, over the plain page. */
+  readonly plain?: boolean
   readonly children: ReactNode
 }
 
-export function Card({ titleKey, onOpen, openRef, aside, children }: CardProps) {
+export function Card({ titleKey, onOpen, openRef, aside, plain = false, children }: CardProps) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-sm rounded-card bg-surface p-lg">
-      <div className="flex items-center justify-between gap-sm">
+    <section aria-labelledby={id} className={`flex flex-col gap-sm ${plain ? '' : 'rounded-card bg-surface p-lg'}`}>
+      <div className={`flex items-center justify-between gap-sm ${plain ? 'px-cozy' : ''}`}>
         <h2 id={id} className="min-w-none text-heading font-bold">
           {onOpen === undefined ? (
             t(titleKey)
