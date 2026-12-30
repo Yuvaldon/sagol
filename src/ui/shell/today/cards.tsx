@@ -1,8 +1,9 @@
-import { NEW_ENTITY, PANEL_IDS, ROUND_ENTITY, TODAY } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS, ROUND_ENTITY, TODAY } from '@config'
 import { t } from '@i18n'
 import {
   fullName,
   joinGroups,
+  useFeature,
   useJoinApproval,
   useLeaveTypes,
   useLinkAssessments,
@@ -21,6 +22,7 @@ import {
   useShellPlace,
   useToday,
 } from '@logic'
+import { LeaveRows } from '../../board/day/LeaveRows'
 import { Badge } from '../../kit/Badge'
 import { Card } from '../../kit/Card'
 import { PersonRow } from '../../kit/PersonRow'
@@ -78,6 +80,7 @@ export function ApprovalsCard() {
   const place = useShellPlace()
   const pending = usePendingRequests()
   const opener = useOpener(REQUESTS_OPENER)
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   if (pending.status !== 'ready' || pending.value.length === 0) return null
   const open = () => {
     opener.remember()
@@ -86,6 +89,7 @@ export function ApprovalsCard() {
   return (
     <Card
       titleKey="today.approvals"
+      plain={rows}
       onOpen={open}
       openRef={opener.ref}
       aside={
@@ -95,7 +99,7 @@ export function ApprovalsCard() {
         </Badge>
       }
     >
-      <RequestRows leaves={pending.value.slice(0, TODAY.cardRows)} />
+      {rows ? <LeaveRows leaves={pending.value.slice(0, TODAY.cardRows)} /> : <RequestRows leaves={pending.value.slice(0, TODAY.cardRows)} />}
     </Card>
   )
 }
@@ -177,30 +181,36 @@ export function MyRequestCard() {
   const { requests } = useRotationScope()
   const leaves = useMyLeaves()
   const types = useLeaveTypes()
+  const rows = useFeature(FEATURE_IDS.phoneBoard)
   if (!requests || mine?.view !== true || leaves.status !== 'ready' || leaves.value.open.length === 0) return null
   const typeList = types.status === 'ready' ? types.value : NO_ROWS
   const { open } = leaves.value
   return (
     <Card
       titleKey="today.myRequest"
+      plain={rows}
       onOpen={() => {
         place.openPage('my_requests')
       }}
     >
-      <ul className="flex flex-col">
-        {open.slice(0, TODAY.cardRows).map((leave) => (
-          <li key={leave.id}>
-            <PersonRow
-              name={typeNameOf(typeList.find((type) => type.id === leave.leave_type_id) ?? null)}
-              detail={leaveDatesText(leave)}
-              trailing={<LeaveBadge status={leave.status} />}
-              onPress={() => {
-                panel.open(PANEL_IDS.leaves, { entity: leave.id })
-              }}
-            />
-          </li>
-        ))}
-      </ul>
+      {rows ? (
+        <LeaveRows leaves={open.slice(0, TODAY.cardRows)} own />
+      ) : (
+        <ul className="flex flex-col">
+          {open.slice(0, TODAY.cardRows).map((leave) => (
+            <li key={leave.id}>
+              <PersonRow
+                name={typeNameOf(typeList.find((type) => type.id === leave.leave_type_id) ?? null)}
+                detail={leaveDatesText(leave)}
+                trailing={<LeaveBadge status={leave.status} />}
+                onPress={() => {
+                  panel.open(PANEL_IDS.leaves, { entity: leave.id })
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   )
 }
