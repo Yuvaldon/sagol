@@ -12,5 +12,5 @@ export interface RowReason {
 /** A leave says why it is; an ordinary one of the round says nothing. */
 export function reasonOf(event: DayEvent): RowReason | null {
   const { leave } = event.entry
-  return leave.layer === 'round' ? null : { Icon: iconOf(leave.type?.icon_key ?? null), text: typeName(leave) }
+  return event.ordinary ? null : { Icon: iconOf(leave.type?.icon_key ?? null), text: typeName(leave) }
 }
