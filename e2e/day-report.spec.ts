@@ -112,7 +112,7 @@ test('the day report: the names by group, reasons, a span, a text copy and an im
     await selectView(page, he.workspace.views.calendar)
     const panel = await openCalendarDay(page, /13 בנובמבר 2026/)
     await expect(page).toHaveURL(/day=2026-11-13/)
-    await panel.getByRole('button', { name: new RegExp(`^${he.board.onBase} 0 ${he.kit.fractionOf} 1`) }).click()
+    await panel.getByRole('button', { name: new RegExp(`^${he.board.present} 0 ${he.kit.fractionOf} 1`) }).click()
     const unit = page.getByRole('dialog').last()
     await expect(unit).toContainText('יום שישי, 13 בנובמבר 2026')
     await expect(unit).toContainText(OWNER.name)

@@ -84,8 +84,8 @@ test('the movements, the table and the calendar show the board\'s leaves', async
     await expect(page).toHaveURL(/view=calendar/)
     const calendar = region(page, he.engines.calendarLabel)
     // Only an approved leave takes a soldier off base; a pending one is named but counts nobody (D-133).
-    await expect(calendar.getByRole('button', { name: new RegExp(`9 בנובמבר 2026 · 1 ${he.kit.fractionOf} 1 ${he.board.onBase} · ${OWNER.name}`) })).toBeVisible()
-    await expect(calendar.getByRole('button', { name: new RegExp(`12 בנובמבר 2026 · 0 ${he.kit.fractionOf} 1 ${he.board.onBase} · ${OWNER.name}`) })).toBeVisible()
+    await expect(calendar.getByRole('button', { name: new RegExp(`9 בנובמבר 2026 · 1 ${he.kit.fractionOf} 1 ${he.board.present} · ${OWNER.name}`) })).toBeVisible()
+    await expect(calendar.getByRole('button', { name: new RegExp(`12 בנובמבר 2026 · 0 ${he.kit.fractionOf} 1 ${he.board.present} · ${OWNER.name}`) })).toBeVisible()
     await expectNoAxeViolations(page)
   })
 

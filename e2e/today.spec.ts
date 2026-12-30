@@ -183,7 +183,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
   await test.step('the fraction opens the unit\'s drawer, which grows from its handle on a phone', async () => {
     const columns = page.getByRole('list', { name: he.today.unitDays }).getByRole('button')
     await expect(columns).toHaveCount(7)
-    await page.getByRole('main').getByRole('button', { name: new RegExp(`^\\d+ ${he.kit.fractionOf} \\d+ ${he.today.onBase}$`) }).click()
+    await page.getByRole('main').getByRole('button', { name: new RegExp(`^\\d+ ${he.kit.fractionOf} \\d+ ${he.today.present}$`) }).click()
     const unit = page.getByRole('dialog')
     await expect(unit.getByRole('heading', { name: new RegExp(`^${he.presence.present}`) })).toBeVisible()
     await expect(unit).toContainText(YAEL_NAME)
