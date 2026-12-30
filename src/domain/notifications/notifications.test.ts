@@ -144,6 +144,8 @@ describe('an answer that can still be taken back (D-529)', () => {
     expect(told(events, at(11))).toEqual([['created'], 7_000])
     expect(told(events, at(19))).toEqual([['created', 'rejected'], 1_000])
     expect(told(events, at(20))).toEqual([['created', 'rejected', 'approved'], null])
+    // Whoever has waited already asks for no time.
+    expect(toldEvents(events, { now: null, holdMs: HOLD }).events).toHaveLength(3)
   })
 
   it('is never news once taken back in time, and neither is the taking back', () => {

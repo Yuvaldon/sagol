@@ -5,7 +5,8 @@ import { millisecondsUntil } from '../time'
 // news to nobody, and an answer taken back in time never becomes news: neither it nor the step that took it back.
 
 export interface AnswerHold {
-  readonly now: Timestamp
+  /** NULL when whoever asks has waited already: only an answer taken back in time is left out. */
+  readonly now: Timestamp | null
   /** How long after an answer it may still be taken back unheard. */
   readonly holdMs: number
 }
@@ -37,7 +38,7 @@ export function toldEvents(events: readonly LeaveEvent[], { now, holdMs }: Answe
       unheard.add(back.id)
       continue
     }
-    const left = holdMs - millisecondsUntil(answer.created_at, now)
+    const left = now === null ? 0 : holdMs - millisecondsUntil(answer.created_at, now)
     if (left <= 0) continue
     unheard.add(answer.id)
     waitsMs = waitsMs === null ? left : Math.min(waitsMs, left)
