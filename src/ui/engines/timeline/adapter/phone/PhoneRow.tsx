@@ -1,7 +1,7 @@
 import { type RowSize, BOARD } from '@config'
 import type { CalendarDate, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { byPrecedence, dayRangeOf, fullName, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
+import { byPrecedence, dayRangeOf, fullName, isAwayOn, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
 import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -137,7 +137,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         .toReversed()
         .map((leave) => ({ leave, span: spanOf(leave) }))
         .filter(({ span }) => inSight(span)),
-      awayToday: presence.absences.some((absence) => absence.start_date <= today && absence.end_date >= today),
+      awayToday: isAwayOn(presence, today),
     }
   }, [first, days, today, leaves, moves, item])
   const [lit, setLit] = useState<number | null>(null)
