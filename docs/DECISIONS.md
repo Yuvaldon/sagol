@@ -238,7 +238,7 @@ am = amends, ref = refines, ext = extends.
 | D-221 | Rotation as a mode in practice: guards, the whole unit, tag scopes and the format | contracts, domain, data, logic, ui, backend | ref D-291; ref D-336 |
 | D-222 | Rotation as a mode on screen: routine, the form's close and members, tag lifetimes, whose tags count | logic, ui | am D-296 |
 | D-223 | The first sign-in in practice: the root from the claim, the setup it opens, quick entry and bulk approval | logic, ui, e2e | |
-| D-250 | Two vocabularies: everyday words, and the words of managing a unit | i18n, ui, docs | |
+| D-250 | Two vocabularies: everyday words, and the words of managing a unit | i18n, ui, docs | ref D-509 |
 | D-251 | "ארגון" never shows; the user manages "היחידה שלי", the root unit | domain, logic, i18n, ui | ref D-347 |
 | D-252 | One navigation model: a context strip at the top, a destination strip at the bottom | config, ui | ref D-265, D-266, D-301; ref D-352; sup D-453 |
 | D-253 | The profile is personal only | ui | sup D-310 (rules row); ref D-311; ref D-356; ref D-470 |
@@ -435,6 +435,7 @@ am = amends, ref = refines, ext = extends.
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
 | D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508 |
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
+| D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6824,3 +6825,14 @@ changed role can lock the only administrator out.
   iPhone. The people and the requests are not the owner's either: his are kept on staging, a run starts empty.
 **Why:** the owner was shown pictures of invented screens and could not tell whether they were of what he had open. An
 account of the reviewer's own on staging was weighed and dropped: a person must sign it in with Google each time.
+
+## D-509 — One pair of words for a soldier with the unit or not: נוכח, לא נוכח
+2026-12-30 · accepted · ext D-250 · asked by the owner
+- Who is with the unit is "נוכח", who is not is "לא נוכח"; a count says "נוכחים" and "לא נוכחים". They take the place of
+  "בבסיס", "לא בבסיס" and "חסרים" in lists, counts, the day report, the rules and the words read aloud for a day.
+- A movement is "יוצא" and "חוזר", without a place.
+- **Left as they were, on purpose.** Every "בבית": the owner has not decided on it. The soldier's own line ("בבסיס" or
+  "בבית", and "החזרה לבסיס"), which also stands on a person's card: he does not want a word of state before a soldier all
+  day, and the new design decides what says it instead. "ימים בבסיס" beside "ימים בבית", which are one pair. "זמינים" in a
+  broken rule, which counts for the rule and is not a state.
+**Why:** a soldier can be out of the base on duty and still be with the unit. "בבסיס" says where, and the question is whether.
