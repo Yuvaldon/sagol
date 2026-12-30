@@ -7045,4 +7045,6 @@ their order did not change.
   Going back from there returns to the notifications. The address names the leave (`request`); where it leads is decided in logic.
 - An older address of the drawer (`panel=notifications`) opens the page.
 - With none, one line: "אין התראות".
+- In the dark appearance a menu, the main button and the marked tab wore the light edge of the light one: a shadow's class held its
+  value inside it. What changes with the appearance has a name of its own now (`--shade-*`).
 **Why:** the drawer only told, and hid the screen to do it; what can be done about a request is in its row.

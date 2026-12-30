@@ -253,14 +253,14 @@
   /* The window of the bell on a wide screen (D-523). */
   --radius-notices: 30px;
 
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(27, 26, 31, 0.1);
-  --shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 8px 28px rgba(27, 26, 31, 0.12);
-  --shadow-drawer: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -10px 40px rgba(27, 26, 31, 0.14);
-  --shadow-menu: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 30px rgba(27, 26, 31, 0.16);
-  --shadow-primary: 0 6px 18px rgba(43, 58, 85, 0.35);
-  --shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 20, 18, 0.06), 0 0 0 1px rgba(20, 20, 18, 0.06);
-  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
-  --shadow-action: 0 12px 32px rgba(43, 58, 85, 0.3);
+  --shadow-glass: var(--shade-glass);
+  --shadow-bar: var(--shade-bar);
+  --shadow-drawer: var(--shade-drawer);
+  --shadow-menu: var(--shade-menu);
+  --shadow-primary: var(--shade-primary);
+  --shadow-rim: var(--shade-rim);
+  --shadow-float: var(--shade-float);
+  --shadow-action: var(--shade-action);
 
   /* Motion (D-454): a tap, a menu or row, a drawer; one curve, fast in and slowing at the end. */
   --transition-duration-tap: 120ms;
@@ -280,6 +280,19 @@
  * --color-on-action, which turns dark. Only colors and shadows change.
  */
 @layer base {
+  /* The shadows of the light appearance. A `shadow-*` class is written with its value inside it, so what changes with the
+     appearance is a second name behind it; else the dark one would wear the light edge. */
+  :root {
+    --shade-glass: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px rgba(27, 26, 31, 0.1);
+    --shade-bar: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 8px 28px rgba(27, 26, 31, 0.12);
+    --shade-drawer: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 -10px 40px rgba(27, 26, 31, 0.14);
+    --shade-menu: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 30px rgba(27, 26, 31, 0.16);
+    --shade-primary: 0 6px 18px rgba(43, 58, 85, 0.35);
+    --shade-rim: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 20, 18, 0.06), 0 0 0 1px rgba(20, 20, 18, 0.06);
+    --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
+    --shade-action: 0 12px 32px rgba(43, 58, 85, 0.3);
+  }
+
   :root[data-appearance='dark'] {
     color-scheme: dark;
     --color-canvas: #121214;
@@ -356,14 +369,14 @@
     --color-heat-ink-2: #131a28;
     --color-heat-ink-3: #131a28;
     --color-plan: #56637a;
-    --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(0, 0, 0, 0.45);
-    --shadow-bar: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 28px rgba(0, 0, 0, 0.5);
-    --shadow-drawer: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 -10px 40px rgba(0, 0, 0, 0.55);
-    --shadow-menu: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.55);
-    --shadow-primary: 0 6px 18px rgba(0, 0, 0, 0.5);
-    --shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
-    --shadow-action: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shade-glass: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 20px rgba(0, 0, 0, 0.45);
+    --shade-bar: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 28px rgba(0, 0, 0, 0.5);
+    --shade-drawer: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 -10px 40px rgba(0, 0, 0, 0.55);
+    --shade-menu: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.55);
+    --shade-primary: 0 6px 18px rgba(0, 0, 0, 0.5);
+    --shade-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --shade-action: 0 12px 32px rgba(0, 0, 0, 0.5);
   }
 }
 
