@@ -55,7 +55,7 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
     await bell(page).tap()
     await own(page).tap()
     await expect(heading(page)).toHaveText(he.me.myRequests)
-    await openTab(page, 'me')
+    await page.getByRole('navigation', { name: he.workspace.navigation }).getByRole('button', { name: he.shell.tabMe, exact: true }).tap()
     await expect(main(page).getByRole('button', { name: he.me.preferences, exact: true })).toBeVisible()
     await openTab(page, 'today')
     await waitForSettledScreen(page)
