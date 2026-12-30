@@ -42,7 +42,7 @@ change that answers it, and what it replaces goes to the table of what was repla
 | S5 | A decision that is not about the interface never sits in `src/ui` (rule 9, D-510): `check:layers`, and the diff read. |
 | S6 | A color carries a meaning. One brand color, on the main action. No neon, never one hue on the border, the background and the text of a component, no Material look, a plain even background. |
 | S7 | Text of one kind, names above all, has one size on a screen. A name is not cut and not shrunk. |
-| S8 | Nothing drifts sideways while the page scrolls. The tab bar never hides: it only loses height on scroll (64 to 52), all its tabs stay, the same on every screen; "+" is always there. |
+| S8 | Nothing drifts sideways while the page scrolls. The tab bar stands at the inline start and "+" at the other end, the same on every screen. As a page scrolls down the bar folds where it stands to one circle with the icon of the place in sight, and "+" goes with it (D-530). |
 | S9 | The controls at the top keep one size (52), also on the way back up. Glass only where something passes under it. |
 | S10 | Content never shows readable behind a title, a button, the names or the tab bar. |
 | S11 | Content never meets a header or the names in a hard cut: a long, soft fade. |

@@ -456,6 +456,7 @@ am = amends, ref = refines, ext = extends.
 | D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
 | D-528 | A day in rows is one line with its signs on it, and a row that waits is an outline | ui, e2e | |
 | D-529 | An answer asks nothing first: it can be taken back for a few seconds, and is news only after them | domain, config, logic, data, ui, e2e | |
+| D-530 | The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it | config, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7126,3 +7127,16 @@ their order did not change.
 - Two things stay as they were: the soldier's own list shows the request as it is stored, and a leave created as approved is told at once.
 - The history of the leave keeps every step, a taken back one too.
 **Why:** a question before every answer slows whoever has ten of them, and a mistake costs one press to undo.
+
+## D-530 — The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it
+2026-12-30 · accepted · amends D-455, D-503, D-513 · decided by the owner
+- **The bar stands at the inline start and "+" at the other end**, on every destination, in one height. "+" has the bar's own edge,
+  depth, in the main color at its full strength.
+- **A page scrolled down folds the bar where it stands to one circle** with the icon of the place in sight, and "+" goes too. A small
+  scroll up (`SHELL.barScrollPx`), a press on the circle or the keyboard reaching it brings both back. The press leads nowhere.
+  A page that does not scroll never folds the bar. The page itself does not move: the room under its last row is the same.
+- "לוח" has the icon of a calendar; the lines stay for the timeline among the views. A place has no word on the bar, and its name is
+  read aloud and shown as a tooltip as before.
+- The floating button of the testing tools can no longer be dragged over the bar.
+- Under reduced motion the bar folds with no movement.
+**Why:** the bar took a strip of every screen that is read downward. One circle still says where the reader is, and gives the way back.

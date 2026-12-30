@@ -81,10 +81,10 @@ async function expectNothingPressed(page: Page) {
   await expect(board(page).getByRole('button', { pressed: true })).toHaveCount(0)
 }
 
-/** Where the bar's buttons stand: the middle of each, in whole pixels, and the bar's own height and top. */
+/** Where the bar's buttons in sight stand: the middle of each, in whole pixels, and the bar's own height and top. */
 async function barPlaces(page: Page) {
   return navigation(page).evaluate((bar) => {
-    const buttons = [...bar.querySelectorAll('button')].map((button) => button.getBoundingClientRect())
+    const buttons = [...bar.querySelectorAll('button')].filter((button) => getComputedStyle(button).visibility === 'visible').map((button) => button.getBoundingClientRect())
     return {
       middles: buttons.map((box) => [Math.round(box.left + box.width / 2), Math.round(box.top + box.height / 2)]),
       height: Math.round(buttons[0]?.height ?? 0),
@@ -400,13 +400,14 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     // The strip of dates is wider than the phone, so it is asked for at a place in sight.
     const over = await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('[role=group]')?.getAttribute('aria-label'), [x, head.y + head.height / 2] as const)
     expect(over).toBe(he.board.days)
-    // The bar only lost height, around its own middle (D-513, S8).
-    const barLow = await barPlaces(page)
-    expect(barLow.middles).toEqual(barBefore.middles)
-    expect(barLow.height).toBeLessThan(barBefore.height)
+    // The bar folded where it stands to one circle, and the action circle went with it (D-530).
+    await page.waitForTimeout(REST_MS)
+    const folded = await barPlaces(page)
+    expect(folded.middles).toEqual(barBefore.middles.slice(0, 1))
+    expect(folded.height).toBe(barBefore.height)
     const last = await board(page).getByRole('listitem').last().boundingBox()
     if (last === null) throw new Error('no rows')
-    expect(last.y + last.height).toBeLessThanOrEqual(barLow.top)
+    expect(last.y + last.height).toBeLessThanOrEqual(folded.top)
     // It ends 16 above the bar as it stands, and the days run on under it to the end of the screen (D-527).
     expect(Math.round(barBefore.top - last.y - last.height)).toBe(16)
     const ends = await board(page).evaluate((element) => {
@@ -414,6 +415,17 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
       return [...element.querySelectorAll('[data-day-column]')].map((column) => Math.round(bottom - column.getBoundingClientRect().bottom))
     })
     expect(new Set(ends)).toEqual(new Set([0]))
+    // A press on the circle opens the bar, and leads nowhere; a scroll down folds it again, and a small one up opens it.
+    const scrolled = () => board(page).evaluate((element) => element.scrollTop)
+    const from = await scrolled()
+    await navigation(page).getByRole('button').tap()
+    await page.waitForTimeout(REST_MS)
+    expect(await barPlaces(page)).toEqual(barBefore)
+    expect(await scrolled()).toBe(from)
+    await drag(page, { x, y: y - 100 }, { x, y: y + 160 }, { hold: 80 })
+    await drag(page, { x, y: y + 160 }, { x, y: y - 160 }, { hold: 80 })
+    await page.waitForTimeout(REST_MS)
+    expect((await barPlaces(page)).middles).toHaveLength(1)
     await drag(page, { x, y: y - 60 }, { x, y: y + 60 }, { hold: 80 })
     await page.waitForTimeout(REST_MS)
     expect(await barPlaces(page)).toEqual(barBefore)

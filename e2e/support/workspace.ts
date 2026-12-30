@@ -92,9 +92,18 @@ export function tab(page: Page, name: TabName) {
   return navigation(page).getByRole('button', typeof label === 'string' ? { name: label, exact: true } : { name: label })
 }
 
+/** The bar with all its places: a page scrolled down folds it to one circle, and a press on that opens it (D-530). */
+export async function openBar(page: Page) {
+  const bar = navigation(page)
+  if ((await bar.count()) === 0 || (await bar.getAttribute('data-folded')) !== 'true') return
+  await bar.getByRole('button').click()
+  await expect(bar).toHaveAttribute('data-folded', 'false')
+}
+
 /** Moves to a destination from its tab; on it already, nothing is pressed. */
 export async function openTab(page: Page, name: TabName) {
   await expect(async () => {
+    await openBar(page)
     if ((await tab(page, name).getAttribute('aria-current', { timeout: 1_000 })) !== 'page') await tab(page, name).click({ timeout: 1_000 })
     await expect(tab(page, name)).toHaveAttribute('aria-current', 'page', { timeout: 1_000 })
   }).toPass({ timeout: 10_000 })
@@ -106,6 +115,7 @@ export async function openTab(page: Page, name: TabName) {
  */
 export async function backToBoard(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await openBar(page)
   if ((await tab(page, 'board').count()) > 0) await openTab(page, 'board')
 }
 

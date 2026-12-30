@@ -5,14 +5,16 @@ import { Undo2, UserCog, Users } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton, Dialog } from 'react-aria-components'
 import { InfoDialog } from '../../patterns/Dialogs'
+import { useIsDesktop } from '../../patterns/media'
 import { Popover } from '../../primitives/overlays'
 import { placeOf, placeText, useFloating } from './floating'
 import { ViewAsDrawer } from './ViewAsDrawer'
 
 // The administrator's testing tools (D-507): one small button that floats over every screen of a testing deploy, stays
-// where it is dragged, and opens a menu of actions. It stands above the workspace, whoever is looked as, so the way back
-// is always on the screen; under a drawer or a dialog, which take the whole screen, it steps aside. While the
-// administrator looks as someone else it is amber and says their first name. An action is a row of `actions`.
+// where it is dragged, always above the bar at the bottom (D-530), and opens a menu of actions. It stands above the
+// workspace, whoever is looked as, so the way back is always on the screen; under a drawer or a dialog, which take the
+// whole screen, it steps aside. While the administrator looks as someone else it is amber and says their first name. An
+// action is a row of `actions`.
 
 const FIRST_PLACE = { x: 0, y: 0.5 } as const
 const ICON = 18
@@ -50,6 +52,7 @@ function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
   const [choosing, setChoosing] = useState(false)
   const [refused, setRefused] = useState<AppError | null>(null)
   const name = useViewedName(viewed)
+  const wide = useIsDesktop()
 
   const choose = async (soldierId: SoldierId) => {
     setChoosing(false)
@@ -72,7 +75,7 @@ function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
 
   return (
     <>
-      <aside ref={frame} aria-label={t('testingTools.open')} className="under-dialogs pointer-events-none fixed inset-safe z-10 m-sm">
+      <aside ref={frame} aria-label={t('testingTools.open')} className={`under-dialogs pointer-events-none fixed inset-safe z-10 m-sm ${wide ? '' : 'mb-dock-clear'}`}>
         <div className="pointer-events-auto absolute w-max touch-none" style={floating.style} onPointerDownCapture={floating.onPointerDownCapture}>
           <AriaButton
             ref={button}
