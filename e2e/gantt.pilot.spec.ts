@@ -87,6 +87,8 @@ async function closeWhatOpened(page: Page) {
   await waitForSettledScreen(page)
 }
 
+test.use({ actionTimeout: 8_000 })
+
 test('the timeline of a phone: whole days, marks that open nothing, and what a press opens', async ({ page }) => {
   test.setTimeout(SETUP_MS + 120_000)
   await setUpPlatoon(page)
@@ -183,7 +185,8 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     expect(await today.boundingBox()).toEqual(before)
     const head = await days(page).boundingBox()
     if (head === null) throw new Error('no dates')
-    const over = await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('[role=group]')?.getAttribute('aria-label'), [head.x + 60, head.y + head.height / 2] as const)
+    // The strip of dates is wider than the phone, so it is asked for at a place in sight.
+    const over = await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('[role=group]')?.getAttribute('aria-label'), [x, head.y + head.height / 2] as const)
     expect(over).toBe(he.board.days)
     const last = await board(page).getByRole('listitem').last().boundingBox()
     await drag(page, { x, y: y - 40 }, { x, y: y + 10 }, { hold: 80 })
