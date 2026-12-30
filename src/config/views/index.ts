@@ -101,8 +101,8 @@ export const BOARD_SORT_KEYS = ['name', 'rank', 'seniority', 'unit', 'absent', '
 export const BoardSortKey = z.enum(BOARD_SORT_KEYS)
 export type BoardSortKey = z.infer<typeof BoardSortKey>
 
-/** The board's order when the URL names none: seniority, then name, as before D-214. */
-export const DEFAULT_BOARD_SORT_KEY: BoardSortKey = 'seniority'
+/** The board's order when the URL names none: by name, as a person looks for one (D-511, G9). */
+export const DEFAULT_BOARD_SORT_KEY: BoardSortKey = 'name'
 
 /**
  * What the board can group its rows by besides a tag category (D-452): nothing, the unit (D-105), or the command rank.
