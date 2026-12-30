@@ -81,7 +81,7 @@ test('the administrator looks at the app as a soldier, acts as them, and returns
     await drawer(page).getByRole('button', { name: he.leaves.submit, exact: true }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await openMyLeaves(page)
-    await expect(myRequestRow(page, TYPE).getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
+    await expect(myRequestRow(page, TYPE)).toContainText(he.board.waits)
   })
 
   await test.step('a reload stays with her, and one press returns', async () => {

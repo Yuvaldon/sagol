@@ -446,6 +446,7 @@ am = amends, ref = refines, ext = extends.
 | D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | |
 | D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
 | D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
+| D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6986,3 +6987,15 @@ heavy to him.
 - It opens on the day another view was left on, or the next one with a movement, and leaves the board on the day in sight. More
   days are read as an end comes near, as many as a window may hold; the year goes anywhere beyond them.
 **Why:** a row of tags and counts over every day hid the two things a commander looks for: who goes and who comes back.
+
+## D-520 — Requests outside the board are the board's own rows
+2026-12-30 · accepted · extends D-517 · amends D-459, D-488 where the new board of a phone is on · decided by the owner
+- "בקשות לאישור" on "היום" and its page, "הבקשה שלי" on "היום", and "הבקשות שלי" with its history all draw `LeaveRow`
+  (`LeaveRows`). A row opens in its place with its dates and what may be done; the leave card's drawer is no longer opened from
+  a list. A drawer comes for a change, which is a form.
+- Rows are cards on the plain page, so the card that held them has a title alone (`Card plain`).
+- Among a person's own requests the reason stands in the name's place, and what became of each is said: a clock, a check, or
+  the word for a declined or a cancelled one. On the boards an approved leave has no sign.
+**Why:** the same request looked and opened in three ways, and a drawer came up only to read.
+**Impact:** a leave's history and its comments are read from its card, which the gantt opens. How many requests a card shows and
+their order did not change.

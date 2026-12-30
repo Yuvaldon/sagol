@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { dictionary as he } from '../../src/i18n/he/dictionary.ts'
 import { NOW, choose, closeDrawer, createType, drawer, openNewLeave, openRotation, press, typeDate } from './leaves.ts'
 import { leavesFile, type LoadLeave } from './load.ts'
-import { OWNER, addUnit, backToBoard, enterAsOwner, openModule } from './workspace.ts'
+import { OWNER, addUnit, backToBoard, enterAsOwner, openModule, signIn, tab } from './workspace.ts'
 
 // A platoon of the pilot's size as staging has it: its roles, two halves who take turns at home, each turn entered as
 // one collective leave (D-012), leaves with a reason, a duty and requests that wait. Invented people, tests only.
@@ -37,7 +37,7 @@ const TURNS: readonly Turn[] = [
 ]
 
 const pairs = (text: string) => text.split(', ').map((pair) => ({ resource: pair.split(':')[0], action: pair.split(':')[1] }))
-const SOLDIER_PAIRS = pairs('leave_comments:create, leave_comments:view, leave_types:view, leaves:create, leaves:view, presence:view, soldiers:view')
+const SOLDIER_PAIRS = pairs('leave_comments:create, leave_comments:view, leave_types:view, leaves:create, leaves:delete, leaves:update, leaves:view, presence:view, soldiers:view')
 const COMMANDER_PAIRS = pairs(
   'deployments:view, internal_comments:create, internal_comments:view, leave_comments:create, leave_comments:view, leave_types:view, leaves:approve, leaves:create, leaves:update, leaves:view, memberships:view, presence:view, soldiers:view, tags:view',
 )
@@ -161,4 +161,15 @@ export async function setUpPlatoon(page: Page) {
       rotation,
     ).replaceAll('"as_approved":true', '"as_approved":false'),
   )
+}
+
+/** A soldier of the platoon signs in; the personal number and the invite email link them without a reviewer. */
+export async function enterAsSoldier(page: Page, soldier: { readonly email: string; readonly first: string; readonly last: string; readonly personalId: string } = SOLDIER) {
+  await signIn(page, soldier.email)
+  await expect(page).toHaveURL(/\/onboarding/)
+  await page.getByLabel(he.linkRequest.firstName).fill(soldier.first)
+  await page.getByLabel(he.linkRequest.lastName).fill(soldier.last)
+  await page.getByLabel(he.linkRequest.personalId).fill(soldier.personalId)
+  await page.getByRole('button', { name: he.linkRequest.submit, exact: true }).click()
+  await expect(tab(page, 'today')).toHaveAttribute('aria-current', 'page')
 }
