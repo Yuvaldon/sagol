@@ -1,0 +1,189 @@
+import { NEW_ENTITY, PANEL_IDS, type RowSize } from '@config'
+import type { CalendarDate, SoldierId } from '@contracts'
+import { t } from '@i18n'
+import {
+  boardPress,
+  useBoardMark,
+  useLeaveCreation,
+  useMayAct,
+  usePanel,
+  useRoundMoves,
+  type BoardLeave,
+  type BoardPress,
+} from '@logic'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import type { BoardFrame } from '../../../../board/BoardEngine'
+import { headingLabel } from '../../../../board/labels'
+import { useShellChrome } from '../../../../shell/chrome'
+import { DayHead, DayLines, DayTints } from './PhoneDays'
+import { PhoneRow } from './PhoneRow'
+import { useRowNames } from './names'
+import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
+
+// The timeline of a phone (D-511): a row for each soldier, the names and the dates always in sight, whole days at every
+// zoom. The names' column and the dates are the ground's own color and end in a soft fade, so nothing shows readable
+// behind them and nothing meets them in a cut. A name and a date only mark; a press inside the board opens the leave
+// under it, or a new one with the soldier and the day (`boardPress`).
+
+export interface PhoneTimelineProps {
+  readonly frame: BoardFrame
+  readonly size: RowSize
+  /** How many days were asked for. */
+  readonly wanted: number
+  /** The first day in sight when the board opens. */
+  readonly opening: CalendarDate
+  readonly onSight: (sight: Sight) => void
+  readonly onRest: (sight: Sight) => void
+  readonly onCount: (count: number) => void
+  /** The month, in the names' corner, while the board stands alone (focus mode); NULL where the head names it. */
+  readonly corner: string | null
+  /** Hands over what moves the board to a day, and NULL when it leaves. */
+  readonly bind: (handle: SightHandle | null) => void
+}
+
+function useWidth(element: HTMLElement | null): number {
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    if (element === null) return undefined
+    const measure = () => {
+      setWidth(element.clientWidth)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+    }
+  }, [element])
+  return width
+}
+
+export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+  const { days, today, items, leaves } = frame.model
+  const { openLeave } = frame
+  const panel = usePanel()
+  const { mark, toggle } = useBoardMark()
+  const { bindScroller: bindToShell, onScroll } = useShellChrome()
+  const [scroller, setScroller] = useState<HTMLElement | null>(null)
+  const [list, setList] = useState<HTMLElement | null>(null)
+  const screenPx = useWidth(scroller)
+  const bindScroller = useCallback(
+    (element: HTMLElement | null) => {
+      setScroller(element)
+      bindToShell(element)
+    },
+    [bindToShell],
+  )
+  const soldiers = useMemo(() => items.flatMap((item) => (item.kind === 'soldier' ? [item.soldier] : [])), [items])
+  const names = useRowNames(list, soldiers, screenPx)
+  const sight = useSight(scroller, { days, namesPx: names.px, wanted, opening, onSight, onRest, onCount })
+  useEffect(() => {
+    bind(sight)
+    return () => {
+      bind(null)
+    }
+  }, [bind, sight])
+
+  const stored = useMemo(() => [...frame.stored.values()], [frame.stored])
+  const moves = useRoundMoves(stored)
+  const mayAct = useMayAct(stored)
+  const creation = useLeaveCreation(soldiers)
+  const creatable = useMemo(() => new Set(creation.soldiers.map((soldier) => soldier.id)), [creation.soldiers])
+  const pressOf = useMemo(() => {
+    const byId = new Map<SoldierId, (day: CalendarDate, leave: BoardLeave | null) => BoardPress>()
+    for (const { id } of soldiers) byId.set(id, (day, leave) => boardPress({ soldierId: id, day, today, leave, mayAct, mayAsk: creatable.has(id) }))
+    return byId
+  }, [soldiers, today, mayAct, creatable])
+  const { open } = panel
+  const press = useMemo(() => {
+    const byId = new Map<SoldierId, (press: BoardPress) => void>()
+    for (const { id } of soldiers) {
+      byId.set(id, (started) => {
+        if (sight.consumed()) return
+        if (started.kind === 'leave') openLeave(started.leaveId)
+        if (started.kind === 'new') open(PANEL_IDS.leaves, { entity: NEW_ENTITY, draft: started.draft })
+        if (started.kind === 'mark') toggle({ soldier_id: id })
+      })
+    }
+    return byId
+  }, [soldiers, sight, openLeave, open, toggle])
+  const markRow = useMemo(() => {
+    const byId = new Map<SoldierId, () => void>()
+    for (const { id } of soldiers) {
+      byId.set(id, () => {
+        if (!sight.consumed()) toggle({ soldier_id: id })
+      })
+    }
+    return byId
+  }, [soldiers, sight, toggle])
+  const markDay = useCallback(
+    (day: CalendarDate) => {
+      if (!sight.consumed()) toggle({ day })
+    },
+    [sight, toggle],
+  )
+
+  return (
+    <div
+      ref={bindScroller}
+      role="region"
+      aria-label={t('timeline.label')}
+      // A region that scrolls must be reachable by keyboard.
+      tabIndex={0}
+      onScroll={(event) => {
+        onScroll(event.currentTarget.scrollTop)
+      }}
+      // Two fingers scale the days here, so the browser does not zoom the page under them.
+      className="board-days group/board isolate h-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
+    >
+      <div className="relative" style={{ width: `calc(var(${NAMES}) + var(${DAY}) * ${String(days.length)})` }}>
+        <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar bg-canvas">
+          <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
+          {/* Over the first days as they pass under the names. */}
+          <span aria-hidden className="fade-names sticky start-none z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ width: `calc(var(${NAMES}) + 10px)` }}>
+            {corner}
+          </span>
+          <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
+        </div>
+        <div className="relative">
+          <DayTints days={days} marked={mark?.day} />
+          <DayLines days={days} today={today} />
+          {/* The names' own ground: opaque, and soft where the days pass under it. */}
+          <div aria-hidden className="pointer-events-none absolute inset-none z-2">
+            <span className="fade-names sticky start-none block h-full bg-canvas" style={{ width: `calc(var(${NAMES}) + 10px)` }} />
+          </div>
+          <ul ref={setList} aria-label={t('timeline.names')} className="text-row font-semibold">
+            {items.map((item) =>
+              item.kind === 'group' ? (
+                <li key={item.key}>
+                  <h2 className="sticky start-none z-2 flex w-fit px-lg pt-lg pb-xs text-small font-bold text-text-muted">{headingLabel(item.label)}</h2>
+                </li>
+              ) : (
+                <li key={item.key}>
+                  <PhoneRow
+                    item={item}
+                    name={names.of(item.soldier)}
+                    days={days}
+                    today={today}
+                    leaves={leaves.get(item.soldier.id)}
+                    moves={moves}
+                    size={size}
+                    marked={mark?.soldier_id === item.soldier.id}
+                    onMark={markRow.get(item.soldier.id) ?? NOTHING}
+                    pressOf={pressOf.get(item.soldier.id) ?? NO_PRESS}
+                    onPress={press.get(item.soldier.id) ?? NOTHING}
+                  />
+                </li>
+              ),
+            )}
+          </ul>
+        </div>
+      </div>
+      {/* The last row scrolls clear of the tab bar (S12). */}
+      <div aria-hidden className="h-page-end" />
+    </div>
+  )
+}
+
+const NOTHING = () => undefined
+const NO_PRESS = (): BoardPress => ({ kind: 'none' })

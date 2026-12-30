@@ -1,5 +1,5 @@
-import { BOARD } from '@config'
-import { useDateWindow, useToday, type DateWindow } from '@logic'
+import { BOARD, FEATURE_IDS } from '@config'
+import { useDateWindow, useFeature, useToday, type DateWindow } from '@logic'
 import { useMemo } from 'react'
 import { BoardEngine, type BoardFrame } from '../../../board/BoardEngine'
 import { BoardScreen } from '../../../board/BoardScreen'
@@ -7,6 +7,7 @@ import { useRangeHead } from '../../../board/rangeHead'
 import { useIsDesktop } from '../../../patterns/media'
 import { useBoardDrag } from './boardDrag'
 import { DragOverlay } from './DragOverlay'
+import { PhoneTimelineEngine } from './phone/PhoneTimelineEngine'
 import { PersonTimeline } from './PersonTimeline'
 import type { PinchDirection } from './pinchZoom'
 
@@ -65,9 +66,15 @@ function usePinchRange(window: DateWindow | null): { readonly next: (direction: 
   }, [window, rotations, setRange, showRotation])
 }
 
-/** The timeline engine. */
+/** The timeline engine: on a phone the new board's (D-511), once this deploy shows it; the one of before otherwise. */
 export function TimelineEngine() {
   const desktop = useIsDesktop()
+  const today = useToday()
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  return !desktop && renewed && today !== null ? <PhoneTimelineEngine today={today} /> : <RangeTimelineEngine desktop={desktop} />
+}
+
+function RangeTimelineEngine({ desktop }: { readonly desktop: boolean }) {
   const { head, board } = useRangeHead('timeline', !desktop)
   const today = useToday()
   const pinch = usePinchRange(board.window)

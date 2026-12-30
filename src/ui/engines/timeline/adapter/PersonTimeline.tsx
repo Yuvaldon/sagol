@@ -14,18 +14,17 @@ import {
   usePanel,
   useRoundMoves,
   type BoardItem,
-  type BoardLeave,
   type DaySelection,
   type RoundMove,
 } from '@logic'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import type { BoardFrame } from '../../../board/BoardEngine'
-import { daysText, headingLabel, leaveText } from '../../../board/labels'
+import { daysText, headingLabel, leaveLabel } from '../../../board/labels'
 import { useSwipe } from '../../../board/gestures'
 import { useScopeName } from '../../../board/scopeName'
 import { Tray } from '../../../kit/Tray'
-import { formatDate, formatDateRange } from '../../../patterns/dates'
+import { formatDate } from '../../../patterns/dates'
 import { useShellChrome } from '../../../shell/chrome'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
 import { iconOf } from '../../../theme/icons'
@@ -98,13 +97,6 @@ function Cells({ length }: { readonly length: number }) {
     // oxlint-disable-next-line react/no-array-index-key
     <span key={index} aria-hidden className="h-full shrink-0 border-s border-canvas first:border-s-0" style={{ width: daysWide(1) }} />
   ))
-}
-
-/** What a leave's bar says aloud: its words, and where a moved leave of the round came from (OI-398). */
-function barLabel(leave: BoardLeave, move: RoundMove | undefined): string {
-  const text = leaveText(leave)
-  if (move === undefined) return text
-  return [text, `${t('leaves.movedFrom')}${formatDateRange(move.from.start_date, move.from.end_date)}`].join(SEPARATOR)
 }
 
 interface Picking {
@@ -230,7 +222,7 @@ function Row({
             return (
               <AriaButton
                 key={`${run.key}:${String(run.start)}`}
-                aria-label={barLabel(leave, moves.get(leave.id))}
+                aria-label={leaveLabel(leave, moves.get(leave.id))}
                 data-mark={leave.id}
                 onPress={() => {
                   if (!consumed()) frame.openLeave(leave.id)
@@ -280,7 +272,7 @@ function Row({
               return (
                 <AriaButton
                   key={leave.id}
-                  aria-label={barLabel(leave, moves.get(leave.id))}
+                  aria-label={leaveLabel(leave, moves.get(leave.id))}
                   data-mark={leave.id}
                   onPress={() => {
                     if (!consumed()) frame.openLeave(leave.id)

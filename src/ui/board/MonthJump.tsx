@@ -1,0 +1,64 @@
+import type { CalendarDate } from '@contracts'
+import { t } from '@i18n'
+import { daysFrom, monthSpan, monthsBetween, weeksOf } from '@logic'
+import { ChevronDown } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Button as AriaButton, Dialog, DialogTrigger } from 'react-aria-components'
+import { Month } from '../kit/Month'
+import { Popover } from '../primitives/overlays'
+import { monthTitle } from './title'
+
+// The month of the timeline (D-511, G8): large, alone at the head's start. A press opens a small calendar to jump to a
+// day by, as every calendar on a phone does; it is also the way to another time with no gesture (D-458).
+
+function Days({ month, today, onDay }: { readonly month: CalendarDate; readonly today: CalendarDate; readonly onDay: (day: CalendarDate) => void }) {
+  const [offset, setOffset] = useState(() => monthsBetween(today, month))
+  const span = useMemo(() => monthSpan(today, offset), [today, offset])
+  const weeks = useMemo(() => weeksOf(daysFrom(span.first, span.days).map((date) => ({ date }))), [span])
+  return (
+    <Month
+      month={span.first}
+      weeks={weeks}
+      today={today}
+      previousKey="board.previousMonth"
+      nextKey="board.nextMonth"
+      onPrevious={() => {
+        setOffset(offset - 1)
+      }}
+      onNext={() => {
+        setOffset(offset + 1)
+      }}
+      select={{ covers: () => false, allows: () => true, onDay }}
+    />
+  )
+}
+
+export function MonthJump({ month, today, onDay }: { readonly month: CalendarDate; readonly today: CalendarDate; readonly onDay: (day: CalendarDate) => void }) {
+  const [open, setOpen] = useState(false)
+  const title = monthTitle(month, today)
+  return (
+    <DialogTrigger isOpen={open} onOpenChange={setOpen}>
+      <AriaButton
+        aria-label={[title, t('board.jump')].join(', ')}
+        className="inline-flex h-tab min-w-none cursor-pointer items-center gap-2xs rounded-full px-md text-month font-extrabold tracking-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 data-pressed:bg-inner"
+      >
+        <span aria-hidden className="truncate">
+          {title}
+        </span>
+        <ChevronDown aria-hidden size={18} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-ui ${open ? 'rotate-180' : ''}`} />
+      </AriaButton>
+      <Popover placement="bottom start" offset={4} className="glass-regular rounded-card p-md shadow-menu">
+        <Dialog aria-label={t('board.jump')} className="outline-none">
+          <Days
+            month={month}
+            today={today}
+            onDay={(day) => {
+              setOpen(false)
+              onDay(day)
+            }}
+          />
+        </Dialog>
+      </Popover>
+    </DialogTrigger>
+  )
+}
