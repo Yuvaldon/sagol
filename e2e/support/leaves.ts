@@ -99,6 +99,15 @@ export async function openNewLeave(page: Page) {
   await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
 }
 
+/** Says who the leave is for. A form for the actor alone has no such field (D-524): the only soldier of a demo is not asked. */
+export async function pickSoldier(page: Page, search: string, name: string) {
+  await expect(drawer(page).getByRole('textbox', { name: new RegExp(he.leaves.reason) }).first()).toBeVisible()
+  const who = drawer(page).getByRole('combobox', { name: he.leaves.soldier })
+  if ((await who.count()) === 0) return
+  await who.fill(search)
+  await page.getByRole('option', { name, exact: true }).click()
+}
+
 /**
  * From the action circle of "היום", for the owner, who is the only soldier of these demos, unless `soldier` names
  * another. A request that went through closes its form, and the demo is back on the board; one that was stopped
@@ -107,8 +116,7 @@ export async function openNewLeave(page: Page) {
 export async function requestLeave(page: Page, spec: LeaveSpec) {
   await openNewLeave(page)
   const [search, name] = spec.soldier ?? ['דנה', OWNER.name]
-  await drawer(page).getByRole('combobox', { name: he.leaves.soldier }).fill(search)
-  await page.getByRole('option', { name, exact: true }).click()
+  await pickSoldier(page, search, name)
   await choose(page, he.leaves.type, spec.type)
   await typeDate(page, he.leaves.from, ...spec.from)
   await typeDate(page, he.leaves.to, ...spec.to)

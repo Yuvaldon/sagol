@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
-import { NOW, closeDrawer, createType, drawer, leavesOf, openRotationInNewUnit, openNewLeave, choose } from './support/leaves.ts'
+import { NOW, closeDrawer, createType, drawer, leavesOf, openRotationInNewUnit, openNewLeave, choose, pickSoldier } from './support/leaves.ts'
 import { OWNER, enterAsOwner, expectNoAxeViolations, openBoardOnTimeline, openModule, openMyLeaves, myRequestsList, backToBoard } from './support/workspace.ts'
 import { chooseOption } from './support/board.ts'
 
@@ -34,8 +34,7 @@ test('one sheet sends several requests, one of them repeating every week', async
   await test.step('two rows, the second repeating', async () => {
     await openNewLeave(page)
     await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
-    await drawer(page).getByRole('combobox', { name: he.leaves.soldier }).fill('דנה')
-    await page.getByRole('option', { name: OWNER.name, exact: true }).click()
+    await pickSoldier(page, 'דנה', OWNER.name)
 
     const first = row(page, 1)
     await choose(page, he.leaves.type, 'מחלה', first)
