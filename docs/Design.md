@@ -38,7 +38,7 @@ change that answers it, and what it replaces goes to the table of what was repla
 | S1 | The basics (where the month, today and the options stand, how a gesture behaves) follow what known apps do. They are left only for a problem he raised. |
 | S2 | No legend. No button that needs words, unless it must. No patch or added word in place of a clear design. |
 | S3 | Few reactions: many make people afraid to press. A press on a header, a name or a date never opens something by surprise. |
-| S4 | What was pressed is already filled in the form, and an existing leave or request always opens. A rule: it lives in `logic`, not in `ui`. |
+| S4 | On every screen, what was pressed (a soldier, a day) is already filled in the form, and an existing leave or request opens. A rule: it lives in `logic`, not in `ui`. |
 | S5 | A decision that is not about the interface never sits in `src/ui` (rule 9, D-510): `check:layers`, and the diff read. |
 | S6 | A color carries a meaning. One brand color, on the main action. No neon, never one hue on the border, the background and the text of a component, no Material look, a plain even background. |
 | S7 | Text of one kind, names above all, has one size on a screen. A name is not cut and not shrunk. |
@@ -89,6 +89,23 @@ change that answers it, and what it replaces goes to the table of what was repla
 | C6 | Movements go day after day, only days with movements, and today always. A round that leaves or returns together on a day is one event that opens; a request always has its own row. The grouping is for display, and its rule lives in `logic`. |
 | C7 | While scrolling, the day and the group in sight stay: the group's heading stops under the day's line in its own place, and waits there until its group ends. |
 | C8 | (told) A grabber, a strip of the week in the whole day, and no lines between days. |
+| C9 | In a month's cell the names stay, one or two and then "+N". The half screen scrolls inside and moves with the day pressed. |
+| C10 | What holds on the timeline's frame holds here: today and the options in the same place, no bell, soft fades, the last row clear. |
+
+### Drawers
+
+| Rule | |
+|---|---|
+| W1 | A drawer opens only to do something. Never only for more information, and never one that hides the board for that: information shows in place. |
+| W2 | All drawers are alike and not loaded: one component, one head, one way to close, one place for the actions. |
+| W3 | (told) A leave opens its drawer for whoever may act on it. For anyone else its reason shows in place. |
+
+### All screens as one
+
+| Rule | |
+|---|---|
+| A1 | One language on every screen of the pilot, on a phone and on a wide screen. No screen looks like an older generation of the app. |
+| A2 | Each person sees only what they need. The load goes, the capabilities stay. |
 
 **Settled only on a real phone, on staging:** how the pinch feels and where it rests, the length of a fade, how dense it
 is, the size of what is pressed, the speed of the scroll, the side of "+". A mock-up or an emulated phone does not answer
@@ -101,7 +118,7 @@ them.
 | The pinch rests on a week, two weeks or a month | Any whole number of days, up to the densest clear one |
 | A press on a date or a name opens something, or dims the others | A faint mark |
 | Days are marked start to end on the board | The form, with the soldier and the first day |
-| A count beside the month or above each day | No numbers |
+| A count beside the month or above each day | No such counts (the calendar's "+N" stays) |
 | "היום" only when away from today, as a word | Always there, an icon |
 | Glass capsules or a bell over the board; a dot on the tab "היום" | None |
 | The title or the top controls shrink on scroll | One size |
