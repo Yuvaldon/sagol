@@ -67,6 +67,7 @@ export const STORES = {
   leaves: 'id, organization_id, soldier_id, status, [organization_id+start_date]',
   leave_events: 'id, organization_id, leave_id',
   leave_comments: 'id, organization_id, leave_id',
+  leave_notes: 'id, organization_id, leave_id',
   deployments: 'id, organization_id, unit_id',
   deployment_members: '[deployment_id+soldier_id], organization_id, soldier_id',
   availability_rules: 'id, organization_id, scope_unit_id',

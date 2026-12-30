@@ -573,6 +573,93 @@ export function describeLeaveWorkflowContract(
       })
     })
 
+    describe('a note to oneself on a decline (D-534)', () => {
+      const ALL_OF_LEAVES: readonly Permission[] = [
+        VIEW_LEAVES,
+        { resource: 'leaves', action: 'approve' },
+        VIEW_COMMENTS,
+        CREATE_COMMENTS,
+        VIEW_INTERNAL,
+        CREATE_INTERNAL,
+      ]
+      const save = (leave: Pick<Leave, 'id'>, body: string) => adapter().commands.leave_notes.save({ leave_id: leave.id, body })
+      const mine = async (leave: Pick<Leave, 'id'>) => valueOf(await adapter().repositories.leave_notes.mine({ leave_id: leave.id }))
+      const stored = () => harnessOf().rows('leave_notes')
+      const declined = async () => valueOf(await step(await leaveOf(), 'reject'))
+
+      it('is written by who declined, read back, changed in its place, and gone once emptied', async () => {
+        const leave = await declined()
+        expect(await mine(leave)).toBeNull()
+        expect(valueOf(await save(leave, '  Ask again in a week  '))).toMatchObject({ body: 'Ask again in a week', author_id: ownerId, leave_id: leave.id, updated_at: NOW })
+        const [first] = await stored()
+        valueOf(await save(leave, 'Told him myself'))
+        expect(await stored()).toMatchObject([{ id: first?.id, organization_id: organization, body: 'Told him myself' }])
+        expect((await mine(leave))?.body).toBe('Told him myself')
+        expect(valueOf(await save(leave, ' '))).toBeNull()
+        expect(await stored()).toEqual([])
+        expect(valueOf(await save(leave, ''))).toBeNull()
+      })
+
+      it('is answered to nobody else: not to the soldier, not to another commander, not to an administrator', async () => {
+        const commander = await actorWith(ALL_OF_LEAVES)
+        harnessOf().signIn(owner)
+        const pending = await leaveOf()
+        harnessOf().signIn(commander.identity)
+        const leave = valueOf(await step(pending, 'reject'))
+        valueOf(await save(leave, 'Only mine'))
+
+        harnessOf().signIn(owner)
+        expect(await mine(leave)).toBeNull()
+        expect(JSON.stringify(valueOf(await adapter().transfer.exportOrganization()))).not.toContain('Only mine')
+        await actorWith(ALL_OF_LEAVES)
+        expect(await mine(leave)).toBeNull()
+        // The soldier the request is of, given what a soldier has over their own.
+        harnessOf().signIn(owner)
+        const yael = await seedActor(harnessOf(), organization, [VIEW_LEAVES, VIEW_COMMENTS], { anchor_type: 'self' })
+        await harnessOf().seed('leaves', (await harnessOf().rows('leaves')).filter((row) => row.id === leave.id).map((row) => ({ ...row, soldier_id: yael.soldierId })))
+        harnessOf().signIn(yael.identity)
+        expect(await mine(leave)).toBeNull()
+        expect(valueOf(await adapter().repositories.leave_comments.list({ leave_id: leave.id }))).toEqual([])
+
+        harnessOf().signIn(commander.identity)
+        expect((await mine(leave))?.body).toBe('Only mine')
+      })
+
+      it('tells nobody: no event, no comment, and nothing on the feed', async () => {
+        const leave = await declined()
+        const events = await eventsOf(leave)
+        const heard: DataChange[] = []
+        const stop = adapter().changes.subscribe((changes) => heard.push(...changes))
+        valueOf(await save(leave, 'Quiet'))
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        stop()
+        expect(heard).toEqual([])
+        expect(await eventsOf(leave)).toEqual(events)
+        expect(await harnessOf().rows('leave_comments')).toEqual([])
+      })
+
+      it('is only for who declined, and only while it stands declined; a note already there stays readable', async () => {
+        const pending = await leaveOf()
+        expect(errorOf(await save(pending, 'Early')).code).toBe('forbidden')
+        const leave = valueOf(await step(pending, 'reject'))
+        valueOf(await save(leave, 'Mine'))
+        const commander = await actorWith(ALL_OF_LEAVES)
+        expect(errorOf(await save(leave, 'Theirs')).code).toBe('forbidden')
+        harnessOf().signIn(owner)
+        valueOf(await step(leave, 'reopen'))
+        expect(errorOf(await save(leave, 'Late')).code).toBe('forbidden')
+        expect((await mine(leave))?.body).toBe('Mine')
+        expect((await stored()).filter((row) => row.author_id === commander.soldierId)).toEqual([])
+      })
+
+      it('says nothing of a leave the actor may not see (D-046)', async () => {
+        const leave = await declined()
+        await actorWith([])
+        expect(errorOf(await save(leave, 'Hidden')).code).toBe('not_found')
+        expect(errorOf(await adapter().repositories.leave_notes.mine({ leave_id: leave.id })).code).toBe('not_found')
+      })
+    })
+
     describe('comments (D-118)', () => {
       const add = (leave: Leave, visibility: CommentVisibility, body = 'Note') =>
         comments().add({ id: newCommentId(), leave_id: leave.id, body, visibility })

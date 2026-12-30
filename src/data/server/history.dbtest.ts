@@ -298,6 +298,11 @@ const SEEDS: Readonly<Record<string, (sql: Sql) => Promise<void>>> = {
       SELECT organization_id, id, 'https://push.example/install-1', 'key', 'secret'
       FROM soldiers WHERE first_name = 'Dana'`;
   },
+  "20261230000100_leave_notes.sql": async (sql) => {
+    await sql`
+      INSERT INTO leave_notes (organization_id, leave_id, author_id, body)
+      SELECT organization_id, id, (SELECT id FROM soldiers WHERE first_name = 'Dana'), 'Ask again' FROM leaves LIMIT 1`;
+  },
 };
 
 const fileOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);

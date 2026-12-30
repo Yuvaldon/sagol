@@ -3,7 +3,7 @@ import { SubscribePushInput, UnsubscribePushInput, type DataCommands, type Soldi
 import { tableOf } from './store'
 import type { LocalDependencies } from './dependencies'
 import { asResult, fail, parseInput, parsedRow } from './failure'
-import { requireLinked, resolveSession, viewedSoldier } from './session'
+import { requireOwnSession } from './session'
 import { POLICY_TABLES } from './snapshot'
 
 // Phone notifications of the signed-in soldier's browser installs (D-351). The rows are the soldier's own, like
@@ -22,10 +22,7 @@ export async function deleteSubscriptionsOf(database: Store, soldierId: SoldierI
 export function createNotificationCommands(dependencies: LocalDependencies): DataCommands['notifications'] {
   const { database, time } = dependencies
   /** A browser install belongs to who signed in on it: an administrator looking as another soldier leaves it as it is (D-507). */
-  const ownSession = async () => {
-    const actor = requireLinked(await resolveSession(dependencies))
-    return viewedSoldier(actor) === null ? actor : fail({ code: 'forbidden' })
-  }
+  const ownSession = () => requireOwnSession(dependencies)
   return {
     subscribe: (raw) =>
       asResult(async () => {

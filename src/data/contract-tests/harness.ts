@@ -33,6 +33,7 @@ export interface ContractAdapter {
     | 'leaves'
     | 'leave_events'
     | 'leave_comments'
+    | 'leave_notes'
     | 'availability_rules'
     | 'soldier_accounts'
     | 'roles'
@@ -60,6 +61,7 @@ export interface ContractAdapter {
     readonly leave_types: DataCommands['leave_types']
     readonly leaves: Pick<DataCommands['leaves'], 'create' | 'createBatch' | 'createMany' | 'duplicate' | 'update' | 'transition'>
     readonly leave_comments: DataCommands['leave_comments']
+    readonly leave_notes: DataCommands['leave_notes']
     readonly availability_rules: DataCommands['availability_rules']
     readonly roles: DataCommands['roles']
     readonly rank_role_bindings: DataCommands['rank_role_bindings']
