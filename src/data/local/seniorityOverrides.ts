@@ -36,7 +36,7 @@ async function requireAfterOverrideWrite(
   permission: typeof CREATE | typeof REVOKE,
   override: Pick<SeniorityOverride, 'soldier_id' | 'valid_from'>,
 ) {
-  const { context } = await loadPolicySnapshot(database, scope.organization_id, scope.now, override.valid_from)
+  const { context } = await loadPolicySnapshot(database, scope.organization_id, scope.now, override.valid_from, scope.joined)
   const target = soldierTarget(override.soldier_id)
   if (!can(context, scope.soldier_id, permission, target)) fail({ code: 'forbidden' })
   if (override.soldier_id === scope.soldier_id && !canUnconstrained(context, scope.soldier_id, permission, target)) {

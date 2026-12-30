@@ -131,9 +131,9 @@ export interface LocalDataAdapter {
  * over the request's Postgres transaction.
  */
 export function createAdapterCore(dependencies: LocalDependencies): LocalDataAdapter {
-  const { database, identity, changes, claimant } = dependencies
+  const { changes } = dependencies
   return {
-    session: { ...createSessionService(database, identity, changes, claimant), ...createPermissionHints(dependencies) },
+    session: { ...createSessionService(dependencies), ...createPermissionHints(dependencies) },
     repositories: {
       organizations: createOrganizationRepository(dependencies),
       unit_levels: createUnitLevelRepository(dependencies),

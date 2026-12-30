@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CommandRankId,
+  PERMISSION_ACTIONS_BY_RESOURCE,
   Permission,
   RankRoleBindingId,
   SeniorityOverrideId,
@@ -25,6 +26,7 @@ import {
   soldierTarget as targetOfSoldier,
   archiveRankIssues,
   acceptsTarget,
+  isAdministrator,
   seniorityOverrideOverlapIssues,
   unitTarget as targetOfUnit,
 } from './index'
@@ -115,6 +117,37 @@ describe('effective permissions', () => {
 })
 
 // ========================================================================== invariants
+
+describe('an administrator (D-507)', () => {
+  const everything = Object.entries(PERMISSION_ACTIONS_BY_RESOURCE).flatMap(([resource, actions]) =>
+    actions.map((action) => Permission.parse({ resource, action })),
+  )
+  const holding = (pairs: readonly Permission[], change: (data: World) => void = () => undefined) => {
+    const data = world()
+    data.role_permissions = [
+      ...data.role_permissions.filter((row) => row.role_id !== ROLE.admin),
+      ...pairs.map((pair) => ({ ...pair, role_id: ROLE.admin })),
+    ]
+    change(data)
+    return createPolicyContext(data, CLOCK)
+  }
+
+  it('holds every pair on the whole organization, over every rank', () => {
+    expect(isAdministrator(holding(everything), S.admin)).toBe(true)
+    // The same role on a unit only (pc1), and a soldier without it.
+    expect(isAdministrator(holding(everything), S.pc1)).toBe(false)
+    expect(isAdministrator(holding(everything), S.f11)).toBe(false)
+  })
+
+  it('is not who misses a single pair, an access manager included, nor who is limited to juniors', () => {
+    expect(isAdministrator(createPolicyContext(world(), CLOCK), S.admin)).toBe(false)
+    expect(isAdministrator(holding(everything.slice(1)), S.admin)).toBe(false)
+    const limited = holding(everything, (data) => {
+      data.access_grants = data.access_grants.map((g) => (g.grantee_soldier_id === S.admin ? { ...g, subject_rank_constraint: 'junior' as const } : g))
+    })
+    expect(isAdministrator(limited, S.admin)).toBe(false)
+  })
+})
 
 describe('access-manager invariant (D-059)', () => {
   const issue = [{ path: [], code: 'last_access_manager' }]

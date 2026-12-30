@@ -11,6 +11,7 @@ export {
   accessGrantIssues,
   accessManagerIssues,
   accessManagers,
+  isAdministrator,
 } from './invariants'
 export { resolveScope, scopeCovers, scopeWithin, type ResolvedScope, type ScopeColumns } from './scope'
 export {

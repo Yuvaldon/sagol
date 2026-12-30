@@ -16,6 +16,7 @@ const EnvVariableName = z.enum([
   ENV_VARIABLES.appStage,
   ENV_VARIABLES.pushPublicKey,
   ENV_VARIABLES.productScope,
+  ENV_VARIABLES.appVersion,
 ])
 
 /** The deploy's own marking (D-300): one of `APP_STAGES`, or unset for production. */
@@ -38,6 +39,9 @@ function optional<T extends z.ZodType>(schema: T) {
  */
 export const PushPublicKey = z.string().trim().regex(/^[A-Za-z0-9_-]{87}$/)
 
+/** The commit the build was made from, as git shortens it; the build sets it by itself on a deploy marked staging (D-507). */
+export const AppVersion = z.string().trim().regex(/^[0-9a-f]{7,40}$/)
+
 export const EnvSchema = z.object({
   [ENV_VARIABLES.authMode]: AuthMode,
   [ENV_VARIABLES.dataAdapter]: DataAdapterMode,
@@ -46,9 +50,10 @@ export const EnvSchema = z.object({
   [ENV_VARIABLES.appStage]: optional(AppStage),
   [ENV_VARIABLES.pushPublicKey]: optional(PushPublicKey),
   [ENV_VARIABLES.productScope]: optional(ProductScope),
+  [ENV_VARIABLES.appVersion]: optional(AppVersion),
 })
 
-/** The parsed environment, in the shape the app uses: one of the two pairs (D-207), the push key (D-351), and the scope (D-502). */
+/** The parsed environment, in the shape the app uses: one of the two pairs (D-207), the push key (D-351), the scope (D-502) and the testing tools (D-507). */
 export type Env = (
   | { readonly authMode: 'local'; readonly dataAdapter: 'local'; readonly remote: null }
   | {
@@ -56,7 +61,14 @@ export type Env = (
       readonly dataAdapter: 'remote'
       readonly remote: { readonly url: string; readonly anonKey: string }
     }
-) & { readonly pushPublicKey: string | null; readonly productScope: ProductScopeName }
+) & {
+  readonly pushPublicKey: string | null
+  readonly productScope: ProductScopeName
+  /** The testing tools, "view as" among them: on a deploy marked staging, and nowhere else (D-507). */
+  readonly testingTools: boolean
+  /** The version the testing tools show; NULL where the build could not tell. */
+  readonly version: string | null
+}
 
 export type EnvIssueCode =
   /** The variable is not set. */
@@ -119,6 +131,8 @@ export function parseEnv(raw: RawEnv, options: EnvOptions): EnvResult {
   const anonKey = data[ENV_VARIABLES.remoteAnonKey]
   const pushPublicKey = data[ENV_VARIABLES.pushPublicKey] ?? null
   const productScope = data[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
+  const testingTools = data[ENV_VARIABLES.appStage] === APP_STAGES.staging
+  const version = data[ENV_VARIABLES.appVersion] ?? null
   const issues: EnvIssue[] = []
   if (options.production && isDevelopmentOnly(authMode)) {
     issues.push({ variable: ENV_VARIABLES.authMode, code: 'development_only' })
@@ -133,9 +147,9 @@ export function parseEnv(raw: RawEnv, options: EnvOptions): EnvResult {
     }
   }
   if (issues.length > 0) return { ok: false, issues }
-  if (authMode === 'local') return { ok: true, value: { authMode, dataAdapter: 'local', remote: null, pushPublicKey, productScope } }
+  if (authMode === 'local') return { ok: true, value: { authMode, dataAdapter: 'local', remote: null, pushPublicKey, productScope, testingTools, version } }
   if (url === undefined || anonKey === undefined) return { ok: false, issues }
-  return { ok: true, value: { authMode, dataAdapter: 'remote', remote: { url, anonKey }, pushPublicKey, productScope } }
+  return { ok: true, value: { authMode, dataAdapter: 'remote', remote: { url, anonKey }, pushPublicKey, productScope, testingTools, version } }
 }
 
 /**

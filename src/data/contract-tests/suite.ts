@@ -21,7 +21,7 @@ import {
   type Timestamp,
 } from '@contracts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ContractAdapter, ContractHarness } from './harness'
+import type { ContractAdapter, ContractHarness, HarnessOptions } from './harness'
 import { describeAccountContract } from './accounts'
 import { describeDeploymentContract } from './deployments'
 import { describeLeaveContract } from './leaves'
@@ -35,9 +35,10 @@ import { describeRuleContract } from './rules'
 import { describeTransferContract } from './transfer'
 import { describeTagContract } from './tags'
 import { describeUnitContract } from './units'
+import { describeViewAsContract } from './viewAs'
 import { describeLeaveWorkflowContract } from './workflow'
 
-export type { ContractAdapter, ContractHarness } from './harness'
+export type { ContractAdapter, ContractHarness, HarnessOptions } from './harness'
 
 // The shared repository contract suite (D-076). Every adapter passes it: local now, remote in
 // row 8.3, which is what makes the switch safe. It grows with each slice. Sample data lives here
@@ -100,7 +101,7 @@ const BOOTSTRAP_WRITES = [
   'leave_types',
 ] as const satisfies readonly TableName[]
 
-export function describeAdapterContract(name: string, createHarness: () => Promise<ContractHarness>): void {
+export function describeAdapterContract(name: string, createHarness: (options?: HarnessOptions) => Promise<ContractHarness>): void {
   describe(`${name}: data adapter contract`, () => {
     let harness: ContractHarness
     let adapter: ContractAdapter
@@ -425,5 +426,6 @@ export function describeAdapterContract(name: string, createHarness: () => Promi
     describeReportContract(() => harness, () => claim())
     describePresenceContract(() => harness, () => claim())
     describeNotificationContract(() => harness, () => claim())
+    describeViewAsContract(() => createHarness({ offersViewAs: true }), identityOf(CONTRACT_OWNER_EMAIL), bootstrapInput)
   })
 }

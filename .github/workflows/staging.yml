@@ -65,6 +65,7 @@ jobs:
           supabase secrets set --project-ref "$PROJECT_REF"
           "APP_ORIGINS=${{ vars.STAGING_APP_ORIGINS }}"
           "BOOTSTRAP_OWNER_EMAIL=${{ secrets.STAGING_BOOTSTRAP_OWNER_EMAIL }}"
+          "VIEW_AS=on"
       - name: The commands function (the bundle of D-209)
         run: |
           npm run build:function

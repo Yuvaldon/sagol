@@ -9,6 +9,7 @@ export type { RotationLeaveNames } from './local/database'
 export type { IdentityStore } from './local/identity'
 // The device store is a few lines with no dependency, so it is static (D-197).
 export { browserDeviceStores, deviceStoreOver, type DeviceStore } from './device'
+export { browserViewAs, viewAsOver, type ViewAsChoice } from './device/viewAs'
 export type { RemoteAdapterDependencies, RemoteDataAdapter } from './remote/adapter'
 export type { GoogleAuth, GoogleAuthOptions, SupabaseAuthServerAddress } from './remote/googleAuth'
 

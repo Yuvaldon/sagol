@@ -1,5 +1,5 @@
 import type { Store } from './store'
-import type { AuthIdentity, IdentitySource, SoldierId, TimeSource, Timestamp } from '@contracts'
+import type { AuthIdentity, IdentitySource, SoldierId, TimeSource, Timestamp, ViewAsSource } from '@contracts'
 import type { LocalChangeFeed } from './changes'
 
 /** What every repository and command of the local adapter is built from. */
@@ -10,6 +10,8 @@ export interface LocalDependencies {
   readonly changes: LocalChangeFeed
   /** Who may claim an empty organization, beyond the rule every adapter keeps (D-005, D-006). */
   readonly claimant: BootstrapClaimant
+  /** Whom an administrator looks at the app as (D-507); absent where the deploy does not offer it. */
+  readonly viewAs?: ViewAsSource
 }
 
 /**

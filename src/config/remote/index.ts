@@ -18,4 +18,6 @@ export const REMOTE = {
   identityTopicPrefix: 'identity:',
   /** Request header carrying the calling adapter's origin id, so it ignores the announcement of its own write. */
   originHeader: 'x-sagol-origin',
+  /** Request header naming the soldier an administrator looks as (D-507). A server that does not offer it refuses the call. */
+  viewAsHeader: 'x-sagol-view-as',
 } as const

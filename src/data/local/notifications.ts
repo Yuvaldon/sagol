@@ -3,13 +3,14 @@ import { SubscribePushInput, UnsubscribePushInput, type DataCommands, type Soldi
 import { tableOf } from './store'
 import type { LocalDependencies } from './dependencies'
 import { asResult, fail, parseInput, parsedRow } from './failure'
-import { requireLinked, resolveSession } from './session'
+import { requireLinked, resolveSession, viewedSoldier } from './session'
+import { POLICY_TABLES } from './snapshot'
 
 // Phone notifications of the signed-in soldier's browser installs (D-351). The rows are the soldier's own, like
 // their preferences: no permission resource, a linked account only. This adapter only stores them; sending is the
 // server gateway's, after its transaction commits (D-355).
 
-const SUBSCRIPTION_TABLES: readonly TableName[] = ['soldier_accounts', 'push_subscriptions']
+const SUBSCRIPTION_TABLES: readonly TableName[] = [...POLICY_TABLES, 'push_subscriptions']
 
 /** Every browser install of the soldier stops getting pushes: an account revoked, a soldier archived (D-351). */
 export async function deleteSubscriptionsOf(database: Store, soldierId: SoldierId): Promise<void> {
@@ -19,13 +20,18 @@ export async function deleteSubscriptionsOf(database: Store, soldierId: SoldierI
 }
 
 export function createNotificationCommands(dependencies: LocalDependencies): DataCommands['notifications'] {
-  const { database, identity, time } = dependencies
+  const { database, time } = dependencies
+  /** A browser install belongs to who signed in on it: an administrator looking as another soldier leaves it as it is (D-507). */
+  const ownSession = async () => {
+    const actor = requireLinked(await resolveSession(dependencies))
+    return viewedSoldier(actor) === null ? actor : fail({ code: 'forbidden' })
+  }
   return {
     subscribe: (raw) =>
       asResult(async () => {
         const input = parseInput(SubscribePushInput, raw)
         await database.transaction('rw', SUBSCRIPTION_TABLES, async () => {
-          const actor = requireLinked(await resolveSession(database, identity.current()))
+          const actor = await ownSession()
           const table = tableOf(database, 'push_subscriptions')
           const stored = await table.where('endpoint').equals(input.endpoint).first()
           // The endpoint names the install: a row stored for another soldier moves to the caller with its id.
@@ -45,7 +51,7 @@ export function createNotificationCommands(dependencies: LocalDependencies): Dat
       asResult(async () => {
         const input = parseInput(UnsubscribePushInput, raw)
         await database.transaction('rw', SUBSCRIPTION_TABLES, async () => {
-          const actor = requireLinked(await resolveSession(database, identity.current()))
+          const actor = await ownSession()
           const table = tableOf(database, 'push_subscriptions')
           const stored = await table.where('endpoint').equals(input.endpoint).first()
           if (stored === undefined) return

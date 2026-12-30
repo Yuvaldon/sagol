@@ -6,6 +6,7 @@ import type {
   DataTransfer,
   SessionPermissions,
   SessionService,
+  SoldierId,
   TableName,
   TableRow,
 } from '@contracts'
@@ -73,11 +74,18 @@ export interface ContractAdapter {
   readonly changes: ChangeFeed
 }
 
+/** Whether the deploy the harness stands for offers looking at the app as another soldier (D-507). */
+export interface HarnessOptions {
+  readonly offersViewAs: boolean
+}
+
 /** One adapter on an empty store, and direct access to that store. */
 export interface ContractHarness {
   readonly adapter: ContractAdapter
   /** Who is signed in from now on. */
   signIn(identity: AuthIdentity | null): void
+  /** Whom the signed-in identity asks to look as from now on (D-507); heard only by a harness that offers it. */
+  viewAs(soldierId: SoldierId | null): void
   /** Writes rows directly, skipping the commands, for states no screen creates yet. */
   seed<T extends TableName>(table: T, rows: readonly TableRow<T>[]): Promise<void>
   /** Reads a table directly, to prove what a refused command did not write. */

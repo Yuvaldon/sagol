@@ -10,7 +10,7 @@ import {
 import { can, type PolicyContext } from '@domain'
 import type { LocalDependencies } from './dependencies'
 import { asResult, fail, parseInput } from './failure'
-import { requireLinked, resolveSession } from './session'
+import { requireLinked, resolveSession, viewedSoldier } from './session'
 import { POLICY_TABLES, loadPolicySnapshot } from './snapshot'
 import { z } from 'zod'
 
@@ -23,13 +23,17 @@ export interface ActorScope {
   readonly now: Timestamp
   readonly organization: Organization
   readonly context: PolicyContext
+  /** The actor, when an administrator looks as them (D-507): a later read of the policy reads them as one who joined too. */
+  readonly joined: SoldierId | null
 }
 
-export async function loadActorScope({ database, identity, time }: LocalDependencies): Promise<ActorScope> {
-  const actor = requireLinked(await resolveSession(database, identity.current()))
+export async function loadActorScope(dependencies: LocalDependencies): Promise<ActorScope> {
+  const { database, time } = dependencies
+  const actor = requireLinked(await resolveSession(dependencies))
+  const joined = viewedSoldier(actor)
   const now = time.now()
-  const { organization, context } = await loadPolicySnapshot(database, actor.organization_id, now)
-  return { soldier_id: actor.soldier_id, organization_id: actor.organization_id, now, organization, context }
+  const { organization, context } = await loadPolicySnapshot(database, actor.organization_id, now, null, joined)
+  return { soldier_id: actor.soldier_id, organization_id: actor.organization_id, now, organization, context, joined }
 }
 
 export function holds(scope: ActorScope, permission: Permission, target: PolicyTarget): boolean {

@@ -3,6 +3,7 @@ import { QueryClientProvider, QueryObserver } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { QUERY_KEYS, createQueryClient, forgetIdentityData, invalidateChanged } from '../queries/client'
 import type { LogicPorts } from '../ports'
+import { viewedSoldierOf } from '../session/viewed'
 import { resendThisDevice } from '../shell/push'
 import { PortsContext } from './context'
 
@@ -10,8 +11,15 @@ function authUserOf(session: Session | undefined): string | null {
   return session === undefined || session.status === 'signed_out' ? null : session.identity.auth_user_id
 }
 
+/** Who the browser's install belongs to: nobody while an administrator looks as another soldier (D-507). */
 function linkedUserOf(session: Session): string | null {
-  return session.status === 'linked' ? session.identity.auth_user_id : null
+  return session.status === 'linked' && viewedSoldierOf(session) === null ? session.identity.auth_user_id : null
+}
+
+/** Another identity, or the same one looking as another soldier: nothing read before may stay on the screen. */
+function isAnotherActor(previous: Session | undefined, next: Session): boolean {
+  if (authUserOf(previous) !== authUserOf(next)) return true
+  return previous?.status === 'linked' && next.status === 'linked' && previous.soldier_id !== next.soldier_id
 }
 
 /** Connects the ports to the query cache: one live source of truth across views and tabs. */
@@ -33,7 +41,7 @@ export function LogicProvider({ ports, children }: { ports: LogicPorts; children
     })
     const stopSession = ports.data.session.subscribe((session) => {
       const previous = client.getQueryData<Session>(QUERY_KEYS.session)
-      if (authUserOf(previous) !== authUserOf(session)) forgetIdentityData(client)
+      if (isAnotherActor(previous, session)) forgetIdentityData(client)
       client.setQueryData(QUERY_KEYS.session, session)
       void client.invalidateQueries({ queryKey: QUERY_KEYS.identities })
       void client.invalidateQueries({ queryKey: QUERY_KEYS.onboarding })

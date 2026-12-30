@@ -1,7 +1,8 @@
-import { AuthUserId, TABLE_SCHEMAS, type AuthIdentity, type Unsubscribe } from '@contracts'
+import { AuthUserId, SoldierId, SoldierPreferences, TABLE_SCHEMAS, type AuthIdentity, type Unsubscribe } from '@contracts'
 import postgres from 'postgres'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { CONTRACT_NOW, CONTRACT_OWNER_EMAIL, bootstrapInput, describeAdapterContract, type ContractAdapter, type ContractHarness } from '../contract-tests/suite'
+import { CONTRACT_NOW, CONTRACT_OWNER_EMAIL, bootstrapInput, describeAdapterContract, type ContractAdapter, type ContractHarness, type HarnessOptions } from '../contract-tests/suite'
+import { viewAsOver } from '../device/viewAs'
 import { createRemoteDataAdapter } from './adapter'
 import { createCommandGateway } from '../server/gateway'
 import { createCommandHandler } from '../server/http'
@@ -30,7 +31,7 @@ afterAll(async () => {
 })
 
 /** The fetch of a browser, answered in process by the function's own HTTP handler. */
-function handlerFetch(): { fetch: typeof fetch; tokenOf(identity: AuthIdentity): string } {
+function handlerFetch(offersViewAs: boolean): { fetch: typeof fetch; tokenOf(identity: AuthIdentity): string } {
   const tokens = new Map<string, AuthIdentity>()
   const serve = createCommandHandler({
     gateway: createCommandGateway({
@@ -38,6 +39,7 @@ function handlerFetch(): { fetch: typeof fetch; tokenOf(identity: AuthIdentity):
       catalog,
       time: { now: () => CONTRACT_NOW },
       bootstrapOwnerEmail: CONTRACT_OWNER_EMAIL,
+      offersViewAs,
     }),
     verify: (token) => Promise.resolve(tokens.get(token) ?? null),
     origins: [],
@@ -55,11 +57,28 @@ function handlerFetch(): { fetch: typeof fetch; tokenOf(identity: AuthIdentity):
 
 let harnesses = 0
 
-async function createHarness(): Promise<ContractHarness> {
+const newSoldier = {
+  first_name: 'Yael',
+  last_name: 'Bar',
+  nickname: null,
+  command_rank_id: null,
+  status: 'active',
+  properties: {},
+  private: null,
+  membership: null,
+} as const
+
+/** No web storage under Node: the choice lasts as long as the harness, which is all a test needs. */
+const noStorage = (): Storage => {
+  throw new Error('no web storage')
+}
+
+async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
   await sql.unsafe(`TRUNCATE ${Object.keys(TABLE_SCHEMAS).map((table) => `"${table}"`).join(', ')}, unit_closure CASCADE`)
   let identity: AuthIdentity | null = null
   const listeners = new Set<(identity: AuthIdentity | null) => void>()
-  const transport = handlerFetch()
+  const transport = handlerFetch(offersViewAs)
+  const viewAs = viewAsOver(noStorage)
   harnesses += 1
   const adapter: ContractAdapter = createRemoteDataAdapter(
     {
@@ -76,6 +95,7 @@ async function createHarness(): Promise<ContractHarness> {
       },
       accessToken: () => Promise.resolve(identity === null ? null : transport.tokenOf(identity)),
       fetch: transport.fetch,
+      viewAs,
     },
     `contract-remote-${String(harnesses)}`,
     // No Realtime server here: live changes are covered by `live.dbtest.ts` and the adapter's unit tests.
@@ -84,6 +104,7 @@ async function createHarness(): Promise<ContractHarness> {
   const store = createPostgresStore(clientOf(sql), catalog)
   return {
     adapter,
+    viewAs: viewAs.choose,
     signIn(next) {
       identity = next
       for (const listener of [...listeners]) listener(next)
@@ -112,6 +133,69 @@ async function createHarness(): Promise<ContractHarness> {
 }
 
 describeAdapterContract('remote adapter over the gateway', createHarness)
+
+describe('looking as another soldier where the server does not offer it (D-507)', () => {
+  it('refuses the administrator too, and runs nothing with their own powers', async () => {
+    const harness = await createHarness()
+    const owner: AuthIdentity = {
+      auth_user_id: AuthUserId.parse(crypto.randomUUID()),
+      provider: 'google',
+      email: CONTRACT_OWNER_EMAIL,
+      email_verified: true,
+      display_name: null,
+    }
+    harness.signIn(owner)
+    const input = bootstrapInput()
+    expect((await harness.adapter.commands.organizations.bootstrapOwner(input)).ok).toBe(true)
+    const session = await harness.adapter.session.current()
+    expect(session.ok && session.value.status === 'linked' && session.value.administrator_id === undefined).toBe(true)
+
+    harness.viewAs(input.soldier.id)
+    const refused = await harness.adapter.session.current()
+    expect(refused.ok ? null : refused.error.code).toBe('forbidden')
+    const archived = await harness.adapter.commands.soldiers.archive({ id: input.soldier.id, expected_version: 1 })
+    expect(archived.ok ? null : archived.error.code).toBe('forbidden')
+    expect((await harness.rows('soldiers')).every((row) => row.archived_at === null)).toBe(true)
+  })
+})
+
+describe('who really acted (D-507)', () => {
+  it('records the administrator, the soldier and the call beside the write, and nothing for a read or a refusal', async () => {
+    const harness = await createHarness({ offersViewAs: true })
+    await sql.unsafe('DELETE FROM "audit"."viewed_acts"')
+    const acts = async () => (await sql.unsafe('SELECT administrator_id, soldier_id, call, changes FROM "audit"."viewed_acts"')).map((row) => ({ ...row }))
+    harness.signIn({
+      auth_user_id: AuthUserId.parse(crypto.randomUUID()),
+      provider: 'google',
+      email: CONTRACT_OWNER_EMAIL,
+      email_verified: true,
+      display_name: null,
+    })
+    const input = bootstrapInput()
+    const { commands, repositories } = harness.adapter
+    expect((await commands.organizations.bootstrapOwner(input)).ok).toBe(true)
+    const soldierId = SoldierId.parse(crypto.randomUUID())
+    const soldier = await commands.soldiers.create({ ...newSoldier, id: soldierId })
+    expect(soldier.ok ? null : soldier.error).toBeNull()
+    expect(await acts()).toEqual([])
+
+    harness.viewAs(soldierId)
+    expect((await repositories.soldiers.list({ include_archived: false })).ok).toBe(true)
+    const refused = await commands.soldiers.archive({ id: input.soldier.id, expected_version: 1 })
+    expect(refused.ok).toBe(false)
+    expect(await acts()).toEqual([])
+    const saved = await commands.accounts.updateMyPreferences({ expected_version: null, preferences: SoldierPreferences.parse({}) })
+    expect(saved.ok).toBe(true)
+    expect(await acts()).toEqual([
+      {
+        administrator_id: input.soldier.id,
+        soldier_id: soldierId,
+        call: 'commands.accounts.updateMyPreferences',
+        changes: [{ table: 'soldier_preferences', ids: [soldierId] }],
+      },
+    ])
+  })
+})
 
 describe('remote adapter: the bootstrap claimant (D-005)', () => {
   it('lets no one but BOOTSTRAP_OWNER_EMAIL claim the empty organization', async () => {

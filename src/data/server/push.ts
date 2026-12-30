@@ -45,6 +45,8 @@ export interface PushDispatchDependencies {
 /** One committed call: who made it, and what it changed. */
 export interface CommittedCall {
   readonly identity: AuthIdentity
+  /** The soldier an administrator looked as when they made it (D-507); NULL for a call of one's own. */
+  readonly viewAs: SoldierId | null
   readonly changes: readonly DataChange[]
 }
 
@@ -83,8 +85,15 @@ async function rowsById<T extends TableName>(store: Store, table: T, ids: readon
 }
 
 /** Everything the pushes of one call need, from one read of the committed state. */
-async function deliveriesOf(store: Store, call: CommittedCall, now: string): Promise<Delivery[]> {
-  const session = await resolveSession(store, call.identity)
+async function deliveriesOf(store: Store, call: CommittedCall, time: TimeSource): Promise<Delivery[]> {
+  const now = time.now()
+  const still = { subscribe: () => () => undefined }
+  const session = await resolveSession({
+    database: store,
+    time,
+    identity: { current: () => call.identity, ...still },
+    ...(call.viewAs === null ? {} : { viewAs: { current: () => call.viewAs, ...still } }),
+  })
   if (session.status !== 'linked') return []
   const events = await rowsById(store, 'leave_events', idsOf(call.changes, 'leave_events'))
   const comments = await rowsById(store, 'leave_comments', idsOf(call.changes, 'leave_comments'))
@@ -153,7 +162,7 @@ export function createPushDispatch({ transact, catalog, time, sender, log }: Pus
       if (idsOf(call.changes, 'leave_events').length === 0 && idsOf(call.changes, 'leave_comments').length === 0) return
       const all = await transact(async (client) => {
         const store = createPostgresStore(client, catalog)
-        return store.transaction('r', READ_TABLES, () => deliveriesOf(store, call, time.now()))
+        return store.transaction('r', READ_TABLES, () => deliveriesOf(store, call, time))
       })
       if (all.length === 0) return
       const deliveries = all.slice(0, NOTIFICATIONS.maxPushesPerCommand)

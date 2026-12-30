@@ -1,5 +1,6 @@
 // Names of browser-side stores. Application data lives in IndexedDB (D-021); web storage
-// holds only the development identity (D-006), the Google session (D-207) and the conveniences of one device (D-197). Modules allowed to use web storage are
+// holds only the development identity (D-006), the Google session (D-207), whom an administrator looks as (D-507) and the
+// conveniences of one device (D-197). Modules allowed to use web storage are
 // listed in scripts/guardrails.config.ts.
 
 const STORAGE_PREFIX = 'sagol'
@@ -16,6 +17,8 @@ export const STORAGE_KEYS = {
   localIdentity: `${STORAGE_PREFIX}.local-identity`,
   /** The Supabase Auth session of the Google provider: its tokens, kept by the auth client (D-207). */
   googleSession: `${STORAGE_PREFIX}.google-session`,
+  /** The soldier an administrator looks at the app as, for this tab only: `sessionStorage` (D-507). */
+  viewAs: `${STORAGE_PREFIX}.view-as`,
 } as const
 
 /**
@@ -31,6 +34,8 @@ export const DEVICE_KEYS = {
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */
   installAnswered: `${STORAGE_PREFIX}.install-answered`,
+  /** Where the testing tools' button was left (D-507). */
+  testingTools: `${STORAGE_PREFIX}.testing-tools`,
   /** The units drawer shows the tree as a chart, not a list (D-318). */
   unitsChart: `${STORAGE_PREFIX}.units-chart`,
 } as const

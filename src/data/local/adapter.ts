@@ -1,5 +1,5 @@
 import { CHANGE_FEED_CHANNEL, INDEXED_DB_NAME } from '@config'
-import type { IdentitySource, TimeSource } from '@contracts'
+import type { IdentitySource, TimeSource, ViewAsSource } from '@contracts'
 import { createChangeFeed } from './changes'
 import { createAdapterCore, type LocalDataAdapter } from './core'
 import { anyClaimant } from './dependencies'
@@ -12,6 +12,8 @@ export interface LocalAdapterDependencies {
   readonly time: TimeSource
   /** The built-in leave group's names for the organizations the device holds from before (D-347). */
   readonly rotationLeave: RotationLeaveNames
+  /** Offers looking at the app as another soldier (D-507). */
+  readonly viewAs?: ViewAsSource
 }
 
 /** Store names. Tests give each test its own. */
@@ -23,7 +25,7 @@ export interface LocalAdapterNames {
 const DEFAULT_NAMES: LocalAdapterNames = { database: INDEXED_DB_NAME, channel: CHANGE_FEED_CHANNEL }
 
 export function createLocalDataAdapter(
-  { identity, time, rotationLeave }: LocalAdapterDependencies,
+  { identity, time, rotationLeave, viewAs }: LocalAdapterDependencies,
   names: LocalAdapterNames = DEFAULT_NAMES,
 ): LocalDataAdapter {
   return createAdapterCore({
@@ -32,6 +34,7 @@ export function createLocalDataAdapter(
     time,
     changes: createChangeFeed(names.channel),
     claimant: anyClaimant,
+    ...(viewAs === undefined ? {} : { viewAs }),
   })
 }
 

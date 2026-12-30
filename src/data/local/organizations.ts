@@ -24,7 +24,7 @@ import { createdBy, type LocalDependencies } from './dependencies'
 import { holds, loadActorScope, requirePermission } from './actor'
 import { asResult, fail, failValidation, parseInput, parsedRow } from './failure'
 import { liveRoleIssues, requireHeld, rolePairs } from './permissions'
-import { bootstrapAllowed, requireLinked, resolveSession } from './session'
+import { bootstrapAllowed, requireLinked, resolveSession, viewedSoldier } from './session'
 import { POLICY_TABLES, loadPolicySnapshot, requireAccessManager } from './snapshot'
 
 /** Every valid pair (D-040, D-079). */
@@ -34,11 +34,8 @@ function everyPermission() {
   ) as Pick<RolePermission, 'resource' | 'action'>[]
 }
 
-async function writeBootstrap(
-  { database, time, claimant }: LocalDependencies,
-  identity: AuthIdentity,
-  input: BootstrapOwnerInput,
-): Promise<Session> {
+async function writeBootstrap(dependencies: LocalDependencies, identity: AuthIdentity, input: BootstrapOwnerInput): Promise<Session> {
+  const { database, time, claimant } = dependencies
   const now = time.now()
   const organizationId = input.organization.id
   const soldierId = input.soldier.id
@@ -155,7 +152,7 @@ async function writeBootstrap(
     'rw',
     [...POLICY_TABLES, 'account_link_requests', 'leave_type_groups', 'leave_types', 'change_counters'],
     async () => {
-      const session = await resolveSession(database, identity)
+      const session = await resolveSession(dependencies)
       if (session.status === 'linked') return fail({ code: 'forbidden' })
       if (!(await bootstrapAllowed(database, identity, claimant))) return fail({ code: 'bootstrap_not_allowed' })
 
@@ -178,16 +175,13 @@ async function writeBootstrap(
   })
 }
 
-export function createOrganizationRepository({
-  database,
-  identity,
-  time,
-}: LocalDependencies): DataRepositories['organizations'] {
+export function createOrganizationRepository(dependencies: LocalDependencies): DataRepositories['organizations'] {
+  const { database, time } = dependencies
   return {
     current: () =>
       asResult(async () => {
-        const actor = requireLinked(await resolveSession(database, identity.current()))
-        const { organization, context } = await loadPolicySnapshot(database, actor.organization_id, time.now())
+        const actor = requireLinked(await resolveSession(dependencies))
+        const { organization, context } = await loadPolicySnapshot(database, actor.organization_id, time.now(), null, viewedSoldier(actor))
         const visible = can(
           context,
           actor.soldier_id,

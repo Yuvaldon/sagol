@@ -8,6 +8,7 @@ import {
   type Session,
   type TableName,
   type Unsubscribe,
+  type ViewAsSource,
 } from '@contracts'
 import { z } from 'zod'
 import { createChangeFeed } from '../local/changes'
@@ -34,6 +35,8 @@ export interface RemoteAdapterDependencies {
   /** The signed-in identity's current access token, from the auth provider's client (OI-020). */
   readonly accessToken: () => Promise<string | null>
   readonly fetch: typeof fetch
+  /** Whom an administrator looks at the app as (D-507); absent on a deploy that does not offer it. */
+  readonly viewAs?: ViewAsSource
 }
 
 const GatewayAnswer = z.object({
@@ -132,7 +135,7 @@ function groupsOf<T>(kind: string, table: Readonly<Record<string, Readonly<Recor
 const ALL_TABLES = Object.keys(TABLE_SCHEMAS) as TableName[]
 
 export function createRemoteDataAdapter(
-  { url, apiKey, identity, accessToken, fetch }: RemoteAdapterDependencies,
+  { url, apiKey, identity, accessToken, fetch, viewAs }: RemoteAdapterDependencies,
   channel: string = CHANGE_FEED_CHANNEL,
   listen: LiveListener = realtimeListener({ url, apiKey, accessToken }),
 ): RemoteDataAdapter {
@@ -169,6 +172,8 @@ export function createRemoteDataAdapter(
   }
 
   const call: Call = async (kind, group, method, args) => {
+    // Read with the call, before anything waits: a call belongs to whom the screen showed when it was made.
+    const viewed = viewAs?.current() ?? null
     let response: Response
     try {
       const token = await accessToken()
@@ -179,6 +184,7 @@ export function createRemoteDataAdapter(
           apikey: apiKey,
           [REMOTE.originHeader]: origin,
           ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+          ...(viewed === null ? {} : { [REMOTE.viewAsHeader]: viewed }),
         },
         body: JSON.stringify({ kind, group, method, args }),
         signal: AbortSignal.timeout(REMOTE.requestTimeoutMs),
@@ -225,12 +231,14 @@ export function createRemoteDataAdapter(
           })
         }
         const stopIdentity = identity.subscribe(emit)
+        const stopViewing = viewAs?.subscribe(emit)
         const stopChanges = changes.subscribe((rows) => {
           if (rows.some((change) => change.table === 'soldier_accounts')) emit()
         })
         return () => {
           latest += 1
           stopIdentity()
+          stopViewing?.()
           stopChanges()
         }
       },

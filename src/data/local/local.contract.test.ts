@@ -18,9 +18,10 @@ import {
   type Unsubscribe,
 } from '@contracts'
 import { describe, expect, it } from 'vitest'
-import { CONTRACT_NOW, describeAdapterContract, type ContractHarness } from '../contract-tests/suite'
+import { CONTRACT_NOW, describeAdapterContract, type ContractHarness, type HarnessOptions } from '../contract-tests/suite'
 import { createLocalDataAdapter } from './adapter'
 import { createLocalAuthProvider, type IdentityStore } from './identity'
+import { viewAsOver } from '../device/viewAs'
 
 // The local adapter against the shared contract suite. The `seed` port is local: direct store
 // writes, in this test file only (D-076). `fake-indexeddb` runs Dexie under Node (D-080).
@@ -50,14 +51,24 @@ function uniqueNames() {
   return { database: `test-${id}`, channel: `test-${id}` }
 }
 
-async function createHarness(): Promise<ContractHarness> {
+/** No web storage under Node: the choice lasts as long as the harness, which is all a test needs. */
+const noStorage = (): Storage => {
+  throw new Error('no web storage')
+}
+
+async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
   const identity = memoryIdentity()
   const names = uniqueNames()
-  const adapter = createLocalDataAdapter({ identity, time: { now: () => CONTRACT_NOW }, rotationLeave: ROTATION_LEAVE }, names)
+  const viewAs = viewAsOver(noStorage)
+  const adapter = createLocalDataAdapter(
+    { identity, time: { now: () => CONTRACT_NOW }, rotationLeave: ROTATION_LEAVE, ...(offersViewAs ? { viewAs } : {}) },
+    names,
+  )
   const store = openDatabase(names.database, { now: () => CONTRACT_NOW }, ROTATION_LEAVE)
   return {
     adapter,
     signIn: identity.set,
+    viewAs: viewAs.choose,
     async seed(table, rows) {
       await tableOf(store, table).bulkPut([...rows])
     },

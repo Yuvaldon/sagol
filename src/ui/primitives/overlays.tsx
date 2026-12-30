@@ -49,5 +49,6 @@ export function ModalOverlay({ inUrl = false, ...props }: ModalProps) {
     if (props.onOpenChange === undefined) state?.close()
     else props.onOpenChange(false)
   })
-  return <AriaModalOverlay {...props} />
+  // `data-dialog-layer` tells what floats over the screen to step aside while it stands (`under-dialogs` in the theme).
+  return <AriaModalOverlay {...props} data-dialog-layer="" />
 }

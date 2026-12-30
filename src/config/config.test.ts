@@ -72,7 +72,7 @@ describe('env', () => {
   it('parses the local development environment', () => {
     expect(parseEnv(LOCAL, DEV)).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot' },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot', testingTools: false, version: null },
     })
   })
 
@@ -85,6 +85,8 @@ describe('env', () => {
         remote: { url: 'https://example.test', anonKey: 'anon' },
         pushPublicKey: null,
         productScope: 'pilot',
+        testingTools: false,
+        version: null,
       },
     })
   })
@@ -96,7 +98,7 @@ describe('env', () => {
     )
     expect(result).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot' },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot', testingTools: false, version: null },
     })
   })
 
@@ -138,6 +140,20 @@ describe('env', () => {
       ok: false,
       issues: [{ variable: 'VITE_PUSH_PUBLIC_KEY', code: 'invalid' }],
     })
+  })
+
+  it('knows the version the build tells, and nothing that is not one (D-507)', () => {
+    expect(parseEnv({ ...REMOTE, VITE_APP_VERSION: '83be669' }, PROD)).toMatchObject({ ok: true, value: { version: '83be669' } })
+    expect(parseEnv({ ...REMOTE, VITE_APP_VERSION: 'latest' }, PROD)).toEqual({
+      ok: false,
+      issues: [{ variable: 'VITE_APP_VERSION', code: 'invalid' }],
+    })
+  })
+
+  it('offers the testing tools on staging, and nowhere without its mark (D-507)', () => {
+    expect(parseEnv({ ...REMOTE, VITE_APP_ENV: 'staging' }, PROD)).toMatchObject({ ok: true, value: { testingTools: true } })
+    expect(parseEnv(REMOTE, PROD)).toMatchObject({ ok: true, value: { testingTools: false, version: null } })
+    expect(parseEnv({ ...REMOTE, VITE_APP_ENV: ' ' }, PROD)).toMatchObject({ ok: true, value: { testingTools: false, version: null } })
   })
 
   it('shows the pilot unless the deploy asks for the full app (D-502)', () => {

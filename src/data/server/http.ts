@@ -1,4 +1,4 @@
-import type { AuthIdentity } from '@contracts'
+import { SoldierId, type AuthIdentity } from '@contracts'
 import { REMOTE } from '@config'
 import { GatewayRequest, type GatewayResponse } from './gateway'
 import { LiveOrigin } from './live'
@@ -10,7 +10,7 @@ import { AuthServerUnavailable } from './supabaseIdentity'
 // only the app's own origins get CORS headers.
 
 export interface CommandHandlerDependencies {
-  readonly gateway: (identity: AuthIdentity | null, body: unknown, origin: string | null) => Promise<GatewayResponse>
+  readonly gateway: (identity: AuthIdentity | null, body: unknown, origin: string | null, viewAs: SoldierId | null) => Promise<GatewayResponse>
   readonly verify: (token: string) => Promise<AuthIdentity | null>
   /**
    * Origins of the app's deployments (environment), e.g. `https://sagol.vercel.app`. An entry may
@@ -31,7 +31,7 @@ function originMatcher(entry: string): (origin: string) => boolean {
 
 /** A request body above this many characters is refused before parsing (four arguments fit well under it). */
 const MAX_BODY = 1_000_000
-const ALLOWED_HEADERS = `authorization, content-type, apikey, x-client-info, ${REMOTE.originHeader}`
+const ALLOWED_HEADERS = `authorization, content-type, apikey, x-client-info, ${REMOTE.originHeader}, ${REMOTE.viewAsHeader}`
 
 /**
  * A call's log line (D-335): which method was called and what it answered, never its arguments or caller. When a
@@ -80,6 +80,11 @@ export function createCommandHandler({ gateway, verify, origins, log }: CommandH
       if (identity === null) return reply(401)
     }
 
+    // A soldier to look as that reads as none is refused: dropped, the call would run with the administrator's own powers (D-507).
+    const asked = request.headers.get(REMOTE.viewAsHeader)
+    const viewAs = asked === null ? null : SoldierId.safeParse(asked)
+    if (viewAs !== null && !viewAs.success) return reply(400)
+
     const text = await request.text()
     if (text.length > MAX_BODY) return reply(413)
     let body: unknown
@@ -90,7 +95,7 @@ export function createCommandHandler({ gateway, verify, origins, log }: CommandH
     }
     // The adapter's origin id only labels the call's announcement (D-348); a malformed one is dropped, not refused.
     const writer = LiveOrigin.safeParse(request.headers.get(REMOTE.originHeader))
-    const answer = await gateway(identity, body, writer.success ? writer.data : null)
+    const answer = await gateway(identity, body, writer.success ? writer.data : null, viewAs === null ? null : viewAs.data)
     log(callLine(body, answer))
     return reply(200, { result: answer.result, changes: answer.changes })
   }

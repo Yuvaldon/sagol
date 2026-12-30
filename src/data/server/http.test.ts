@@ -30,25 +30,37 @@ describe('createCommandHandler', () => {
     const response = await serve(post('{"kind":"session"}', { authorization: 'Bearer abc' }))
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual(answer)
-    expect(gateway).toHaveBeenCalledWith(identity, { kind: 'session' }, null)
+    expect(gateway).toHaveBeenCalledWith(identity, { kind: 'session' }, null, null)
     expect(response.headers.get('access-control-allow-origin')).toBe(APP)
   })
 
   it('runs a call without a token signed out, and hands an unreadable body on as such', async () => {
     const { gateway, serve } = setup()
     await serve(post('not json'))
-    expect(gateway).toHaveBeenCalledWith(null, undefined, null)
+    expect(gateway).toHaveBeenCalledWith(null, undefined, null, null)
   })
 
   it("hands on the adapter's origin id for the live announcement, and drops a malformed one (D-348)", async () => {
     const { gateway, serve } = setup()
     const origin = crypto.randomUUID()
     await serve(post('{}', { [REMOTE.originHeader]: origin }))
-    expect(gateway).toHaveBeenLastCalledWith(null, {}, origin)
+    expect(gateway).toHaveBeenLastCalledWith(null, {}, origin, null)
     await serve(post('{}', { [REMOTE.originHeader]: 'not-a-uuid' }))
-    expect(gateway).toHaveBeenLastCalledWith(null, {}, null)
+    expect(gateway).toHaveBeenLastCalledWith(null, {}, null, null)
     const preflight = await serve(new Request('https://functions.example/commands', { method: 'OPTIONS', headers: { origin: APP } }))
     expect(preflight.headers.get('access-control-allow-headers')).toContain(REMOTE.originHeader)
+  })
+
+  it('hands on the soldier to look as, and refuses a malformed one instead of dropping it (D-507)', async () => {
+    const { gateway, serve } = setup()
+    const soldier = crypto.randomUUID()
+    await serve(post('{}', { [REMOTE.viewAsHeader]: soldier }))
+    expect(gateway).toHaveBeenLastCalledWith(null, {}, null, soldier)
+    gateway.mockClear()
+    expect((await serve(post('{}', { [REMOTE.viewAsHeader]: 'nobody' }))).status).toBe(400)
+    expect(gateway).not.toHaveBeenCalled()
+    const preflight = await serve(new Request('https://functions.example/commands', { method: 'OPTIONS', headers: { origin: APP } }))
+    expect(preflight.headers.get('access-control-allow-headers')).toContain(REMOTE.viewAsHeader)
   })
 
   it('refuses a token that names no one, a malformed header, and an unreachable auth server', async () => {

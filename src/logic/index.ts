@@ -12,6 +12,7 @@ export type {
   PushPort,
   ShellPort,
   ShellState,
+  ViewAsPort,
 } from './ports'
 export { useAppUpdate, useInstallInvitation, useInstallOffer } from './shell/hooks'
 export { useDeviceNotifications, useNotificationKinds, type DeviceNotifications, type NotificationKinds } from './shell/push'
@@ -46,6 +47,7 @@ export {
   useSignIn,
   useSignOut,
 } from './session/hooks'
+export { useTestingToolsPlace, useViewAs, type ViewAs } from './session/viewAs'
 export { useCan, useModuleAccess, type CanAnswer } from './permissions/hooks'
 export { WorkspaceSearch, useWorkspaceSearch } from './view-state/search'
 export { usePanel, type PanelState, type PanelTarget } from './view-state/panel'
