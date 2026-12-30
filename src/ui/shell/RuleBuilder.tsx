@@ -698,6 +698,7 @@ const SORT_KEY_LABELS: Record<BoardSortKey, I18nKey> = {
   seniority: 'workspace.sortKeys.seniority',
   unit: 'workspace.sortKeys.unit',
   absent: 'workspace.sortKeys.absent',
+  present: 'workspace.sortKeys.present',
 }
 const ORDER_LABELS: Record<SortOrder, I18nKey> = { asc: 'workspace.sortOrders.asc', desc: 'workspace.sortOrders.desc' }
 

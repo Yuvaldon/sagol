@@ -320,6 +320,7 @@ export const dictionary = {
       seniority: 'ותק',
       unit: 'יחידה',
       absent: 'ימי היעדרות בטווח',
+      present: 'נוכחים קודם',
     },
     sortOrder: 'כיוון',
     sortOrders: {
