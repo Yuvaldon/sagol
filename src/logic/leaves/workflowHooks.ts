@@ -27,6 +27,7 @@ import {
   type RotationMembership,
   type SoldierDay,
 } from '@domain'
+import { FEATURE_IDS } from '@config'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
@@ -37,6 +38,7 @@ import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import type { WithProperties } from '../properties/properties'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { useSoldiersWithArchived } from '../roster/hooks'
 import { useCurrentOrganization, useSession } from '../session/hooks'
 import { useToday } from '../session/today'
@@ -90,9 +92,10 @@ export function useLeave(id: string): Loaded<Leave> {
   return state.value === null ? { status: 'failed', error: { code: 'not_found' } } : { status: 'ready', value: state.value }
 }
 
-/** The events and the comments of a leave the actor may read, as one thread (D-119). */
+/** The events and the comments of a leave the actor may read, as one thread (D-119); the events alone where comments are out of sight (D-526). */
 export function useLeaveThread(leaveId: LeaveId): Loaded<readonly ThreadEntry[]> {
   const { data } = usePorts()
+  const written = useFeature(FEATURE_IDS.leaveComments)
   const query = useMemo(() => ({ leave_id: leaveId }), [leaveId])
   // Every event of the leave: numbered after 0 (D-373).
   const eventQuery = useMemo(() => ({ leave_ids: [leaveId], after_seq: 0 }), [leaveId])
@@ -106,13 +109,15 @@ export function useLeaveThread(leaveId: LeaveId): Loaded<readonly ThreadEntry[]>
     useQuery({
       queryKey: [...QUERY_KEYS.leaveComments, query],
       queryFn: () => unwrap(data.repositories.leave_comments.list(query)),
+      enabled: written,
     }),
   )
   return useMemo((): Loaded<readonly ThreadEntry[]> => {
     if (events.status !== 'ready') return events
+    if (!written) return { status: 'ready', value: leaveThread(events.value, []) }
     if (comments.status !== 'ready') return comments
     return { status: 'ready', value: leaveThread(events.value, comments.value) }
-  }, [events, comments])
+  }, [events, comments, written])
 }
 
 // ---------------------------------------------------------------------- hints
@@ -123,6 +128,7 @@ export function useLeaveThread(leaveId: LeaveId): Loaded<readonly ThreadEntry[]>
  */
 export function useLeaveActions(leave: Leave) {
   const { time } = usePorts()
+  const written = useFeature(FEATURE_IDS.leaveComments)
   const actor = useActor()
   const organization = useCurrentOrganization()
   const soldier = useLeaveSoldier(leave)
@@ -158,15 +164,16 @@ export function useLeaveActions(leave: Leave) {
       reopen: step('reopen'),
       /** Only pending and approved leaves of a soldier who is not archived are edited (D-064, D-124). */
       edit: isEditable(leave, soldier) && can(checkOn(EDIT_PERMISSION, leave.soldier_id)),
+      /** Nobody writes where comments are out of sight (D-526): a note beside a step would be read by no one. */
       comment: {
-        shared: can(checkOn(COMMENT_PERMISSIONS.shared.create, leave.soldier_id)),
-        internal: can(checkOn(COMMENT_PERMISSIONS.internal.create, leave.soldier_id)),
+        shared: written && can(checkOn(COMMENT_PERMISSIONS.shared.create, leave.soldier_id)),
+        internal: written && can(checkOn(COMMENT_PERMISSIONS.internal.create, leave.soldier_id)),
       },
       /** Whether sending these values returns the leave to pending. False while the policy is not known. */
       returnsToPending: (values: LeaveEditValues) =>
         actor !== null && policy !== null && editReturnsToPending(leave, values, policy, mayApprove, actor.soldier_id, time.now()),
     }
-  }, [steps, can, leave, organization, actor, time, soldier])
+  }, [steps, can, leave, organization, actor, time, soldier, written])
 }
 
 /**
