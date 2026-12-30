@@ -146,7 +146,9 @@ function Movements({
   const [drawerDay, setDrawerDay] = useState<CalendarDate | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const counted = useMemo(() => boardDays(frame.model), [frame.model])
-  const runs = useMemo(() => movementRuns(boardMovements(counted), frame.model.today), [counted, frame.model.today])
+  // The new boards list only days with movements, and today (D-519, D-524).
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  const runs = useMemo(() => movementRuns(boardMovements(counted), frame.model.today, !renewed), [counted, frame.model.today, renewed])
   const first = frame.model.days[0]
   // Days read before the ones in sight push them down: the scroll keeps what was in sight where it was.
   const before = useRef<{ readonly first: CalendarDate | undefined; readonly height: number } | null>(null)
@@ -198,8 +200,6 @@ function Movements({
   useEffect(() => {
     read()
   }, [read, runs])
-  const renewed = useFeature(FEATURE_IDS.phoneBoard)
-  const shown = renewed ? runs.filter((run) => run.kind === 'day') : runs
   return (
     <>
       <div
@@ -218,8 +218,7 @@ function Movements({
         className="relative h-full snap-y overflow-y-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
       >
         <ol className="flex flex-col pb-page-end">
-          {/* Only days with movements, and today (D-519): a quiet stretch is said only by the board of before. */}
-          {shown.map((run) =>
+          {runs.map((run) =>
             run.kind === 'day' ? (
               <Day
                 key={run.day.day}
