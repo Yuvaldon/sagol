@@ -1,4 +1,4 @@
-import { BOARD, DATE_WINDOW } from '@config'
+import { BOARD, DATE_WINDOW, FEATURE_IDS } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -9,6 +9,8 @@ import {
   useBoardDay,
   useBoardWindow,
   useDateWindow,
+  useFeature,
+  useToday,
   type BoardDay,
   type MovementDay,
   type MovementSide,
@@ -24,6 +26,7 @@ import { useIsDesktop } from '../../../patterns/media'
 import { useShellChrome } from '../../../shell/chrome'
 import { RequestsScope } from '../../../shell/today/RequestsScope'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
+import { PhoneMovementsEngine } from './phone/PhoneMovementsEngine'
 
 // The movements (the handoff's board spec, §3 "Movements — what's changing"; D-480; `view=list`): the days in one
 // scroll both ways, each a header on the canvas ("ה׳ 26.11", today tagged) that opens the unit's drawer, and a card of
@@ -246,9 +249,15 @@ function Movements({
   )
 }
 
-/** The movements engine. */
+/** The movements engine: on a phone the new board's (D-519), once this deploy shows it; the one of before otherwise. */
 export function ListEngine() {
   const desktop = useIsDesktop()
+  const today = useToday()
+  const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  return !desktop && renewed && today !== null ? <PhoneMovementsEngine today={today} /> : <DayListEngine desktop={desktop} />
+}
+
+function DayListEngine({ desktop }: { readonly desktop: boolean }) {
   const [reach, setReach] = useState<{ readonly before: number; readonly after: number }>(FIRST_MOVEMENTS)
   const board = useBoardWindow('list', !desktop, reach)
   const { day, today, select } = useBoardDay()

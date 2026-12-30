@@ -445,6 +445,7 @@ am = amends, ref = refines, ext = extends.
 | D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
 | D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | |
 | D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
+| D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6974,3 +6975,14 @@ heavy to him.
 - Not on it: the count of who is present, the amber of a day below a rule, and picking a range by holding a day. Their code stays
   in the calendar of a wide screen and of a deploy without the new board.
 **Why:** the day was a drawer over the month that showed what the month already said, and hid it.
+
+## D-519 — A phone's movements, day after day
+2026-12-30 · accepted · amends D-480 on a phone's new board · decided by the owner
+- **Only days with something on them, and today always.** No line stands for the days between, and nothing opens a day: it is
+  all there. A request that waits is listed once, on its first day; the calendar lists it on every day it covers (D-517).
+- **The day and the group in sight stay above their rows**, each in its own place, and the next one pushes it. What passes under
+  them fades, and only while something does.
+- **A row opens in its place** (D-517); when its end would open behind the bar, the list comes up by just enough.
+- It opens on the day another view was left on, or the next one with a movement, and leaves the board on the day in sight. More
+  days are read as an end comes near, as many as a window may hold; the year goes anywhere beyond them.
+**Why:** a row of tags and counts over every day hid the two things a commander looks for: who goes and who comes back.

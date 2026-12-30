@@ -25,3 +25,17 @@ export function revealed(list: HTMLElement, row: HTMLElement): Revealed {
     content: list.scrollHeight + grows - sum(folds),
   }
 }
+
+const FADE_PX = 44
+const UNDER = '--under'
+
+/** How much has gone under the heading that waits `line` pixels from the list's top: its soft edge is that strong. */
+export function fadeUnder(list: HTMLElement, line: number): void {
+  const top = list.getBoundingClientRect().top + line
+  for (const group of list.querySelectorAll<HTMLElement>(DOM.dayGroup)) {
+    const box = group.getBoundingClientRect()
+    if (box.bottom < top) continue
+    group.style.setProperty(UNDER, Math.max(0, Math.min(1, (top - box.top) / FADE_PX)).toFixed(2))
+    if (box.top > top) return
+  }
+}

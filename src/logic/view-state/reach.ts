@@ -1,7 +1,7 @@
 import { BOARD, DATE_WINDOW, FIRST_DAY_OF_WEEK, WEEKEND_DAYS } from '@config'
 import type { CalendarDate } from '@contracts'
 import { addDays, addMonths, daysBetween, startOfMonth, startOfWeek, weekdayOf } from '@domain'
-import { freeWindow, monthGridSpan, type DateWindow } from './window'
+import { freeWindow, monthGridSpan, movementsSpan, type DateWindow } from './window'
 
 // The days a phone's timeline holds (D-511, G2 and G3): it shows any whole number of days from any first day, scrolls
 // freely, and reads more on either side before an end comes near. What it reads is decided here; where a scroll or a
@@ -111,4 +111,17 @@ export function yearMonths(month: CalendarDate): readonly { readonly year: strin
       }),
     }
   })
+}
+
+/** The days a phone's movements read around the day they open on (D-519). */
+export function movementsReach(day: CalendarDate): Reach {
+  return movementsSpan(day, BOARD.movements.before, BOARD.movements.after)
+}
+
+/** More days at one end, as a scroll comes near it; the same reach once it holds all that a window may. */
+export function widerReach(reach: Reach, end: 'before' | 'after'): Reach {
+  const room = DATE_WINDOW.maxDays - (daysBetween(reach.from, reach.to) + 1)
+  const more = Math.min(BOARD.movements.step, room)
+  if (more <= 0) return reach
+  return end === 'before' ? { ...reach, from: addDays(reach.from, -more) } : { ...reach, to: addDays(reach.to, more) }
 }
