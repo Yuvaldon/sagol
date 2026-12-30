@@ -63,7 +63,7 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
 
   await test.step('a leave of the round leads to "הסבב שלי", and back returns too', async () => {
     await bell(page).tap()
-    await cards(page).filter({ hasText: '8–13' }).tap()
+    await cards(page).filter({ hasText: '8.11 - ' }).tap()
     await expect(heading(page)).toHaveText(he.me.myRotation)
     await main(page).getByRole('button', { name: he.shell.back }).tap()
     await expect(heading(page)).toHaveText(he.me.notificationsTitle)
