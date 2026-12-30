@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { TYPE, YAEL, enterAsYael, setUpFighter, signOut } from './support/fighter.ts'
-import { choose, drawer, typeDate, openNewLeave } from './support/leaves.ts'
+import { NOW, choose, drawer, typeDate, openNewLeave } from './support/leaves.ts'
 import { stubPush, subscribeCalls } from './support/push.ts'
 import { OWNER, enterAsOwner, expectNoAxeViolations, signIn, openMePage, openRequests, requestsList, backToBoard } from './support/workspace.ts'
 
@@ -89,6 +89,8 @@ test('the owner approves Yael\'s request, and "שלי" shows her the update', as
     await signOut(page)
   })
 
+  // An answer is news once it can no longer be taken back (D-529), and this clock moves only when told to.
+  await page.clock.setFixedTime(new Date(NOW.getTime() + 60_000))
   const updates = page.getByRole('main').getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })
 
   await test.step('the bell of "היום" counts one unread update, and its drawer shows the line (D-488)', async () => {

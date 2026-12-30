@@ -1,6 +1,7 @@
-import type { AppError, Leave } from '@contracts'
+import { SHELL } from '@config'
+import type { AppError, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { useKeepRoundDates, useLeaveActions, useLeaveTransition, type RowAction } from '@logic'
+import { GivenAnswersProvider, useAnswersGiven, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowAction } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
@@ -15,7 +16,8 @@ import { REQUEST_ATTRIBUTE, RequestActionsContext, type RequestActions } from '.
 // above the lists, because a request that is answered leaves its list at once and the last one takes the card with
 // it: the rule question of an approval (D-047), the note of a rejection (D-119), a refusal, and the toast that says
 // what happened. The toast carries "ביטול" where the actor may take the step back: an approval by who approves, a
-// rejection by who may reopen the request (D-063).
+// rejection by who may reopen the request (D-063). An answer asks nothing first (D-529): a row shows it in its own place
+// while it can be taken back, and the toast is for an answer given anywhere else.
 
 interface Done {
   readonly leave: Leave
@@ -25,6 +27,22 @@ interface Done {
 const DONE_KEYS = { approve: 'today.approved', reject: 'today.rejected', cancel: 'today.cancelled' } as const
 
 type Shown = { readonly kind: 'done'; readonly done: Done } | { readonly kind: 'failed'; readonly error: AppError }
+
+/** The time of an answer that shows in its row; it starts once the answer is stored, and stands while it is held. */
+function AnswerClock({ answer, held, onDone }: { readonly answer: GivenAnswer; readonly held: boolean; readonly onDone: (id: LeaveId) => void }) {
+  const { id } = answer.leave
+  const waits = held || answer.held || answer.now === null
+  useEffect(() => {
+    if (waits) return undefined
+    const timer = setTimeout(() => {
+      onDone(id)
+    }, SHELL.toastMs)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [id, waits, onDone])
+  return null
+}
 
 function rowButtons(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(`[${REQUEST_ATTRIBUTE}]`)]
@@ -88,21 +106,59 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   }, [])
   const { run: keepDates } = keep
   const busy = transition.isPending || keep.isPending
-  const approve = useCallback(
-    (leave: Leave) => {
+  const { given, give, stand, hold, settle } = useAnswersGiven()
+  // The answered row is gone, and with it the button that held the keyboard: the row now in its place takes it, or
+  // the one before it, or the page's heading. The keyboard is never left on nothing.
+  const { focusHeading } = chrome
+  const moveOn = useCallback(() => {
+    if (answered.current === null) return
+    const place = answered.current
+    answered.current = null
+    const held = document.activeElement
+    if (held !== null && held !== document.body && held.isConnected) return
+    const rows = rowButtons()
+    const next = rows[place] ?? rows[place - 1]
+    if (next === undefined) focusHeading()
+    else next.focus()
+  }, [focusHeading])
+  const answer = useCallback(
+    (leave: Leave, step: AnswerStep, inRow: boolean) => {
       // One answer at a time: a press while another is on its way is let go, and the button keeps the keyboard.
       if (busy) return
       setShown(null)
       note(leave)
       void run(
-        (acknowledged) => send(leave, 'approve', '', acknowledged),
+        async (acknowledged) => {
+          if (inRow) give(leave, step)
+          const result = await send(leave, step, '', acknowledged)
+          if (!inRow) return result
+          if (result.ok) stand(result.value)
+          else settle(leave.id)
+          return result
+        },
         (result) => {
-          if (result.ok) setShown({ kind: 'done', done: { leave: result.value, step: 'approve' } })
-          else fail(result.error)
+          if (!result.ok) fail(result.error)
+          else if (inRow) moveOn()
+          else setShown({ kind: 'done', done: { leave: result.value, step } })
         },
       )
     },
-    [busy, run, send, note, fail],
+    [busy, run, send, note, fail, give, stand, settle, moveOn],
+  )
+  const takeBack = useCallback(
+    (id: LeaveId) => {
+      const now = given.get(id)?.now
+      if (busy || now === undefined || now === null) return
+      // Taking a step back can break a rule as the step itself can (D-073): the same dialog asks.
+      void run(
+        (acknowledged) => send(now, 'reopen', '', acknowledged),
+        (result) => {
+          settle(id)
+          if (!result.ok) fail(result.error)
+        },
+      )
+    },
+    [busy, given, run, send, settle, fail],
   )
   /** A step that asks first, with a note (D-119). */
   const close = useCallback(
@@ -112,12 +168,6 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
       setClosing({ leave, step })
     },
     [note],
-  )
-  const reject = useCallback(
-    (leave: Leave) => {
-      close(leave, 'reject')
-    },
-    [close],
   )
   /** The round's own dates kept, and approved: a refused move (D-481). */
   const keepOriginal = useCallback(
@@ -136,11 +186,19 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     [busy, run, keepDates, note, fail],
   )
   const actions = useMemo<RequestActions>(() => {
-    const steps: Readonly<Record<RowAction, (leave: Leave) => void>> = {
+    const approve = (leave: Leave, inRow = false) => {
+      answer(leave, 'approve', inRow)
+    }
+    const steps: Readonly<Record<RowAction, (leave: Leave, inRow: boolean) => void>> = {
       approve,
       approveMove: approve,
       keepDates: keepOriginal,
-      decline: reject,
+      decline: (leave, inRow) => {
+        answer(leave, 'reject', inRow)
+      },
+      declineAsked: (leave) => {
+        close(leave, 'reject')
+      },
       edit: setEditing,
       askMove: setEditing,
       withdraw: (leave) => {
@@ -152,27 +210,18 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     }
     return {
       approve,
-      reject,
-      run: (action, leave) => {
-        steps[action](leave)
+      run: (action, leave, inRow = false) => {
+        steps[action](leave, inRow)
       },
+      takeBack,
+      hold,
     }
-  }, [approve, keepOriginal, reject, close])
+  }, [answer, keepOriginal, close, takeBack, hold])
 
-  // The answered row is gone, and with it the button that held the keyboard: the row now in its place takes it, or
-  // the one before it, or the page's heading. The keyboard is never left on nothing.
-  const { focusHeading } = chrome
   useEffect(() => {
-    if (shown?.kind !== 'done' || answered.current === null) return
-    const place = answered.current
-    answered.current = null
-    const held = document.activeElement
-    if (held !== null && held !== document.body && held.isConnected) return
-    const rows = rowButtons()
-    const next = rows[place] ?? rows[place - 1]
-    if (next === undefined) focusHeading()
-    else next.focus()
-  }, [shown, focusHeading])
+    if (shown?.kind === 'done') moveOn()
+  }, [shown, moveOn])
+  const last = [...given.values()].findLast(({ now }) => now !== null)
 
   return (
     <RequestActionsContext value={actions}>
@@ -184,8 +233,13 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
         ) : (
           <DoneToast key={shown.done.leave.id} done={shown.done} onClear={clear} onFailure={fail} />
         )}
+        {/* What a row shows in its place is said here, where a reader listens. */}
+        {last === undefined ? null : <span className="sr-only">{t(DONE_KEYS[last.step])}</span>}
       </ToastRegion>
-      {children}
+      <GivenAnswersProvider value={given}>{children}</GivenAnswersProvider>
+      {[...given.values()].map((one) => (
+        <AnswerClock key={one.leave.id} answer={one} held={busy || gate.asked !== null} onDone={settle} />
+      ))}
       <RuleGateDialog gate={gate} isPending={busy} />
       {closing === null ? null : (
         <LeaveStepDialog

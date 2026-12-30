@@ -105,7 +105,7 @@ function PendingRow({
           ? {
               label: [t('leaves.reject'), name].join(WORD),
               onAnswer: () => {
-                actions.reject(stored)
+                actions.run(may.asksToDecline ? 'declineAsked' : 'decline', stored)
               },
             }
           : null

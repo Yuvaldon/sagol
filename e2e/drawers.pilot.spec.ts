@@ -105,17 +105,16 @@ test('the drawer of a phone: one shape, only what may be done, and every way to 
     expect(Math.abs(((await last.boundingBox())?.y ?? -999) - before.y)).toBeLessThanOrEqual(1)
   })
 
-  await test.step('a decline closes it and asks over the board; an approval says so there', async () => {
+  await test.step('a decline closes it, asks nothing and can be taken back over the board; an approval says so there (D-529)', async () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openGantt(page)
     await pressRequest(page, 'יואב דהן')
     await dialog(page).getByRole('button', { name: he.leaves.reject, exact: true }).tap()
     await expect(sheet(page)).toHaveCount(0)
-    const asks = page.getByRole('alertdialog').or(dialog(page))
-    await expect(asks).toHaveCount(1)
-    await expect(asks.getByRole('textbox')).toHaveCount(0)
-    await page.keyboard.press('Escape')
-    await expect(asks).toHaveCount(0)
+    await expect(page.getByText(he.today.rejected).first()).toBeVisible()
+    await expect(page.getByRole('alertdialog').or(dialog(page))).toHaveCount(0)
+    await page.getByRole('status').getByRole('button', { name: he.common.cancel, exact: true }).tap()
+    await expect(row(page, 'יואב דהן').getByRole('button', { name: new RegExp(he.leaves.statusPending) })).toHaveCount(1)
     await pressRequest(page, 'יואב דהן')
     await dialog(page).getByRole('button', { name: he.leaves.approve, exact: true }).tap()
     await expect(page.getByText(he.today.approved).first()).toBeVisible()

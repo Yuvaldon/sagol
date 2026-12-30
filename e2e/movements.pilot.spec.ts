@@ -123,7 +123,10 @@ test('the movements of a phone: days with something on them, lines that stay, an
     await expect(group(page, '11-12', 'waiting').getByRole('button', { name: he.leaves.reject, exact: true })).toBeInViewport({ ratio: 1 })
     await expectNoAxeViolations(page)
     await group(page, '11-12', 'waiting').getByRole('button', { name: he.leaves.approve, exact: true }).tap()
-    await expect(group(page, '11-12', 'leaving').locator('[data-request]')).toHaveCount(1)
+    // It stays where it was while it can be taken back, and then moves to who leaves (D-529).
+    await expect(group(page, '11-12', 'waiting').locator('[data-answered]')).toHaveCount(1)
+    await expect(group(page, '11-12', 'leaving')).toHaveCount(0)
+    await expect(group(page, '11-12', 'leaving').locator('[data-request]')).toHaveCount(1, { timeout: 12_000 })
     await expect(group(page, '11-12', 'waiting')).toHaveCount(0)
   })
 

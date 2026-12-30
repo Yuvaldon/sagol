@@ -455,6 +455,7 @@ am = amends, ref = refines, ext = extends.
 | D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
 | D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
 | D-528 | A day in rows is one line with its signs on it, and a row that waits is an outline | ui, e2e | |
+| D-529 | An answer asks nothing first: it can be taken back for a few seconds, and is news only after them | domain, config, logic, data, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7111,3 +7112,17 @@ their order did not change.
 - **A row that waits has no ground**, only the dashed edge, and one clock: the sign on the line, not another in the row. Whatever
   else can be pressed stays a card. In a list of requests alone there is no line, so the row keeps its clock.
 **Why:** nothing said where a day ends, and the owner took a day whose rows had passed for one with nobody in it.
+
+## D-529 — An answer asks nothing first: it can be taken back for a few seconds, and is news only after them
+2026-12-30 · accepted · amends D-119, D-352, D-354, D-467, D-498, D-521 · decided by the owner
+- **An approval and a decline are stored at the press.** No "are you sure" and no dialog; a rule that breaks still asks (D-047).
+- **Six seconds of "ביטול"** (`SHELL.toastMs`). A row of the phone's lists shows its answer in its own place, and the next row is
+  answered at once. What the answer changes in the list comes when the seconds end. From a drawer, where there is no row, the
+  toast says it over the board, as in the rows of a wide screen. A mouse or the keyboard on it holds its time.
+- **Taking back is a step of its own** (`reopen`), through the same command and permissions. Who may decline and could not take it
+  back (`leaves:create`, D-063) is asked first, as before: `rowActions` decides, and every role of the templates that declines can.
+- **The soldier hears of it only once it stands**: a push waits `NOTIFICATIONS.answerHoldMs` on the server and the bell holds the
+  same time, by one rule of the domain (`toldEvents`). An answer taken back in time is news to nobody, and neither is the taking back.
+- Two things stay as they were: the soldier's own list shows the request as it is stored, and a leave created as approved is told at once.
+- The history of the leave keeps every step, a taken back one too.
+**Why:** a question before every answer slows whoever has ten of them, and a mistake costs one press to undo.

@@ -135,7 +135,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await expect(toast).toHaveCount(0)
   })
 
-  await test.step('the title opens the page of requests, where a rejection asks first', async () => {
+  await test.step('the title opens the page of requests, where a rejection is stored at once and can be taken back (D-529)', async () => {
     await waiting.getByRole('button', { name: he.today.approvals, exact: true }).click()
     await expect(page).toHaveURL(/page=requests/)
     // The page takes the keyboard on its heading, and gives it back to the card's title when it closes.
@@ -148,8 +148,10 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await expect(page.getByRole('heading', { level: 1, name: he.today.approvals })).toBeVisible()
     await expectNoAxeViolations(page)
     await page.getByRole('button', { name: `${he.leaves.reject} ${YAEL_NAME}` }).press('Enter')
-    await expect(page.getByRole('heading', { name: he.leaves.rejectTitle })).toBeVisible()
-    await page.getByRole('button', { name: he.leaves.reject, exact: true }).click()
+    await expect(toast).toContainText(he.today.rejected)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await toast.getByRole('button', { name: he.common.cancel }).click()
+    await page.getByRole('button', { name: `${he.leaves.reject} ${YAEL_NAME}` }).press('Enter')
     await expect(toast).toContainText(he.today.rejected)
     await expect(page.getByRole('heading', { name: he.inbox.emptyPendingTitle })).toBeVisible()
     // The answered row is gone with the button that was pressed: the page's heading has the keyboard.

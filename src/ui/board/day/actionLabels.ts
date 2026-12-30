@@ -8,6 +8,7 @@ export const ACTION_LABELS: Readonly<Record<RowAction, I18nKey>> = {
   approveMove: 'leaves.approveMove',
   keepDates: 'leaves.keepOriginal',
   decline: 'leaves.reject',
+  declineAsked: 'leaves.reject',
   edit: 'leaves.edit',
   askMove: 'leaves.requestMove',
   withdraw: 'leaves.cancel',

@@ -197,10 +197,9 @@ test('"בקשות לאישור" answers by a swipe: one row open at a time, the 
     })
   }
 
-  await test.step('✕ asks for the rejection first, and the toast says it is done', async () => {
+  await test.step('✕ rejects at once, and the toast says it is done (D-529)', async () => {
     await square(waiting, he.leaves.reject, SHIRA).press('Enter')
-    await expect(page.getByRole('heading', { name: he.leaves.rejectTitle })).toBeVisible()
-    await page.getByRole('button', { name: he.leaves.reject, exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(toast).toContainText(he.today.rejected)
     await expect(shira).toHaveCount(0)
   })
