@@ -436,6 +436,7 @@ am = amends, ref = refines, ext = extends.
 | D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508 |
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
+| D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6836,3 +6837,15 @@ account of the reviewer's own on staging was weighed and dropped: a person must 
   day, and the new design decides what says it instead. "ימים בבסיס" beside "ימים בבית", which are one pair. "זמינים" in a
   broken rule, which counts for the rule and is not a state.
 **Why:** a soldier can be out of the base on duty and still be with the unit. "בבסיס" says where, and the question is whether.
+
+## D-510 — A decision is not written in the interface, and every merge is read for one
+2026-12-30 · accepted · ext D-075 · asked by the owner
+- What is decided about people, days, permissions, states and counts lives in `domain` or `logic` and is tested there.
+  `ui` asks for the answer and draws it. What stays in `ui`: sizes, places, colors, motion, what is open on the screen,
+  and putting words from `i18n` together.
+- `check:layers` sees who imports whom, not a rule written inside a file of `ui`. So the diff of `src/ui` is read for one
+  before every merge, by whoever merges, and the report says it was. `CLAUDE.md` holds this as rule 9.
+- Read so on the day it was written, the testing tools (D-507) held three, moved here to `logic`: whom an administrator
+  may look as, that they are themself again before they choose, and that phone notifications wait meanwhile. Where the
+  next person starts moved with them.
+**Why:** the owner asked that the separation of layers holds without his asking each time.

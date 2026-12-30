@@ -33,6 +33,10 @@ The owner writes in Hebrew: answer in Hebrew. Code, identifiers and docs are in 
    direction, and record it. Product choices too: do not stop to ask the owner (D-170). Stop only for a credential
    or account only the owner holds, report it, and carry on with the rest.
 
+9. A decision is not written in the interface (D-510). Who may, which day counts, when a state holds, what is counted,
+   which sentence fits: it lives in `domain` or `logic`, with a test there, and `ui` asks and draws. `check:layers` sees
+   imports only, so before every merge read the diff of `src/ui` for such a condition, move it, and say it was checked.
+
 ## Checking what the owner sees (D-508)
 
 - The owner looks at staging, so every review of a screen starts from staging's commit of that moment, fetched anew:
