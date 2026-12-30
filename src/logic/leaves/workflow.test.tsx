@@ -30,6 +30,7 @@ import type { DateWindow } from '../view-state/window'
 import { newLeaveSheetValues } from './sheet'
 import { useLeaves } from './hooks'
 import {
+  actingPermissions,
   closedLeaves,
   closedQuery,
   editReturnsToPending,
@@ -99,6 +100,13 @@ describe('the steps of a leave (D-063, OI-024)', () => {
     expect(stepsOf(approved(1))).toEqual({ reject: 'approve', cancel: 'delete', reopen: 'approve' })
     expect(stepsOf(leave(1, { status: 'rejected' }))).toEqual({ reopen: 'create' })
     expect(stepsOf(leave(1, { status: 'cancelled' }))).toEqual({ reopen: 'create' })
+  })
+
+  it('names every permission that lets someone act on a leave: its steps, and an edit where the status takes one', () => {
+    const actions = (row: Leave) => actingPermissions(row, ACTOR, AT).map((permission) => permission.action)
+    expect(actions(leave(1))).toEqual(['approve', 'delete', 'update'])
+    expect(actions(approved(1))).toEqual(['approve', 'delete', 'update'])
+    expect(actions(leave(1, { status: 'cancelled' }))).toEqual(['create'])
   })
 
   it('shows the leave as the step will leave it, one version on', () => {

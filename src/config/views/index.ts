@@ -45,6 +45,11 @@ export const BOARD = {
    * pinch steps through, narrowest first (OI-399). A wide screen's name column is wider, for a name and its rank.
    */
   timeline: { nameColumnPx: 124, wideNameColumnPx: 176, minDayPx: 24, pinchRanges: ['week', 'month', 'rotation'] },
+  /**
+   * The days a phone's timeline holds around those in sight (D-511): whole weeks each way from the first of them, and
+   * how near an end the days in sight come before others are read. Within `DATE_WINDOW.maxDays`.
+   */
+  reach: { weeksBefore: 8, weeksAfter: 12, nearDays: 28 },
 } as const
 
 /**

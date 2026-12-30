@@ -28,7 +28,7 @@ import {
   type SoldierDay,
 } from '@domain'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
 import { useCan, useCanAnswers } from '../permissions/hooks'
 import { QUERY_KEYS } from '../queries/client'
@@ -45,6 +45,7 @@ import { useDeployments, useLoadedRotationMembership } from '../deployments/hook
 import { cachedLeaves, leaveKey, leaveListKey, restoreLeaves, showLeave } from './cache'
 import {
   EDIT_PERMISSION,
+  actingPermissions,
   PENDING_QUERY,
   myLeaveGroups,
   myNextDays,
@@ -166,6 +167,29 @@ export function useLeaveActions(leave: Leave) {
         actor !== null && policy !== null && editReturnsToPending(leave, values, policy, mayApprove, actor.soldier_id, time.now()),
     }
   }, [steps, can, leave, organization, actor, time, soldier])
+}
+
+/**
+ * Which of the leaves the actor may do something with: approve, reject, cancel, reopen or edit (D-511, W3). A drawer
+ * opens only for those. The soldiers of the leaves are live ones, as a board's are. A hint: the command decides again.
+ */
+export function useMayAct(leaves: readonly Leave[]): (leaveId: LeaveId) => boolean {
+  const { time } = usePorts()
+  const actor = useActor()
+  const checks = useMemo(
+    () =>
+      new Map(
+        leaves.map((leave) => [
+          leave.id,
+          actor === null ? [] : actingPermissions(leave, actor.soldier_id, time.now()).map((permission) => checkOn(permission, leave.soldier_id)),
+        ]),
+      ),
+    [leaves, actor, time],
+  )
+  // Many leaves of one soldier ask the same: each question once.
+  const all = useMemo(() => [...new Map([...checks.values()].flat().map((check) => [JSON.stringify(check), check])).values()], [checks])
+  const can = useCan(all)
+  return useCallback((leaveId) => (checks.get(leaveId) ?? []).some((check) => can(check)), [checks, can])
 }
 
 /** Whether the leave's soldier is archived, as far as the actor sees them (D-124). */
