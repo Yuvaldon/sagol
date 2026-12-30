@@ -285,7 +285,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     const inPlace = { names: [0], many: true, headTop: 0, ground: true, painted: true }
     for (const size of Object.values(he.board.rowSizes)) {
       await page.getByRole('button', { name: he.board.options, exact: true }).tap()
-      await page.getByRole('radio', { name: size, exact: true }).tap()
+      await page.getByText(size, { exact: true }).tap()
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toHaveCount(0)
       expect(await places()).toEqual(inPlace)
