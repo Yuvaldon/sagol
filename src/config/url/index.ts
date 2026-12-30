@@ -40,6 +40,8 @@ export const SEARCH_PARAMS = {
   planned: 'planned',
   /** The soldier and days a drag on the timeline marked for a new leave (D-143). */
   draft: 'draft',
+  /** The soldier and the day marked on a phone's timeline (D-511); they fill the form that "+" opens. */
+  mark: 'mark',
   /** The saved view the board was last put in, kept while the board drifts from it, to save the changes over (D-442). */
   saved: 'saved',
   /** The destination of the tab bar (`TabId`, D-455). Absent: "היום". */

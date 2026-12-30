@@ -41,6 +41,7 @@ const SORT_LABELS: Record<BoardSortKey, I18nKey> = {
   seniority: 'workspace.sortKeys.seniority',
   unit: 'workspace.sortKeys.unit',
   absent: 'workspace.sortKeys.absent',
+  present: 'workspace.sortKeys.present',
 }
 const GROUP_LABELS: Record<BoardGroupKey, I18nKey> = {
   none: 'board.empty',

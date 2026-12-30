@@ -32,6 +32,8 @@ export const DEVICE_KEYS = {
   dayReportUnit: `${STORAGE_PREFIX}.day-report-unit`,
   /** Focus mode, kept on this device (D-301, D-480). */
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
+  /** The height of a row on a phone's timeline (D-511). */
+  rowSize: `${STORAGE_PREFIX}.row-size`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */
   installAnswered: `${STORAGE_PREFIX}.install-answered`,
   /** Where the testing tools' button was left (D-507). */

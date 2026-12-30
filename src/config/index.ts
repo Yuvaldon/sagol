@@ -43,6 +43,8 @@ export {
   BOARD,
   BOARD_GROUP_KEYS,
   BOARD_SORT_KEYS,
+  ROW_SIZES,
+  RowSize,
   BoardGroupKey,
   BoardSortKey,
   DATE_WINDOW,

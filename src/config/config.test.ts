@@ -163,7 +163,8 @@ describe('env', () => {
       ok: false,
       issues: [{ variable: 'VITE_PRODUCT_SCOPE', code: 'invalid' }],
     })
-    expect(HIDDEN_FEATURES.full).toEqual([])
+    // The full scope hides only what is not yet whole.
+    expect(HIDDEN_FEATURES.full).toEqual([FEATURE_IDS.phoneBoard])
     expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS))
   })
 

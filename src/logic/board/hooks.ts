@@ -1,3 +1,4 @@
+import type { BoardSortKey } from '@config'
 import type { CalendarDate, FilterExpression, SoldierId, TagCategory } from '@contracts'
 import { APPROVED_ONLY, createAvailabilityContext, daysTally } from '@domain'
 import { useCallback, useMemo } from 'react'
@@ -84,9 +85,11 @@ export function useBoard(
       leaves.value.filter((leave) => leave.status === 'approved'),
       leaveTypes.value,
     )
-    const countsAway = sorts.some((rule) => 'key' in rule && rule.key === 'absent')
+    const sortsBy = (key: BoardSortKey) => sorts.some((rule) => 'key' in rule && rule.key === key)
+    const countsAway = sortsBy('absent')
+    const asksPresent = sortsBy('present')
     const availability =
-      countsAway ? createAvailabilityContext({ leaves: leaves.value, leave_types: leaveTypes.value }) : null
+      countsAway || asksPresent ? createAvailabilityContext({ leaves: leaves.value, leave_types: leaveTypes.value }) : null
     const isAway = (soldierId: SoldierId) => (day: CalendarDate) =>
       availability?.isAvailable(soldierId, day, APPROVED_ONLY) === false
     const items = boardItems({
@@ -99,6 +102,7 @@ export function useBoard(
       marked: hasLeaveConditions(leaveConditions) ? (soldierId) => drawn.has(soldierId) : null,
       sorts,
       daysAway: countsAway ? (soldierId) => daysTally(window.days, everyDay, isAway(soldierId)).home : null,
+      presentToday: asksPresent ? (soldierId) => !isAway(soldierId)(today) : null,
       grouping: appliedGrouping(held, categories.value, defaultGrouping(source.value.units, scopeUnitId)),
       tags: tags.value,
       tagCategories: categories.value,
