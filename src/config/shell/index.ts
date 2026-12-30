@@ -68,7 +68,7 @@ export const MANAGE = {
 } as const
 
 export const SHELL = {
-  /** How far, in pixels, the page scrolls one way before the tab bar hides or returns. */
+  /** How far, in pixels, the page scrolls one way before the tab bar folds or returns. */
   barScrollPx: 12,
   /** How far, in pixels, the page is scrolled before the top blur band shows. */
   bandFromPx: 4,
