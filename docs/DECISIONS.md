@@ -451,6 +451,7 @@ am = amends, ref = refines, ext = extends.
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
 | D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
 | D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
+| D-525 | One set of text sizes on every screen, and one motion for a page that opens over another | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7068,3 +7069,11 @@ their order did not change.
   soldier who is someone else the field stays. The reasons to choose from wrap instead of running off the drawer.
 - "ימים בבסיס" of the summary is "ימים נוכח" (D-509). "בבית" beside it stays an open point.
 **Why:** a screen that draws the same day another way reads as another app.
+
+## D-525 — One set of text sizes, and one motion for a page
+2026-12-30 · accepted · amends D-464 · decided by the owner
+- **The four sizes of the screens not yet rebuilt are the new ones**: a name and a control 15, a label 13, the smallest 12. Forms,
+  modules and their drawers read as the rest of the app, and no text of a control is under 12.
+- **A page that opens over another comes in from the end side** in the one tempo of the system, 320 ms, and going back brings the one
+  under it from the other side. Moving between destinations has no motion, nor has a wide screen, or a device that asks for less.
+**Why:** a small, dense form behind a large, calm screen reads as another app; and a page that only appears does not say where back is.
