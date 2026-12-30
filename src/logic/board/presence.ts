@@ -85,6 +85,11 @@ export function rowPresence(leaves: readonly BoardLeave[], moves: ReadonlyMap<Le
   return { absences: joined(absences), signs: signs.toSorted(byStart) }
 }
 
+/** Whether an approved leave takes the soldier away on a day. */
+export function isAwayOn(presence: RowPresence, day: CalendarDate): boolean {
+  return presence.absences.some((absence) => absence.start_date <= day && absence.end_date >= day)
+}
+
 /** When several leaves share a day: the one that waits, then the one with a reason, then the round's, then a duty. */
 function rankOf(leave: BoardLeave): number {
   if (!takesAway(leave)) return 3

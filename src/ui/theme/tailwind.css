@@ -86,7 +86,7 @@
    * days, a marked row or column (solid, so where two meet nothing darkens), and the light under a finger.
    */
   --color-board-present: color-mix(in srgb, var(--color-time-base) 60%, var(--color-canvas));
-  --color-board-away: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --color-board-away: color-mix(in srgb, var(--color-text) 9%, var(--color-canvas));
   --color-board-waiting: var(--color-text-muted);
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
   --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
@@ -595,7 +595,7 @@
 
 /* What waits for approval, on a board (D-511, R1): the pale tint on the ground's own color, so no bar shows through it. */
 @utility board-asked {
-  background: linear-gradient(var(--color-board-away), var(--color-board-away)), var(--color-canvas);
+  background: var(--color-board-away);
   border: 1.5px dashed var(--color-board-waiting);
 }
 

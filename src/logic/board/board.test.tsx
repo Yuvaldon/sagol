@@ -295,8 +295,8 @@ describe('the rows of the board (D-105)', () => {
     // Who is present today first, by name inside each half (D-511, G9).
     const here = (soldierId: SoldierId) => soldierId !== SoldierId.parse(uuid(2))
     expect(input({ key: 'present', order: 'desc' }, null, here)).toEqual([...first, 'גיל ■■■■■■■', 'אבי ■■■■■■■', 'בני ■■■■■■■', ...second])
-    // The unit orders the groups; inside one, the rows keep the default, most senior first (D-214, D-313).
-    expect(input({ key: 'unit', order: 'desc' })).toEqual([...second, ...first, 'בני ■■■■■■■', 'אבי ■■■■■■■', 'גיל ■■■■■■■'])
+    // The unit orders the groups; inside one, the rows keep the default, by name (D-214, D-511).
+    expect(input({ key: 'unit', order: 'desc' })).toEqual([...second, ...first, 'בני ■■■■■■■', 'גיל ■■■■■■■', 'אבי ■■■■■■■'])
   })
 
   it('breaks the ties of one rule with the next, and sorts by a property, no value last (D-313)', () => {

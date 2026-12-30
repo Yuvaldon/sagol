@@ -380,11 +380,11 @@ am = amends, ref = refines, ext = extends.
 | D-451 | Join linking hardened: a verified email to ask, no automatic return to an unlinked soldier, details held elsewhere | contracts, domain, data | |
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | am D-511 |
-| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500 |
+| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512 |
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
-| D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498 |
+| D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498; am D-512 |
 | D-459 | "היום"'s cards: a fixed order, an empty card is absent, no maximum | logic, ui | am D-499; ref D-467; ref D-469; ref D-471; ref D-472; ref D-478; ref D-486 |
 | D-460 | The desktop is derived from the phone | ui | ext D-491 |
 | D-461 | Archiving: behind "⋯", confirmed by name, undoable from the toast | i18n, ui | ref D-483; ref D-485; ref D-494; ref D-505 |
@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
@@ -418,16 +418,16 @@ am = amends, ref = refines, ext = extends.
 | D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490 |
 | D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | am D-499 |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
-| D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496; am D-501 |
+| D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496; am D-501; am D-512 |
 | D-493 | "הצטרפות": a swipe on a row, and the linked accounts | config, i18n, ui | am D-496; am D-498 |
 | D-494 | Archiving every definition: by name, in red, with "ביטול" where a restore exists | i18n, ui | |
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
-| D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501 |
+| D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
 | D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
-| D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | |
+| D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
 | D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
@@ -438,6 +438,7 @@ am = amends, ref = refines, ext = extends.
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
+| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6865,3 +6866,27 @@ account of the reviewer's own on staging was weighed and dropped: a person must 
 **Why:** the owner's words of 2026-12-30: he feared that what was settled in the talks would be designed well and lost on the
 way to the app, and asked that it be written down, that only what still holds be taken, and that things be done once they
 are decided together.
+
+## D-512 — A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing
+2026-12-30 · accepted · amends D-454, D-458, D-480, D-492, D-496, D-501 on a phone's timeline · decided by the owner
+- **What it shows** (`docs/Design.md`, G1 to G10). The bar is the days a soldier is present; a turn at home is empty. A leave
+  with a reason is a pale pill with its type's icon, if it has one; a request that waits is dashed, with a clock; a duty is
+  an icon on the bar. What shares a day with another sign takes a line below. Leaves that touch are one absence.
+- **Whole days.** Any number of days from a week to the most that fit, from any first day: the days fill the room between the
+  names and the edge exactly, after a scroll, a pinch, a turn of the phone or another list of names. It opens on two weeks
+  from Sunday. A swipe no longer steps a week and a pinch no longer steps between a week, a month and a rotation (D-492,
+  D-496, D-501); a month is the calendar's.
+- **A press.** A name or a date only marks its row or its column, and a second press clears; it no longer opens the person or
+  the unit's drawer (D-480). A day with a leave opens it for whoever may act on it and marks the row for anyone else. A day
+  present, from today on, starts a new leave. The end of a scroll or a pinch presses nothing. "+" fills the soldier and the
+  day that are marked. The tray of picked days is not on this board.
+- **The head.** The month, large, opens a small calendar to jump by; today and the options are always there, at one size. No
+  arrow, no bell, no count. The way without a gesture (D-458) is that calendar and "שבוע / שבועיים" in the options.
+- **Turned on its side** the board stands alone, as before, with its month beside the dates; turned back, the bars return.
+- **Three heights of a row**, kept on the device; the names are whole and of one size. The densest row is 28 px high, under our
+  44 and over the 24 of WCAG 2.5.8: the owner chose it, and the other two heights and "+" are the way out.
+- **The board's order** opens by name, on every screen; by seniority is a choice. A saved view that named no order follows it.
+- **Behind a setting.** The feature `phone_board` shows it in the pilot; hiding it there brings the board of before back. The
+  full app keeps that board until its browser tests move to the new one (OI-414). A wide screen keeps its own.
+**Why:** the owner found the old timeline hard to read: days cut at the edges, names cut, a gray bar for being at home as heavy as
+the one for being present, and presses that opened what he did not ask for.

@@ -36,10 +36,10 @@ describe('URL writes in one gesture (OI-330)', () => {
     const handles = await renderAt('/?view=table')
     await act(async () => {
       handles.leaves.setStatuses(['approved'])
-      handles.sorts.set([{ key: 'name', order: 'asc' }])
+      handles.sorts.set([{ key: 'seniority', order: 'desc' }])
       await Promise.resolve()
     })
-    expect(shown()).toMatchObject({ view: 'table', leaves: { statuses: ['approved'] }, sorts: [{ key: 'name', order: 'asc' }] })
+    expect(shown()).toMatchObject({ view: 'table', leaves: { statuses: ['approved'] }, sorts: [{ key: 'seniority', order: 'desc' }] })
   })
 
   it('two parts of the leave conditions set in one step keep each other', async () => {

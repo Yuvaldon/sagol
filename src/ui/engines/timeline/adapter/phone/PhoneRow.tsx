@@ -1,7 +1,7 @@
 import { type RowSize, BOARD } from '@config'
 import type { CalendarDate, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { byPrecedence, dayRangeOf, fullName, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
+import { byPrecedence, dayRangeOf, fullName, isAwayOn, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
 import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -137,7 +137,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         .toReversed()
         .map((leave) => ({ leave, span: spanOf(leave) }))
         .filter(({ span }) => inSight(span)),
-      awayToday: presence.absences.some((absence) => absence.start_date <= today && absence.end_date >= today),
+      awayToday: isAwayOn(presence, today),
     }
   }, [first, days, today, leaves, moves, item])
   const [lit, setLit] = useState<number | null>(null)
@@ -227,7 +227,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         style={{ width: `var(${NAMES})`, height: rowPx }}
       >
         {marked ? <span aria-hidden className="fade-names absolute inset-y-none start-none -end-cozy bg-board-mark" /> : null}
-        <span aria-hidden className="relative whitespace-nowrap">
+        <span aria-hidden data-row-name className="relative whitespace-nowrap">
           {name}
         </span>
         <span className="sr-only">{[fullName(item.soldier), ...(awayToday ? [t('timeline.awayToday')] : []), ...(offText === null ? [] : [offText])].join(', ')}</span>

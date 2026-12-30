@@ -30,6 +30,13 @@ const EDGE_PX = 1
 /** The fade at the names ends this far into the first day. */
 const FADE_PAST_NAMES_PX = 10
 
+/** The fade's ground, open where the marked day has its own: two over each other would hide the rows under them. */
+function groundBeside(index: number): string {
+  const start = `calc(var(${NAMES}) + var(${DAY}) * ${String(index)})`
+  const end = `calc(var(${NAMES}) + var(${DAY}) * ${String(index + 1)})`
+  return `linear-gradient(to left, var(--color-canvas) ${start}, transparent ${start}, transparent ${end}, var(--color-canvas) ${end})`
+}
+
 export interface PhoneTimelineProps {
   readonly frame: BoardFrame
   readonly size: RowSize
@@ -128,6 +135,8 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
     [sight, toggle],
   )
 
+  const markedIndex = mark?.day === undefined ? -1 : days.indexOf(mark.day)
+
   return (
     <div
       ref={bindScroller}
@@ -148,7 +157,11 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
           <span aria-hidden className="fade-dates sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
             {corner}
           </span>
-          <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
+          <span
+            aria-hidden
+            className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas"
+            style={markedIndex < 0 ? undefined : { background: groundBeside(markedIndex) }}
+          />
         </div>
         <div className="relative">
           <DayTints days={days} marked={mark?.day} />

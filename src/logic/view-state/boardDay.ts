@@ -1,9 +1,11 @@
-import { BOARD, DATE_WINDOW, DESKTOP_ONLY_VIEWS, VIEW_IDS, WEEK_SPANS, type ViewId } from '@config'
+import { BOARD, DATE_WINDOW, DESKTOP_ONLY_VIEWS, FEATURE_IDS, VIEW_IDS, WEEK_SPANS, type ViewId } from '@config'
 import type { CalendarDate } from '@contracts'
 import { addDays, addMonths, compareDates, daysBetween, startOfMonth } from '@domain'
 import { useCallback, useMemo } from 'react'
 import { usePrefetchLeaves } from '../leaves/hooks'
+import { useFeature } from '../runtime/features'
 import { useToday } from '../session/today'
+import { openingDay, reachFor, reachWindow } from './reach'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from './search'
 import { FIRST_MOVEMENTS, boardWindowOf, dateWindowOf, rotationDays, rotationOn, shiftedWindow, useDateWindow, type DateWindow } from './window'
 
@@ -138,25 +140,29 @@ export function windowHolds(window: Pick<DateWindow, 'from' | 'to'>, day: Calend
 
 /**
  * The windows the board would show next from here (D-501): every other view's, and on a phone the ranges a pinch of the
- * timeline steps to (a week, a month, the rotation of the selected day). Their leaves are read ahead once the board in
- * sight is `ready`, so turning to another view or pinching never shows a blank loading state on the way.
+ * timeline steps to (a week, a month, the rotation of the selected day). The new board of a phone holds its own reach of
+ * days, so for it only that is read (D-511). Their leaves are read ahead once the board in sight is `ready`, so turning
+ * to another view or pinching never shows a blank loading state on the way.
  */
 export function useBoardPrefetch(phone: boolean, ready: boolean): void {
   const search = useWorkspaceSearch()
   const { today, rotations } = useDateWindow()
   const { from, to, range, rotation, day } = search
+  const reaches = useFeature(FEATURE_IDS.phoneBoard) && phone
   const windows = useMemo(() => {
     if (today === null) return []
     const params = { from, to, range, rotation, day }
-    const views = VIEW_IDS.filter((view) => !phone || !DESKTOP_ONLY.has(view)).map((view) => boardWindowOf(view, params, today, rotations, phone))
-    if (!phone) return views
     const anchor = day ?? today
+    const views = VIEW_IDS.filter((view) => !phone || !DESKTOP_ONLY.has(view)).map((view) =>
+      reaches && view === 'timeline' ? reachWindow(reachFor(null, openingDay(anchor), BOARD.phone.days), today) : boardWindowOf(view, params, today, rotations, phone),
+    )
+    if (!phone || reaches) return views
     const pinched = BOARD.timeline.pinchRanges.flatMap((kind) => {
       if (kind !== 'rotation') return [dateWindowOf({ range: kind, from: anchor }, today, rotations)]
       const held = rotationOn(rotations, anchor) ?? rotations.at(-1)
       return held === undefined ? [] : [rotationDays(held)]
     })
     return [...views, ...pinched]
-  }, [from, to, range, rotation, day, today, rotations, phone])
+  }, [from, to, range, rotation, day, today, rotations, phone, reaches])
   usePrefetchLeaves(windows, ready)
 }

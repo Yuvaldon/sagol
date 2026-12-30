@@ -2,7 +2,7 @@ import { LeaveId, SoldierId, type CalendarDate } from '@contracts'
 import { describe, expect, it } from 'vitest'
 import type { RoundMove } from '../leaves/move'
 import type { BoardLeave } from './leaves'
-import { boardPress, byPrecedence, freeForLeave, leaveOnDay, rowPresence } from './presence'
+import { boardPress, byPrecedence, freeForLeave, isAwayOn, leaveOnDay, rowPresence } from './presence'
 
 // Sample rows, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -63,6 +63,13 @@ describe('what a row of the board says of its soldier (D-511, G1 and R1)', () =>
     const row = rowPresence([leave(1, '2026-11-12', '2026-11-12', { effect: 'available' })], NO_MOVES)
     expect(row.absences).toEqual([])
     expect(row.signs).toMatchObject([{ kind: 'duty' }])
+  })
+})
+
+describe('who is away on a day', () => {
+  it('counts the first and the last day of an absence, and no day after', () => {
+    const presence = { absences: [{ start_date: '2026-11-10', end_date: '2026-11-12' }], signs: [] } as const
+    expect(['2026-11-09', '2026-11-10', '2026-11-12', '2026-11-13'].map((day) => isAwayOn(presence, day))).toEqual([false, true, true, false])
   })
 })
 
