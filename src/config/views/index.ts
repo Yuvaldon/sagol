@@ -46,6 +46,15 @@ export const BOARD = {
    */
   timeline: { nameColumnPx: 124, wideNameColumnPx: 176, minDayPx: 24, pinchRanges: ['week', 'month', 'rotation'] },
   /**
+   * A phone's timeline (D-511): the days in sight when it opens, a row's three heights with the height of their bars,
+   * and how long the scroll rests before it is sure to stand on a whole day.
+   */
+  phone: {
+    days: 14,
+    rows: { dense: { rowPx: 28, barPx: 20 }, regular: { rowPx: 36, barPx: 22 }, roomy: { rowPx: 44, barPx: 26 } },
+    restMs: 140,
+  },
+  /**
    * The days a phone's timeline holds around those in sight (D-511): whole weeks each way from the first of them, and
    * how near an end the days in sight come before others are read. Within `DATE_WINDOW.maxDays`.
    */
@@ -77,11 +86,16 @@ export type WeekSpanKind = keyof typeof WEEK_SPANS
 /** The kind when the URL names none and holds no free window. */
 export const DEFAULT_RANGE_KIND = 'week' satisfies RangeKind
 
+/** The heights of a row on a phone's timeline, the one it opens on first (D-511, G7). */
+export const ROW_SIZES = ['dense', 'regular', 'roomy'] as const
+export const RowSize = z.enum(ROW_SIZES)
+export type RowSize = z.infer<typeof RowSize>
+
 /**
  * What the board's rows can be sorted by (D-214): the name, the command rank, the seniority on the window's first day,
- * the unit, and the approved days away in the window. The grouping is its own option (D-452).
+ * the unit, the approved days away in the window, and who is present today (D-511). The grouping is its own option (D-452).
  */
-export const BOARD_SORT_KEYS = ['name', 'rank', 'seniority', 'unit', 'absent'] as const
+export const BOARD_SORT_KEYS = ['name', 'rank', 'seniority', 'unit', 'absent', 'present'] as const
 export const BoardSortKey = z.enum(BOARD_SORT_KEYS)
 export type BoardSortKey = z.infer<typeof BoardSortKey>
 
@@ -114,6 +128,7 @@ export const DEFAULT_SORT_ORDER: Readonly<Record<BoardSortKey, SortOrder>> = {
   seniority: 'desc',
   unit: 'asc',
   absent: 'desc',
+  present: 'desc',
 }
 
 /** The direction a table column sorts in when the URL names none (D-214). */
