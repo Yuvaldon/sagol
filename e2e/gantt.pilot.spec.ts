@@ -284,10 +284,14 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     }
     await expectNoAxeViolations(page)
     const { offset } = await expectWholeDays(page)
+    const colors = async () => page.locator('[data-side]').evaluateAll((pills) => pills.map((pill) => [getComputedStyle(pill).backgroundColor, getComputedStyle(pill).color, getComputedStyle(pill).opacity]))
+    const unpressed = await colors()
     await away.tap()
     await expect(names).toHaveCount(gone)
     await expect(nameOf(page, 'יואב דהן')).toBeVisible()
     await expect(away).toHaveAttribute('aria-pressed', 'true')
+    // A press changes no color: the ring alone says which one is chosen (D-527).
+    expect(await colors()).toEqual(unpressed)
     await expectNoAxeViolations(page)
     await present.tap()
     await expect(names).toHaveCount(here)
@@ -403,6 +407,13 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     const last = await board(page).getByRole('listitem').last().boundingBox()
     if (last === null) throw new Error('no rows')
     expect(last.y + last.height).toBeLessThanOrEqual(barLow.top)
+    // It ends 16 above the bar as it stands, and the days run on under it to the end of the screen (D-527).
+    expect(Math.round(barBefore.top - last.y - last.height)).toBe(16)
+    const ends = await board(page).evaluate((element) => {
+      const bottom = element.getBoundingClientRect().bottom
+      return [...element.querySelectorAll('[data-day-column]')].map((column) => Math.round(bottom - column.getBoundingClientRect().bottom))
+    })
+    expect(new Set(ends)).toEqual(new Set([0]))
     await drag(page, { x, y: y - 60 }, { x, y: y + 60 }, { hold: 80 })
     await page.waitForTimeout(REST_MS)
     expect(await barPlaces(page)).toEqual(barBefore)

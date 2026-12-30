@@ -126,7 +126,7 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
             </li>
           ))}
         </Fold>
-        <div aria-hidden className="h-page-end" />
+        <div aria-hidden className="h-board-end" />
         <div aria-hidden style={{ height: room }} />
       </div>
     </RowListContext>

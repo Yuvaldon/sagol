@@ -3,8 +3,8 @@ import type { DayPresence, OnDay } from '@logic'
 import { Button as AriaButton } from 'react-aria-components'
 
 // Who is present and who is away on the marked day (D-515): two numbers in the colors the board itself gives them, the
-// bar of a day present and the pill of an absence. A press shows only them, and a second press everyone again. The one
-// chosen gets a ring and the other's color steps back; its number stays as easy to read.
+// bar of a day present and the pill of an absence. A press shows only them, and a second press everyone again. The
+// colors never change (D-527): a ring alone says which one is chosen.
 
 const SIDES = [
   { side: 'present', nameKey: 'presence.present', fill: 'bg-board-present', ink: 'text-on-board-present' },
@@ -20,7 +20,6 @@ export interface DayPillsProps {
 export function DayPills({ counts, only, onShow }: DayPillsProps) {
   return SIDES.map(({ side, nameKey, fill, ink }) => {
     const chosen = only === side
-    const back = only !== undefined && !chosen
     return (
       <AriaButton
         key={side}
@@ -34,9 +33,8 @@ export function DayPills({ counts, only, onShow }: DayPillsProps) {
         <span
           aria-hidden
           data-side={side}
-          className={`relative isolate inline-flex h-badge min-w-xl items-center justify-center rounded-full px-sm text-small font-bold tabular-nums ${back ? 'text-text' : ink} ${chosen ? 'outline-2 outline-offset-2 outline-text' : ''}`}
+          className={`inline-flex h-badge min-w-xl items-center justify-center rounded-full px-sm text-small font-bold tabular-nums ${ink} ${fill} ${chosen ? 'outline-2 outline-offset-2 outline-text' : ''}`}
         >
-          <span className={`absolute inset-none -z-1 rounded-full transition-opacity duration-exit ${fill} ${back ? 'opacity-40' : ''}`} />
           {counts[side]}
         </span>
       </AriaButton>

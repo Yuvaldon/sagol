@@ -136,7 +136,7 @@ function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: Boar
             <Day key={day} day={day} groups={groups} source={source} />
           ))}
         </ol>
-        <div aria-hidden className="h-page-end" />
+        <div aria-hidden className="h-board-end" />
       </div>
     </RowListContext>
   )
