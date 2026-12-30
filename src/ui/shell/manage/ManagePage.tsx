@@ -189,7 +189,7 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
 function Index({ name }: { readonly name: string }) {
   useOpenerFallback(SETTINGS_OPENER)
   return (
-    <PageFrame updates>
+    <PageFrame>
       <PageHead>
         <PageHeading className="text-title font-bold tracking-tight">{t('navigation.tab')}</PageHeading>
         <p className="text-body text-text-muted">{name}</p>

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { GlassCapsule, GlassCircle } from '../../kit/Glass'
 import { PageHeading } from '../PageFrame'
 
-// The head of a page of "ניהול" (the handoff's inner pages, D-482): a round glass back button, the title at 28 on the
+// The head of a page of "ניהול" (the handoff's inner pages, D-482): a round back button, with no glass, since it scrolls with the page, the title at 28 on the
 // background, the page's tools on one glass capsule at the other end, and one quiet line under them. A temporary full
 // screen closes with ✕ instead of going back.
 
@@ -24,8 +24,8 @@ export function PageTop({ titleKey, detail = null, tools = null, closes = false 
   const place = useShellPlace()
   return (
     <header className="flex flex-col gap-xs">
-      <div className="flex min-h-touch items-center gap-sm">
-        <GlassCircle labelKey={closes ? 'common.close' : 'shell.back'} onPress={place.closePage}>
+      <div className="-ms-md flex min-h-touch items-center gap-2xs">
+        <GlassCircle quiet labelKey={closes ? 'common.close' : 'shell.back'} onPress={place.closePage}>
           {closes ? <X aria-hidden size={SHELL.cornerIconPx} /> : <ArrowRight aria-hidden size={SHELL.cornerIconPx} />}
         </GlassCircle>
         <PageHeading opens className="min-w-none flex-1 truncate text-title font-bold tracking-tight">

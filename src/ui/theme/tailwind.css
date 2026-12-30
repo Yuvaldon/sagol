@@ -196,6 +196,9 @@
   /* The head of a board on a phone: its month and its two buttons (D-511). */
   --spacing-head: 64px;
   --spacing-tab: 52px;
+  /* The bar at the bottom, and what it keeps of its height while a page scrolls down (D-511, S8). */
+  --spacing-dock: 64px;
+  --spacing-dock-low: 52px;
   --spacing-action: 56px;
   /* A swipe row's square (D-498) at the row's full height, and the room two of them take when the row is open. */
   --spacing-swipe-square: 56px;
@@ -256,7 +259,7 @@
   /* Motion (D-454): a tap, a menu or row, a drawer; one curve, fast in and slowing at the end. */
   --transition-duration-tap: 120ms;
   --transition-duration-ui: 200ms;
-  --transition-duration-drawer: 280ms;
+  --transition-duration-drawer: 320ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* What leaves accelerates out (D-500), and a short crossfade stands for all motion under reduced motion. */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -638,6 +641,29 @@
 }
 
 /* Content already below the bars, such as the board under routine's band (D-222), needs no room for them again. */
+/* The bar at the bottom (D-511, S8): it loses height around its own middle, and nothing on it moves sideways. */
+@utility dock {
+  --dock: var(--spacing-dock);
+
+  &[data-low='true'] {
+    --dock: var(--spacing-dock-low);
+  }
+}
+
+@utility dock-height {
+  height: var(--dock);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+@utility dock-place {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
 /* The band at the top of a scrolled page (D-455): the content blurs out under the status bar and the corner circle. */
 @utility blur-band {
   backdrop-filter: blur(14px);

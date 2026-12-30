@@ -1,14 +1,14 @@
 import { SHELL } from '@config'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
-// What the pages and the floating bar of the shell share (D-455): the bar hides while a page scrolls down and returns
-// when it scrolls up, a tray takes its place while something is selected, and a press on the tab in sight brings the
+// What the pages and the floating bar of the shell share (D-455): the bar loses height while a page scrolls down and takes it
+// back when it scrolls up, a tray takes its place while something is selected, and a press on the tab in sight brings the
 // page back to its top. The keyboard follows the screen: a page that opens takes it on its heading, and a page that
 // closes hands it back to the control that opened it.
 
 export interface ShellChrome {
-  /** The bar is out of sight: the page is being read downward. */
-  readonly barHidden: boolean
+  /** The bar lost height: the page is being read downward. */
+  readonly barLow: boolean
   /** The page is scrolled past its title: a list's title gives way to the centered capsule (§1.5, OI-399). */
   readonly scrolled: boolean
   /** A tray stands in the bar's place. */
@@ -18,7 +18,7 @@ export interface ShellChrome {
   /** The page scrolled to an offset from its top. */
   readonly onScroll: (top: number) => void
   readonly showBar: () => void
-  /** The page was moved to an offset by the screen, not by the reader: the bar shows, and the next scroll counts from there. */
+  /** The page was moved to an offset by the screen, not by the reader: the bar has its height, and the next scroll counts from there. */
   readonly settle: (top: number) => void
   readonly cover: (on: boolean) => void
   readonly toTop: () => void
@@ -33,7 +33,7 @@ export interface ShellChrome {
 }
 
 const NONE: ShellChrome = {
-  barHidden: false,
+  barLow: false,
   scrolled: false,
   covered: false,
   bindScroller: () => undefined,
@@ -55,7 +55,7 @@ export function useShellChrome(): ShellChrome {
 }
 
 export function useShellChromeScope(): ShellChrome {
-  const [barHidden, setBarHidden] = useState(false)
+  const [barLow, setBarLow] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [covered, setCovered] = useState(false)
   const scroller = useRef<HTMLElement | null>(null)
@@ -64,7 +64,7 @@ export function useShellChromeScope(): ShellChrome {
   const bindScroller = useCallback((element: HTMLElement | null) => {
     scroller.current = element
     anchor.current = 0
-    setBarHidden(false)
+    setBarLow(false)
     setScrolled(false)
   }, [])
   const onScroll = useCallback((top: number) => {
@@ -72,19 +72,19 @@ export function useShellChromeScope(): ShellChrome {
     const moved = top - anchor.current
     if (Math.abs(moved) < SHELL.barScrollPx) return
     anchor.current = top
-    // At the very top the bar always shows, also after an overscroll bounce.
-    setBarHidden(moved > 0 && top > SHELL.barScrollPx)
+    // At the very top the bar always has its height, also after an overscroll bounce.
+    setBarLow(moved > 0 && top > SHELL.barScrollPx)
   }, [])
   const showBar = useCallback(() => {
-    setBarHidden(false)
+    setBarLow(false)
   }, [])
   const settle = useCallback((top: number) => {
     anchor.current = top
-    setBarHidden(false)
+    setBarLow(false)
   }, [])
   const toTop = useCallback(() => {
     scroller.current?.scrollTo({ top: 0 })
-    setBarHidden(false)
+    setBarLow(false)
     setScrolled(false)
   }, [])
   const heading = useRef<HTMLElement | null>(null)
@@ -104,8 +104,8 @@ export function useShellChromeScope(): ShellChrome {
     return true
   }, [])
   return useMemo(
-    () => ({ barHidden, scrolled, covered, bindScroller, onScroll, showBar, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
-    [barHidden, scrolled, covered, bindScroller, onScroll, showBar, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
+    () => ({ barLow, scrolled, covered, bindScroller, onScroll, showBar, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
+    [barLow, scrolled, covered, bindScroller, onScroll, showBar, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
   )
 }
 
