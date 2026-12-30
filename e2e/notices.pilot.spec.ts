@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
-import { expectNoAxeViolations, signOut, waitForSettledScreen } from './support/workspace.ts'
+import { expectNoAxeViolations, openTab, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // The bell (D-523), with a platoon of 18: a page on a phone, a window on a wide screen, and a press that leads to the
 // request in its own list, with its row open, and back. RTL, with axe. Sample data, tests only.
@@ -51,9 +51,19 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
     await expect(bell(page)).toHaveAccessibleName(he.me.notificationsTitle)
   })
 
+  await test.step('the tab in sight goes to its first screen, and not back to the notifications', async () => {
+    await bell(page).tap()
+    await own(page).tap()
+    await expect(heading(page)).toHaveText(he.me.myRequests)
+    await openTab(page, 'me')
+    await expect(main(page).getByRole('button', { name: he.me.preferences, exact: true })).toBeVisible()
+    await openTab(page, 'today')
+    await waitForSettledScreen(page)
+  })
+
   await test.step('a leave of the round leads to "הסבב שלי", and back returns too', async () => {
     await bell(page).tap()
-    await cards(page).first().tap()
+    await cards(page).filter({ hasText: '8–13' }).tap()
     await expect(heading(page)).toHaveText(he.me.myRotation)
     await main(page).getByRole('button', { name: he.shell.back }).tap()
     await expect(heading(page)).toHaveText(he.me.notificationsTitle)
