@@ -163,9 +163,9 @@ describe('env', () => {
       ok: false,
       issues: [{ variable: 'VITE_PRODUCT_SCOPE', code: 'invalid' }],
     })
-    // The full scope hides only what is not yet whole.
+    // The new board of a phone shows in the pilot first; the full app keeps the board of before until its own tests move.
     expect(HIDDEN_FEATURES.full).toEqual([FEATURE_IDS.phoneBoard])
-    expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS))
+    expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS).filter((id) => id !== FEATURE_IDS.phoneBoard))
   })
 
   it('marks staging only for its exact stage name (D-300)', () => {

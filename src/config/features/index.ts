@@ -18,15 +18,15 @@ export const FEATURE_IDS = {
   reportSpan: 'report_span',
   /** The definitions, for who may only read them. Who may add to them still opens them. */
   readOnlyDefinitions: 'read_only_definitions',
-  /** The new board of a phone (D-511), out of sight until it is whole; without it the board of before shows. */
+  /** The new board of a phone (D-511, D-512); where it is hidden the board of before shows. */
   phoneBoard: 'phone_board',
 } as const
 export type FeatureId = (typeof FEATURE_IDS)[keyof typeof FEATURE_IDS]
 
-/** Built step by step and not yet whole: out of sight in every scope. */
-const UNFINISHED: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]
+/** What the pilot shows before the full app does: its new screens, one at a time (D-512). */
+const PILOT_FIRST: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]
 
 export const HIDDEN_FEATURES: Readonly<Record<ProductScopeName, readonly FeatureId[]>> = {
-  [PRODUCT_SCOPES.pilot]: Object.values(FEATURE_IDS),
-  [PRODUCT_SCOPES.full]: UNFINISHED,
+  [PRODUCT_SCOPES.pilot]: Object.values(FEATURE_IDS).filter((id) => !PILOT_FIRST.includes(id)),
+  [PRODUCT_SCOPES.full]: PILOT_FIRST,
 }
