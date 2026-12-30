@@ -1,6 +1,6 @@
 import { FOCUS_MODE } from '@config'
 import { useStartView, useWorkspaceSearch } from '@logic'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useBoardShown } from './boardShown'
 import type { BuilderTarget } from './builderOpen'
 import { useFocusMode } from './focusMode'
@@ -34,20 +34,34 @@ function useStartOnce(started: boolean, onStarted: () => void) {
   }, [started, onStarted, settled, bare, open])
 }
 
-/** A phone turned on its side enters focus mode (§2); turning it back leaves it as the actor left it. */
+/**
+ * A phone turned on its side enters focus mode (§2), and turning it back brings the bars back (D-512): what the turn hid,
+ * the turn returns. Focus mode that was on before the turn stays on.
+ */
 function useLandscapeFocus() {
-  const { available, enter } = useFocusMode()
+  const { available, on, enter, leave } = useFocusMode()
+  const turned = useRef(false)
+  const focused = useRef(on)
+  useEffect(() => {
+    focused.current = on
+  }, [on])
   useEffect(() => {
     if (!available || typeof window.matchMedia !== 'function') return
     const query = window.matchMedia(FOCUS_MODE.landscape)
     const onChange = () => {
-      if (query.matches) enter()
+      if (query.matches && !focused.current) {
+        turned.current = true
+        enter()
+      } else if (!query.matches && turned.current) {
+        turned.current = false
+        leave()
+      }
     }
     query.addEventListener('change', onChange)
     return () => {
       query.removeEventListener('change', onChange)
     }
-  }, [available, enter])
+  }, [available, enter, leave])
 }
 
 export interface BoardPlaceProps {
