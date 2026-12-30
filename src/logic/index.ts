@@ -181,6 +181,17 @@ export {
 } from './board/rows'
 export { useBoard, useBoardGrouping, type BoardConditions, type BoardGroupingState, type BoardModel } from './board/hooks'
 export { NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
+export {
+  boardPress,
+  freeForLeave,
+  leaveOnDay,
+  rowPresence,
+  type BoardPress,
+  type DaySign,
+  type RowPresence,
+  type SignKind,
+} from './board/presence'
+export { insideReach, middleDay, openingDay, reachFor, reachWindow, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,
@@ -305,6 +316,7 @@ export {
   useLeaveCommentCommands,
   useLeaveThread,
   useLeaveTransition,
+  useMayAct,
   useMyLeaves,
   useMyLeavesAccess,
   useMyDays,

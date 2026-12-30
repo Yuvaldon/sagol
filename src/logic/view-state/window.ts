@@ -107,6 +107,11 @@ function windowOf(
   }
 }
 
+/** A free window over some days (D-339): what a view that holds its own days reads. */
+export function freeWindow(span: { readonly from: CalendarDate; readonly to: CalendarDate }, today: CalendarDate): DateWindow {
+  return windowOf('custom', { from: span.from, to: span.to }, today, false)
+}
+
 // Track A's V22 reads a date against the rotation in scope with `rotationOn` and `scopeRotation`.
 
 /** The first rotation, by start, whose dates hold `date`; NULL when none does. */

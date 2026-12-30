@@ -81,6 +81,11 @@ export function isEditable(leave: Leave, soldier: LeaveSoldierState = SERVING): 
   return EDITABLE_LEAVE_STATUSES.includes(leave.status) && archivedSoldierIssues(soldier, 'update', []).length === 0
 }
 
+/** Every permission that lets someone act on the leave now: one of its steps, or an edit. Each is named once. */
+export function actingPermissions(leave: Leave, actorId: SoldierId, now: Timestamp): readonly Permission[] {
+  return [...new Set([...leaveSteps(leave, actorId, now).values(), ...(isEditable(leave) ? [EDIT_PERMISSION] : [])])]
+}
+
 /** The leave as the step will leave it, shown before the command answers. NULL when the status refuses it. */
 export function leaveAfterStep(leave: Leave, transition: LeaveTransition, actorId: SoldierId, now: Timestamp): Leave | null {
   const plan = planLeaveTransition(leave, transition, actorId, now)
