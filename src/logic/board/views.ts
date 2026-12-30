@@ -176,7 +176,8 @@ export type MovementRun =
   | { readonly kind: 'day'; readonly day: MovementDay }
   | { readonly kind: 'empty'; readonly from: CalendarDate; readonly to: CalendarDate }
 
-export function movementRuns(days: readonly MovementDay[], today: CalendarDate): MovementRun[] {
+/** `quiet` keeps the runs without movement; the new boards list only days with movement, and today (D-519, D-524). */
+export function movementRuns(days: readonly MovementDay[], today: CalendarDate, quiet = true): MovementRun[] {
   const runs: MovementRun[] = []
   for (const day of days) {
     const moves = movedOn(day.leaving) || movedOn(day.returning)
@@ -184,6 +185,7 @@ export function movementRuns(days: readonly MovementDay[], today: CalendarDate):
       runs.push({ kind: 'day', day })
       continue
     }
+    if (!quiet) continue
     const last = runs.at(-1)
     if (last?.kind === 'empty') runs[runs.length - 1] = { ...last, to: day.day }
     else runs.push({ kind: 'empty', from: day.day, to: day.day })
