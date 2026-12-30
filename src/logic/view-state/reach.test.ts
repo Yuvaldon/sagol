@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { dayInSight, dayOfMonth, insideReach, isWeekend, middleDay, monthReach, monthWeeks, openingDay, opensRisen, reachFor, reachWindow, startsWeek, yearMonths } from './reach'
+import { dayInSight, dayOfMonth, insideReach, isWeekend, middleDay, monthReach, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -101,5 +101,18 @@ describe('the year to jump by (D-518)', () => {
     const november = years[1]?.months[10]
     expect([november?.first, november?.lead, november?.days.length, november?.days.at(-1)]).toEqual(['2026-11-01', 0, 30, '2026-11-30'])
     expect([years[1]?.months[1]?.days.length, years[1]?.months[9]?.lead]).toEqual([28, 4])
+  })
+})
+
+describe('the days a phone’s movements read (D-519)', () => {
+  it('grows at the end a scroll comes near, up to what a window may hold', () => {
+    const first = movementsReach(TODAY)
+    expect(first.from < TODAY && first.to > TODAY).toBe(true)
+    const before = widerReach(first, 'before')
+    expect([before.from < first.from, before.to]).toEqual([true, first.to])
+    let reach = first
+    for (let step = 0; step < 20; step += 1) reach = widerReach(reach, 'after')
+    expect(daysBetween(reach.from, reach.to) + 1).toBe(DATE_WINDOW.maxDays)
+    expect(widerReach(reach, 'before')).toBe(reach)
   })
 })

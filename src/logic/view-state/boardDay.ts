@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react'
 import { usePrefetchLeaves } from '../leaves/hooks'
 import { useFeature } from '../runtime/features'
 import { useToday } from '../session/today'
-import { monthReach, openingDay, reachFor, reachWindow } from './reach'
+import { monthReach, movementsReach, openingDay, reachFor, reachWindow } from './reach'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from './search'
 import { FIRST_MOVEMENTS, boardWindowOf, dateWindowOf, rotationDays, rotationOn, shiftedWindow, useDateWindow, type DateWindow } from './window'
 
@@ -156,6 +156,7 @@ export function useBoardPrefetch(phone: boolean, ready: boolean): void {
     const views = VIEW_IDS.filter((view) => !phone || !DESKTOP_ONLY.has(view)).map((view) => {
       if (reaches && view === 'timeline') return reachWindow(reachFor(null, openingDay(anchor), BOARD.phone.days), today)
       if (reaches && view === 'calendar') return reachWindow(monthReach(anchor), today)
+      if (reaches && view === 'list') return reachWindow(movementsReach(anchor), today)
       return boardWindowOf(view, params, today, rotations, phone)
     })
     if (!phone || reaches) return views
