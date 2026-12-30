@@ -64,11 +64,12 @@ export const BOARD = {
 } as const
 
 /**
- * The swipe row (D-498): the one quick answer on a request row. A finger that drags the row's inline end past
- * `lockPx` locks it open over its squares; released earlier, it springs back. A drag starts once the finger has moved
- * `GESTURE.slopPx` more sideways than up or down, so a scroll stays a scroll (D-500).
+ * The swipe row (D-498, D-516), its feel in one place: the owner tunes it by finger. A drag starts once the finger has
+ * moved `slopPx` more sideways than up or down, and never within `edgePx` of the screen's sides, where the phone's own
+ * "back" lives. Let go past `openShare` of the buttons' room, or faster than `flickPxPerMs`, the row stays open; past all
+ * of the room it gives `give` of the rest. What stands at its end, such as a clock, is gone within `endPx`.
  */
-export const SWIPE_ROW = { lockPx: 36 } as const
+export const SWIPE_ROW = { slopPx: 6, edgePx: 24, openShare: 0.5, flickPxPerMs: 0.35, give: 0.15, endPx: 48 } as const
 
 /**
  * The date window (D-103, D-211): a week by default, and at most this many days, from a link or a rotation. A rotation

@@ -213,6 +213,8 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     const pressed = date(page, /18 בנובמבר/)
     const twice = async (press: () => Promise<void>) => {
       const { offset } = await expectWholeDays(page)
+      // In sight before the first press: otherwise the test itself scrolls to it, and a press that ends a scroll is none.
+      await expect(pressed).toBeInViewport({ ratio: 1 })
       for (const marked of ['true', 'false', 'true', 'false']) {
         await press()
         await expect(pressed).toHaveAttribute('aria-pressed', marked)
@@ -238,7 +240,8 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await pinch(page, at, 220, 160)
     await twice(async () => { await pressed.tap() })
     await pinch(page, at, 120, 260)
-    await date(page, /18 בנובמבר/).scrollIntoViewIfNeeded()
+    await expectWholeDays(page, 7)
+    await pressed.scrollIntoViewIfNeeded()
     await twice(async () => { await pressed.tap() })
   })
 

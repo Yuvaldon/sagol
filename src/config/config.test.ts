@@ -286,16 +286,18 @@ describe('views, url, storage, breakpoints, dates', () => {
     expect(HOVER_MEDIA_QUERY).toBe('(hover: hover) and (pointer: fine)')
   })
 
-  it('locks a swipe row open before the finger has crossed one square (D-498)', () => {
-    // A square is 56 px (the theme's `swipe-square`): the lock comes before the first one is uncovered.
-    expect(SWIPE_ROW.lockPx).toBe(36)
+  it('keeps the feel of a swipe row in one place: half of the room, or a flick, opens it (D-516)', () => {
+    expect(SWIPE_ROW.openShare).toBe(0.5)
+    expect(SWIPE_ROW.flickPxPerMs).toBeLessThan(GESTURE.flingPxPerMs)
+    expect(SWIPE_ROW.slopPx).toBeLessThan(SWIPE_ROW.edgePx)
+    expect(SWIPE_ROW.give).toBeGreaterThan(0)
+    expect(SWIPE_ROW.give).toBeLessThan(1)
   })
 
-  it('times motion by the artboard and keeps the slop of a gesture under the lock of a swipe row (D-500)', () => {
+  it('times motion by the artboard, and a surface gives less than the finger goes (D-500)', () => {
     expect([MOTION.tapMs, MOTION.uiMs, MOTION.drawerMs]).toEqual([120, 200, 320])
     expect(MOTION.reducedMs).toBeLessThan(MOTION.uiMs)
     expect(MOTION.exitMs).toBeLessThan(MOTION.uiMs)
-    expect(GESTURE.slopPx).toBeLessThan(SWIPE_ROW.lockPx)
     expect(GESTURE.rubberBand).toBeGreaterThan(0)
     expect(GESTURE.rubberBand).toBeLessThan(1)
   })

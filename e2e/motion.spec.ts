@@ -13,8 +13,8 @@ import { addUnit, enterAsOwner, expectNoAxeViolations, openModule, openTab } fro
 const PLATOON = 'מחלקה ב'
 const TYPE = 'רגילה'
 const IDO = 'עידו שפירא'
-/** The room two squares take (the theme's `swipe-open`). */
-const OPEN_PX = 112
+/** The room two circles take (the theme's `swipe-open`). */
+const OPEN_PX = 102
 
 async function setUp(page: Page) {
   await page.clock.setFixedTime(NOW)
@@ -108,8 +108,9 @@ for (const reduced of [false, true]) {
       const closed = (await boxOf(ido)).width
       const box = await boxOf(ido)
       const from = { x: box.x + box.width * 0.6, y: box.y + box.height / 2 }
-      // 24 px toward the inline end, under the 36 px lock: only the flick's speed opens it.
-      await finger(page, line(from, { x: -8, y: 0 }, 3))
+      // 48 px to the right, under half of the room: only the flick's speed opens it. In two moves, since a loaded runner takes
+      // two frames for each and the browser times a touch when it arrives.
+      await finger(page, line(from, { x: 24, y: 0 }, 2))
       await expect.poll(async () => (await boxOf(ido)).width).toBeLessThanOrEqual(closed - OPEN_PX + 1)
       // A tap on empty space closes the row it opened and does nothing else: no request opens.
       await finger(page, [{ x: 4, y: 4 }])
