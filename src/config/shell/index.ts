@@ -45,6 +45,10 @@ export const FULL_SCREEN_PAGES: readonly PageId[] = ['add_soldiers']
 export const TODAY = {
   /** The days of a soldier's strip, today first (D-454). */
   stripDays: 14,
+  /** How far ahead the next move of a soldier is looked for, in days (D-522). */
+  moveDays: 60,
+  /** The hour each part of the day starts at, for the greeting (D-522). */
+  partsFrom: { morning: 5, noon: 12, evening: 17, night: 22 },
   /** The day columns of the commander block, today first. */
   unitDays: 7,
   /** The most rows a card shows before its door to the rest (D-459). */
