@@ -1,3 +1,4 @@
+import { GESTURE } from '@config'
 import { useRef, type ReactNode, type RefObject } from 'react'
 import { Dialog, Modal } from 'react-aria-components'
 import { ModalOverlay } from '../primitives/overlays'
@@ -34,7 +35,7 @@ export function BottomSheet({ inUrl, onClose, dialog, children, ...given }: Bott
   const floats = useFloats()
   const { stops, stop, onStop } = floats ? { stops: FLOATS, stop: 0, onStop: NO_STOP } : given
   const sheet = useRef<HTMLDivElement>(null)
-  const { close } = useSheetGesture({ sheet, stops, stop, onStop, onClose })
+  const { close } = useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfterPx: floats ? GESTURE.closeAfterPx : undefined })
   // The keyboard stays in the drawer when the button that held it answered and left (approve, reopen, edit).
   useFocusRecovery(dialog, close)
   return (
