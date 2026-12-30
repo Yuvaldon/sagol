@@ -14,7 +14,7 @@ import {
 } from '@contracts'
 import { createPolicyContext, holdersOf, soldierTarget } from '../policy'
 import { CLOCK, S, uuid, world } from '../testing'
-import { isUnread, pushPayloadOf, pushRecipients, unreadCount, updatesFor, type PushAudience } from '.'
+import { isUnread, pushPayloadOf, pushRecipients, toldEvents, unreadCount, updatesFor, type PushAudience } from '.'
 
 const ORG_ID = OrganizationId.parse(uuid(900))
 const L1 = LeaveId.parse(uuid(901))
@@ -128,6 +128,45 @@ describe('updatesFor', () => {
     expect(unreadCount(updates, '2026-11-01T08:00:00Z')).toBe(1)
     expect(unreadCount(updates, '2026-11-02T08:00:00Z')).toBe(0)
     expect(isUnread({ created_at: '2026-11-02T08:00:00.001Z' }, '2026-11-02T10:00:00+02:00')).toBe(true)
+  })
+})
+
+describe('an answer that can still be taken back (D-529)', () => {
+  const at = (seconds: number) => `2026-11-04T08:00:${String(seconds).padStart(2, '0')}Z`
+  const HOLD = 8_000
+  const told = (events: LeaveEvent[], now: string) => {
+    const { events: rest, waitsMs } = toldEvents(events, { now, holdMs: HOLD })
+    return [rest.map((one) => one.event_type), waitsMs]
+  }
+
+  it('is no news until its seconds pass', () => {
+    const events = [event(L1, S.sc11, 'created', at(0)), event(L1, S.sc11, 'rejected', at(10)), event(L2, S.sc11, 'approved', at(12))]
+    expect(told(events, at(11))).toEqual([['created'], 7_000])
+    expect(told(events, at(19))).toEqual([['created', 'rejected'], 1_000])
+    expect(told(events, at(20))).toEqual([['created', 'rejected', 'approved'], null])
+  })
+
+  it('is never news once taken back in time, and neither is the taking back', () => {
+    const events = [event(L1, S.sc11, 'approved', at(10)), event(L1, S.sc11, 'reopened', at(15))]
+    expect(told(events, at(16))).toEqual([[], null])
+    expect(told(events, at(59))).toEqual([[], null])
+  })
+
+  it('is news when it is taken back late, by another, or on another leave', () => {
+    const late = [event(L1, S.sc11, 'rejected', at(10)), event(L1, S.sc11, 'reopened', at(19))]
+    expect(told(late, at(59))).toEqual([['rejected', 'reopened'], null])
+    const other = [event(L1, S.sc11, 'rejected', at(10)), event(L1, S.pc2, 'reopened', at(12)), event(L2, S.sc11, 'reopened', at(12))]
+    expect(told(other, at(59))).toEqual([['rejected', 'reopened', 'reopened'], null])
+  })
+
+  it('may be given again: only the last one stands', () => {
+    const events = [event(L1, S.sc11, 'approved', at(10)), event(L1, S.sc11, 'reopened', at(12)), event(L1, S.sc11, 'rejected', at(14))]
+    expect(told(events, at(59))).toEqual([['rejected'], null])
+  })
+
+  it('leaves every other step news at once', () => {
+    const events = [event(L1, S.sc11, 'cancelled', at(10)), event(L1, S.sc11, 'rescheduled', at(10)), event(L1, S.sc11, 'created', at(10), 'approved')]
+    expect(told(events, at(10))).toEqual([['cancelled', 'rescheduled', 'created'], null])
   })
 })
 
