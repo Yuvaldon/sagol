@@ -4,6 +4,7 @@ import { useRotationScope, useSavedViews } from '@logic'
 import { X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { formatDate } from '../patterns/dates'
 import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { BoardOptions } from './BoardOptions'
@@ -54,7 +55,8 @@ export function PhoneBoardScreen({ today, month, title, onToday, options, childr
             <AriaButton
               // The keyboard returns here when focus mode ends (D-301).
               ref={focusMode.bind('control')}
-              aria-label={t('workspace.today')}
+              // The number on the icon is part of its name, so what is seen can be said (WCAG 2.5.3).
+              aria-label={[t('workspace.today'), formatDate(today, 'day')].join(' ')}
               onPress={onToday}
               className={`inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text data-pressed:bg-inner ${FOCUS}`}
             >
