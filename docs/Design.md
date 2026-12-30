@@ -19,6 +19,121 @@ them. The rules bind both.
 - **Status is carried by form as well as color** (solid, dashed, badge), so color is never the only
   signal (D-111).
 
+## The owner's rules for a screen (D-511)
+
+What the owner decided about the interface, in the design talks of December 2026, so it is not said twice and not lost on
+the way to the app. **They win** over the handoff package, over the sections below and over an earlier decision where they
+differ; the older decision is marked by the entry of the change that builds the screen. Until then the sections below
+say what is built. **(told)** marks a choice of ours that he was told of; the rest is his.
+
+**How they are used** (CLAUDE.md, rule 10). Before he sees a change to a screen, on staging or in a mock-up, the list is
+walked, and the pull request says for each rule it touches: kept or not kept, and how it was checked (a test, a picture,
+read in the code). One that is not kept goes back to the work, not to him. A new remark of his is added here in the same
+change that answers it, and what it replaces goes to the table of what was replaced.
+
+### Every screen
+
+| Rule | |
+|---|---|
+| S1 | The basics (where the month, today and the options stand, how a gesture behaves) follow what known apps do. They are left only for a problem he raised. |
+| S2 | No legend. No button that needs words, unless it must. No patch or added word in place of a clear design. |
+| S3 | Few reactions: many make people afraid to press. A press on a header, a name or a date never opens something by surprise. |
+| S4 | On every screen, what was pressed (a soldier, a day) is already filled in the form, and an existing leave or request opens. A rule: it lives in `logic`, not in `ui`. |
+| S5 | A decision that is not about the interface never sits in `src/ui` (rule 9, D-510): `check:layers`, and the diff read. |
+| S6 | A color carries a meaning. One brand color, on the main action. No neon, never one hue on the border, the background and the text of a component, no Material look, a plain even background. |
+| S7 | Text of one kind, names above all, has one size on a screen. A name is not cut and not shrunk. |
+| S8 | Nothing drifts sideways while the page scrolls. The tab bar never hides: it only loses height on scroll (64 to 52), all its tabs stay, the same on every screen; "+" is always there. |
+| S9 | The controls at the top keep one size (52), also on the way back up. Glass only where something passes under it. |
+| S10 | Content never shows readable behind a title, a button, the names or the tab bar. |
+| S11 | Content never meets a header or the names in a hard cut: a long, soft fade. |
+| S12 | Every list and board scrolls clear of the tab bar: its last row is reached whole. |
+| S13 | The words are "נוכח" and "לא נוכח" (D-509). |
+| S14 | No dot and no badge on the tab "היום". What is new shows only on the bell, which stands on the screen "היום". The board has no bell. |
+| S15 | Nothing he did not ask for is added to a screen before he was told of it. |
+| S16 | A soldier never sees a soldier field. |
+| S17 | The colors of the days never change by the hour or by who is present, only between light and dark. |
+| S18 | One tempo for everything that moves. (told) 320 ms. |
+
+### The signs of a request, on every view of the board
+
+| Rule | |
+|---|---|
+| R1 | Waiting is a small clock and a gray dashed edge, never amber. An approved one has no sign of its state. A declined one is never on the board. ✓ and ✕ stand only in the list of requests. |
+| R2 | In a bar or a cell the clock takes the place of the reason until the request is approved; then the type's icon shows, if it has one. |
+| R3 | Types and tags are the people's own: no screen assumes a certain one, or that one has an icon. |
+
+### The timeline of the board, on a phone
+
+| Rule | |
+|---|---|
+| G1 | A bar means present. An ordinary turn at home is empty. (told) A leave with a reason is a pale pill with the reason's icon. |
+| G2 | Never a cut day at either edge: after a pinch, a drag, a fling or a turn of the phone, from any weekday. |
+| G3 | A pinch reaches any whole number of days. The farthest is the densest at which every day still shows its date. No jump to another state. |
+| G4 | The lines between days adapt to the zoom. No colors on top of each other: the weekend is a light tint behind the bars, today a circle and one thin line. |
+| G5 | A press on a name or a date marks its row or its column faintly, and a second press clears it. No bubble, no circles, no dimming. |
+| G6 | Inside the board, a day away opens its leave or request, and a day present opens "יציאה חדשה" with the soldier and the first day. (told) The last day is chosen in the form; a day present that has passed, or of a soldier one may not ask for, opens nothing. |
+| G7 | Three heights of a row (28, 36, 44), each chosen by a drawing and one word, with no numbers; it opens on the dense one. |
+| G8 | No counts, no "נדרשים" and no bell. The month is large and alone; today (an icon) and the options are always in their places. |
+| G9 | Present or not is only a sort. (told) The board opens by name. |
+| G10 | An icon that travels inside its pill keeps an even inset and never hangs over its edge. |
+
+### The calendar and the movements of the board
+
+| Rule | |
+|---|---|
+| C1 | The calendar has three states, the month, half a screen and a whole day, by one vertical gesture that follows the finger, and back the same way. |
+| C2 | An event is one row of one person: the name, and the reason if there is one. No pills of names, never several names side by side. |
+| C3 | Which way is said once for a group, a heading with an arrow and a word together: waiting, then "יוצאים", then "חוזרים". Not red and green, no arrow and no stripe on a row. |
+| C4 | Under a day's events only folded headings of who is present and who is at home. |
+| C5 | No chevron and no pop-up calendar beside the month. (told) The month's name opens a year. |
+| C6 | Movements go day after day, only days with movements, and today always. A round that leaves or returns together on a day is one event that opens; a request always has its own row. The grouping is for display, and its rule lives in `logic`. |
+| C7 | While scrolling, the day and the group in sight stay: the group's heading stops under the day's line in its own place, and waits there until its group ends. |
+| C8 | (told) A grabber, a strip of the week in the whole day, and no lines between days. |
+| C9 | In a month's cell the names stay, one or two and then "+N". The half screen scrolls inside and moves with the day pressed. |
+| C10 | What holds on the timeline's frame holds here: today and the options in the same place, no bell, soft fades, the last row clear. |
+
+### Drawers
+
+| Rule | |
+|---|---|
+| W1 | A drawer opens only to do something. Never only for more information, and never one that hides the board for that: information shows in place. |
+| W2 | All drawers are alike and not loaded: one component, one head, one way to close, one place for the actions. |
+| W3 | (told) A leave opens its drawer for whoever may act on it. For anyone else its reason shows in place. |
+
+### All screens as one
+
+| Rule | |
+|---|---|
+| A1 | One language on every screen of the pilot, on a phone and on a wide screen. No screen looks like an older generation of the app. |
+| A2 | Each person sees only what they need. The load goes, the capabilities stay. |
+
+**Settled only on a real phone, on staging:** how the pinch feels and where it rests, the length of a fade, how dense it
+is, the size of what is pressed, the speed of the scroll, the side of "+". A mock-up or an emulated phone does not answer
+them.
+
+**Replaced since, not to be built.** The talks changed their mind on these; only the right side holds:
+
+| Said first | Holds |
+|---|---|
+| The pinch rests on a week, two weeks or a month | Any whole number of days, up to the densest clear one |
+| A press on a date or a name opens something, or dims the others | A faint mark |
+| Days are marked start to end on the board | The form, with the soldier and the first day |
+| A count beside the month or above each day | No such counts (the calendar's "+N" stays) |
+| "היום" only when away from today, as a word | Always there, an icon |
+| Glass capsules or a bell over the board; a dot on the tab "היום" | None |
+| The title or the top controls shrink on scroll | One size |
+| The tab bar hides, closes to one tab, narrows or stays as it is | Loses height only |
+| Opens with who is present first | By name |
+| Only absences are painted; home as a gray bar or an outline | A bar is present, home is empty |
+| Amber for waiting | A clock and gray dashes |
+| ✓ beside an approved request in the movements | No sign |
+| An arrow on every row, a side stripe, a word without an arrow | The group's heading |
+
+**Not decided.** Not rules. Asked before a screen is built on them, one at a time:
+- Which color is the brand's one color. Until then no color value of it changes.
+- "בבית": whether the word stays, and where. The icon of "היום". Words in the tab bar. The look of buttons and cards. The new
+  look of the form, beyond S4 and S16. The feminine form.
+
 ## The new interface (R5, D-453 … D-464)
 
 The owner's concept, adopted in D-453. **Its source is `design/handoff/`:** `03-board-spec.md`, then
