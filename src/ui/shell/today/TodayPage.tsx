@@ -10,6 +10,7 @@ import { useOpenerFallback } from '../chrome'
 import { PageFrame, PageHeading } from '../PageFrame'
 import { ApprovalsCard, JoinsCard, MyRequestCard, MyStatusCard, ReportCard, RoundCard, RoutineCard, WithMeCard } from './cards'
 import { Greeting } from './Greeting'
+import { MyRequests, WithMe } from './MyDay'
 import { REQUESTS_OPENER } from './requestActions'
 import { RequestsScope } from './RequestsScope'
 import { NoticesPage } from './NoticesPage'
@@ -76,12 +77,12 @@ function Today({ name, commands, requests, approvals }: TodayPageProps) {
       {greets ? <Greeting /> : null}
       {commands ? <UnitBlock name={name} /> : greets ? null : <SoldierBlock selection={selection} onSelect={select} />}
       <RoutineCard />
-      {greets ? <MyRequestCard /> : null}
+      {greets ? commands ? <MyRequestCard /> : <MyRequests /> : null}
       {approvals ? <ApprovalsCard /> : null}
       <JoinsCard />
       {greets ? null : <MyRequestCard />}
       {commands ? null : <ReportCard />}
-      <WithMeCard board={commands} />
+      {greets && !commands ? <WithMe /> : <WithMeCard board={commands} />}
       {commands && hasStatus && !greets ? <MyStatusCard /> : null}
       <RoundCard />
     </PageFrame>

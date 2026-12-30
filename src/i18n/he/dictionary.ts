@@ -194,6 +194,7 @@ export const dictionary = {
     unitDays: 'הנוכחות בימים הקרובים',
     approvals: 'בקשות לאישור',
     myRequest: 'הבקשה שלי',
+    myRequests: 'הבקשות שלי',
     myStatus: 'הסטטוס שלי',
     withMe: 'איתך היום',
     withMeCount: 'נוכחים איתך',

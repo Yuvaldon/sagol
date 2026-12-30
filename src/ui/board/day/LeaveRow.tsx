@@ -37,8 +37,18 @@ export interface LeaveRowProps {
   readonly answered?: boolean
   /** Under the line of its day, whose sign says what the row is (D-528): one that waits is an outline, with no clock of its own. */
   readonly onLine?: boolean
+  /** The reader's own request on a page of their own (D-532): no card, and a line at its side says where it stands. */
+  readonly beside?: boolean
   /** The row a link led to: it opens once by itself. */
   readonly named?: boolean
+}
+
+/** Dashed while it waits, whole once approved, faint once it is not to be. */
+const SIDE_LINES: Readonly<Record<LeaveStatus, string>> = {
+  pending: 'side-line-waiting',
+  approved: '',
+  rejected: 'side-line-faint',
+  cancelled: 'side-line-faint',
 }
 
 const END = 'shrink-0 text-text-muted'
@@ -86,7 +96,7 @@ function Words({ leave, name, reason, note, inside, answered, onLine }: Pick<Lea
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, onLine = false, named = false }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, onLine = false, beside = false, named = false }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -117,9 +127,10 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   }, [named, offers, toggle, unfolded, id])
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} />
-  const ground = inside ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'
+  const ground = beside || inside ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
-  if (actions.length === 0) return <div ref={box} className={`${row} ${ground}`}>{words}</div>
+  const line = beside ? `side-line ${SIDE_LINES[leave.status]}` : ''
+  if (actions.length === 0) return <div ref={box} data-line={beside ? leave.status : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
@@ -129,7 +140,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const yes = actions.find((action) => action === 'approve' || action === 'approveMove')
   const no = actions.find((action) => action === 'decline' || action === 'declineAsked')
   return (
-    <div ref={box} className={shown ? ground : ''}>
+    <div ref={box} data-line={beside ? leave.status : undefined} className={`${shown ? ground : ''} ${line}`}>
       <SwipeRow
         // An open row is not swiped: its answers are in it.
         approve={open || yes === undefined ? null : answer(yes)}
@@ -149,7 +160,8 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
         <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>
           <div>
             <div className="flex flex-col gap-md px-lg pt-xs pb-lg">
-              <LeaveFacts leave={leave} today={today} />
+              {/* A row with no card has its days right above, by weekday and date. */}
+              {beside ? null : <LeaveFacts leave={leave} today={today} />}
               <LeaveActions
                 actions={actions}
                 onAction={(action) => {

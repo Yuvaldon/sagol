@@ -676,6 +676,19 @@
   outline-offset: -1.5px;
 }
 
+/* The line at the side of a reader's own request (D-532): whole for one that was approved. */
+@utility side-line {
+  border-inline-start: 3px var(--side-style, solid) var(--side-color, var(--color-board-waiting));
+}
+
+@utility side-line-waiting {
+  --side-style: dashed;
+}
+
+@utility side-line-faint {
+  --side-color: var(--color-divider-strong);
+}
+
 /* Where a marked name and a marked date meet (D-514): the one place asked for. All of its strength is here. */
 @utility board-crossing {
   background: var(--color-board-touch);
