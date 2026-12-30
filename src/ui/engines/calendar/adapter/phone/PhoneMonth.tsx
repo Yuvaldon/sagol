@@ -38,7 +38,7 @@ function Pill({ held, Icon }: { readonly held: WeekLane; readonly Icon: LucideIc
     <span
       aria-hidden
       className={`cal-pill pointer-events-none absolute flex items-center gap-2xs overflow-hidden px-xs text-caption font-semibold whitespace-nowrap ${
-        waits ? 'board-asked bg-transparent' : 'bg-board-away'
+        waits ? 'asked-edge' : 'bg-board-away'
       } ${held.before ? 'border-s-0' : 'rounded-s-full'} ${held.after ? 'border-e-0' : 'rounded-e-full'}`}
       style={{ ...lineOf(held.lane), insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
@@ -86,12 +86,12 @@ const Week = memo(function Week({ people, week, month, today, chosen, weekPx, on
             key={day}
             data-day={day}
             aria-pressed={day === chosen}
-            aria-label={cellName(day, today, lanes.filter((held) => held.first <= index && held.last >= index))}
             onPress={() => {
               onDay(day)
             }}
             className={`group relative flex min-w-none cursor-pointer flex-col items-center pt-xs ${FOCUS}`}
           >
+            <span className="sr-only">{cellName(day, today, lanes.filter((held) => held.first <= index && held.last >= index))}</span>
             <span aria-hidden className={`absolute inset-x-2xs inset-y-hairline rounded-control ${day === chosen ? 'cal-chosen' : ''}`} />
             <span
               aria-hidden

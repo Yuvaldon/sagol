@@ -2,7 +2,7 @@ import { DOM } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import { dayEvents, dayRest, fullName, type BoardPerson } from '@logic'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { DayGroups, EventRow, Fold, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
@@ -39,6 +39,15 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
   const [move, setMove] = useState<{ readonly to: number } | null>(null)
   const groups = useMemo(() => dayEvents(people, day, 'covered'), [people, day])
   const rest = useMemo(() => dayRest(people, day), [people, day])
+
+  const { bindList } = sheet
+  const bind = useCallback(
+    (element: HTMLDivElement | null) => {
+      list.current = element
+      bindList(element)
+    },
+    [bindList],
+  )
 
   const onRow: OnRow = ({ opened }) => {
     const element = list.current
@@ -83,14 +92,7 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
         </h3>
       </div>
       <div
-        ref={(element) => {
-          list.current = element
-          sheet.bindList(element)
-          return () => {
-            list.current = null
-            sheet.bindList(null)
-          }
-        }}
+        ref={bind}
         onScroll={(event) => {
           chrome.onScroll(event.currentTarget.scrollTop)
         }}

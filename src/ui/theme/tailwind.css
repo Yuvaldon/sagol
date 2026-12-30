@@ -625,6 +625,11 @@
   border: 1.5px dashed var(--color-board-waiting);
 }
 
+/* What waits, where nothing lies under it: the dashed edge alone (D-518). */
+@utility asked-edge {
+  border: 1.5px dashed var(--color-board-waiting);
+}
+
 /* Where a marked name and a marked date meet (D-514): the one place asked for. All of its strength is here. */
 @utility board-crossing {
   background: var(--color-board-touch);

@@ -42,7 +42,6 @@ function Calendar({ frame, month, today, chosen, onChoose, onMonth }: CalendarPr
   const [opens] = useState<Stop>(chosen === null ? 0 : 1)
   const [stop, setStop] = useState<Stop>(opens)
   const [weekPx, setWeekPx] = useState(0)
-  const root = useRef<HTMLDivElement | null>(null)
   const sheet = useDaySheet(opens, {
     weeks: weeks.length,
     chosenWeek: chosen === null ? 0 : weeks.findIndex((week) => week.includes(chosen)),
@@ -89,14 +88,7 @@ function Calendar({ frame, month, today, chosen, onChoose, onMonth }: CalendarPr
     <div className="flex h-full flex-col">
       <WeekdayLetters week={firstWeek ?? []} />
       <div
-        ref={(element) => {
-          root.current = element
-          bindRoot(element)
-          return () => {
-            root.current = null
-            bindRoot(null)
-          }
-        }}
+        ref={bindRoot}
         onPointerDownCapture={swipe.onPointerDown}
         onPointerUpCapture={swipe.onPointerUp}
         onPointerCancel={swipe.onPointerCancel}

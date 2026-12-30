@@ -24,7 +24,7 @@ export interface RowSource {
 }
 
 const HEADINGS: Readonly<Record<DayGroupKind, { readonly labelKey: I18nKey; readonly Icon: LucideIcon; readonly look: string }>> = {
-  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'board-asked text-text' },
+  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'asked-edge text-text' },
   leaving: { labelKey: 'board.groups.leaving', Icon: ArrowUpLeft, look: 'bg-board-away text-text' },
   returning: { labelKey: 'board.groups.returning', Icon: ArrowDownRight, look: 'bg-board-present text-on-board-present' },
 }
