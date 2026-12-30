@@ -1,5 +1,5 @@
 import type { Leave, LeaveId } from '@contracts'
-import type { RowAction } from '@logic'
+import type { RowStep } from '@logic'
 import { createContext, useContext } from 'react'
 
 // Answering a request that waits (D-467). The answer is given by the screen, not by the row: a request that is
@@ -12,7 +12,7 @@ export interface RequestActions {
    * Whatever a row offers (D-517): an answer, a change or a cancelling. `inRow` is a row that shows its own answer for the
    * seconds it can be taken back (D-529); from anywhere else a toast does.
    */
-  readonly run: (action: RowAction, leave: Leave, inRow?: boolean) => void
+  readonly run: (action: RowStep, leave: Leave, inRow?: boolean) => void
   /** Takes back the answer a row shows. */
   readonly takeBack: (id: LeaveId) => void
   /** Someone is on a row that shows its answer: its time stands still. */

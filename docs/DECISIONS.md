@@ -460,6 +460,7 @@ am = amends, ref = refines, ext = extends.
 | D-531 | The days of a leave are written one way: `שישי 22.1 - שבת 23.1` | i18n, ui, app, e2e | |
 | D-532 | "היום" of a soldier: every request by itself until its last day passes, and everyone who is with them by name | logic, i18n, ui, e2e | |
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
+| D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7183,3 +7184,18 @@ their order did not change.
 - **A press on a request opens its row** in the list under the calendar, and one on a day at home the leave of the round, where a move of
   it is asked for (D-481).
 **Why:** three short pages behind three doors each held little. A soldier looks for one thing here, themselves.
+
+## D-534 — Who declined a request may note to themself why; the server answers the note to its writer alone
+2026-12-30 · accepted · amends D-119, D-526, D-529 · decided by the owner
+- **`leave_notes`**: one row for one person and one leave, a table of its own and an addition only. It is not a comment (D-063): a
+  comment is seen by whoever holds its pair, and no pair opens a note.
+- **Its writer, and nobody else.** The server asks who is signed in and answers with their own row or with nothing: not the
+  soldier, not another commander, not an administrator. Who looks at the app as another soldier (D-507) is refused, both to read
+  and to write, and is not offered it on the screen.
+- **It is written by who declined**, for as long as the request stands declined by them (`mayNote`). Reopened, the note stays with its
+  writer and is not offered until they decline again. An emptied note is deleted.
+- **It is told nowhere**: no event, comment, notice, push or live change, and it is in no export, so an export loaded elsewhere has none.
+  Who may read the database itself can read it, as they can every row.
+- **On the screen** a word beside "ביטול" opens it in the row that was just declined, and the seconds of the answer stand still while it is
+  open. Later it is in the opened request, under what may be done.
+**Why:** a commander who declined wants to remember what was agreed, and would not write it where the soldier may read it.

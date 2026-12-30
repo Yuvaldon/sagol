@@ -9,15 +9,18 @@ export interface TextAreaFieldProps {
   readonly value: string
   readonly onChange: (value: string) => void
   readonly error: I18nKey | null
+  /** Opened by a press to be written in at once. */
+  readonly autoFocus?: boolean
 }
 
-export function TextAreaField({ labelKey, name, value, onChange, error }: TextAreaFieldProps) {
+export function TextAreaField({ labelKey, name, value, onChange, error, autoFocus = false }: TextAreaFieldProps) {
   return (
     <AriaTextField
       name={name}
       value={value}
       onChange={onChange}
       isInvalid={error !== null}
+      autoFocus={autoFocus}
       validationBehavior="aria"
       className="flex flex-col gap-xs"
     >

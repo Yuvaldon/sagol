@@ -1,7 +1,7 @@
 import { SHELL } from '@config'
 import type { AppError, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { GivenAnswersProvider, useAnswersGiven, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowAction } from '@logic'
+import { GivenAnswersProvider, useAnswersGiven, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
@@ -196,7 +196,7 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     const approve = (leave: Leave, inRow = false) => {
       answer(leave, 'approve', inRow)
     }
-    const steps: Readonly<Record<RowAction, (leave: Leave, inRow: boolean) => void>> = {
+    const steps: Readonly<Record<RowStep, (leave: Leave, inRow: boolean) => void>> = {
       approve,
       approveMove: approve,
       keepDates: keepOriginal,
