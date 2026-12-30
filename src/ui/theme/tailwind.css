@@ -87,6 +87,7 @@
    */
   --color-board-present: color-mix(in srgb, var(--color-time-base) 60%, var(--color-canvas));
   --color-board-away: color-mix(in srgb, var(--color-text) 9%, var(--color-canvas));
+  --color-on-board-present: var(--color-text);
   --color-board-waiting: var(--color-text-muted);
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
   --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
@@ -315,6 +316,7 @@
     --color-time-approved: #5a5861;
     --color-time-pending: #5a4520;
     --color-time-label: #ededf0;
+    --color-on-board-present: var(--color-canvas);
     --color-board-mark: color-mix(in srgb, var(--color-text) 11%, var(--color-canvas));
     --color-marker: #9fb4dc;
     --color-scrim: rgba(0, 0, 0, 0.55);

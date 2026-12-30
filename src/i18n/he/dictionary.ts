@@ -367,6 +367,8 @@ export const dictionary = {
     noDayBody: 'החשבון מקושר לחייל, אבל עדיין לא ניתנה לו גישה ללוח של היחידה. מי שמנהל הרשאות ביחידה נותן אותן.',
     outOfScope: 'לא ביחידה',
     awayToday: 'לא נוכח היום',
+    nobodyPresent: 'אין נוכחים ביום הזה',
+    everyonePresent: 'כולם נוכחים ביום הזה',
     emptyFilterTitle: 'אין חיילים שמתאימים לסינון',
     emptyFilterBody: 'אפשר להסיר תנאי מהסינון או לעבור לשבוע אחר.',
     soldiersInGroup: 'חיילים ביחידה',

@@ -28,12 +28,14 @@ export interface PhoneBoardScreenProps {
   /** The month as a control, where the view has one; its name alone otherwise. */
   readonly title?: ReactNode
   readonly onToday: () => void
+  /** Takes the room before "today", where the view puts what belongs to a marked day (D-515); NULL when it leaves. */
+  readonly bindBeside?: ((element: HTMLElement | null) => void) | undefined
   /** What the view adds to the options. */
   readonly options?: ReactNode
   readonly children: ReactNode
 }
 
-export function PhoneBoardScreen({ today, month, title, onToday, options, children }: PhoneBoardScreenProps) {
+export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, options, children }: PhoneBoardScreenProps) {
   const focusMode = useFocusMode()
   const { view } = useBoardView()
   const saved = useSavedViews(view)
@@ -52,6 +54,7 @@ export function PhoneBoardScreen({ today, month, title, onToday, options, childr
             </span>
           )}
           <div className="flex shrink-0 items-center">
+            {bindBeside === undefined ? null : <span ref={bindBeside} className="contents" />}
             <AriaButton
               // The keyboard returns here when focus mode ends (D-301).
               ref={focusMode.bind('control')}
