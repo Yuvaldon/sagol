@@ -183,6 +183,7 @@ export { useBoard, useBoardGrouping, type BoardConditions, type BoardGroupingSta
 export { NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
 export {
   boardPress,
+  byPrecedence,
   freeForLeave,
   leaveOnDay,
   rowPresence,
@@ -191,10 +192,11 @@ export {
   type RowPresence,
   type SignKind,
 } from './board/presence'
+export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export type { BoardMark } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
-export { insideReach, middleDay, openingDay, reachFor, reachWindow, type Reach } from './view-state/reach'
+export { dayInSight, insideReach, isWeekend, middleDay, openingDay, reachFor, reachWindow, startsWeek, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,

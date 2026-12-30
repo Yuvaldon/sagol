@@ -1,6 +1,6 @@
-import { BOARD, DATE_WINDOW, FIRST_DAY_OF_WEEK } from '@config'
+import { BOARD, DATE_WINDOW, FIRST_DAY_OF_WEEK, WEEKEND_DAYS } from '@config'
 import type { CalendarDate } from '@contracts'
-import { addDays, daysBetween, startOfWeek } from '@domain'
+import { addDays, daysBetween, startOfWeek, weekdayOf } from '@domain'
 import { freeWindow, type DateWindow } from './window'
 
 // The days a phone's timeline holds (D-511, G2 and G3): it shows any whole number of days from any first day, scrolls
@@ -43,6 +43,20 @@ export function insideReach(reach: Reach, lead: CalendarDate, count: number): Ca
 /** A day of the month that most of the days in sight belong to. */
 export function middleDay(lead: CalendarDate, count: number): CalendarDate {
   return addDays(lead, Math.floor(count / 2))
+}
+
+/** The day another view opens on: the marked one, else today, each while it is in sight; else the first day in sight. */
+export function dayInSight(lead: CalendarDate, count: number, today: CalendarDate, marked: CalendarDate | undefined): CalendarDate {
+  const last = addDays(lead, count - 1)
+  return [marked, today].find((day) => day !== undefined && day >= lead && day <= last) ?? lead
+}
+
+export function startsWeek(day: CalendarDate): boolean {
+  return weekdayOf(day) === FIRST_DAY_OF_WEEK
+}
+
+export function isWeekend(day: CalendarDate): boolean {
+  return WEEKEND_DAYS.includes(weekdayOf(day))
 }
 
 export function reachWindow(reach: Reach, today: CalendarDate): DateWindow {

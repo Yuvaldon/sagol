@@ -1,8 +1,9 @@
 import { NEW_ENTITY, PANEL_IDS, SHELL, TOOLTIP, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { useDateWindow, useLinkReviewAccess, usePanel, useShellPlace } from '@logic'
+import { useDateWindow, useLinkReviewAccess, useNewLeaveFill, usePanel, useShellPlace } from '@logic'
 import { ChartNoAxesGantt, ClipboardCheck, House, Plus, User, type LucideIcon } from 'lucide-react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
+import { useBoardView } from '../board/views'
 import { GlassCapsule } from '../kit/Glass'
 import { NameTooltip } from '../primitives/Button'
 import { useShellChrome } from './chrome'
@@ -38,6 +39,8 @@ function useTabs(current: TabId) {
   const panel = usePanel()
   const chrome = useShellChrome()
   const { goToToday } = useDateWindow()
+  const { view } = useBoardView()
+  const fill = useNewLeaveFill(current, view)
   // What waits behind "ניהול": the join requests the actor reviews (D-150), so none hides behind the tab (D-254).
   const links = useLinkReviewAccess()
   const waiting = links.allowed ? links.pending : 0
@@ -56,7 +59,7 @@ function useTabs(current: TabId) {
     return tab === 'manage' && waiting > 0 ? [label, String(waiting), t('navigation.waiting')].join(WORD) : label
   }
   const newLeave = () => {
-    panel.open(PANEL_IDS.leaves, { entity: NEW_ENTITY })
+    panel.open(PANEL_IDS.leaves, { entity: NEW_ENTITY, ...(fill === null ? {} : { draft: fill }) })
   }
   return { chrome, press, nameOf, counted: (tab: TabId) => tab === 'manage' && waiting > 0, newLeave }
 }

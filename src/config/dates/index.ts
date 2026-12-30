@@ -12,6 +12,9 @@ export const CALENDAR_DATE_ZONE = 'UTC'
 /** First day of the week in calendars and timelines: 0 = Sunday ... 6 = Saturday. */
 export const FIRST_DAY_OF_WEEK = 0
 
+/** Friday and Saturday, by the same count: the days a board tints. */
+export const WEEKEND_DAYS: readonly number[] = [5, 6]
+
 /** `Intl.DateTimeFormat` options for each way a date is shown. */
 export const DATE_FORMATS = {
   /** Day of month only. */

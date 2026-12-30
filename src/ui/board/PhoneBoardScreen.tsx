@@ -1,0 +1,99 @@
+import type { CalendarDate } from '@contracts'
+import { t } from '@i18n'
+import { useRotationScope, useSavedViews } from '@logic'
+import { X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { useFocusMode } from '../shell/focusMode'
+import { SavedViewsSheet } from '../shell/SavedViewsSheet'
+import { BoardOptions } from './BoardOptions'
+import { RoutineBand } from './RoutineBand'
+import { TodayIcon } from './TodayIcon'
+import { monthTitle } from './title'
+import { useBoardView } from './views'
+
+// The frame of a view of the board on a phone (D-511, G8): the month, large and alone at the start; at the end the way
+// back to today and the options, always there and always in their places, at one size. No bell, no count, no arrow.
+// Focus mode leaves the board alone with its month, and an X at the bottom, on the side a thumb does not rest on.
+
+const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
+const TODAY_ICON = 24
+const EXIT_ICON = 22
+
+export interface PhoneBoardScreenProps {
+  readonly today: CalendarDate
+  /** A day of the month in sight. */
+  readonly month: CalendarDate
+  /** The month as a control, where the view has one; its name alone otherwise. */
+  readonly title?: ReactNode
+  readonly onToday: () => void
+  /** What the view adds to the options. */
+  readonly options?: ReactNode
+  readonly children: ReactNode
+}
+
+export function PhoneBoardScreen({ today, month, title, onToday, options, children }: PhoneBoardScreenProps) {
+  const focusMode = useFocusMode()
+  const { view } = useBoardView()
+  const saved = useSavedViews(view)
+  const scope = useRotationScope()
+  const [savedViews, setSavedViews] = useState(false)
+  return (
+    <div className="flex h-full flex-col">
+      {focusMode.on ? null : (
+        <header className="flex h-head shrink-0 items-center justify-between ps-xs pe-sm">
+          <h2 className="sr-only" aria-live="polite">
+            {monthTitle(month, today)}
+          </h2>
+          {title ?? (
+            <span aria-hidden className="truncate px-md text-month font-extrabold tracking-tight">
+              {monthTitle(month, today)}
+            </span>
+          )}
+          <div className="flex shrink-0 items-center">
+            <AriaButton
+              // The keyboard returns here when focus mode ends (D-301).
+              ref={focusMode.bind('control')}
+              aria-label={t('workspace.today')}
+              onPress={onToday}
+              className={`inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text data-pressed:bg-inner ${FOCUS}`}
+            >
+              <TodayIcon today={today} size={TODAY_ICON} />
+            </AriaButton>
+            <BoardOptions
+              view={view}
+              phone
+              phoneTop={options ?? null}
+              onSavedViews={
+                saved.available
+                  ? () => {
+                      setSavedViews(true)
+                    }
+                  : null
+              }
+            />
+          </div>
+        </header>
+      )}
+      {scope.ready && scope.none ? <RoutineBand /> : null}
+      <div className="below-bars relative min-h-none flex-1">{children}</div>
+      {focusMode.on ? (
+        <AriaButton
+          ref={focusMode.bind('restore')}
+          aria-label={t('workspace.focusExit')}
+          onPress={focusMode.leave}
+          className={`glass-regular absolute end-lg bottom-lg z-5 inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}
+        >
+          <X aria-hidden size={EXIT_ICON} />
+        </AriaButton>
+      ) : null}
+      {savedViews ? (
+        <SavedViewsSheet
+          onClose={() => {
+            setSavedViews(false)
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}

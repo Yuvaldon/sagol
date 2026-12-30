@@ -55,6 +55,10 @@ export interface OptionsMenuProps {
   readonly icon: ReactNode
   readonly rows: readonly OptionRow[]
   readonly footer: readonly OptionAction[]
+  /** What stands above the rows: choices a press answers at once, with no level of their own. */
+  readonly top?: ((close: () => void) => ReactNode) | undefined
+  /** The trigger's side: a control of a board's head is a little larger (D-511, S9). */
+  readonly large?: boolean
 }
 
 function ActionButton({ action, close, stayed }: { readonly action: OptionAction; readonly close: () => void; readonly stayed?: () => void }) {
@@ -139,7 +143,7 @@ function Level({ row, onBack, close }: { readonly row: OptionRow; readonly onBac
   )
 }
 
-export function OptionsMenu({ labelKey, icon, rows, footer }: OptionsMenuProps) {
+export function OptionsMenu({ labelKey, icon, rows, footer, top, large = false }: OptionsMenuProps) {
   const [open, setOpen] = useState(false)
   const [level, setLevel] = useState<string | null>(null)
   /** The row a level was left for, which takes the keyboard again on the way back. */
@@ -166,17 +170,18 @@ export function OptionsMenu({ labelKey, icon, rows, footer }: OptionsMenuProps) 
       <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
         <AriaButton
           aria-label={changed ? [label, t('kit.optionsChanged')].join(SEPARATOR) : label}
-          className="relative inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full text-text outline-focus outline-offset-2 data-focus-visible:outline-2"
+          className={`relative inline-flex ${large ? 'size-tab' : 'size-touch'} shrink-0 cursor-pointer items-center justify-center rounded-full text-text outline-focus outline-offset-2 data-pressed:bg-inner data-focus-visible:outline-2`}
         >
           {icon}
           {changed ? <span aria-hidden className="absolute end-xs top-xs size-dot rounded-full border border-surface bg-action-solid" /> : null}
         </AriaButton>
         <NameTooltip>{label}</NameTooltip>
       </TooltipTrigger>
-      <Popover placement="bottom end" offset={8} className="glass-regular w-menu max-w-full rounded-card p-xs shadow-menu">
+      <Popover placement="bottom end" offset={8} className="glass-menu w-menu max-w-full rounded-card p-xs shadow-menu">
         <Dialog aria-label={label} className="max-h-sheet-height overflow-y-auto outline-none">
           {shown === null ? (
             <div className="flex flex-col">
+              {top === undefined ? null : <div className="mb-2xs flex flex-col gap-2xs border-b border-divider-strong pb-2xs">{top(close)}</div>}
               {rows.map((row) => (
                 <AriaButton
                   key={row.key}

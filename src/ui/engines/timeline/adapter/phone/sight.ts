@@ -1,0 +1,331 @@
+import { BOARD, MOTION } from '@config'
+import type { CalendarDate } from '@contracts'
+import { animate } from 'motion/react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { reducedMotion } from '../../../../patterns/pointer'
+import { countAt, countThatFits, dayWidth, pinchedWidth, restIndex, settledIndex } from '../../core/fit'
+
+// What a phone's timeline shows of its days (D-511, G2 and G3): `count` whole days from `lead`, always filling the room
+// between the names and the edge of the screen. The browser scrolls and stops on a whole day by itself (`board-days`);
+// this keeps the day in sight when anything else moves: the names' column, the screen turned, more days read on either
+// side, two fingers. A day's width is one CSS variable, so none of it renders.
+
+/** The CSS variables every place on the board is made of. */
+export const DAY = '--day'
+export const NAMES = '--names'
+/** How far the list is scrolled under its head, 0 to 1: the fade under the head grows with it. */
+const UNDER = '--under'
+/** The list scrolls this far before the fade under the head is whole. */
+const UNDER_PX = 44
+/** From this width of a day there is room for a line between every two. */
+const LINES_PX = 28
+/** What ends a scroll or a pinch is no press. */
+const AFTER_SCROLL_MS = 100
+const AFTER_PINCH_MS = 400
+/** Two places closer than this are one. */
+const NEAR_PX = 1
+
+export interface Sight {
+  readonly lead: CalendarDate
+  readonly count: number
+}
+
+export interface SightOptions {
+  readonly days: readonly CalendarDate[]
+  /** The names' column, in pixels. */
+  readonly namesPx: number
+  /** How many days were asked for; fewer show where they do not fit. */
+  readonly wanted: number
+  /** The first day to show when the board opens. */
+  readonly opening: CalendarDate
+  /** The days in sight changed, while a finger or a scroll moves them. */
+  readonly onSight: (sight: Sight) => void
+  /** The days in sight came to rest. */
+  readonly onRest: (sight: Sight) => void
+  /** A pinch settled on another number of days. */
+  readonly onCount: (count: number) => void
+}
+
+interface Pinch {
+  readonly span: number
+  readonly startPx: number
+  /** The day under the fingers, with its fraction, and their place from the names. */
+  readonly day: number
+  place: number
+}
+
+interface Touched {
+  readonly span: number
+  readonly x: number
+}
+
+function touched(touches: TouchList): Touched | null {
+  const a = touches.item(0)
+  const b = touches.item(1)
+  if (a === null || b === null) return null
+  return { span: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2 }
+}
+
+export class SightController {
+  private lead: CalendarDate | null = null
+  private count = 0
+  private dayPx = 0
+  private pinch: Pinch | null = null
+  private settling: { readonly stop: () => void } | null = null
+  private fingers = 0
+  private restTimer: ReturnType<typeof setTimeout> | undefined
+  private scrolledAt = Number.NEGATIVE_INFINITY
+  private pinchedAt = Number.NEGATIVE_INFINITY
+
+  private readonly scroller: HTMLElement
+  private readonly latest: () => SightOptions
+
+  constructor(scroller: HTMLElement, latest: () => SightOptions) {
+    this.scroller = scroller
+    this.latest = latest
+    scroller.addEventListener('scroll', this.onScroll, { passive: true })
+    scroller.addEventListener('touchstart', this.onTouchStart, { passive: true })
+    scroller.addEventListener('touchmove', this.onTouchMove, { passive: false })
+    scroller.addEventListener('touchend', this.onTouchEnd)
+    scroller.addEventListener('touchcancel', this.onTouchEnd)
+  }
+
+  dispose(): void {
+    clearTimeout(this.restTimer)
+    this.settling?.stop()
+    this.scroller.removeEventListener('scroll', this.onScroll)
+    this.scroller.removeEventListener('touchstart', this.onTouchStart)
+    this.scroller.removeEventListener('touchmove', this.onTouchMove)
+    this.scroller.removeEventListener('touchend', this.onTouchEnd)
+    this.scroller.removeEventListener('touchcancel', this.onTouchEnd)
+  }
+
+  /** Whether the press that just ended was the end of a scroll or of a pinch. */
+  consumed(): boolean {
+    const now = performance.now()
+    return this.pinch !== null || this.settling !== null || now - this.scrolledAt < AFTER_SCROLL_MS || now - this.pinchedAt < AFTER_PINCH_MS
+  }
+
+  /** The room, the names or the days changed: as many whole days as asked for and fit, from the same first day. */
+  layout(): void {
+    const { wanted, opening, namesPx } = this.latest()
+    this.scroller.style.setProperty(NAMES, `${String(namesPx)}px`)
+    if (this.pinch !== null || this.settling !== null) return
+    const free = this.free()
+    if (free <= 0) return
+    this.count = countThatFits(wanted, free)
+    this.wear(dayWidth(this.count, free))
+    this.place(this.lead ?? opening)
+  }
+
+  /** Another number of days, asked for in the options: the first day in sight stays, and the others open or close after it. */
+  show(wanted: number): void {
+    const { days } = this.latest()
+    const at = this.lead === null ? -1 : days.indexOf(this.lead)
+    const count = countThatFits(wanted, this.free())
+    if (at < 0 || this.pinch !== null || count === this.count) return
+    this.settling?.stop()
+    this.scroller.toggleAttribute('data-pinched', true)
+    this.settle(count, at, 0)
+  }
+
+  /** Shows the days from `day`, or from the nearest day that leaves the last ones whole. */
+  go(day: CalendarDate, smoothly: boolean): void {
+    this.settling?.stop()
+    this.settling = null
+    const { days } = this.latest()
+    const [first] = days
+    const last = days.at(-1)
+    if (first === undefined || last === undefined || day < first || day > last) {
+      // Not read yet: it is the first day in sight once it is.
+      this.lead = day
+      return
+    }
+    const index = this.indexOf(day)
+    if (index === null) return
+    if (!smoothly || reducedMotion()) {
+      this.place(day)
+      return
+    }
+    this.scroller.scrollTo({ left: this.signed(index * this.dayPx), behavior: 'smooth' })
+  }
+
+  private free(): number {
+    return this.scroller.clientWidth - this.latest().namesPx
+  }
+
+  private rtl(): boolean {
+    return getComputedStyle(this.scroller).direction === 'rtl'
+  }
+
+  /** `scrollLeft` runs from 0 down in a right-to-left scroller. */
+  private signed(offset: number): number {
+    return this.rtl() ? -offset : offset
+  }
+
+  private offset(): number {
+    return Math.max(0, this.signed(this.scroller.scrollLeft))
+  }
+
+  private indexOf(day: CalendarDate): number | null {
+    const { days } = this.latest()
+    const at = days.findIndex((held) => held >= day)
+    if (days.length === 0) return null
+    return Math.min(at < 0 ? days.length : at, Math.max(0, days.length - this.count))
+  }
+
+  private wear(dayPx: number): void {
+    this.dayPx = dayPx
+    this.scroller.style.setProperty(DAY, `${String(dayPx)}px`)
+    this.scroller.toggleAttribute('data-wide', dayPx >= LINES_PX)
+  }
+
+  private place(day: CalendarDate): void {
+    const index = this.indexOf(day)
+    if (index === null) return
+    this.scroller.scrollLeft = this.signed(index * this.dayPx)
+    this.see(index)
+    this.rested()
+  }
+
+  /** Notes the first day in sight; whoever asked hears of a change. */
+  private see(index: number): void {
+    const { days, onSight } = this.latest()
+    const lead = days[index]
+    if (lead === undefined || lead === this.lead) return
+    this.lead = lead
+    onSight({ lead, count: this.count })
+  }
+
+  private rested(): void {
+    if (this.lead !== null) this.latest().onRest({ lead: this.lead, count: this.count })
+  }
+
+  private onScroll = () => {
+    this.scrolledAt = performance.now()
+    this.scroller.style.setProperty(UNDER, String(Math.min(1, Math.max(0, this.scroller.scrollTop / UNDER_PX))))
+    if (this.pinch !== null || this.settling !== null || this.dayPx === 0) return
+    this.see(restIndex(this.offset(), this.dayPx, this.latest().days.length, this.count))
+    this.calm()
+  }
+
+  /** The browser stops on a whole day by itself; if it ever rests between two, the board goes to the nearer one. */
+  private calm(): void {
+    clearTimeout(this.restTimer)
+    this.restTimer = setTimeout(() => {
+      if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
+      const offset = this.offset()
+      const to = restIndex(offset, this.dayPx, this.latest().days.length, this.count) * this.dayPx
+      if (Math.abs(offset - to) > NEAR_PX) this.scroller.scrollTo({ left: this.signed(to), behavior: 'smooth' })
+      this.rested()
+    }, BOARD.phone.restMs)
+  }
+
+  private placeOf(x: number): number {
+    const box = this.scroller.getBoundingClientRect()
+    return (this.rtl() ? box.right - x : x - box.left) - this.latest().namesPx
+  }
+
+  private onTouchStart = (event: TouchEvent) => {
+    this.fingers = event.touches.length
+    if (event.touches.length !== 2) return
+    const at = touched(event.touches)
+    if (at === null || at.span === 0 || this.dayPx === 0) return
+    this.settling?.stop()
+    this.settling = null
+    const place = this.placeOf(at.x)
+    this.pinch = { span: at.span, startPx: this.dayPx, day: (place + this.offset()) / this.dayPx, place }
+    this.scroller.toggleAttribute('data-pinched', true)
+  }
+
+  private onTouchMove = (event: TouchEvent) => {
+    const { pinch } = this
+    if (pinch === null || event.touches.length < 2) return
+    if (event.cancelable) event.preventDefault()
+    const at = touched(event.touches)
+    if (at === null) return
+    pinch.place = this.placeOf(at.x)
+    this.wear(pinchedWidth(pinch.startPx, at.span / pinch.span, this.free()))
+    this.scroller.scrollLeft = this.signed(Math.max(0, pinch.day * this.dayPx - pinch.place))
+  }
+
+  private onTouchEnd = (event: TouchEvent) => {
+    this.fingers = event.touches.length
+    const { pinch } = this
+    if (pinch === null) {
+      this.calm()
+      return
+    }
+    if (event.touches.length >= 2) return
+    this.pinch = null
+    this.pinchedAt = performance.now()
+    this.settle(countAt(this.dayPx, this.free()), pinch.day, pinch.place)
+  }
+
+  /** The width settles so that `count` whole days fill the room; `day`, with its fraction, stays `place` pixels from the names. */
+  private settle(count: number, day: number, place: number): void {
+    const from = this.dayPx
+    this.count = count
+    const to = dayWidth(count, this.free())
+    const index = settledIndex(day, place, to, this.latest().days.length, this.count)
+    const start = this.offset()
+    const show = (share: number) => {
+      this.wear(from + (to - from) * share)
+      this.scroller.scrollLeft = this.signed(start + (index * to - start) * share)
+    }
+    const finish = () => {
+      this.settling = null
+      show(1)
+      this.scroller.toggleAttribute('data-pinched', false)
+      this.see(index)
+      this.latest().onCount(this.count)
+      this.rested()
+    }
+    if (reducedMotion()) {
+      finish()
+      return
+    }
+    this.settling = animate(0, 1, { duration: MOTION.drawerMs / 1000, ease: [0.2, 0.8, 0.2, 1], onUpdate: show, onComplete: finish })
+  }
+}
+
+export interface SightHandle {
+  readonly consumed: () => boolean
+  readonly go: (day: CalendarDate, smoothly: boolean) => void
+}
+
+/** Keeps `options.wanted` whole days of `options.days` in sight on `scroller`. */
+export function useSight(scroller: HTMLElement | null, options: SightOptions): SightHandle {
+  const latest = useRef(options)
+  const controller = useRef<SightController | null>(null)
+  useLayoutEffect(() => {
+    latest.current = options
+  })
+  useLayoutEffect(() => {
+    if (scroller === null) return undefined
+    const created = new SightController(scroller, () => latest.current)
+    controller.current = created
+    const observer = new ResizeObserver(() => {
+      created.layout()
+    })
+    observer.observe(scroller)
+    return () => {
+      observer.disconnect()
+      created.dispose()
+      controller.current = null
+    }
+  }, [scroller])
+  const { days, namesPx, wanted } = options
+  useLayoutEffect(() => {
+    controller.current?.show(wanted)
+  }, [wanted])
+  // Before the browser paints: a wider column of names, or days read on either side, never move the day in sight.
+  useLayoutEffect(() => {
+    controller.current?.layout()
+  }, [scroller, days, namesPx])
+  const [handle] = useState<SightHandle>(() => ({
+    consumed: () => controller.current?.consumed() ?? false,
+    go: (day, smoothly) => controller.current?.go(day, smoothly),
+  }))
+  return handle
+}

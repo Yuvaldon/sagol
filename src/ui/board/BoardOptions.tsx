@@ -16,13 +16,14 @@ import {
   type SortRule,
 } from '@logic'
 import { Bookmark, Maximize2, Plus, SlidersHorizontal, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { OptionsMenu, type OptionAction, type OptionRow } from '../kit/OptionsMenu'
 import { formatDate, formatDateRange } from '../patterns/dates'
 import { useBuilderOpen } from '../shell/builderOpen'
 import { useFocusMode } from '../shell/focusMode'
 import { CustomRangeDialog } from '../shell/WindowNavigator'
 import { useConditions } from './conditions'
+import { ViewChoices } from './ViewChoices'
 
 // The board's options (the handoff's board spec, §1.12 and §2; OI-386, D-480): the unit in sight, the range where a
 // view has one to choose, the sort, the grouping and the filter, each a row with its value; after a divider, the saved
@@ -30,11 +31,14 @@ import { useConditions } from './conditions'
 // rows do not hold (several sort rules, a field's operator) is one step on, in the builder.
 
 const ICON = 20
+const LARGE_ICON = 22
 const ACTION_ICON = 18
 const WORD = ' '
 
 /** The sorts the menu offers (§3): the most senior first, by name, the most days away first. */
 const SORT_CHOICES: readonly BoardSortKey[] = ['seniority', 'name', 'absent']
+/** A phone's (D-511, G9): by name first, and who is present as a sort. */
+const PHONE_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'present', 'absent', 'seniority']
 const SORT_LABELS: Record<BoardSortKey, I18nKey> = {
   name: 'workspace.sortKeys.name',
   rank: 'workspace.sortKeys.rank',
@@ -165,7 +169,7 @@ function useRangeRow(view: ViewId, phone: boolean, onCustom: () => void): Option
   }
 }
 
-function useSortRow(): OptionRow {
+function useSortRow(offered: readonly BoardSortKey[]): OptionRow {
   const sort = useSortRules()
   const builder = useBuilderOpen()
   const choice = sortChoiceOf(sort.rules)
@@ -176,9 +180,9 @@ function useSortRow(): OptionRow {
     changed: sort.changed,
     choices: {
       selected: choice,
-      options: SORT_CHOICES.map((key) => ({ key, label: t(SORT_LABELS[key]) })),
+      options: offered.map((key) => ({ key, label: t(SORT_LABELS[key]) })),
       onChange: (key) => {
-        const picked = SORT_CHOICES.find((candidate) => candidate === key)
+        const picked = offered.find((candidate) => candidate === key)
         if (picked !== undefined) sort.set([{ key: picked, order: DEFAULT_SORT_ORDER[picked] }])
       },
     },
@@ -278,9 +282,15 @@ export interface BoardOptionsProps {
   readonly view: ViewId
   readonly phone: boolean
   readonly onSavedViews: (() => void) | null
+  /**
+   * On the new board of a phone (D-511): what the view adds above the rows, or NULL for nothing. The views stand there
+   * too, and the ranges do not: the timeline shows any number of days, and a month is the calendar's.
+   */
+  readonly phoneTop?: ReactNode
 }
 
-export function BoardOptions({ view, phone, onSavedViews }: BoardOptionsProps) {
+export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptionsProps) {
+  const onNewBoard = phoneTop !== undefined
   const [custom, setCustom] = useState<{ readonly from: CalendarDate; readonly to: CalendarDate } | null>(null)
   // "טווח אחר" starts from the days the view shows, a phone's own week included.
   const { window } = useBoardWindow(view, phone)
@@ -290,10 +300,11 @@ export function BoardOptions({ view, phone, onSavedViews }: BoardOptionsProps) {
   const range = useRangeRow(view, phone, () => {
     if (window !== null) setCustom({ from: window.from, to: window.to })
   })
-  const sort = useSortRow()
+  const sort = useSortRow(onNewBoard ? PHONE_SORT_CHOICES : SORT_CHOICES)
   const group = useGroupRow()
   const filter = useFilterRow()
-  const rows = [unit, range, sort, group, filter].filter((row) => row !== null)
+  // The order and the groups are the timeline's rows; the other views of a phone have their own.
+  const rows = (onNewBoard ? (view === 'timeline' ? [unit, sort, group, filter] : [unit, filter]) : [unit, range, sort, group, filter]).filter((row) => row !== null)
   const footer: OptionAction[] = [
     ...(onSavedViews === null
       ? []
@@ -319,7 +330,23 @@ export function BoardOptions({ view, phone, onSavedViews }: BoardOptionsProps) {
   ]
   return (
     <>
-      <OptionsMenu labelKey="board.options" icon={<SlidersHorizontal aria-hidden size={ICON} />} rows={rows} footer={footer} />
+      <OptionsMenu
+        labelKey="board.options"
+        icon={<SlidersHorizontal aria-hidden size={onNewBoard ? LARGE_ICON : ICON} />}
+        rows={rows}
+        footer={footer}
+        large={onNewBoard}
+        top={
+          onNewBoard
+            ? (close) => (
+                <>
+                  <ViewChoices onChosen={close} />
+                  {phoneTop}
+                </>
+              )
+            : undefined
+        }
+      />
       {custom === null ? null : (
         <CustomRangeDialog
           from={custom.from}

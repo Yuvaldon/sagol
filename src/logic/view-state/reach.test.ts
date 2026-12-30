@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { insideReach, middleDay, openingDay, reachFor, reachWindow } from './reach'
+import { dayInSight, insideReach, isWeekend, middleDay, openingDay, reachFor, reachWindow, startsWeek } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -43,6 +43,19 @@ describe('the days a phone’s timeline holds around those in sight (D-511, G2 a
     expect(insideReach(reach, '2026-10-20', 7)).toBe('2026-11-01')
     expect(insideReach(reach, '2026-11-29', 7)).toBe('2026-11-24')
     expect(insideReach(reach, '2026-11-10', 7)).toBe('2026-11-10')
+  })
+
+  it('leaves the board on the marked day, else on today, each while in sight, else on the first day in sight', () => {
+    expect(dayInSight('2026-11-08', 14, TODAY, '2026-11-13')).toBe('2026-11-13')
+    expect(dayInSight('2026-11-08', 14, TODAY, '2026-11-22')).toBe(TODAY)
+    expect(dayInSight('2026-11-08', 14, TODAY, undefined)).toBe(TODAY)
+    expect(dayInSight('2026-11-12', 14, TODAY, undefined)).toBe('2026-11-12')
+  })
+
+  it('knows where a week starts and which days are the weekend', () => {
+    const week = Array.from({ length: 7 }, (_, index) => addDays('2026-11-08', index))
+    expect(week.map(startsWeek)).toEqual([true, false, false, false, false, false, false])
+    expect(week.map(isWeekend)).toEqual([false, false, false, false, false, true, true])
   })
 
   it('is a free window of the board', () => {

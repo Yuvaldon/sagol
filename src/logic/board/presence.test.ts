@@ -2,7 +2,7 @@ import { LeaveId, SoldierId, type CalendarDate } from '@contracts'
 import { describe, expect, it } from 'vitest'
 import type { RoundMove } from '../leaves/move'
 import type { BoardLeave } from './leaves'
-import { boardPress, freeForLeave, leaveOnDay, rowPresence } from './presence'
+import { boardPress, byPrecedence, freeForLeave, leaveOnDay, rowPresence } from './presence'
 
 // Sample rows, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -71,6 +71,7 @@ describe('which leave a day belongs to', () => {
     const all = [leave(1, TODAY, TODAY, { effect: 'available' }), round(2, TODAY, TODAY), leave(3, TODAY, TODAY), leave(4, TODAY, TODAY, { status: 'pending' })]
     expect([4, 3, 2, 1].map((count) => leaveOnDay(all.slice(0, count), TODAY)?.id)).toEqual([uuid(4), uuid(3), uuid(2), uuid(1)])
     expect(leaveOnDay(all, '2026-11-12')).toBeNull()
+    expect(byPrecedence(all).map((leave) => leave.id)).toEqual([uuid(4), uuid(3), uuid(2), uuid(1)])
   })
 })
 

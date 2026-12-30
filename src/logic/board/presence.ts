@@ -92,9 +92,14 @@ function rankOf(leave: BoardLeave): number {
   return leave.layer === 'request' ? 1 : 2
 }
 
+/** The leaves with the one a shared day belongs to first. */
+export function byPrecedence(leaves: readonly BoardLeave[]): BoardLeave[] {
+  return leaves.toSorted((a, b) => rankOf(a) - rankOf(b))
+}
+
 /** The leave a day of a row belongs to; NULL on a day the soldier is simply present. */
 export function leaveOnDay(leaves: readonly BoardLeave[], day: CalendarDate): BoardLeave | null {
-  const [first = null] = leaves.filter((leave) => leave.start_date <= day && leave.end_date >= day).toSorted((a, b) => rankOf(a) - rankOf(b))
+  const [first = null] = byPrecedence(leaves.filter((leave) => leave.start_date <= day && leave.end_date >= day))
   return first
 }
 

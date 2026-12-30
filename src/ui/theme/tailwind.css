@@ -80,6 +80,18 @@
   --color-time-approved: #c9c5bc;
   --color-time-pending: #f6e4c2;
   --color-time-label: #3a3940;
+  /*
+   * The board of a phone (D-511), each made of the colors above, so a change of one of them reaches it: the bar that says
+   * present, the pale pill of a leave with a reason and the dashed edge of one that waits, the weekend, the lines between
+   * days, a marked row or column (solid, so where two meet nothing darkens), and the light under a finger.
+   */
+  --color-board-present: color-mix(in srgb, var(--color-time-base) 60%, var(--color-canvas));
+  --color-board-away: color-mix(in srgb, var(--color-text) 9%, transparent);
+  --color-board-waiting: var(--color-text-muted);
+  --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
+  --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --color-board-mark: color-mix(in srgb, var(--color-surface) 72%, var(--color-canvas));
+  --color-board-touch: color-mix(in srgb, var(--color-text) 16%, transparent);
   /* A drop target in the unit tree: the action color (D-454). */
   --color-marker: #2b3a55;
   /* The company emblem's gradient (D-182): the app icon is drawn in it, and the build checks the icon against it. */
@@ -141,9 +153,13 @@
   --text-display: 48px;
   --text-display--line-height: 1.1;
   --text-title: 28px;
+  /* The month above the board of a phone (D-511). */
+  --text-month: 24px;
   --text-heading: 17px;
   --text-body: 15px;
   --text-small: 13px;
+  /* A name on the board of a phone (D-511): one size for all of them. */
+  --text-row: 13.5px;
   --text-caption: 12px;
   --text-name: 13px;
   --text-control: 12.5px;
@@ -177,6 +193,8 @@
   --spacing-under-bars-md: 62px;
   /* The new shell (D-455): the blur band over a scrolled page, a tab of the bar, the action circle, a badge, the room a page leaves under itself for the floating bar, and a drawer's half stop. */
   --spacing-band: 70px;
+  /* The head of a board on a phone: its month and its two buttons (D-511). */
+  --spacing-head: 64px;
   --spacing-tab: 52px;
   --spacing-action: 56px;
   /* A swipe row's square (D-498) at the row's full height, and the room two of them take when the row is open. */
@@ -294,6 +312,7 @@
     --color-time-approved: #5a5861;
     --color-time-pending: #5a4520;
     --color-time-label: #ededf0;
+    --color-board-mark: color-mix(in srgb, var(--color-text) 11%, var(--color-canvas));
     --color-marker: #9fb4dc;
     --color-scrim: rgba(0, 0, 0, 0.55);
     --color-absence: #8d897f;
@@ -539,6 +558,83 @@
 @utility heat-pattern-3 {
   background-image: radial-gradient(color-mix(in srgb, currentColor 30%, transparent) 1px, transparent 1px);
   background-size: 4px 4px;
+}
+
+/*
+ * The one fade of the board (D-511, S11): eased at both of its ends, so the eye finds no edge in it. `fade-down` goes from
+ * whole at the top to nothing at the bottom; `fade-names` is whole up to its last 30 pixels at the inline end.
+ */
+@utility fade-down {
+  mask-image: linear-gradient(
+    #000 0%,
+    rgb(0 0 0 / 0.96) 12.5%,
+    rgb(0 0 0 / 0.85) 25%,
+    rgb(0 0 0 / 0.69) 37.5%,
+    rgb(0 0 0 / 0.5) 50%,
+    rgb(0 0 0 / 0.31) 62.5%,
+    rgb(0 0 0 / 0.15) 75%,
+    rgb(0 0 0 / 0.04) 87.5%,
+    transparent 100%
+  );
+}
+
+@utility fade-names {
+  mask-image: linear-gradient(
+    to left,
+    #000 calc(100% - 30px),
+    rgb(0 0 0 / 0.96) calc(100% - 26px),
+    rgb(0 0 0 / 0.85) calc(100% - 22px),
+    rgb(0 0 0 / 0.69) calc(100% - 19px),
+    rgb(0 0 0 / 0.5) calc(100% - 15px),
+    rgb(0 0 0 / 0.31) calc(100% - 11px),
+    rgb(0 0 0 / 0.15) calc(100% - 7px),
+    rgb(0 0 0 / 0.04) calc(100% - 4px),
+    transparent 100%
+  );
+}
+
+/* What waits for approval, on a board (D-511, R1): the pale tint on the ground's own color, so no bar shows through it. */
+@utility board-asked {
+  background: linear-gradient(var(--color-board-away), var(--color-board-away)), var(--color-canvas);
+  border: 1.5px dashed var(--color-board-waiting);
+}
+
+/*
+ * A phone's timeline (D-511). Every place on it is made of `--names`, the names' column, and `--day`, the width of a day,
+ * so a pinch moves the whole board by changing one number, with no render. The browser stops a scroll on a whole day.
+ */
+@utility board-days {
+  scroll-snap-type: x mandatory;
+
+  &[data-pinched] {
+    scroll-snap-type: none;
+  }
+}
+
+/* The dates pass out of sight in the last pixels before the first whole day, so no half of a date is ever read. */
+@utility fade-dates {
+  mask-image: linear-gradient(to left, #000 calc(100% - 8px), rgb(0 0 0 / 0.85) calc(100% - 6px), rgb(0 0 0 / 0.31) calc(100% - 3px), transparent 100%);
+}
+
+/*
+ * What scrolls into sight on the board stops beside the names, not under them. It is the days' own margin and not the
+ * board's padding: a padding would push the names too, which never move, whenever the keyboard reaches one.
+ */
+@utility beside-names {
+  scroll-margin-inline-start: var(--names);
+}
+
+/* A date follows the width of its day a little, so nothing jumps while two fingers move (D-511). */
+@utility board-date {
+  font-size: clamp(12px, calc(var(--day) * 0.68), 13px);
+  min-width: clamp(18px, var(--day), 20px);
+  height: clamp(18px, var(--day), 20px);
+}
+
+/* What lies under the head of the board: it comes in as the list is scrolled (D-511, S11). */
+@utility board-under {
+  height: 44px;
+  opacity: var(--under, 0);
 }
 
 /* Content already below the bars, such as the board under routine's band (D-222), needs no room for them again. */

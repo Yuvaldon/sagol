@@ -152,6 +152,13 @@ export const dictionary = {
     dayNoLeaves: 'אין יציאות ביום הזה',
     movements: 'תנועות לפי יום',
     days: 'ימי הטווח',
+    jump: 'מעבר לתאריך',
+    rowSize: 'גובה השורות',
+    rowSizes: {
+      dense: 'צפוף',
+      regular: 'רגיל',
+      roomy: 'מרווח',
+    },
   },
   today: {
     present: 'נוכחים',
@@ -362,6 +369,7 @@ export const dictionary = {
     noDayTitle: 'הלוח לא זמין',
     noDayBody: 'החשבון מקושר לחייל, אבל עדיין לא ניתנה לו גישה ללוח של היחידה. מי שמנהל הרשאות ביחידה נותן אותן.',
     outOfScope: 'לא ביחידה',
+    awayToday: 'לא נוכח היום',
     emptyFilterTitle: 'אין חיילים שמתאימים לסינון',
     emptyFilterBody: 'אפשר להסיר תנאי מהסינון או לעבור לשבוע אחר.',
     soldiersInGroup: 'חיילים ביחידה',

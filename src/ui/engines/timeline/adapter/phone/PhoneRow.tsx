@@ -1,0 +1,237 @@
+import { type RowSize, BOARD } from '@config'
+import type { CalendarDate, LeaveId } from '@contracts'
+import { t } from '@i18n'
+import { byPrecedence, dayRangeOf, fullName, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
+import { Clock, type LucideIcon } from 'lucide-react'
+import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { leaveLabel } from '../../../../board/labels'
+import { iconOf } from '../../../../theme/icons'
+import { rowOffText } from '../model'
+import { bars, lanesOf, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
+import { DAY, NAMES } from './sight'
+
+// A soldier's row on a phone's timeline (D-511): the name, and one bar for the days they are present. An ordinary turn
+// at home is empty; a leave with a reason is a pale pill with its type's icon, if it has one; what waits is dashed and
+// shows a clock in the reason's place. What shares a day with what the row already shows takes a line of its own below
+// it (D-111). Every leave is a button on its days; the days between them start a new one. What a press does is the
+// logic's (`boardPress`): here it is only asked.
+
+const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
+/** The icon's share of its pill, and the even air it keeps on every side. */
+const ICON_SHARE = 0.7
+const AIR_SHARE = 0.15
+/** How far an icon keeps from the names when its pill goes under them. */
+const FROM_NAMES_PX = 14
+/** How far a bar that goes on before the days in sight reaches under the names. */
+const UNDER_NAMES_PX = 16
+/** A finger rests this long before the days light under it: a scroll starts sooner. */
+const TOUCH_MS = 70
+
+function wide(days: number): string {
+  return `calc(var(${DAY}) * ${String(days)})`
+}
+
+/** Where a stretch of days stands on the row. */
+function across(from: number, to: number, before = 0): CSSProperties {
+  return { insetInlineStart: `calc(var(${NAMES}) + ${wide(from)} - ${String(before)}px)`, width: `calc(${wide(to - from)} + ${String(before)}px)` }
+}
+
+function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfter'>): string {
+  return `${goesBefore ? '' : 'rounded-s-full'} ${goesAfter ? '' : 'rounded-e-full'}`
+}
+
+const PILLS: Readonly<Record<DaySign['kind'], string>> = {
+  reason: 'bg-board-away text-text',
+  waiting: 'board-asked text-text',
+  given_back: 'board-asked',
+  duty: 'text-canvas',
+}
+
+/** What stands in a pill: a clock until the leave is approved, then its type's icon, if it has one (R2). */
+function signIcon(sign: DaySign): LucideIcon | null {
+  if (sign.kind === 'waiting') return Clock
+  return sign.kind === 'given_back' ? null : iconOf(sign.leave.type?.icon_key ?? null)
+}
+
+/** The pill of a leave with a sign. Narrower than the bar's height it is a circle, and its icon goes down with it. */
+function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: Stretch; readonly barPx: number; readonly Icon: LucideIcon | null }) {
+  const height = `min(${String(barPx)}px, ${wide(at.to - at.from)})`
+  const icon = `calc(${height} * ${String(ICON_SHARE)})`
+  return (
+    <span
+      aria-hidden
+      data-sign={sign.kind}
+      className={`pointer-events-none absolute top-1/2 z-1 flex -translate-y-1/2 items-center justify-center ${edges(at)} ${PILLS[sign.kind]}`}
+      style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
+    >
+      {Icon === null ? null : (
+        <Icon className="sticky shrink-0" strokeWidth={2.1} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
+      )}
+    </span>
+  )
+}
+
+/** A leave on its days: the control that opens it, or that only marks the row. Its light is the exact days it covers. */
+function LeaveButton({ leave, at, label, onPress }: { readonly leave: BoardLeave; readonly at: DaySpan; readonly label: string; readonly onPress: () => void }) {
+  return (
+    <AriaButton
+      aria-label={label}
+      data-mark={leave.id}
+      onPress={onPress}
+      className={`group beside-names absolute inset-y-none z-1 cursor-pointer rounded-chip ${FOCUS}`}
+      style={across(at.start, at.end + 1)}
+    >
+      <span aria-hidden className="absolute inset-x-none inset-y-2xs rounded-chip bg-board-touch opacity-0 transition-opacity duration-0 group-data-pressed:opacity-100 group-data-pressed:delay-75" />
+    </AriaButton>
+  )
+}
+
+export interface PhoneRowProps {
+  readonly item: Extract<BoardItem, { kind: 'soldier' }>
+  readonly name: string
+  readonly days: readonly CalendarDate[]
+  readonly today: CalendarDate
+  readonly leaves: readonly BoardLeave[] | undefined
+  readonly moves: ReadonlyMap<LeaveId, RoundMove>
+  readonly size: RowSize
+  readonly marked: boolean
+  readonly onMark: () => void
+  /** What a press on a day of the row starts, before it is done: a day that starts nothing does not light. */
+  readonly pressOf: (day: CalendarDate, leave: BoardLeave | null) => BoardPress
+  readonly onPress: (press: BoardPress) => void
+}
+
+/** The day under a finger on the row's free days. */
+function dayUnder(event: { readonly clientX: number }, element: HTMLElement, count: number): number {
+  const box = element.getBoundingClientRect()
+  const rtl = getComputedStyle(element).direction === 'rtl'
+  return Math.min(count - 1, Math.max(0, Math.floor(((rtl ? box.right - event.clientX : event.clientX - box.left) / box.width) * count)))
+}
+
+const NO_LEAVES: readonly BoardLeave[] = []
+
+export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves = NO_LEAVES, moves, size, marked, onMark, pressOf, onPress }: PhoneRowProps) {
+  const { rowPx, barPx } = BOARD.phone.rows[size]
+  const [first] = days
+  const drawn = useMemo(() => {
+    if (first === undefined) return null
+    const presence = rowPresence(leaves, moves)
+    const spanOf = (dates: { readonly start_date: CalendarDate; readonly end_date: CalendarDate }): DaySpan => dayRangeOf(first, dates)
+    const inSight = (span: DaySpan) => span.end >= 0 && span.start < days.length
+    const absences = presence.absences.map(spanOf)
+    const signs = presence.signs.map((sign) => ({ sign, span: spanOf(sign) })).filter(({ span }) => inSight(span))
+    const away = (span: DaySpan) => absences.some((absence) => absence.start <= span.end && absence.end >= span.start)
+    const lanes = lanesOf(
+      signs.map(({ span }) => span),
+      // A duty stands on the bar, so on a day away it has no place on the row.
+      (index) => signs[index] !== undefined && signs[index].sign.kind === 'duty' && away(signs[index].span),
+    )
+    const below = new Set(signs.flatMap(({ sign }, index) => ((lanes[index] ?? 0) > 0 ? [sign.leave.id] : [])))
+    return {
+      present: bars(absences, item.inScope),
+      pills: signs.map(({ sign, span }, index) => ({ sign, span, lane: lanes[index] ?? 0, at: signEdges(span, absences, days.length) })),
+      lanes: Math.max(0, ...lanes) + 1,
+      // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
+      onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))
+        .toReversed()
+        .map((leave) => ({ leave, span: spanOf(leave) }))
+        .filter(({ span }) => inSight(span)),
+      awayToday: presence.absences.some((absence) => absence.start_date <= today && absence.end_date >= today),
+    }
+  }, [first, days, today, leaves, moves, item])
+  const [lit, setLit] = useState<number | null>(null)
+  const light = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const dark = () => {
+    clearTimeout(light.current)
+    setLit(null)
+  }
+  if (drawn === null) return null
+  const offText = rowOffText(item, days)
+  const { awayToday } = drawn
+  const startOf = (index: number): BoardPress => {
+    const day = days[index]
+    return day === undefined || item.inScope[index] !== true ? { kind: 'none' } : pressOf(day, null)
+  }
+  const freeDays = {
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      const index = dayUnder(event, event.currentTarget, days.length)
+      if (startOf(index).kind === 'none') return
+      clearTimeout(light.current)
+      light.current = setTimeout(() => {
+        setLit(index)
+      }, TOUCH_MS)
+    },
+    onPointerUp: dark,
+    onPointerCancel: dark,
+    onPointerLeave: dark,
+  }
+  return (
+    <div role="group" aria-label={fullName(item.soldier)} className="relative" style={{ height: rowPx * drawn.lanes }}>
+      {marked ? <span aria-hidden data-marked-row className="absolute inset-none bg-board-mark" /> : null}
+      <div className="absolute inset-x-none top-none" style={{ height: rowPx }}>
+        {/* The days between the leaves: a press starts a new one. The keyboard and a reader have "+" for it. */}
+        <span
+          aria-hidden
+          data-free-days
+          {...freeDays}
+          onClick={(event) => {
+            onPress(startOf(dayUnder(event, event.currentTarget, days.length)))
+          }}
+          className="absolute inset-y-none z-1"
+          style={across(0, days.length)}
+        />
+        {lit === null ? null : <span aria-hidden className="pointer-events-none absolute inset-y-2xs z-1 rounded-chip bg-board-touch" style={across(lit, lit + 1)} />}
+        {drawn.present.map((bar) => (
+          <span
+            key={bar.from}
+            aria-hidden
+            data-present
+            className={`pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 bg-board-present ${edges(bar)}`}
+            style={{ ...across(bar.from, bar.to, bar.goesBefore ? UNDER_NAMES_PX : 0), height: barPx }}
+          />
+        ))}
+        {drawn.pills.map(({ sign, at, lane }) => (lane > 0 ? null : <Pill key={`${sign.leave.id}:${sign.start_date}`} sign={sign} at={at} barPx={barPx} Icon={signIcon(sign)} />))}
+        {drawn.onRow.map(({ leave, span }) => (
+          <LeaveButton
+            key={leave.id}
+            leave={leave}
+            at={span}
+            label={leaveLabel(leave, moves.get(leave.id))}
+            onPress={() => {
+              onPress(pressOf(leave.start_date, leave))
+            }}
+          />
+        ))}
+      </div>
+      {drawn.pills.map(({ sign, span, at, lane }) =>
+        lane === 0 ? null : (
+          <div key={`${sign.leave.id}:${sign.start_date}`} className="absolute inset-x-none" style={{ top: rowPx * lane, height: rowPx }}>
+            <Pill sign={sign} at={at} barPx={barPx} Icon={signIcon(sign)} />
+            <LeaveButton
+              leave={sign.leave}
+              at={span}
+              label={leaveLabel(sign.leave, moves.get(sign.leave.id))}
+              onPress={() => {
+                onPress(pressOf(sign.start_date, sign.leave))
+              }}
+            />
+          </div>
+        ),
+      )}
+      {/* The name and the room around it are one target, the row's height, that only marks. */}
+      <AriaButton
+        aria-pressed={marked}
+        onPress={onMark}
+        className={`sticky start-none z-2 flex cursor-pointer items-center ps-lg text-start text-row ${awayToday ? 'text-text-muted' : 'font-semibold'} ${FOCUS}`}
+        style={{ width: `var(${NAMES})`, height: rowPx }}
+      >
+        {marked ? <span aria-hidden className="fade-names absolute inset-y-none start-none -end-cozy bg-board-mark" /> : null}
+        <span aria-hidden className="relative whitespace-nowrap">
+          {name}
+        </span>
+        <span className="sr-only">{[fullName(item.soldier), ...(awayToday ? [t('timeline.awayToday')] : []), ...(offText === null ? [] : [offText])].join(', ')}</span>
+      </AriaButton>
+    </div>
+  )
+})
