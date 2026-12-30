@@ -1,6 +1,6 @@
 import type { SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { NO_GROUPING, fullName, usePeopleList, type PeopleView } from '@logic'
+import { fullName, useViewAsChoices } from '@logic'
 import { useState } from 'react'
 import { groupLabel } from '../../board/labels'
 import { PersonRow } from '../../kit/PersonRow'
@@ -8,11 +8,9 @@ import { StopDrawer } from '../../kit/StopDrawer'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { TextField } from '../../primitives/fields'
 
-// Whom to look at the app as (D-507): every active soldier with their rank and unit, the senior first, so a commander and
-// a soldier are both at hand.
+// Whom to look at the app as (D-507): the soldiers `logic` offers, each with their rank and unit.
 
 const SEPARATOR = ' · '
-const VIEW: PeopleView = { sort: 'rank', group: NO_GROUPING, inactive: false, days: false }
 
 export interface ViewAsDrawerProps {
   /** The administrator, who is not someone else to look as. */
@@ -23,8 +21,7 @@ export interface ViewAsDrawerProps {
 
 export function ViewAsDrawer({ self, onChoose, onClose }: ViewAsDrawerProps) {
   const [query, setQuery] = useState('')
-  const list = usePeopleList(VIEW, query)
-  const rows = list.status === 'ready' ? list.value.items.filter((item) => item.kind === 'soldier').filter((row) => row.soldier.id !== self) : []
+  const list = useViewAsChoices(self, query)
   return (
     <StopDrawer opensAt="full" title={t('testingTools.viewAs')} detail={t('testingTools.viewAsDetail')} onClose={onClose}>
       <div className="flex flex-col gap-md">
@@ -33,11 +30,11 @@ export function ViewAsDrawer({ self, onChoose, onClose }: ViewAsDrawerProps) {
           <FailureNotice error={list.error} />
         ) : list.status === 'loading' ? (
           <LoadingNotice />
-        ) : rows.length === 0 ? (
+        ) : list.value.length === 0 ? (
           <EmptyNotice titleKey="testingTools.nobody" />
         ) : (
           <ul aria-label={t('testingTools.viewAs')} className="flex flex-col rounded-card bg-surface px-lg">
-            {rows.map((row) => (
+            {list.value.map((row) => (
               <li key={row.key} className="border-b border-divider-strong last:border-b-0 *:border-b-0">
                 <PersonRow
                   name={fullName(row.soldier)}

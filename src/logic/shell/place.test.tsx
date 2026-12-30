@@ -1,11 +1,12 @@
 import { DeploymentId, OrganizationId, SoldierId, UnitId, UnitLevelId, type Deployment, type Unit, type PermissionCheck, type Result, type Soldier } from '@contracts'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { act, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { LogicProvider } from '../runtime/LogicProvider'
 import { fakePorts, organizationIn } from '../testing/ports'
 import { WorkspaceSearch } from '../view-state/search'
-import { useShellAccess, useShellPlace, type ShellAccess } from './place'
+import { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess } from './place'
 
 // Sample ids, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -202,5 +203,35 @@ describe('the destination and its page live in the URL (D-455, D-459)', () => {
     await waitFor(() => expect(shown()).toBe('today/-'))
     expect(history.location.search).toBe('')
     expect(history.length).toBe(1)
+  })
+})
+
+describe('whoever is looked as next (D-507)', () => {
+  it('starts on the first screen, and a reload stays where it was', async () => {
+    function Probe() {
+      const [viewed, setViewed] = useState<SoldierId | null>(null)
+      useStartOverWith(viewed)
+      const { tab, page } = useShellPlace()
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setViewed(OTHER.id)
+          }}
+        >
+          {[tab, page].join(' ')}
+        </button>
+      )
+    }
+    const root = createRootRoute()
+    const index = createRoute({ getParentRoute: () => root, path: '/', validateSearch: WorkspaceSearch, component: Probe })
+    const router = createRouter({ routeTree: root.addChildren([index]), history: createMemoryHistory({ initialEntries: ['/?tab=manage&page=soldiers'] }) })
+    render(<RouterProvider router={router as never} />)
+    const probe = await screen.findByText('manage soldiers')
+    act(() => {
+      probe.click()
+    })
+    expect(await screen.findByText('today')).toBeDefined()
+    expect(router.state.location.search).toEqual({})
   })
 })

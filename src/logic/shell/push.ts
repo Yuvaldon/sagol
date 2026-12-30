@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import type { PushAvailability, PushPort, DataPort } from '../ports'
 import { usePorts } from '../runtime/context'
+import { useIsViewing } from '../session/viewed'
 import { useMyPreferences, useUpdateMyPreferences, type PreferenceSaved } from '../session/preferences'
 
 // Phone notifications on this device (D-356, D-358): the browser's answer, and the server's record of the install.
@@ -42,7 +43,9 @@ export interface DeviceNotifications {
 /** The "התראות במכשיר הזה" switch (D-356). */
 export function useDeviceNotifications(): DeviceNotifications {
   const { push, data } = usePorts()
-  const availability = useSyncExternalStore(push.subscribe, push.current)
+  const answer = useSyncExternalStore(push.subscribe, push.current)
+  // The browser is the administrator's, not the soldier's they look as: nothing is offered for it then (D-507).
+  const availability = useIsViewing() ? 'unsupported' : answer
   const mutation = useMutation({
     mutationFn: (on: boolean): Promise<Result<null>> =>
       (on ? enableDevice(push, data) : forgetDevice(push, data)).catch(() => UNAVAILABLE),

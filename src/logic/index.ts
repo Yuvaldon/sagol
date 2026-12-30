@@ -28,7 +28,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
-export { useShellAccess, useShellPlace, type ShellAccess, type ShellPlace } from './shell/place'
+export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
 export { useQuickAction, type QuickAction } from './home/quickAction'
 export { LogicProvider } from './runtime/LogicProvider'
 export { useFeature } from './runtime/features'
@@ -629,6 +629,7 @@ export {
   type TemplateStep,
 } from './organization/template'
 export { usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
+export { useViewAsChoices } from './roster/viewAsChoices'
 export { useArchiveSoldiers, useMovePermissions, useMoveSoldiers, type ArchiveAnswers, type MoveAnswers } from './roster/bulk'
 export {
   cardEditIssues,
