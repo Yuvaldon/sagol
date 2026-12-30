@@ -363,6 +363,8 @@ export function useLeaveCreation(soldiers: readonly Soldier[]) {
       /** The soldiers a leave can be created for, by name (D-094). */
       soldiers: creatable,
       any: creatable.length > 0,
+      /** The one soldier, when it is the actor alone: a form that asks for them needs no field for who (D-511, S16; D-524). */
+      selfOnly: creatable.length === 1 && creatable[0]?.id === self,
       /** Whether the actor may approve a soldier other than themselves: who the inbox is for (D-120, D-299). */
       approvesOthers: soldiers.some((soldier) => soldier.id !== self && can(checkOn(LEAVE_PERMISSIONS.approve, soldier.id))),
       canApprove: (soldierId: SoldierId) => can(checkOn(LEAVE_PERMISSIONS.approve, soldierId)),
