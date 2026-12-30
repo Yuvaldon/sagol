@@ -48,16 +48,19 @@ function rowButtons(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(`[${REQUEST_ATTRIBUTE}]`)]
 }
 
-function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly onClear: () => void; readonly onFailure: (error: AppError) => void }) {
+function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly onClear: (done: Done) => void; readonly onFailure: (error: AppError) => void }) {
   const actions = useLeaveActions(done.leave)
   const transition = useLeaveTransition()
   const gate = useRuleGate()
+  const clear = useCallback(() => {
+    onClear(done)
+  }, [onClear, done])
   const undo = async () => {
     // Taking a step back can break a rule as the step itself can (D-073): the same dialog asks.
     await gate.run(
       (acknowledged) => transition.run(done.leave, 'reopen', '', acknowledged),
       (result) => {
-        if (result.ok) onClear()
+        if (result.ok) clear()
         else onFailure(result.error)
       },
     )
@@ -76,7 +79,7 @@ function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly
           : {})}
         // The toast stays while its "ביטול" is on its way or asks about a rule: the question is its own.
         held={transition.isPending || gate.asked !== null}
-        onDone={onClear}
+        onDone={clear}
       />
       <RuleGateDialog gate={gate} isPending={transition.isPending} />
     </>
@@ -95,6 +98,10 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   const answered = useRef<number | null>(null)
   const clear = useCallback(() => {
     setShown(null)
+  }, [])
+  /** The toast of one answer leaves, and never that of the answer after it. */
+  const clearDone = useCallback((done: Done) => {
+    setShown((now) => (now?.kind === 'done' && now.done === done ? null : now))
   }, [])
   const fail = useCallback((error: AppError) => {
     setShown({ kind: 'failed', error })
@@ -231,7 +238,7 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
           // A refusal stays until it is read: it has no time of its own, and "סגירה" puts it away.
           <Toast message={t(failureKey(shown.error))} actionKey="common.close" onAction={clear} held onDone={clear} />
         ) : (
-          <DoneToast key={shown.done.leave.id} done={shown.done} onClear={clear} onFailure={fail} />
+          <DoneToast key={shown.done.leave.id} done={shown.done} onClear={clearDone} onFailure={fail} />
         )}
         {/* What a row shows in its place is said here, where a reader listens. */}
         {last === undefined ? null : <span className="sr-only">{t(DONE_KEYS[last.step])}</span>}
