@@ -7,7 +7,7 @@ import { Button as AriaButton } from 'react-aria-components'
 import { DayGroups, EventRow, Fold, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
 import { RowListContext, useOpenRow, type OnRow } from '../../../../board/day/openRow'
-import { revealed } from '../../../../board/day/reveal'
+import { fadeUnder, revealed } from '../../../../board/day/reveal'
 import { useShellChrome } from '../../../../shell/chrome'
 import type { DaySheet } from './daySheet'
 import type { Stop } from './place'
@@ -95,6 +95,7 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
         ref={bind}
         onScroll={(event) => {
           chrome.onScroll(event.currentTarget.scrollTop)
+          fadeUnder(event.currentTarget, 0)
         }}
         className="relative min-h-none flex-1 touch-pan-y overflow-y-auto overscroll-contain px-lg"
       >

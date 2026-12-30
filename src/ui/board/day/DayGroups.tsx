@@ -107,6 +107,8 @@ export function DayGroups({ groups, source, headingClass }: { readonly groups: r
                 <Icon size={SIGN} strokeWidth={2.5} />
               </span>
               {t(labelKey)}
+              {/* What passes under the heading fades, and only while something does (S11). */}
+              <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
             </h4>
             <ul className="flex flex-col gap-sm pt-2xs">
               {rows.map((row) => (
