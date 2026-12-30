@@ -192,6 +192,7 @@ export {
   type RowPresence,
   type SignKind,
 } from './board/presence'
+export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export type { BoardMark } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
