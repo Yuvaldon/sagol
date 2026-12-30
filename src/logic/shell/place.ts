@@ -31,8 +31,6 @@ export interface ShellPlace {
   openPage(page: PageId): void
   /** Closes the page: back to the page it opened over, else to the destination's first screen. */
   closePage(): void
-  /** Back to the first screen of the app as an address that says nothing opens it: no panel, no page, no view of the board (D-507). */
-  startOver(): void
   /** Opens the board on a day, selected (the handoff's board spec, §1.13: a day column of the commander's block). */
   openBoardOn(day: CalendarDate): void
 }
@@ -67,9 +65,6 @@ export function useShellPlace(): ShellPlace {
     },
     [change],
   )
-  const startOver = useCallback(() => {
-    change((current) => Object.fromEntries(Object.keys(current).map((key) => [key, undefined])))
-  }, [change])
   const openPage = useCallback(
     (next: PageId) => {
       change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next }))
@@ -90,8 +85,8 @@ export function useShellPlace(): ShellPlace {
     })
   }, [change])
   return useMemo(
-    () => ({ tab, page, openTab, openPage, closePage, startOver, openBoardOn }),
-    [tab, page, openTab, openPage, closePage, startOver, openBoardOn],
+    () => ({ tab, page, openTab, openPage, closePage, openBoardOn }),
+    [tab, page, openTab, openPage, closePage, openBoardOn],
   )
 }
 
