@@ -6882,6 +6882,7 @@ are decided together.
   day that are marked. The tray of picked days is not on this board.
 - **The head.** The month, large, opens a small calendar to jump by; today and the options are always there, at one size. No
   arrow, no bell, no count. The way without a gesture (D-458) is that calendar and "שבוע / שבועיים" in the options.
+- **Turned on its side** the board stands alone, as before, with its month beside the dates; turned back, the bars return.
 - **Three heights of a row**, kept on the device; the names are whole and of one size. The densest row is 28 px high, under our
   44 and over the 24 of WCAG 2.5.8: the owner chose it, and the other two heights and "+" are the way out.
 - **The board's order** opens by name, on every screen; by seniority is a choice. A saved view that named no order follows it.
