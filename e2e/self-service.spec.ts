@@ -26,10 +26,11 @@ test('a fighter asks for a leave from "my requests", and sees it approved', asyn
     await expectNoAxeViolations(page)
   })
 
-  await test.step('the new request names Yael already, and waits for approval', async () => {
+  await test.step('the new request asks for no name, since it is her own, and waits for approval', async () => {
     await openNewLeave(page)
     await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
-    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveValue(`${YAEL.first} ${YAEL.last}`)
+    // Who asks for themself alone is not asked who (D-524).
+    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveCount(0)
     await choose(page, he.leaves.type, TYPE)
     await typeDate(page, he.leaves.from, '15', '11', '2026')
     await typeDate(page, he.leaves.to, '16', '11', '2026')

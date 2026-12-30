@@ -51,7 +51,8 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await days.filter({ hasText: '20 בנובמבר' }).click()
     await tray.getByRole('button', { name: new RegExp(`^${he.today.requestDays}`) }).click()
     await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
-    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveValue(YAEL_NAME)
+    // Who asks for themself alone is not asked who (D-524).
+    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveCount(0)
     // The type is a row of chips, and the row says how many days it holds.
     await choose(page, he.leaves.type, TYPE)
     await expect(drawer(page).getByRole('radio', { name: TYPE, exact: true })).toBeChecked()
