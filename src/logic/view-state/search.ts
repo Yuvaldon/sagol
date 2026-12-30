@@ -1,5 +1,5 @@
 import { ARCHIVE_ENTITY, BoardSortKey, LINKED_ENTITY, DEFAULT_SORT_ORDER, NEW_ENTITY, PANEL_IDS, PanelId, PageId, QUICK_ENTRY, ROUND_ENTITY, ROUTES, RangeKind, SEARCH_PARAMS, SortOrder, TabId, TableSortKey, ViewId } from '@config'
-import { CalendarDate, DeploymentId, FilterExpression, SavedViewId, UnitId } from '@contracts'
+import { CalendarDate, DeploymentId, FilterExpression, LeaveId, SavedViewId, UnitId } from '@contracts'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
@@ -49,6 +49,8 @@ const WorkspaceSearchFields = z.object({
   [SEARCH_PARAMS.page]: PageId.optional().catch(undefined),
   // The options of the list of "חיילים" (D-482).
   [SEARCH_PARAMS.people]: PeopleOptions.optional().catch(undefined),
+  // The leave a notification led to (D-523).
+  [SEARCH_PARAMS.request]: LeaveId.optional().catch(undefined),
 })
 type WorkspaceSearchFields = z.infer<typeof WorkspaceSearchFields>
 
