@@ -275,7 +275,10 @@ export class SightController {
     }
     const finish = () => {
       this.settling = null
-      show(1)
+      // The room may have changed on the way: the phone turned, or the names found another width.
+      const settled = dayWidth(count, this.free())
+      this.wear(settled)
+      this.scroller.scrollLeft = this.signed(index * settled)
       this.scroller.toggleAttribute('data-pinched', false)
       this.see(index)
       this.latest().onCount(this.count)

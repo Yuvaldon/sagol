@@ -36,7 +36,7 @@ const ACTION_ICON = 18
 const WORD = ' '
 
 /** The sorts the menu offers (§3): the most senior first, by name, the most days away first. */
-const SORT_CHOICES: readonly BoardSortKey[] = ['seniority', 'name', 'absent']
+const SORT_CHOICES: readonly BoardSortKey[] = ['name', 'seniority', 'absent']
 /** A phone's (D-511, G9): by name first, and who is present as a sort. */
 const PHONE_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'present', 'absent', 'seniority']
 const SORT_LABELS: Record<BoardSortKey, I18nKey> = {
