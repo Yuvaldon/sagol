@@ -89,7 +89,7 @@ test('the pilot hides what is not in it, and a soldier sees their round and asks
     await expect(page.getByRole('main')).toContainText(he.me.myRotation)
     await expectNoAxeViolations(page)
     await openMyLeaves(page)
-    await expect(myRequestsList(page)).toContainText(he.me.noOpenRequests)
+    await expect(myRequestsList(page)).toContainText(he.me.noRequests)
   })
 
   await test.step('she has no definitions to walk into', async () => {
