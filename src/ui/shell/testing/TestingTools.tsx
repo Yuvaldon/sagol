@@ -1,8 +1,8 @@
 import type { AppError, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useShellPlace, useSoldiers, useTestingToolsPlace, useViewAs, type ViewAs } from '@logic'
+import { fullName, useSoldiers, useStartOverWith, useTestingToolsPlace, useViewAs, type ViewAs } from '@logic'
 import { Undo2, UserCog, Users } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton, Dialog } from 'react-aria-components'
 import { InfoDialog } from '../../patterns/Dialogs'
 import { Popover } from '../../primitives/overlays'
@@ -38,8 +38,8 @@ export function TestingTools() {
 }
 
 function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
-  const { administratorId, viewed, version, start, stop } = viewAs
-  const { startOver } = useShellPlace()
+  const { administratorId, viewed, version, start, stop, toChoose } = viewAs
+  useStartOverWith(viewed)
   const kept = useTestingToolsPlace(administratorId)
   const frame = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -51,13 +51,6 @@ function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
   const [refused, setRefused] = useState<AppError | null>(null)
   const name = useViewedName(viewed)
 
-  // The next person starts where they would: on "היום", with nothing open that the one before had opened.
-  const last = useRef(viewed)
-  useEffect(() => {
-    if (last.current === viewed) return
-    last.current = viewed
-    startOver()
-  }, [viewed, startOver])
   const choose = async (soldierId: SoldierId) => {
     setChoosing(false)
     const result = await start(soldierId)
@@ -70,8 +63,7 @@ function Tools({ viewAs }: { readonly viewAs: ViewAs }) {
       label: t('testingTools.viewAs'),
       icon: <Users aria-hidden size={ICON} />,
       onPress: () => {
-        // The list of soldiers is the administrator's to read, so they are themself while they choose.
-        if (viewed !== null) stop()
+        toChoose()
         setChoosing(true)
       },
     },
