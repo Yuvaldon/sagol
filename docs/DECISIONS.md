@@ -424,7 +424,7 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500 |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
@@ -442,6 +442,7 @@ am = amends, ref = refines, ext = extends.
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
+| D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6930,3 +6931,15 @@ as loud as the next.
 - The choice is a part of the mark in the address (`only`), and all of it is decided in logic (`board/onDay.ts`).
 **Why:** the owner looked for "who is with me that day". Full and empty pills looked like two states of one button, and words
 would be cut on his phone.
+
+## D-516 — The swipe goes to the right, only uncovers, and makes the row shorter
+2026-12-30 · accepted · amends D-498, D-500 · decided by the owner
+- **Its way:** to the right, the way the row's end is pushed on a right-to-left screen. The row gets shorter from that end by as
+  much as the finger went, and nothing of it slides off the screen: the name stays where it is.
+- **It only uncovers.** However far or fast it goes, it answers nothing; an answer is a press on ✓ or ✕.
+- **Two circles of 44 px**, ✓ nearer the row and ✕ at the edge, in the colors of approved and rejected on a neutral ground, in
+  place of two colored squares. The colors of the squares and the shadow at the row's edge are gone.
+- **Its feel is in one place** (`SWIPE_ROW`): past half of the room, or a flick, keeps it open; a touch that starts at a side of
+  the screen is the phone's own "back". The owner will tune the numbers by finger.
+**Why:** the owner swipes by mistake often, so a swipe must do nothing by itself, and colored blocks under a sliding row looked
+heavy to him.

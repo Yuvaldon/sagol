@@ -340,14 +340,14 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   `DayStrip`, `Month`, `Toast`, `Tray`, `StopDrawer`. The drawer with stops opens at half height and grows to
   full; its handle is a button (D-458); a finger drags it from anywhere on it (D-500); from `md` it is a panel on the
   inline end.
-- **The swipe row** (`ui/patterns/SwipeRow`, D-498, the owner's artboard "החלקה לאישור ודחייה") is the only quick
-  answer on a request row: the movements, the board's day drawer, "בקשות לאישור" and its page, and the join requests.
-  Under the row on its inline end, two 56 px squares at its full height: ✓ (`swipe-approve`) nearer the row, ✕
-  (`swipe-reject`) at the edge, white icons at stroke 2.4. The row's edge follows the finger and the row narrows while
-  the name stays put; past 36 px it locks open at 112 px, earlier it springs back, in 200 ms with a soft shadow at the
-  edge. While open, "ממתינה" and a join's reason chip give way, and on the board an amber line "יום ה׳ · 3/4" grows the
-  row when approving would break a rule. One row is open at a time; a tap on it, a press elsewhere or a scroll closes
-  it. The keyboard reaches the squares after the row; a hovering pointer opens a row on a desktop.
+- **The swipe row** (`ui/patterns/SwipeRow`, D-498, D-516) is the only quick answer on a request row, in every list. The
+  finger goes to the right: it pushes the row's end in and the row gets shorter by as much, the name in its place and what
+  stands at the end giving way in the first 48 px. At the end it leaves are two 44 px circles, ✓ in the approved color
+  nearer the row and ✕ in the rejected color at the edge, on the ground's or the card's own neutral. The swipe only uncovers
+  them, however far or fast; the answer is a press. Past half of their 102 px room, or in a flick, it stays open. A touch
+  that starts within 24 px of the screen's sides is the phone's. One row is open at a time, and a tap elsewhere, a scroll or
+  Escape closes it. The keyboard reaches the circles after the row; a hovering pointer opens a row on a desktop. Its
+  numbers are in `SWIPE_ROW`.
 - **"דוח 1"** opens in the drawer with stops, at full height: the day between its arrows, the unit it is of ("מסגרת"),
   "העתקה" and the image, then one plain list of names in four groups, "נוכחים", "בבית", "יצאו היום" and "חזרו היום", each
   soldier once; beside who left, the reason. What is copied is this list (D-504). Where units confirm their report, a
@@ -388,7 +388,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
 
 | Gesture | Tap path |
 |---|---|
-| Swipe a request row (✓ ✕) | Tab to its squares, which opens the row (Escape closes it); a hovering pointer opens it; tap the row: the request opens with the same actions (D-498) |
+| Swipe a request row (✓ ✕) | Tab to its circles, which opens the row (Escape closes it); a hovering pointer opens it; tap the row: the request opens with the same actions (D-498) |
 | Long-press a row (multi-select) | "בחירה" in the page's options menu |
 | Long-press a button (saved views) | The same choices in the options menu |
 | Swipe between days or months | Arrows beside the date or the month's name |
