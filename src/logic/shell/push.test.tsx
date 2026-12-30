@@ -61,6 +61,12 @@ function render(push: PushPort, commands: { subscribe?: unknown; unsubscribe?: u
 }
 
 describe('the device switch (D-356)', () => {
+  it('is not offered while an administrator looks as another soldier: the browser is not theirs (D-507)', () => {
+    const viewAs = { current: () => 'another soldier', subscribe: () => () => undefined }
+    const { result } = renderHook(() => useDeviceNotifications(), { wrapper: wrapperOf(fakePorts({ push: browserOf('on'), commands: {}, viewAs })) })
+    expect(result.current.availability).toBe('unsupported')
+  })
+
   it('asks the browser, then records the install', async () => {
     const push = browserOf('off')
     const subscribe = vi.fn(() => Promise.resolve(SUBSCRIBED))

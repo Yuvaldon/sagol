@@ -103,6 +103,18 @@ describe('looking at the app as another soldier (D-507)', () => {
     })
   })
 
+  it('is the administrator again before the next soldier is chosen: the list is theirs to read', async () => {
+    const { ports, chosen } = setup({ viewed: FIGHTER })
+    const { result } = renderHook(useBoth, { wrapper: wrapperOf(ports) })
+    await waitFor(() => {
+      expect(result.current.viewAs?.viewed).toBe(FIGHTER)
+    })
+    act(() => {
+      result.current.viewAs?.toChoose()
+    })
+    expect(chosen()).toBeNull()
+  })
+
   it('stays where it was when the soldier is refused', async () => {
     const { ports, chosen } = setup()
     const { result } = renderHook(useBoth, { wrapper: wrapperOf(ports) })

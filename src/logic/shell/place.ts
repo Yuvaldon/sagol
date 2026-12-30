@@ -1,7 +1,7 @@
 import { DEFAULT_TAB, PAGE_PARENTS, PAGE_TABS, type PageId, type TabId } from '@config'
-import type { CalendarDate, PermissionCheck, Soldier } from '@contracts'
+import type { CalendarDate, PermissionCheck, Soldier, SoldierId } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useQuickAction } from '../home/quickAction'
 import { grantModuleChecks } from '../access/hooks'
 import { REVIEW_CHECKS } from '../accounts/hooks'
@@ -93,6 +93,20 @@ export function useShellPlace(): ShellPlace {
     () => ({ tab, page, openTab, openPage, closePage, startOver, openBoardOn }),
     [tab, page, openTab, openPage, closePage, startOver, openBoardOn],
   )
+}
+
+/**
+ * Whoever is looked as next starts where they would (D-507): the first screen, as an address that says nothing opens it,
+ * with no panel, page or view of the board that the one before had opened. A reload stays where it was.
+ */
+export function useStartOverWith(viewed: SoldierId | null): void {
+  const change = useChangeSearch()
+  const last = useRef(viewed)
+  useEffect(() => {
+    if (last.current === viewed) return
+    last.current = viewed
+    change((current) => Object.fromEntries(Object.keys(current).map((key) => [key, undefined])))
+  }, [viewed, change])
 }
 
 export interface ShellAccess {

@@ -18,6 +18,8 @@ export interface ViewAs {
   /** Looks as a soldier; a refusal leaves the administrator as they were. */
   start(soldierId: SoldierId): Promise<Result<null>>
   stop(): void
+  /** Before a soldier is chosen: the list of them is the administrator's to read, so whoever is looked as is let go. */
+  toChoose(): void
 }
 
 const DONE: Result<null> = { ok: true, value: null }
@@ -44,7 +46,7 @@ export function useViewAs(): ViewAs | null {
   if (viewAs === undefined || session.status !== 'ready' || session.value.status !== 'linked') return null
   const { administrator_id } = session.value
   if (administrator_id === undefined) return null
-  return { administratorId: administrator_id, viewed: viewedSoldierOf(session.value), version, start, stop }
+  return { administratorId: administrator_id, viewed: viewedSoldierOf(session.value), version, start, stop, toChoose: stop }
 }
 
 /** Where the administrator left the testing tools' button on this device, whomever they look as (D-507). */
