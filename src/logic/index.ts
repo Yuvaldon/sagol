@@ -194,6 +194,22 @@ export {
   type SignKind,
 } from './board/presence'
 export { useOnDay, type OnDay } from './board/onDay'
+export {
+  boardPeople,
+  dayEvents,
+  dayRest,
+  moreOn,
+  movementDays,
+  weekLanes,
+  type BoardPerson,
+  type DayEvent,
+  type DayGroup,
+  type DayGroupKind,
+  type DayRow,
+  type MovementsOfDay,
+  type WeekLane,
+} from './board/dayEvents'
+export { decides, useRowActions, type RowAction } from './leaves/rowActions'
 export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
