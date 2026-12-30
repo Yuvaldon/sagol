@@ -122,14 +122,17 @@ test('the calendar of a phone: the month, the day that rises from it, and a row 
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
-  await test.step('an answer given in the row takes it off the day, and the day goes back', async () => {
+  await test.step('an answer given in the row stays in its place for a few seconds, and the day goes back once it leaves (D-529)', async () => {
     const waiting = group(page, 'waiting').locator('[data-request]')
     const before = await waiting.count()
     await waiting.first().tap()
     await standing(page)
     await group(page, 'waiting').getByRole('button', { name: he.leaves.approve, exact: true }).tap()
     await expect(waiting).toHaveCount(before - 1)
-    await expect(page.getByText(he.today.approved)).toBeVisible()
+    const answered = group(page, 'waiting').locator('[data-answered]')
+    await expect(answered.getByRole('button', { name: he.common.cancel, exact: true })).toBeInViewport({ ratio: 1 })
+    expect((await standing(page)).day).toBe(WHOLE)
+    await expect(answered).toHaveCount(0, { timeout: 12_000 })
     expect((await standing(page)).day).toBe(HALF)
   })
 
