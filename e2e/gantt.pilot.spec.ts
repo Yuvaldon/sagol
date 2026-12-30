@@ -1,0 +1,194 @@
+import { expect, test, type Page } from '@playwright/test'
+import { dictionary as he } from '../src/i18n/he/dictionary.ts'
+import { drawer } from './support/leaves.ts'
+import { setUpPlatoon } from './support/platoon.ts'
+import { drag, pinch, type Point } from './support/touch.ts'
+import { expectNoAxeViolations, navigation, waitForSettledScreen } from './support/workspace.ts'
+
+// The new timeline of a phone (D-511, D-512), with a platoon of 18 and a finger: whole days however it is left, names
+// whole and of one size, a head that covers what passes under it, marks that open nothing, and presses that open only
+// what there is to do. RTL, with axe. Sample data, tests only.
+
+const SETUP_MS = 120_000
+/** A scroll, the browser's own stop and the board's, or a pinch and its settling, are over by then. */
+const REST_MS = 900
+/** Two places closer than this are one: a scroll rests on whole device pixels. */
+const NEAR_PX = 1
+
+const board = (page: Page) => page.getByRole('region', { name: he.timeline.label })
+const days = (page: Page) => board(page).getByRole('group', { name: he.board.days })
+const date = (page: Page, name: RegExp) => days(page).getByRole('button', { name })
+const nameOf = (page: Page, name: string) => board(page).getByRole('button', { name: new RegExp(`^${name}`) })
+const row = (page: Page, name: string) => board(page).getByRole('group', { name, exact: true })
+const form = (page: Page) => page.getByRole('heading', { name: he.leaves.newTitle })
+
+async function openTimeline(page: Page) {
+  await page.goto('/?tab=board&view=timeline')
+  await expect(nameOf(page, 'נועם לוי')).toBeVisible()
+  await waitForSettledScreen(page)
+}
+
+/** Where the board stands, read off the screen. */
+async function standing(page: Page) {
+  await page.waitForTimeout(REST_MS)
+  return board(page).evaluate((element) => {
+    const style = getComputedStyle(element)
+    const day = parseFloat(style.getPropertyValue('--day'))
+    const names = parseFloat(style.getPropertyValue('--names'))
+    const box = element.getBoundingClientRect()
+    const labels = [...element.querySelectorAll('li [role=group] > button > span[aria-hidden]:last-of-type')]
+    return {
+      day,
+      count: (element.clientWidth - names) / day,
+      offset: Math.abs(element.scrollLeft),
+      top: element.scrollTop,
+      sizes: [...new Set(labels.map((label) => getComputedStyle(label).fontSize))],
+      cut: labels.filter((label) => label.getBoundingClientRect().left < box.right - names - 0.5).map((label) => label.textContent),
+      sideways: document.documentElement.scrollWidth > window.innerWidth,
+    }
+  })
+}
+
+/** Whole days: as many as fit, from the first pixel after the names to the edge of the screen. */
+async function expectWholeDays(page: Page, count?: number) {
+  const at = await standing(page)
+  expect(Math.abs(at.count - Math.round(at.count)) * at.day).toBeLessThan(NEAR_PX)
+  expect(Math.abs(at.offset / at.day - Math.round(at.offset / at.day)) * at.day).toBeLessThan(NEAR_PX)
+  if (count !== undefined) expect(Math.round(at.count)).toBe(count)
+  expect(at.sizes).toHaveLength(1)
+  expect(at.cut).toEqual([])
+  expect(at.sideways).toBe(false)
+  return at
+}
+
+/** Nothing opened, and nothing was marked. */
+async function expectNothingPressed(page: Page) {
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(board(page).getByRole('button', { pressed: true })).toHaveCount(0)
+}
+
+async function middle(page: Page): Promise<Point> {
+  const box = await board(page).boundingBox()
+  if (box === null) throw new Error('no board')
+  return { x: box.x + box.width * 0.36, y: box.y + box.height * 0.45 }
+}
+
+/** A finger on a day of a soldier's row. */
+async function pressDay(page: Page, soldier: string, day: RegExp) {
+  const column = await date(page, day).boundingBox()
+  const line = await row(page, soldier).boundingBox()
+  if (column === null || line === null) throw new Error('not on the screen')
+  await page.touchscreen.tap(column.x + column.width / 2, line.y + line.height / 2)
+}
+
+async function closeWhatOpened(page: Page) {
+  await drawer(page).getByRole('button', { name: he.common.close }).tap()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await waitForSettledScreen(page)
+}
+
+test('the timeline of a phone: whole days, marks that open nothing, and what a press opens', async ({ page }) => {
+  test.setTimeout(SETUP_MS + 120_000)
+  await setUpPlatoon(page)
+
+  await test.step('it opens on whole days on every phone, names whole and of one size', async () => {
+    for (const [width, height] of [[360, 780], [390, 844], [430, 932]] as const) {
+      await page.setViewportSize({ width, height })
+      await openTimeline(page)
+      await expectWholeDays(page)
+      await expect(date(page, /11 בנובמבר/)).toBeInViewport()
+    }
+    await expectNoAxeViolations(page)
+  })
+
+  await test.step('a finger drags the days: they stop on a whole one, and the end of a scroll presses nothing', async () => {
+    const { x, y } = await middle(page)
+    const before = await expectWholeDays(page)
+    await drag(page, { x, y }, { x: x + 95, y }, { hold: 120 })
+    const slow = await expectWholeDays(page)
+    expect(slow.offset).toBeGreaterThan(before.offset)
+    await drag(page, { x: x + 40, y }, { x: x - 160, y }, { steps: 5 })
+    expect((await expectWholeDays(page)).offset).toBeLessThan(slow.offset)
+    await expectNothingPressed(page)
+  })
+
+  await test.step('two fingers: any number of whole days, a week at the closest, and nothing opens', async () => {
+    const at = await middle(page)
+    await pinch(page, at, 120, 240)
+    await expectWholeDays(page, 7)
+    await pinch(page, at, 220, 150)
+    const between = await expectWholeDays(page)
+    expect(Math.round(between.count)).toBeGreaterThan(7)
+    await pinch(page, at, 260, 60)
+    expect(Math.round((await expectWholeDays(page)).count)).toBeGreaterThan(Math.round(between.count))
+    await expectNothingPressed(page)
+  })
+
+  await test.step('the phone turned and turned back keeps whole days', async () => {
+    await openTimeline(page)
+    const upright = await expectWholeDays(page)
+    await page.setViewportSize({ width: 932, height: 430 })
+    await expectWholeDays(page, 28)
+    await page.setViewportSize({ width: 430, height: 932 })
+    expect(Math.round((await expectWholeDays(page)).count)).toBe(Math.round(upright.count))
+  })
+
+  await test.step('a name and a date only mark, a second press clears, and "+" fills what is marked', async () => {
+    await nameOf(page, 'יואב דהן').tap()
+    await expect(nameOf(page, 'יואב דהן')).toHaveAttribute('aria-pressed', 'true')
+    await date(page, /18 בנובמבר/).tap()
+    await expect(date(page, /18 בנובמבר/)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expectWholeDays(page)
+    // He is at home on the 18th, so the form takes the soldier alone; on the 21st he is present, and it takes both.
+    await page.getByRole('button', { name: he.leaves.new, exact: true }).tap()
+    await expect(form(page)).toBeVisible()
+    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveValue('יואב דהן')
+    await expect(page).not.toHaveURL(/start_date/)
+    await closeWhatOpened(page)
+    await date(page, /21 בנובמבר/).tap()
+    await page.getByRole('button', { name: he.leaves.new, exact: true }).tap()
+    await expect(form(page)).toBeVisible()
+    await expect(page).toHaveURL(/start_date%22%3A%222026-11-21/)
+    await closeWhatOpened(page)
+    await date(page, /21 בנובמבר/).tap()
+    await nameOf(page, 'יואב דהן').tap()
+    await expectNothingPressed(page)
+  })
+
+  await test.step('a day present opens a new leave, a leave opens its own, a day that passed opens nothing', async () => {
+    await pressDay(page, 'אורן ברק', /10 בנובמבר/)
+    await page.waitForTimeout(REST_MS)
+    await expectNothingPressed(page)
+    await pressDay(page, 'אורן ברק', /12 בנובמבר/)
+    await expect(form(page)).toBeVisible()
+    await expect(drawer(page).getByRole('combobox', { name: he.leaves.soldier })).toHaveValue('אורן ברק')
+    await closeWhatOpened(page)
+    // The request that waits, on days its soldier is present.
+    await pressDay(page, 'יואב דהן', /13 בנובמבר/)
+    await expect(drawer(page).getByRole('button', { name: he.leaves.approve, exact: true })).toBeVisible()
+    await closeWhatOpened(page)
+  })
+
+  await test.step('the rows pass under the head, the last one clears the bar, and the head keeps its place', async () => {
+    await page.setViewportSize({ width: 360, height: 640 })
+    const { x, y } = await middle(page)
+    const today = page.getByRole('button', { name: he.workspace.today, exact: true })
+    const before = await today.boundingBox()
+    for (let turn = 0; turn < 4; turn += 1) await drag(page, { x, y: y + 160 }, { x, y: y - 160 }, { steps: 6 })
+    const at = await expectWholeDays(page)
+    expect(at.top).toBeGreaterThan(0)
+    expect(await today.boundingBox()).toEqual(before)
+    const head = await days(page).boundingBox()
+    if (head === null) throw new Error('no dates')
+    const over = await page.evaluate(([left, top]) => document.elementFromPoint(left, top)?.closest('[role=group]')?.getAttribute('aria-label'), [head.x + 60, head.y + head.height / 2] as const)
+    expect(over).toBe(he.board.days)
+    const last = await board(page).getByRole('listitem').last().boundingBox()
+    await drag(page, { x, y: y - 40 }, { x, y: y + 10 }, { hold: 80 })
+    await waitForSettledScreen(page)
+    const bar = await navigation(page).boundingBox()
+    if (last === null || bar === null) throw new Error('no bar')
+    expect(last.y + last.height).toBeLessThanOrEqual(bar.y)
+    await expectNothingPressed(page)
+  })
+})
