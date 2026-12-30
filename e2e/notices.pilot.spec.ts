@@ -11,7 +11,7 @@ const main = (page: Page) => page.getByRole('main')
 const bell = (page: Page) => main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })
 const cards = (page: Page) => page.getByRole('list', { name: he.me.notificationsTitle }).getByRole('button')
 /** The card of her own request; the others are of the round, and no list of requests holds them. */
-const own = (page: Page) => cards(page).filter({ hasText: '14–15' })
+const own = (page: Page) => cards(page).filter({ hasText: '14.11 - ' })
 const heading = (page: Page) => main(page).getByRole('heading', { level: 1 })
 
 test.use({ actionTimeout: 8_000 })
