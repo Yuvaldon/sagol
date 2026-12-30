@@ -60,14 +60,14 @@ describe('the sort in the URL (OI-264)', () => {
     expect(parse({ [SEARCH_PARAMS.sort]: 'days', [SEARCH_PARAMS.order]: 'desc' })).toMatchObject({ sort: 'days', order: 'desc' })
   })
   it('reads a board key from before D-313 as the sort rules', () => {
-    const read = parse({ [SEARCH_PARAMS.sort]: 'name' })
-    expect(read.sorts).toEqual([{ key: 'name', order: 'asc' }])
+    const read = parse({ [SEARCH_PARAMS.sort]: 'seniority' })
+    expect(read.sorts).toEqual([{ key: 'seniority', order: 'desc' }])
     expect(read.sort).toBeUndefined()
     expect(parse({ [SEARCH_PARAMS.sort]: 'rank', [SEARCH_PARAMS.order]: 'asc' }).sorts).toEqual([{ key: 'rank', order: 'asc' }])
   })
   it('leaves the default order out, and lets the sort rules win', () => {
-    expect(parse({ [SEARCH_PARAMS.sort]: 'seniority' }).sorts).toBeUndefined()
-    const both = parse({ [SEARCH_PARAMS.sort]: 'name', [SEARCH_PARAMS.sorts]: [{ key: 'unit', order: 'asc' }] })
+    expect(parse({ [SEARCH_PARAMS.sort]: 'name' }).sorts).toBeUndefined()
+    const both = parse({ [SEARCH_PARAMS.sort]: 'seniority', [SEARCH_PARAMS.sorts]: [{ key: 'unit', order: 'asc' }] })
     expect(both.sorts).toEqual([{ key: 'unit', order: 'asc' }])
     expect(both.sort).toBeUndefined()
   })
