@@ -1,0 +1,39 @@
+open 360: {"day":"17.643","names":113,"count":"14.0000","first":"56.0000","top":0,"box":[64,780,360],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":702,"head":"ימי הטווח","search":"?tab=board&view=timeline","drawers":0,"docWidth":[360,360]}
+
+open 390: {"day":"18.000","names":156,"count":"13.0000","first":"56.0000","top":0,"box":[64,844,390],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":766,"head":"ימי הטווח","search":"?tab=board&view=timeline","drawers":0,"docWidth":[390,390]}
+
+open 430: {"day":"19.571","names":156,"count":"14.0000","first":"56.0000","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?tab=board&view=timeline","drawers":0,"docWidth":[430,430]}
+
+after a slow drag: {"day":"19.571","names":156,"count":"14.0000","first":"59.9854","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&tab=board&day=2026-11-12","drawers":0,"docWidth":[430,430]}
+
+after a fling: {"day":"19.571","names":156,"count":"14.0000","first":"40.0073","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-23&tab=board","drawers":0,"docWidth":[430,430]}
+
+after a vertical drag: {"day":"19.571","names":156,"count":"14.0000","first":"40.0073","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-23&tab=board","drawers":0,"docWidth":[430,430]}
+
+at the end: {"day":"19.571","names":156,"count":"14.0000","first":"40.0073","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-23&tab=board","drawers":0,"docWidth":[430,430]}
+
+after pinch out: {"day":"39.143","names":156,"count":"7.0000","first":"42.9964","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-26&tab=board","drawers":0,"docWidth":[430,430]}
+
+after pinch in: {"day":"18.267","names":156,"count":"15.0000","first":"40.0182","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-23&tab=board","drawers":0,"docWidth":[430,430]}
+
+farthest: {"day":"18.267","names":156,"count":"15.0000","first":"40.0182","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-10-23&tab=board","drawers":0,"docWidth":[430,430]}
+
+marked a name: {"day":"19.571","names":156,"count":"14.0000","first":"56.0000","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&tab=board&mark=%7B%22soldier_id%22%3A%2238123623-d3b5-4dc3-a227-4a5838fcd1f5%22%7D","drawers":0,"docWidth":[430,430]}
+
+marked a day: {"day":"19.571","names":156,"count":"14.0000","first":"56.0000","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&mark=%7B%22soldier_id%22%3A%2238123623-d3b5-4dc3-a227-4a5838fcd1f5%22%2C%22day%22%3A%222026-11-18%22%7D&tab=board&day=2026-11-18","drawers":0,"docWidth":[430,430]}
+
+cleared the name: {"day":"19.571","names":156,"count":"14.0000","first":"56.0000","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"head":"ימי הטווח","search":"?view=timeline&day=2026-11-18&mark=%7B%22day%22%3A%222026-11-18%22%7D&tab=board","drawers":0,"docWidth":[430,430]}
+
+pressed a day: {"day":"19.571","names":156,"count":"14.0000","first":"56.0000","top":0,"box":[64,932,430],"sizes":["13.5px"],"past":[],"rows":19,"last":715,"nav":854,"search":"?view=timeline&tab=board&panel=leaves&entity=new&draft=%7B%22soldier_id%22%3A%222e458593-ffd9-4f2d-bce7-e99966ca405a%22%2C%22start_date%22%3A%222026-11-21%22%2C%22end_date%22%3A%222026-11-21%22%7D","drawers":1,"docWidth":[430,430]}
+
+roomy: {"day":"17.643","names":113,"count":"14.0000","first":"56.0000","top":0,"box":[64,780,360],"sizes":["13.5px"],"past":[],"rows":19,"last":1019,"nav":702,"head":"ימי הטווח","search":"?view=timeline&tab=board","drawers":0,"docWidth":[360,360]}
+
+roomy at the end: {"day":"17.643","names":113,"count":"14.0000","first":"56.0000","top":359,"box":[64,780,360],"sizes":["13.5px"],"past":[],"rows":19,"last":660,"nav":822,"head":"ימי הטווח","search":"?view=timeline&tab=board","drawers":0,"docWidth":[360,360]}
+
+jumped: {"day":"17.643","names":113,"count":"14.0000","first":"70.0000","top":120,"box":[64,780,360],"sizes":["13.5px"],"past":[],"rows":19,"last":899,"nav":702,"head":"ימי הטווח","search":"?view=timeline&mark=%7B%22day%22%3A%222026-11-25%22%7D&tab=board&day=2026-11-25","drawers":0,"docWidth":[360,360]}
+
+back to today: {"day":"17.643","names":113,"count":"14.0000","first":"56.0000","top":120,"box":[64,780,360],"sizes":["13.5px"],"past":[],"rows":19,"last":899,"nav":702,"head":"ימי הטווח","search":"?view=timeline&tab=board","drawers":0,"docWidth":[360,360]}
+
+sideways: {"day":"24.571","names":156,"count":"28.0000","first":"56.0000","top":120,"box":[0,390,844],"sizes":["13.5px"],"past":[],"rows":19,"last":835,"head":"ימי הטווח","search":"?view=timeline&tab=board","drawers":0,"docWidth":[844,844]}
+
+back upright: {"day":"18.000","names":156,"count":"13.0000","first":"56.0000","top":120,"box":[0,844,390],"sizes":["13.5px"],"past":[],"rows":19,"last":835,"head":"ימי הטווח","search":"?view=timeline&tab=board","drawers":0,"docWidth":[390,390]}
