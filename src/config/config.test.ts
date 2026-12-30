@@ -292,7 +292,7 @@ describe('views, url, storage, breakpoints, dates', () => {
   })
 
   it('times motion by the artboard and keeps the slop of a gesture under the lock of a swipe row (D-500)', () => {
-    expect([MOTION.tapMs, MOTION.uiMs, MOTION.drawerMs]).toEqual([120, 200, 280])
+    expect([MOTION.tapMs, MOTION.uiMs, MOTION.drawerMs]).toEqual([120, 200, 320])
     expect(MOTION.reducedMs).toBeLessThan(MOTION.uiMs)
     expect(MOTION.exitMs).toBeLessThan(MOTION.uiMs)
     expect(GESTURE.slopPx).toBeLessThan(SWIPE_ROW.lockPx)

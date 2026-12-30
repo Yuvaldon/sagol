@@ -147,8 +147,10 @@ test('"אני": the profile edited in place, "הסבב שלי", "כל הבקשו
     await expectNoAxeViolations(page)
   })
 
-  await test.step('the bell opens the notifications drawer', async () => {
+  await test.step('the bell stands on "היום" and nowhere else, and opens the notifications drawer', async () => {
     await meIndex(page)
+    await expect(main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })).toHaveCount(0)
+    await openTab(page, 'today')
     await main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) }).click()
     await expect(page.getByRole('dialog', { name: he.me.notificationsTitle })).toContainText(he.me.notificationsEmpty)
     await expectNoAxeViolations(page)
@@ -161,13 +163,14 @@ test('"אני": the profile edited in place, "הסבב שלי", "כל הבקשו
   })
 })
 
-test('a fighter has no pencil and no "עבודה", and keeps the bell', async ({ page }) => {
+test('a fighter has no pencil and no "עבודה", and keeps the bell of "היום"', async ({ page }) => {
   await setUpFighter(page)
   await signOut(page)
   await enterAsYael(page)
+  await openTab(page, 'today')
+  await expect(main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })).toBeVisible()
   await openTab(page, 'me')
   await expect(main(page).getByRole('button', { name: he.profile.edit })).toHaveCount(0)
-  await expect(main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })).toBeVisible()
   await expectNoAxeViolations(page)
   await openMePage(page, 'preferences')
   await expect(main(page).getByRole('region', { name: he.me.work })).toHaveCount(0)

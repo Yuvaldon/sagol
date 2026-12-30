@@ -381,7 +381,7 @@ am = amends, ref = refines, ext = extends.
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | am D-511 |
 | D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512 |
-| D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503 |
+| D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503; am D-513 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
 | D-458 | Every gesture has a tap path; a phone's timeline bar is not dragged | ui | ref D-480; ref D-498; am D-512 |
@@ -414,7 +414,7 @@ am = amends, ref = refines, ext = extends.
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
 | D-486 | Leave-round planning has its own entry: a row of "ניהול" and a card of "היום" | config, logic, i18n, ui | |
 | D-487 | "ניהול" after review: settled access, partial results, no unit, private details, targets and layers | logic, i18n, ui | ref D-493; am D-491 |
-| D-488 | "אני" builds its designed screen: the profile, "הסבב שלי", "כל הבקשות", "העדפות", and the bell's drawer | domain, config, logic, i18n, ui | am D-490 |
+| D-488 | "אני" builds its designed screen: the profile, "הסבב שלי", "כל הבקשות", "העדפות", and the bell's drawer | domain, config, logic, i18n, ui | am D-490; am D-513 |
 | D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490 |
 | D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | am D-499 |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
@@ -426,10 +426,10 @@ am = amends, ref = refines, ext = extends.
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
 | D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
-| D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501 |
+| D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
 | D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504 |
-| D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | |
+| D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | am D-513 |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
@@ -439,6 +439,7 @@ am = amends, ref = refines, ext = extends.
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
 | D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | |
+| D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6890,3 +6891,17 @@ are decided together.
   full app keeps that board until its browser tests move to the new one (OI-414). A wide screen keeps its own.
 **Why:** the owner found the old timeline hard to read: days cut at the edges, names cut, a gray bar for being at home as heavy as
 the one for being present, and presses that opened what he did not ask for.
+
+## D-513 — The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend
+2026-12-30 · accepted · amends D-455, D-488, D-500, D-503 · decided by the owner
+- **The bar at the bottom never leaves** (S8). While a page scrolls down it goes from 64 px to 52, around its own middle, and
+  back when the page scrolls up, at the page's top, or when the keyboard reaches it. Nothing on it moves sideways: "+" keeps
+  its room as it shrinks with the bar. The lighter capsule of the destination in sight slides to the next one.
+- **The controls at the top are 52 px**, always (S9): the bell, the way back and ✕. An icon alone on the plain ground; glass
+  comes only when the page passes under it, so the way back, which scrolls with its page, has none.
+- **The bell stands on "היום" and nowhere else** (S14). It was also on "ניהול" and "אני".
+- **No legend** (S2): the one under the month of "הסבב שלי" is gone.
+- **One tempo** (S18): what crosses the screen takes 320 ms, a drawer, a day, the bar, a board that settles. A press and a menu
+  keep their short ones.
+**Why:** the owner found that things jumped and drifted as he scrolled, and that a bell and glass everywhere made every screen
+as loud as the next.

@@ -16,11 +16,13 @@ export interface GlassCircleProps {
   /** What waits behind the circle; zero shows nothing. Read with `countKey` after the name. */
   readonly count?: number
   readonly countKey?: I18nKey
+  /** Nothing passes under it now: the icon alone, with no glass (D-511, S9). */
+  readonly quiet?: boolean
   readonly children: ReactNode
 }
 
-/** One icon on glass, 44 px. Its name is read aloud and shows as a tooltip; a number that waits shows as a dot and is read with the name. */
-export function GlassCircle({ labelKey, onPress, count = 0, countKey, children }: GlassCircleProps) {
+/** One icon on glass, 52 px, the size of every control at the top. Its name is read aloud and shows as a tooltip; a number that waits shows as a dot and is read with the name. */
+export function GlassCircle({ labelKey, onPress, count = 0, countKey, quiet = false, children }: GlassCircleProps) {
   const label = t(labelKey)
   const name = count > 0 && countKey !== undefined ? [label, String(count), t(countKey)].join(WORD) : label
   return (
@@ -28,7 +30,7 @@ export function GlassCircle({ labelKey, onPress, count = 0, countKey, children }
       <AriaButton
         aria-label={name}
         onPress={onPress}
-        className={`glass-regular pointer-events-auto relative inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}
+        className={`pointer-events-auto relative inline-flex size-tab shrink-0 cursor-pointer items-center justify-center rounded-full text-text ${quiet ? 'border border-transparent data-hovered:bg-inner data-pressed:bg-inner' : 'glass-clear'} ${FOCUS}`}
       >
         {children}
         {count > 0 ? <span aria-hidden className="absolute end-sm top-sm size-dot rounded-full border border-surface bg-status-pending-line" /> : null}

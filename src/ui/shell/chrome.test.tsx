@@ -3,40 +3,40 @@ import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { useShellChromeScope } from './chrome'
 
-// The floating bar follows the page's scroll (D-455): away while it is read downward, back when it turns up.
+// The floating bar follows the page's scroll (D-455): lower while it is read downward, whole again when it turns up.
 
 describe('the bar and the page under it', () => {
-  it('hides once the page has moved down far enough, and returns when it moves up as far', () => {
+  it('loses height once the page has moved down far enough, and takes it back when it moves up as far', () => {
     const { result } = renderHook(() => useShellChromeScope())
-    expect(result.current.barHidden).toBe(false)
+    expect(result.current.barLow).toBe(false)
     act(() => {
       result.current.onScroll(SHELL.barScrollPx - 1)
     })
-    expect(result.current.barHidden).toBe(false)
+    expect(result.current.barLow).toBe(false)
     act(() => {
       result.current.onScroll(SHELL.barScrollPx * 3)
     })
-    expect(result.current.barHidden).toBe(true)
+    expect(result.current.barLow).toBe(true)
     act(() => {
       result.current.onScroll(SHELL.barScrollPx * 3 - 1)
     })
-    expect(result.current.barHidden).toBe(true)
+    expect(result.current.barLow).toBe(true)
     act(() => {
       result.current.onScroll(SHELL.barScrollPx * 2)
     })
-    expect(result.current.barHidden).toBe(false)
+    expect(result.current.barLow).toBe(false)
   })
 
-  it('always shows at the top of the page, and when the keyboard reaches it', () => {
+  it('always has its height at the top of the page, and when the keyboard reaches it', () => {
     const { result } = renderHook(() => useShellChromeScope())
     act(() => {
       result.current.onScroll(SHELL.barScrollPx * 4)
     })
-    expect(result.current.barHidden).toBe(true)
+    expect(result.current.barLow).toBe(true)
     act(() => {
       result.current.showBar()
     })
-    expect(result.current.barHidden).toBe(false)
+    expect(result.current.barLow).toBe(false)
   })
 
   it('brings the page back to its top, with the bar', () => {
@@ -50,7 +50,7 @@ describe('the bar and the page under it', () => {
       result.current.toTop()
     })
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 })
-    expect(result.current.barHidden).toBe(false)
+    expect(result.current.barLow).toBe(false)
   })
 
   it('makes room for a tray, and takes it back', () => {

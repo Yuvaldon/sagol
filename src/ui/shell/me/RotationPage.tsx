@@ -12,7 +12,7 @@ import { PageTop } from '../manage/PageTop'
 
 // "הסבב שלי" (the handoff's My rotation, D-488): the summary of the soldier's rotation (days on base and at home so far,
 // and their requests approved), then their month, which also goes back to past months, with the day selection of
-// "היום": days chosen become a request, for who may make one now (D-458). The legend says what the month draws.
+// "היום": days chosen become a request, for who may make one now (D-458).
 
 const SEPARATOR = ' · '
 
@@ -37,22 +37,6 @@ function Summary() {
       <Figure value={figures.home.sofar} labelKey="myRotation.homeDays" />
       <Figure value={figures.approvedRequests} labelKey="me.approvedRequests" />
     </dl>
-  )
-}
-
-/** What the month draws: a day away, and a request that waits (the board's month draws no leave round, `03` §1.10). */
-function Legend() {
-  return (
-    <ul aria-label={t('me.legend')} className="flex flex-wrap gap-lg text-small text-text-muted">
-      <li className="flex items-center gap-xs">
-        <span aria-hidden className="h-sm w-xl rounded-full bg-time-approved" />
-        {t('me.legendAway')}
-      </li>
-      <li className="flex items-center gap-xs">
-        <span aria-hidden className="h-sm w-xl rounded-full border border-dashed border-status-pending-line bg-time-pending" />
-        {t('me.legendPending')}
-      </li>
-    </ul>
   )
 }
 
@@ -127,7 +111,6 @@ export function RotationPage({ requests }: { readonly requests: boolean }) {
       <PageTop titleKey="me.myRotation" detail={mine?.status === 'ready' ? mine.value.rotation.name : null} />
       <Summary />
       {today === null ? null : <MonthOf today={today} selection={selection} onSelect={requests && own !== null ? setSelection : null} />}
-      <Legend />
     </PageFrame>
   )
 }

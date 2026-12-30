@@ -174,7 +174,7 @@ function Index({ identity }: { readonly identity: AuthIdentity }) {
   const session = useSession()
   const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
   return (
-    <PageFrame updates>
+    <PageFrame>
       {own === null ? <AccountHead identity={identity} /> : <OwnProfile soldierId={own} identity={identity} />}
       <RotationCard />
       <RequestsCard />

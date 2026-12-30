@@ -7,24 +7,26 @@ import { useShellChrome } from './chrome'
 import { PageScrollContext } from './pageScroll'
 
 // A page of the shell (D-455): one column on the canvas that scrolls under the floating bar. Once scrolled, its top
-// blurs out in a 70 px band. A glass circle in the top corner, the bell, opens the notifications drawer.
+// blurs out in a 70 px band. The bell in the top corner of "היום", and of no other page (D-511, S14), opens the
+// notifications drawer: an icon alone until the page passes under it, then on glass.
 
 /**
  * The bell (D-488): the notifications drawer, what others did on the soldier's own requests (D-352). For every linked
  * soldier who reads their own leaves, in routine too: an update of the last days still matters there. Absent for anyone
  * else, who has nothing it could hold (D-076).
  */
-function UpdatesCircle() {
+function UpdatesCircle({ quiet }: { readonly quiet: boolean }) {
   const panel = usePanel()
   const mine = useMyLeavesAccess()
   const updates = useMyUpdates()
   if (mine?.view !== true) return null
   return (
-    <div className="pointer-events-none absolute end-lg top-lg">
+    <div className="pointer-events-none absolute end-sm top-sm">
       <GlassCircle
         labelKey="me.notificationsTitle"
         count={updates?.status === 'ready' ? updates.value.unread : 0}
         countKey="myLeaves.updatesUnread"
+        quiet={quiet}
         onPress={() => {
           panel.open(PANEL_IDS.notifications)
         }}
@@ -36,7 +38,7 @@ function UpdatesCircle() {
 }
 
 export interface PageFrameProps {
-  /** Whether the corner circle belongs on this page. */
+  /** The bell, on "היום" alone. */
   readonly updates?: boolean
   /** What stands in the tab bar's place while something is selected. */
   readonly tray?: ReactNode
@@ -84,7 +86,7 @@ export function PageFrame({ updates = false, tray = null, wide = false, children
         aria-hidden
         className={`blur-band pointer-events-none absolute inset-x-none top-none h-band transition-opacity duration-ui ease-standard motion-reduce:transition-none ${scrolled ? 'opacity-100' : 'opacity-0'}`}
       />
-      {updates ? <UpdatesCircle /> : null}
+      {updates ? <UpdatesCircle quiet={!scrolled} /> : null}
       {hasTray ? <div className="pointer-events-none absolute inset-x-lg bottom-lg flex justify-center">{tray}</div> : null}
     </main>
   )

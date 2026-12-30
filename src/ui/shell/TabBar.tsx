@@ -4,15 +4,15 @@ import { useDateWindow, useLinkReviewAccess, useNewLeaveFill, usePanel, useShell
 import { ChartNoAxesGantt, ClipboardCheck, House, Plus, User, type LucideIcon } from 'lucide-react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
 import { useBoardView } from '../board/views'
-import { GlassCapsule } from '../kit/Glass'
 import { NameTooltip } from '../primitives/Button'
 import { useShellChrome } from './chrome'
 
 // The tab bar (D-455): the destinations as icons on one floating glass capsule, each with its name read aloud and
-// shown as a tooltip. The one in sight sits in a lighter capsule with a night-blue icon. The bar slides away while a
-// page scrolls down and returns when it scrolls up, or as soon as the keyboard reaches it. The action circle stands at
+// shown as a tooltip. The one in sight sits in a lighter capsule, which slides to the next. The bar never leaves: while a
+// page scrolls down it only loses height, around its own middle, and takes it back when the page scrolls up or the
+// keyboard reaches it (D-513, S8). The action circle stands at
 // the bar's end on every destination, so the bar keeps its place between them (D-503). On a wide screen the same destinations stand in the side rail on the inline start, each
-// with its name under its icon, the action circle first (D-460, D-491); the rail never slides away.
+// with its name under its icon, the action circle first (D-460, D-491).
 
 const TABS: Readonly<Record<TabId, { readonly Icon: LucideIcon; readonly labelKey: I18nKey }>> = {
   today: { Icon: House, labelKey: 'shell.tabToday' },
@@ -77,11 +77,16 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
     <nav
       aria-label={t('workspace.navigation')}
       onFocus={chrome.showBar}
-      className={`pointer-events-none absolute inset-x-lg bottom-lg flex items-center justify-center gap-sm transition duration-drawer ease-standard motion-reduce:transition-none ${
-        chrome.barHidden ? 'translate-y-page-end opacity-0' : ''
-      }`}
+      data-low={chrome.barLow}
+      className="dock pointer-events-none absolute inset-x-lg bottom-lg flex h-dock items-center justify-center gap-sm"
     >
-      <GlassCapsule>
+      <div className="dock-height glass-bar pointer-events-auto relative flex items-center rounded-full px-xs">
+        {/* The place of the destination in sight: one lighter capsule that slides, and no icon moves for it. */}
+        <span
+          aria-hidden
+          className="dock-place absolute inset-y-xs w-tab rounded-full bg-tab-active shadow-rim"
+          style={{ insetInlineStart: `calc(var(--spacing-xs) + var(--spacing-tab) * ${String(tabs.indexOf(current))})` }}
+        />
         {tabs.map((tab) => {
           const { Icon, labelKey } = TABS[tab]
           const active = tab === current
@@ -93,8 +98,8 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
                 onPress={() => {
                   press(tab)
                 }}
-                className={`relative inline-flex size-tab cursor-pointer items-center justify-center rounded-full ${FOCUS} ${
-                  active ? 'bg-tab-active text-action-solid shadow-rim' : 'text-text-muted data-hovered:bg-inner'
+                className={`relative inline-flex h-full w-tab cursor-pointer items-center justify-center rounded-full ${FOCUS} ${
+                  active ? 'text-action-solid' : 'text-text-muted'
                 }`}
               >
                 <Icon aria-hidden size={SHELL.tabIconPx} strokeWidth={active ? SHELL.tabStroke.active : SHELL.tabStroke.idle} />
@@ -104,18 +109,21 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
             </TooltipTrigger>
           )
         })}
-      </GlassCapsule>
+      </div>
       {action ? (
-        <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
-          <AriaButton
-            aria-label={newLeaveLabel}
-            onPress={newLeave}
-            className={`pointer-events-auto inline-flex size-action shrink-0 cursor-pointer items-center justify-center rounded-full bg-action-solid text-on-action shadow-primary ${FOCUS}`}
-          >
-            <Plus aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.action} />
-          </AriaButton>
-          <NameTooltip>{newLeaveLabel}</NameTooltip>
-        </TooltipTrigger>
+        // Its room stays as the circle shrinks, so nothing beside it moves.
+        <span className="flex size-dock shrink-0 items-center justify-center">
+          <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
+            <AriaButton
+              aria-label={newLeaveLabel}
+              onPress={newLeave}
+              className={`dock-height pointer-events-auto inline-flex aspect-square cursor-pointer items-center justify-center rounded-full bg-action-solid text-on-action shadow-primary ${FOCUS}`}
+            >
+              <Plus aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.action} />
+            </AriaButton>
+            <NameTooltip>{newLeaveLabel}</NameTooltip>
+          </TooltipTrigger>
+        </span>
       ) : null}
     </nav>
   )
