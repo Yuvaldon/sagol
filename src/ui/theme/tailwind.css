@@ -199,9 +199,9 @@
   /* The head of a board on a phone: its month and its two buttons (D-511). */
   --spacing-head: 64px;
   --spacing-tab: 52px;
-  /* The bar at the bottom, and what it keeps of its height while a page scrolls down (D-511, S8). */
+  /* The bar at the bottom, and the circle it folds to (D-530); what floats and may be dragged stays above it. */
   --spacing-dock: 64px;
-  --spacing-dock-low: 52px;
+  --spacing-dock-clear: 88px;
   --spacing-action: 56px;
   --spacing-notices: 372px;
   /* The room a swipe row's circles take when it is open (D-516): 44 each, 6 between two, 8 before the row. */
@@ -266,6 +266,7 @@
   --shadow-rim: var(--shade-rim);
   --shadow-float: var(--shade-float);
   --shadow-action: var(--shade-action);
+  --shadow-float-action: var(--shade-float-action);
 
   /* Motion (D-454): a tap, a menu or row, a drawer; one curve, fast in and slowing at the end. */
   --transition-duration-tap: 120ms;
@@ -296,6 +297,7 @@
     --shade-rim: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 20, 18, 0.06), 0 0 0 1px rgba(20, 20, 18, 0.06);
     --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
     --shade-action: 0 12px 32px rgba(43, 58, 85, 0.3);
+    --shade-float-action: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
   }
 
   :root[data-appearance='dark'] {
@@ -382,6 +384,7 @@
     --shade-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
     --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
     --shade-action: 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shade-float-action: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
   }
 }
 
@@ -404,6 +407,20 @@
 
   @media (prefers-reduced-transparency: reduce) {
     background: var(--color-glass-solid);
+    backdrop-filter: none;
+  }
+}
+
+/* The action circle beside the bar (D-530): the bar's own edge, depth and glass, in the main color. */
+@utility glass-bar-action {
+  background: var(--color-glass-action);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--color-glass-action-edge);
+  box-shadow: var(--shadow-float-action);
+  color: var(--color-on-action);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-action-solid);
     backdrop-filter: none;
   }
 }
@@ -761,26 +778,41 @@
 }
 
 /* Content already below the bars, such as the board under routine's band (D-222), needs no room for them again. */
-/* The bar at the bottom (D-511, S8): it loses height around its own middle, and nothing on it moves sideways. */
-@utility dock {
-  --dock: var(--spacing-dock);
+/* The bar at the bottom (D-530): folded, every place but the one in sight closes to nothing, and the action circle goes. */
+@utility dock-tab {
+  width: var(--spacing-tab);
+  overflow: hidden;
 
-  &[data-low='true'] {
-    --dock: var(--spacing-dock-low);
+  [data-folded='true'] &:not([aria-current='page']) {
+    width: 0;
+    opacity: 0;
+    visibility: hidden;
   }
-}
-
-@utility dock-height {
-  height: var(--dock);
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: height var(--transition-duration-drawer) var(--ease-standard);
+    transition-property: width, opacity, visibility;
+    transition-duration: var(--transition-duration-ui);
+    transition-timing-function: var(--ease-standard);
   }
 }
 
 @utility dock-place {
   @media (prefers-reduced-motion: no-preference) {
-    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
+    transition: inset-inline-start var(--transition-duration-ui) var(--ease-standard);
+  }
+}
+
+@utility dock-action {
+  [data-folded='true'] & {
+    opacity: 0;
+    scale: 0.8;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: opacity, scale, visibility;
+    transition-duration: var(--transition-duration-ui);
+    transition-timing-function: var(--ease-standard);
   }
 }
 
