@@ -52,6 +52,42 @@ test('the movements of a phone: days with something on them, lines that stay, an
     await expect(group(page, '11-12', 'leaving')).toHaveCount(0)
   })
 
+  await test.step('a day is one line with its signs on it, and a row that waits is an outline with one clock (D-528)', async () => {
+    await expect(day(page, '11-13').locator('[data-day-line]')).toHaveCount(1)
+    const waits = group(page, '11-12', 'waiting')
+    await expect(waits.locator('svg.lucide-clock')).toHaveCount(1)
+    await expect(waits.locator('li')).toContainText(he.board.waits)
+    const drawn = await day(page, '11-13').evaluate((element) => {
+      const line = element.querySelector('[data-day-line]')?.getBoundingClientRect()
+      const signs = [...element.querySelectorAll('h4 span:has(> svg)')].map((sign) => sign.getBoundingClientRect())
+      const last = [...element.querySelectorAll('[data-group] > ul > li')].at(-1)?.getBoundingClientRect()
+      if (line === undefined || last === undefined) return null
+      return { off: signs.map((sign) => Math.abs(sign.left + sign.width / 2 - (line.left + line.width / 2))), under: Math.abs(last.bottom - line.bottom), beside: line.left - last.right }
+    })
+    if (drawn === null) throw new Error('no line')
+    expect(drawn.off.length).toBeGreaterThan(0)
+    for (const off of drawn.off) expect(off).toBeLessThanOrEqual(1)
+    expect(drawn.under).toBeLessThanOrEqual(1)
+    expect(drawn.beside).toBeGreaterThan(0)
+  })
+
+  await test.step('the words of a day go with its last row, so no day stands empty above the next (D-528)', async () => {
+    const words = (date: string) => day(page, date).locator('h3 span').evaluate((element) => Number(getComputedStyle(element).opacity))
+    const scrollTo = async (left: number) => {
+      await day(page, '11-13').evaluate((element, px) => {
+        const at = element.closest('[role=region]')
+        if (at !== null) at.scrollTop += element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom) - at.getBoundingClientRect().top - 40 - px
+      }, left)
+      await page.waitForTimeout(REST_MS)
+    }
+    await scrollTo(60)
+    expect(await words('11-13')).toBe(1)
+    await scrollTo(10)
+    expect(await words('11-13')).toBeLessThan(0.5)
+    await openMovements(page)
+    expect(await words('11-13')).toBe(1)
+  })
+
   await test.step('whoever returns from an ordinary leave is one event that opens to its names', async () => {
     const event = group(page, '11-13', 'returning').getByRole('button').first()
     await expect(event).toHaveText(new RegExp(he.board.soldiers))

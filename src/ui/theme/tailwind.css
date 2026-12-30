@@ -211,6 +211,9 @@
   --spacing-page-end: 120px;
   /* The same on a phone's boards, where a row ends 16 above the bar and no more (D-527): the bar, its 16 from the edge, and 16. */
   --spacing-board-end: 96px;
+  /* The line of a day beside its rows (D-528): the room it takes, and where it runs, through the middle of its signs. */
+  --spacing-day-line: 34px;
+  --spacing-day-line-at: 11.5px;
   --spacing-stop-half: 56dvh;
   /* The desktop (D-460, D-491): the side rail on the inline start, the side panel on the inline end and the room the
      content leaves it (the panel and its gap), and the column of "ניהול"'s rows beside its open page. */
@@ -747,6 +750,11 @@
 }
 
 /* What lies under the head of the board: it comes in as the list is scrolled (D-511, S11). */
+/* How much of a day's own words still shows above its rows as the last of them goes (D-528). */
+@utility day-left {
+  opacity: var(--left, 1);
+}
+
 @utility board-under {
   height: 44px;
   opacity: var(--under, 0);

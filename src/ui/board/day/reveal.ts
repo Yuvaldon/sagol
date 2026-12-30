@@ -39,3 +39,25 @@ export function fadeUnder(list: HTMLElement, line: number): void {
     if (box.top > top) return
   }
 }
+
+/** The last of a day's rows, in pixels, over which its own words above them go too. */
+const LAST_PX = 40
+const LEFT = '--left'
+
+/**
+ * How much of each day is left under its words, which wait at the list's top: they go with the end of its last row, so a day
+ * never stands there with nothing under it, as if it were empty (D-528).
+ */
+export function fadeDay(list: HTMLElement, days: readonly HTMLElement[], headPx: number): void {
+  const top = list.getBoundingClientRect().top + headPx
+  let whole = false
+  for (const day of days) {
+    if (whole) {
+      day.style.removeProperty(LEFT)
+      continue
+    }
+    const under = day.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(day).paddingBottom) - top
+    whole = under >= LAST_PX
+    day.style.setProperty(LEFT, Math.max(0, Math.min(1, under / LAST_PX)).toFixed(2))
+  }
+}

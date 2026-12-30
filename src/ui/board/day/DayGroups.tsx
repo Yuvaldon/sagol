@@ -9,12 +9,15 @@ import { reasonOf } from './reason'
 import { useRowList, useUnfolded } from './openRow'
 
 // A day in rows (D-517), the same in the calendar and in the movements: what waits, who leaves and who returns, each group
-// under a sign and a word together. The ordinary leaves of a day are one row that opens to its names.
+// under a sign and a word together. One quiet line runs beside all of them, from the day to the end of its last row, and the
+// signs sit on it (D-528): it is what says where a day ends. The ordinary leaves of a day are one row that opens to its
+// names.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const WORD = ' '
 const SIGN = 14
 const CHEVRON = 20
+const LINE = 'pointer-events-none absolute start-day-line-at w-hairline bg-board-line'
 
 /** What the rows are drawn from, beside the day itself. */
 export interface RowSource {
@@ -24,7 +27,7 @@ export interface RowSource {
 }
 
 const HEADINGS: Readonly<Record<DayGroupKind, { readonly labelKey: I18nKey; readonly Icon: LucideIcon; readonly look: string }>> = {
-  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'asked-edge text-text' },
+  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'asked-edge bg-canvas text-text' },
   leaving: { labelKey: 'board.groups.leaving', Icon: ArrowUpLeft, look: 'bg-board-away text-text' },
   returning: { labelKey: 'board.groups.returning', Icon: ArrowDownRight, look: 'bg-board-present text-on-board-present' },
 }
@@ -41,6 +44,7 @@ export function EventRow({ event, source, inside = false }: { readonly event: Da
       note={event.sameDay ? t('board.sameDay') : null}
       today={source.today}
       actions={source.actionsOf(entry.leave.id)}
+      onLine
       inside={inside}
     />
   )
@@ -95,22 +99,25 @@ function Row({ row, source }: { readonly row: DayRow; readonly source: RowSource
 
 /** The groups of a day. `headingClass` is where a list lets a heading wait while its rows pass under it. */
 export function DayGroups({ groups, source, headingClass }: { readonly groups: readonly DayGroup[]; readonly source: RowSource; readonly headingClass: string }) {
-  if (groups.length === 0) return <p className="px-cozy pb-sm text-body text-text-muted">{t('board.noMovements')}</p>
+  if (groups.length === 0) return <p className="pb-sm text-body text-text-muted">{t('board.noMovements')}</p>
   return (
-    <div className="flex flex-col gap-sm">
+    <div className="relative flex flex-col gap-sm">
+      <span aria-hidden data-day-line className={`${LINE} inset-y-none`} />
       {groups.map(({ kind, rows }) => {
         const { labelKey, Icon, look } = HEADINGS[kind]
         return (
           <section key={kind} data-group={kind}>
-            <h4 className={`flex h-control items-center gap-sm px-cozy text-body font-bold text-text-muted ${headingClass}`}>
-              <span aria-hidden className={`inline-flex size-xl items-center justify-center rounded-full ${look}`}>
+            <h4 className={`flex h-control items-center gap-cozy text-small font-bold text-text-muted ${headingClass}`}>
+              {/* The heading has a ground of its own as it waits above the rows, so the line runs over it too. */}
+              <span aria-hidden className={`${LINE} inset-y-none`} />
+              <span aria-hidden className={`relative inline-flex size-xl items-center justify-center rounded-full ${look}`}>
                 <Icon size={SIGN} strokeWidth={2.5} />
               </span>
               {t(labelKey)}
               {/* What passes under the heading fades, and only while something does (S11). */}
-              <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
+              <span aria-hidden className="board-under fade-down pointer-events-none absolute start-day-line end-none top-full bg-canvas" />
             </h4>
-            <ul className="flex flex-col gap-sm pt-2xs">
+            <ul className="flex flex-col gap-sm ps-day-line pt-2xs">
               {rows.map((row) => (
                 <li key={row.key}>
                   <Row row={row} source={source} />
