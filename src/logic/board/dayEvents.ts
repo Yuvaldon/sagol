@@ -33,6 +33,8 @@ export interface DayEvent {
   readonly entry: BoardEntry
   /** The absence ends the day it starts: it is listed once, as leaving. */
   readonly sameDay: boolean
+  /** One of the round's: it says nothing more than whose turn it is, so its row gives no reason. */
+  readonly ordinary: boolean
 }
 
 /** A row of a day: a soldier, or the soldiers whose ordinary leaves start, or end, together. */
@@ -82,6 +84,10 @@ function entryOf(person: BoardPerson, leave: BoardLeave): BoardEntry {
   return { leave, soldier, rank, unit }
 }
 
+function eventOf(person: BoardPerson, leave: BoardLeave, sameDay: boolean): DayEvent {
+  return { entry: entryOf(person, leave), sameDay, ordinary: leave.layer === 'round' }
+}
+
 function covers(leave: BoardLeave, day: CalendarDate): boolean {
   return leave.start_date <= day && leave.end_date >= day
 }
@@ -99,7 +105,7 @@ function telling(leaves: readonly BoardLeave[]): BoardLeave | undefined {
 function eventsOf(people: readonly BoardPerson[], day: CalendarDate, kind: DayGroupKind, waiting: WaitingOn): DayEvent[] {
   return people.flatMap((person) => {
     if (!person.inView(day)) return []
-    const event = (leave: BoardLeave | undefined, sameDay = false) => (leave === undefined ? [] : [{ entry: entryOf(person, leave), sameDay }])
+    const event = (leave: BoardLeave | undefined, sameDay = false) => (leave === undefined ? [] : [eventOf(person, leave, sameDay)])
     if (kind === 'waiting') {
       return event(telling(person.leaves.filter((leave) => leave.status === 'pending' && (waiting === 'first' ? leave.start_date === day : covers(leave, day)))))
     }
@@ -110,15 +116,10 @@ function eventsOf(people: readonly BoardPerson[], day: CalendarDate, kind: DayGr
   })
 }
 
-/** An ordinary leave: one of the round, which says nothing more than whose turn it is. */
-function ordinary(event: DayEvent): boolean {
-  return event.entry.leave.layer === 'round'
-}
-
 /** A group's rows: a request, and a leave with a reason, each alone; the ordinary leaves of the day together, last. */
 function rowsOf(kind: DayGroupKind, events: readonly DayEvent[]): DayRow[] {
-  const alone = kind === 'waiting' ? events : events.filter((event) => !ordinary(event))
-  const together = kind === 'waiting' ? [] : events.filter(ordinary)
+  const alone = kind === 'waiting' ? events : events.filter((event) => !event.ordinary)
+  const together = kind === 'waiting' ? [] : events.filter((event) => event.ordinary)
   return [
     ...alone.map((event) => ({ key: event.entry.leave.id, events: [event] })),
     ...(together.length === 0 ? [] : [{ key: together.length === 1 ? (together[0]?.entry.leave.id ?? kind) : kind, events: together }]),
@@ -146,7 +147,7 @@ export function dayRest(people: readonly BoardPerson[], day: CalendarDate): DayR
     if (!person.inView(day) || person.starts.has(day) || person.ends.has(day)) continue
     const leave = telling(person.approved.filter((held) => away(held) && covers(held, day)))
     if (leave === undefined) present.push(person.item)
-    else home.push({ entry: entryOf(person, leave), sameDay: false })
+    else home.push(eventOf(person, leave, false))
   }
   return { present, home }
 }
