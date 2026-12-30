@@ -36,7 +36,7 @@ async function standing(page: Page) {
     const day = parseFloat(style.getPropertyValue('--day'))
     const names = parseFloat(style.getPropertyValue('--names'))
     const box = element.getBoundingClientRect()
-    const labels = [...element.querySelectorAll('li [role=group] > button > span[aria-hidden]:last-of-type')]
+    const labels = [...element.querySelectorAll('[data-row-name]')]
     return {
       day,
       count: (element.clientWidth - names) / day,
