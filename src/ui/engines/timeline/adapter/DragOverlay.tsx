@@ -2,7 +2,7 @@ import { t } from '@i18n'
 import { fullName, leaveDayCount, type LeaveDates } from '@logic'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { formatDate, formatDateRange } from '../../../patterns/dates'
+import { daysSpanText } from '../../../patterns/dates'
 import { FailureNotice } from '../../../patterns/Notices'
 import { RuleGateDialog } from '../../../patterns/rules/RuleGate'
 import { RuleBrief } from '../../../patterns/rules/RuleViolations'
@@ -16,8 +16,7 @@ const PART_SEPARATOR = ' · '
 
 function datesText({ start_date, end_date }: LeaveDates): string {
   const days = leaveDayCount({ start_date, end_date })
-  const range = start_date === end_date ? formatDate(start_date, 'dayMonth') : formatDateRange(start_date, end_date)
-  return [range, days === 1 ? t('leaves.oneDay') : `${String(days)} ${t('leaves.days')}`].join(PART_SEPARATOR)
+  return [daysSpanText(start_date, end_date), days === 1 ? t('leaves.oneDay') : `${String(days)} ${t('leaves.days')}`].join(PART_SEPARATOR)
 }
 
 function DragCard({ card }: { readonly card: DragCardState }) {

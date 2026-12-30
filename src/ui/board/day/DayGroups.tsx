@@ -4,6 +4,7 @@ import { fullName, type DayEvent, type DayGroup, type DayGroupKind, type DayRow,
 import { ArrowDownRight, ArrowUpLeft, ChevronDown, Clock, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { SectionTitle } from '../../kit/SectionTitle'
 import { LeaveRow } from './LeaveRow'
 import { reasonOf } from './reason'
 import { useRowList, useUnfolded } from './openRow'
@@ -15,7 +16,6 @@ import { useRowList, useUnfolded } from './openRow'
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const WORD = ' '
-const SIGN = 14
 const CHEVRON = 20
 const LINE = 'pointer-events-none absolute start-day-line-at w-hairline bg-board-line'
 
@@ -110,10 +110,9 @@ export function DayGroups({ groups, source, headingClass }: { readonly groups: r
             <h4 className={`flex h-control items-center gap-cozy text-small font-bold text-text-muted ${headingClass}`}>
               {/* The heading has a ground of its own as it waits above the rows, so the line runs over it too. */}
               <span aria-hidden className={`${LINE} inset-y-none`} />
-              <span aria-hidden className={`day-left relative inline-flex size-xl items-center justify-center rounded-full ${look}`}>
-                <Icon size={SIGN} strokeWidth={2.5} />
-              </span>
-              <span className="day-left">{t(labelKey)}</span>
+              <SectionTitle Icon={Icon} look={look} size="list" className="day-left">
+                {t(labelKey)}
+              </SectionTitle>
               {/* What passes under the heading fades, and only while something does (S11). */}
               <span aria-hidden className="board-under fade-down pointer-events-none absolute start-day-line end-none top-full bg-canvas" />
             </h4>

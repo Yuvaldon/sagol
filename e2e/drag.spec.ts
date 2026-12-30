@@ -93,7 +93,7 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
       await mouseDrag(page, await dayPoint(page, 1), await dayPoint(page, 2))
     })
     await finishNewLeave(page, '9', '10')
-    await expect(bar(page)).toHaveAccessibleName(/9–10 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/שני 9\.11 - שלישי 10\.11/)
     await expectNoAxeViolations(page)
   })
 
@@ -103,9 +103,9 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     const { dayPx } = await dayPoint(page, 0)
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await mouseDrag(page, from, { x: from.x - 2 * dayPx, y: from.y }, async () => {
-      await expect(page.getByRole('status').filter({ hasText: he.timeline.dragMove })).toContainText('11–12 בנוב׳')
+      await expect(page.getByRole('status').filter({ hasText: he.timeline.dragMove })).toContainText('רביעי 11.11 - חמישי 12.11')
     })
-    await expect(bar(page)).toHaveAccessibleName(/11–12 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/רביעי 11\.11 - חמישי 12\.11/)
   })
 
   await test.step('the end of a bar moves its last day, and Escape puts a drag back', async () => {
@@ -115,14 +115,14 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     // In RTL the last day is on the left.
     const end = { x: box.x + 2, y: box.y + box.height / 2 }
     await mouseDrag(page, end, { x: end.x - dayPx, y: end.y })
-    await expect(bar(page)).toHaveAccessibleName(/11–13 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/רביעי 11\.11 - שישי 13\.11/)
     const middle = { x: box.x + box.width / 2, y: end.y }
     await page.mouse.move(middle.x, middle.y)
     await page.mouse.down()
     await page.mouse.move(middle.x - 2 * dayPx, middle.y, { steps: 6 })
     await page.keyboard.press('Escape')
     await page.mouse.up()
-    await expect(bar(page)).toHaveAccessibleName(/11–13 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/רביעי 11\.11 - שישי 13\.11/)
     await expect(drawer(page)).toHaveCount(0)
   })
 
@@ -142,7 +142,7 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await mouseDrag(page, from, { x: from.x - dayPx, y: from.y }, async () => {
       const card = page.getByRole('status').filter({ hasText: he.timeline.dragMove })
-      await expect(card).toContainText('12–14 בנוב׳')
+      await expect(card).toContainText('חמישי 12.11 - שבת 14.11')
       await expect(card.getByRole('list', { name: he.rules.violationsLabel })).toContainText('לפחות אחד')
       await expect(card).toContainText(he.rules.soft)
       await waitForSettledScreen(page)
@@ -151,7 +151,7 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     const dialog = page.getByRole('alertdialog')
     await expect(dialog.getByRole('heading', { name: he.rules.ackTitle })).toBeVisible()
     await dialog.getByRole('button', { name: he.rules.ackConfirm }).click()
-    await expect(bar(page)).toHaveAccessibleName(/12–14 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/חמישי 12\.11 - שבת 14\.11/)
     await expect(page.getByRole('alertdialog')).toHaveCount(0)
   })
 
@@ -165,7 +165,7 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
     await mouseDrag(page, from, { x: from.x + dayPx, y: from.y }, async () => {
       const card = page.getByRole('status').filter({ hasText: he.timeline.dragMove })
-      await expect(card).toContainText('11–13 בנוב׳')
+      await expect(card).toContainText('רביעי 11.11 - שישי 13.11')
       await expect(card.getByRole('list', { name: he.rules.violationsLabel })).toContainText('חובה אחד')
     })
     const dialog = page.getByRole('alertdialog', { name: he.rules.refusedTitle })
@@ -173,7 +173,7 @@ test('drag to create, move and resize, with what a drop would break', async ({ p
     await expectNoAxeViolations(page)
     await dialog.getByRole('button', { name: he.common.close }).click()
     await expect(page.getByRole('alertdialog')).toHaveCount(0)
-    await expect(bar(page)).toHaveAccessibleName(/12–14 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/חמישי 12\.11 - שבת 14\.11/)
   })
 })
 
@@ -202,7 +202,7 @@ test('on a phone, tapped days create through the tray, the card moves a leave, a
       await tray.getByRole('button', { name: new RegExp(`^${he.board.leaveFor}`) }).click()
     })
     await finishNewLeave(page, '9', '9')
-    await expect(bar(page)).toHaveAccessibleName(/9 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/שני 9\.11/)
   })
 
   await test.step('a bar takes the row\'s height: a 44 px target', async () => {
@@ -219,6 +219,6 @@ test('on a phone, tapped days create through the tray, the card moves a leave, a
     await typeDate(page, he.leaves.to, '10', '11', '2026')
     await drawer(page).getByRole('button', { name: he.common.save }).click()
     await closeDrawer(page)
-    await expect(bar(page)).toHaveAccessibleName(/10 בנוב׳/)
+    await expect(bar(page)).toHaveAccessibleName(/שלישי 10\.11/)
   })
 })

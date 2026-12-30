@@ -11,7 +11,7 @@ const main = (page: Page) => page.getByRole('main')
 const bell = (page: Page) => main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })
 const cards = (page: Page) => page.getByRole('list', { name: he.me.notificationsTitle }).getByRole('button')
 /** The card of her own request; the others are of the round, and no list of requests holds them. */
-const own = (page: Page) => cards(page).filter({ hasText: '14–15' })
+const own = (page: Page) => cards(page).filter({ hasText: '14.11 - ' })
 const heading = (page: Page) => main(page).getByRole('heading', { level: 1 })
 
 test.use({ actionTimeout: 8_000 })
@@ -63,7 +63,7 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
 
   await test.step('a leave of the round leads to "הסבב שלי", and back returns too', async () => {
     await bell(page).tap()
-    await cards(page).filter({ hasText: '8–13' }).tap()
+    await cards(page).filter({ hasText: '8.11 - ' }).tap()
     await expect(heading(page)).toHaveText(he.me.myRotation)
     await main(page).getByRole('button', { name: he.shell.back }).tap()
     await expect(heading(page)).toHaveText(he.me.notificationsTitle)

@@ -281,6 +281,8 @@ export interface MyLeaves {
   readonly open: readonly Leave[]
   /** Of those, the ones that still wait for an answer. */
   readonly waiting: readonly Leave[]
+  /** What "היום" shows (D-532): every request until its last day passes, whatever the answer, the earliest first. */
+  readonly current: readonly Leave[]
   /** The rest, the last changed first. */
   readonly history: readonly Leave[]
 }
@@ -298,14 +300,23 @@ export function myLeaveGroups(all: readonly Leave[], today: CalendarDate, isRequ
   const leaves = all.filter(
     (leave) => isRequestType(leave.leave_type_id) || leave.status === LeaveStatus.enum.pending || leave.status === LeaveStatus.enum.rejected,
   )
-  const open = leaves.filter((leave) => isOpen(leave, today)).toSorted((a, b) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id))
+  const byStart = (a: Leave, b: Leave) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id)
+  const open = leaves.filter((leave) => isOpen(leave, today)).toSorted(byStart)
   return {
     open,
     waiting: open.filter((leave) => leave.status === LeaveStatus.enum.pending),
+    // One that was cancelled is no longer asked for.
+    current: leaves.filter((leave) => leave.status !== LeaveStatus.enum.cancelled && compareDates(leave.end_date, today) >= 0).toSorted(byStart),
     history: leaves
       .filter((leave) => !isOpen(leave, today))
       .toSorted((a, b) => compareInstants(b.updated_at, a.updated_at) || a.id.localeCompare(b.id)),
   }
+}
+
+/** What a soldier's own request is called (D-532): why it was asked for, and its type where no reason was written. */
+export function requestName(leave: Pick<Leave, 'reason'>, typeName: string): string {
+  const reason = leave.reason?.trim() ?? ''
+  return reason === '' ? typeName : reason
 }
 
 /** The soldier's next days from today, in or out by their approved leaves: "my next days" in "mine" (D-265). */

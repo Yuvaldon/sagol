@@ -1,7 +1,7 @@
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { dayRangeOf, leaveDayCount, type BoardGroupLabel, type BoardHeading, type BoardLeave, type RoundMove } from '@logic'
-import { formatDate, formatDateRange } from '../patterns/dates'
+import { daysSpanText, formatDate, formatDateRange } from '../patterns/dates'
 import { UNIT_STATE_KEYS } from '../patterns/units'
 
 // How every engine names what the board model holds (D-174): a group, a leave, its days and its color, so the timeline,
@@ -46,13 +46,13 @@ export function statusText(leave: BoardLeave): string {
 
 /** A leave's name: the type, marker or absence, the status, and the days of the leave itself. */
 export function leaveText(leave: BoardLeave): string {
-  return [typeName(leave), ...leaveDetails(leave), rangeText(leave.start_date, leave.end_date)].join(TEXT_SEPARATOR)
+  return [typeName(leave), ...leaveDetails(leave), daysSpanText(leave.start_date, leave.end_date)].join(TEXT_SEPARATOR)
 }
 
 /** A leave's name as its bar says it aloud: its words, and where a moved leave of the round came from (OI-398). */
 export function leaveLabel(leave: BoardLeave, move: RoundMove | undefined): string {
   const text = leaveText(leave)
-  return move === undefined ? text : [text, `${t('leaves.movedFrom')}${formatDateRange(move.from.start_date, move.from.end_date)}`].join(PATH_SEPARATOR)
+  return move === undefined ? text : [text, `${t('leaves.movedFrom')}${daysSpanText(move.from.start_date, move.from.end_date)}`].join(PATH_SEPARATOR)
 }
 
 /** What a leave's name says between its type and its days: marker or absence, and the status. */

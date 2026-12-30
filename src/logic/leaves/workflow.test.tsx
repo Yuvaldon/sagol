@@ -48,6 +48,7 @@ import {
   myNextDays,
   myStanding,
   pendingRequests,
+  requestName,
   toTransitionInput,
 } from './workflow'
 import { useEditLeave, useLeave, useLeaveTransition, usePendingRequests } from './workflowHooks'
@@ -266,6 +267,27 @@ describe('the thread, the inbox and the day count (D-119, D-120)', () => {
     const groups = myLeaveGroups(rows, today, (typeId) => typeId !== OTHER_TYPE)
     expect(groups.open.map((row) => row.id)).toEqual([leave(4).id, leave(6).id])
     expect(groups.history.map((row) => row.id)).toEqual([leave(5).id])
+  })
+
+  it('keeps every request on "היום" until its last day passes, whatever the answer (D-532)', () => {
+    const today = CalendarDate.parse('2026-11-10')
+    const rows = [
+      leave(1, { status: 'approved', start_date: '2026-11-20', end_date: '2026-11-21' }),
+      leave(2, { status: 'rejected', start_date: '2026-11-09', end_date: '2026-11-10' }),
+      leave(3, { start_date: '2026-11-15', end_date: '2026-11-15' }),
+      // Over, taken back by its own soldier, or planned for them by the round.
+      leave(4, { status: 'approved', start_date: '2026-11-08', end_date: '2026-11-09' }),
+      leave(5, { start_date: '2026-11-08', end_date: '2026-11-09' }),
+      leave(6, { status: 'cancelled', start_date: '2026-11-20', end_date: '2026-11-21' }),
+      leave(7, { leave_type_id: OTHER_TYPE, status: 'approved', start_date: '2026-11-22', end_date: '2026-11-23' }),
+    ]
+    expect(myLeaveGroups(rows, today, (typeId) => typeId !== OTHER_TYPE).current.map((row) => row.id)).toEqual([leave(2).id, leave(3).id, leave(1).id])
+  })
+
+  it('names a request by why it was asked for, and by its type where no reason was written (D-532)', () => {
+    expect(requestName(leave(1, { reason: 'חתונה' }), 'אישית')).toBe('חתונה')
+    expect(requestName(leave(1, { reason: ' ' }), 'אישית')).toBe('אישית')
+    expect(requestName(leave(1, { reason: null }), 'אישית')).toBe('אישית')
   })
 
   it('tells my next days in or out by my approved leaves only (D-265)', () => {

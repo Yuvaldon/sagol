@@ -1,11 +1,12 @@
 import { CALENDAR_DATE_ZONE, DATE_FORMATS, DATE_LOCALE, PANEL_IDS, ROUTES, SEARCH_PARAMS, type PageId } from '@config'
 import { NotificationKind, type CalendarDate, type PushOutcome, type PushPayload } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { DateFormatter, parseDate } from '@internationalized/date'
+import { DateFormatter, getDayOfWeek, parseDate } from '@internationalized/date'
 
 // One push as the notification the phone shows (D-357, D-359). The payload holds facts only; the words come from
 // `i18n`. Days are written absolutely (the leave's own days), never "tomorrow": a notification may be read days later.
-// The worker cannot load `ui`, so it formats the days itself, with the same formats as `ui/patterns/dates.ts`.
+// The worker cannot load `ui`, so it writes the days itself, the same way as `daysSpanText` of
+// `ui/patterns/dates.ts`.
 
 const LINE_SEPARATOR = ' · '
 const WORD_SEPARATOR = ' '
@@ -43,12 +44,19 @@ export interface PushNotice {
 /** The page of "היום" that lists what waits for the actor. */
 const REQUESTS_PAGE: PageId = 'requests'
 
-const dayOf = (date: CalendarDate) => parseDate(date).toDate(CALENDAR_DATE_ZONE)
+const WEEKDAY_KEYS: readonly I18nKey[] = ['weekdays.sunday', 'weekdays.monday', 'weekdays.tuesday', 'weekdays.wednesday', 'weekdays.thursday', 'weekdays.friday', 'weekdays.saturday']
+const SUNDAY = 'sun'
+const SPAN = ' - '
 
-/** The leave's days the way `ui` writes them: one day, or a range (`8–14 בנוב׳`). */
+function dayText(date: CalendarDate): string {
+  const key = WEEKDAY_KEYS[getDayOfWeek(parseDate(date), DATE_LOCALE, SUNDAY)]
+  const formatter = new DateFormatter(DATE_LOCALE, { ...DATE_FORMATS.dayMonthDigits, timeZone: CALENDAR_DATE_ZONE })
+  return [...(key === undefined ? [] : [t(key)]), formatter.format(parseDate(date).toDate(CALENDAR_DATE_ZONE))].join(WORD_SEPARATOR)
+}
+
+/** The leave's days the way `ui` writes them (D-531): one day, or its first and last (`שישי 22.1 - שבת 23.1`). */
 export function daysText(start: CalendarDate, end: CalendarDate): string {
-  const formatter = new DateFormatter(DATE_LOCALE, { ...DATE_FORMATS.dayMonth, timeZone: CALENDAR_DATE_ZONE })
-  return start === end ? formatter.format(dayOf(start)) : formatter.formatRange(dayOf(start), dayOf(end))
+  return start === end ? dayText(start) : [dayText(start), dayText(end)].join(SPAN)
 }
 
 function urlOf(panel: string, entity: string | null): string {

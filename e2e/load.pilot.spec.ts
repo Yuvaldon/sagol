@@ -129,6 +129,7 @@ test('a platoon and its days at home load through the import, and a soldier sees
     await expect(day('27')).toHaveAccessibleName(new RegExp(he.kit.dayAway))
     await openMyLeaves(page)
     await expect(myRequestsList(page).getByRole('listitem')).toHaveCount(1)
-    await expect(myRequestsList(page)).toContainText(REQUEST_TYPE)
+    // By why it was asked for (D-532).
+    await expect(myRequestsList(page)).toContainText('חתונה')
   })
 })

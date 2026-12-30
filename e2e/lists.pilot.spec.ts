@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
-import { REQUEST, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
+import { enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
 import { expectNoAxeViolations, myRequestsList, openMePage, openRequests, requestsList, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // The requests outside the board (D-520), with a platoon of 18: on "היום", on the page of requests and among a soldier's own,
@@ -72,8 +72,9 @@ test('the lists of requests: a row opens in its place, says what may be done, an
   await test.step('a soldier reads their own requests by their reason, with a sign for the approved one', async () => {
     await openMePage(page, 'requests')
     await waitForSettledScreen(page)
-    const own = myRequestsList(page).getByRole('listitem').filter({ hasText: REQUEST })
+    const own = myRequestsList(page).getByRole('listitem')
     await expect(own).toHaveCount(1)
+    await expect(own).toContainText('חתונה של אח')
     await expect(own).toContainText(he.leaves.badgeApproved)
     await expectNoAxeViolations(page)
     const row = own.locator('[data-request]')

@@ -9,7 +9,7 @@ import { enterAsOwner, expectNoAxeViolations, openBoardOnTimeline, openModule, O
 // Sample data, tests only.
 
 const TOUCH_TARGET_PX = 44
-const PENDING_BAR = `רגילה, ${he.leaves.statusPending}, 9–10 בנוב׳`
+const PENDING_BAR = `רגילה, ${he.leaves.statusPending}, שני 9.11 - שלישי 10.11`
 
 function thread(page: Page) {
   return drawer(page).getByRole('list', { name: he.leaves.threadTitle })
@@ -150,7 +150,7 @@ test('a leave from its bar to a decision, and back', async ({ page }, testInfo) 
     await action(page, he.leaves.reopen).click()
     await expect(drawer(page).getByRole('region', { name: he.leaves.detailsLabel }).getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
     await closeDrawer(page)
-    await expect(leavesOf(page).first()).toHaveAccessibleName(`מחלה, ${he.leaves.statusPending}, 9–12 בנוב׳`)
+    await expect(leavesOf(page).first()).toHaveAccessibleName(`מחלה, ${he.leaves.statusPending}, שני 9.11 - חמישי 12.11`)
   })
 
   await test.step('the page of requests approves from the row, and then has nothing waiting', async () => {
@@ -162,7 +162,7 @@ test('a leave from its bar to a decision, and back', async ({ page }, testInfo) 
     await pending.getByRole('button', { name: `${he.leaves.approve} ${OWNER.name}` }).press('Enter')
     await expect(page.getByRole('heading', { name: he.inbox.emptyPendingTitle })).toBeVisible()
     await backToBoard(page)
-    await expect(leavesOf(page).first()).toHaveAccessibleName(`מחלה, ${he.leaves.statusApproved}, 9–12 בנוב׳`)
+    await expect(leavesOf(page).first()).toHaveAccessibleName(`מחלה, ${he.leaves.statusApproved}, שני 9.11 - חמישי 12.11`)
     await shot(page, project, '4-board')
     await expectWaitingRequests(page, 0)
   })
@@ -220,7 +220,7 @@ test('the "approve now" default, and a link to a leave that is not there', async
     // The bar shows before the command answers; the drawer closes once it has.
     await expect(drawer(page)).toHaveCount(0)
     await expect(leavesOf(page)).toHaveCount(2)
-    await expect(leavesOf(page).nth(1)).toHaveAccessibleName(`רגילה, ${he.leaves.statusApproved}, 13 בנוב׳`)
+    await expect(leavesOf(page).nth(1)).toHaveAccessibleName(`רגילה, ${he.leaves.statusApproved}, שישי 13.11`)
     await page.reload()
     await openRequests(page)
     await expect(page.getByRole('switch', { name: he.account.approveNowDefault })).toBeChecked()

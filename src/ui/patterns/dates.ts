@@ -1,6 +1,7 @@
 import { CALENDAR_DATE_ZONE, DATE_FORMATS, DATE_LOCALE, type DateFormat } from '@config'
 import type { CalendarDate, Timestamp } from '@contracts'
-import { DateFormatter, parseAbsolute, parseDate } from '@internationalized/date'
+import { t, type I18nKey } from '@i18n'
+import { DateFormatter, getDayOfWeek, parseAbsolute, parseDate } from '@internationalized/date'
 
 // A stored day as text (D-042, D-074). A calendar day has no time zone, so it is read and written in
 // the same one, and the day never shifts.
@@ -16,6 +17,22 @@ export function formatDate(date: CalendarDate, format: DateFormat = 'numeric'): 
 /** A stored moment as its day and time in a time zone, the organization's (D-083, D-119). */
 export function formatInstant(at: Timestamp, timeZone: string, format: DateFormat = 'dayMonthTime'): string {
   return new DateFormatter(DATE_LOCALE, { ...DATE_FORMATS[format], timeZone }).format(parseAbsolute(at, timeZone).toDate())
+}
+
+const WEEKDAY_KEYS: readonly I18nKey[] = ['weekdays.sunday', 'weekdays.monday', 'weekdays.tuesday', 'weekdays.wednesday', 'weekdays.thursday', 'weekdays.friday', 'weekdays.saturday']
+const SUNDAY = 'sun'
+const WORD = ' '
+const SPAN = ' - '
+
+/** A day by its weekday and date: `שישי 22.1`. */
+function dayText(date: CalendarDate): string {
+  const key = WEEKDAY_KEYS[getDayOfWeek(parseDate(date), DATE_LOCALE, SUNDAY)]
+  return [...(key === undefined ? [] : [t(key)]), formatDate(date, 'dayMonthDigits')].join(WORD)
+}
+
+/** The days of a leave, the one way they are written wherever a leave shows (D-531): `שישי 22.1 - שבת 23.1`, or one day once. */
+export function daysSpanText(first: CalendarDate, last: CalendarDate): string {
+  return first === last ? dayText(first) : [dayText(first), dayText(last)].join(SPAN)
 }
 
 /** Two stored days as one range, the way the locale writes it (`8–14 בנוב׳`). */

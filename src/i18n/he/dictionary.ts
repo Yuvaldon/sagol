@@ -194,6 +194,7 @@ export const dictionary = {
     unitDays: 'הנוכחות בימים הקרובים',
     approvals: 'בקשות לאישור',
     myRequest: 'הבקשה שלי',
+    myRequests: 'הבקשות שלי',
     myStatus: 'הסטטוס שלי',
     withMe: 'איתך היום',
     withMeCount: 'נוכחים איתך',
@@ -396,6 +397,15 @@ export const dictionary = {
     dragMove: 'הזזת בקשה',
     dragNew: 'בקשה חדשה',
     dragNewHint: 'בשחרור ייפתח טופס לבחירת סוג ההיעדרות.',
+  },
+  weekdays: {
+    sunday: 'ראשון',
+    monday: 'שני',
+    tuesday: 'שלישי',
+    wednesday: 'רביעי',
+    thursday: 'חמישי',
+    friday: 'שישי',
+    saturday: 'שבת',
   },
   common: {
     close: 'סגירה',

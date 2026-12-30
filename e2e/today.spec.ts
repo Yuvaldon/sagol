@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { TYPE, YAEL_NAME, enterAsYael, setUpFighter, signOut } from './support/fighter.ts'
 import { choose, drawer } from './support/leaves.ts'
-import { OWNER, expectNoAxeViolations, openTab, signIn, tab } from './support/workspace.ts'
+import { OWNER, expectNoAxeViolations, openTab, signIn, tab, waitForSettledScreen } from './support/workspace.ts'
 
 // "היום" (D-454, D-459, D-467): a soldier marks days in the month and asks for them from the tray; the commander
 // answers on the card and on the page of requests, and takes an answer back from the toast; a day column opens the
@@ -69,7 +69,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await drawer(page).getByRole('button', { name: he.leaves.submit, exact: true }).click()
     await expect(drawer(page)).toBeHidden()
     const mine = page.getByRole('region', { name: he.today.myRequest })
-    await expect(mine).toContainText('23–24 בנוב׳')
+    await expect(mine).toContainText('שני 23.11 - שלישי 24.11')
     await expect(mine.getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
   })
 
@@ -77,7 +77,7 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await page.getByRole('region', { name: he.today.myRequest }).getByRole('button', { name: new RegExp(TYPE) }).click()
     const card = page.getByRole('dialog', { name: TYPE })
     const details = card.getByRole('region', { name: he.leaves.detailsLabel })
-    await expect(details).toContainText('23–24 בנוב׳')
+    await expect(details).toContainText('שני 23.11 - שלישי 24.11')
     await expect(details).toContainText(`${TYPE} · 2 ${he.leaves.days}`)
     await expect(details.getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
     // Her role may neither edit nor cancel, so the card offers no action.
@@ -116,6 +116,8 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await waiting.getByRole('button', { name: new RegExp(`^${YAEL_NAME}`) }).click()
     const card = page.getByRole('dialog', { name: TYPE })
     const actions = card.getByRole('group', { name: he.leaves.actionsLabel })
+    // The drawer is still on its way up as it opens, and the two are measured one after the other.
+    await waitForSettledScreen(page)
     const approve = await actions.getByRole('button', { name: he.leaves.approve, exact: true }).boundingBox()
     const reject = await actions.getByRole('button', { name: he.leaves.reject, exact: true }).boundingBox()
     if (approve === null || reject === null) throw new Error('an action of the card is missing')
