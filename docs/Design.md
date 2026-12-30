@@ -210,7 +210,7 @@ name and takes the new value, so untouched screens move with the theme.
 - **Glass.** `glass-clear` (floating circles, capsules, the tab bar), `glass-drawer` (over a dim layer),
   `glass-regular` (menus, trays). With "reduce transparency", or where `backdrop-filter` is missing, each becomes
   the opaque `surface` or `canvas`.
-- **Motion.** `duration-tap` 120 ms, `duration-ui` 200 ms, `duration-drawer` 280 ms, `ease-standard`
+- **Motion.** `duration-tap` 120 ms, `duration-ui` 200 ms, `duration-drawer` 320 ms, `ease-standard`
   `cubic-bezier(.2,.8,.2,1)`; what leaves uses `ease-exit` `cubic-bezier(.4,0,1,1)` and `duration-exit` 160 ms. With
   "reduce motion" a slide becomes a `duration-reduced` (150 ms) crossfade and nothing springs. Loading shows
   skeletons in the content's shape, never a spinner. Script reads the same values from `config` `MOTION` and `GESTURE`
