@@ -184,33 +184,37 @@ export function MyRequestCard() {
   const rows = useFeature(FEATURE_IDS.phoneBoard)
   if (!requests || mine?.view !== true || leaves.status !== 'ready' || leaves.value.open.length === 0) return null
   const typeList = types.status === 'ready' ? types.value : NO_ROWS
-  const { open } = leaves.value
+  const { open, waiting } = leaves.value
+  // Under the greeting, which says the next leave itself, only what still waits, with no title of its own (D-522).
+  if (rows) {
+    if (waiting.length === 0) return null
+    return (
+      <section aria-label={t('today.myRequest')}>
+        <LeaveRows leaves={waiting} own />
+      </section>
+    )
+  }
   return (
     <Card
       titleKey="today.myRequest"
-      plain={rows}
       onOpen={() => {
         place.openPage('my_requests')
       }}
     >
-      {rows ? (
-        <LeaveRows leaves={open.slice(0, TODAY.cardRows)} own />
-      ) : (
-        <ul className="flex flex-col">
-          {open.slice(0, TODAY.cardRows).map((leave) => (
-            <li key={leave.id}>
-              <PersonRow
-                name={typeNameOf(typeList.find((type) => type.id === leave.leave_type_id) ?? null)}
-                detail={leaveDatesText(leave)}
-                trailing={<LeaveBadge status={leave.status} />}
-                onPress={() => {
-                  panel.open(PANEL_IDS.leaves, { entity: leave.id })
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col">
+        {open.slice(0, TODAY.cardRows).map((leave) => (
+          <li key={leave.id}>
+            <PersonRow
+              name={typeNameOf(typeList.find((type) => type.id === leave.leave_type_id) ?? null)}
+              detail={leaveDatesText(leave)}
+              trailing={<LeaveBadge status={leave.status} />}
+              onPress={() => {
+                panel.open(PANEL_IDS.leaves, { entity: leave.id })
+              }}
+            />
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }

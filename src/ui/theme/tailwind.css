@@ -147,6 +147,9 @@
   --text-display: 48px;
   --text-display--line-height: 1.1;
   --text-title: 28px;
+  /* The greeting of "היום" (D-522): as large as a phone's width lets a name stand beside it. */
+  --text-greeting: clamp(34px, 11.3vw, 46px);
+  --text-greeting--line-height: 1.1;
   /* The month above the board of a phone (D-511). */
   --text-month: 24px;
   /* The day a phone's calendar or movements stand on (D-517). */

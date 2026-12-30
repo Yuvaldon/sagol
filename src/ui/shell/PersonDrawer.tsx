@@ -1,4 +1,4 @@
-import { ARCHIVE_ENTITY, NEW_ENTITY, PANEL_IDS, TODAY } from '@config'
+import { ARCHIVE_ENTITY, FEATURE_IDS, NEW_ENTITY, PANEL_IDS, TODAY } from '@config'
 import { SoldierId, type AppError, type Soldier, type SoldierAccount } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -6,6 +6,7 @@ import {
   isBeforeDay,
   selectDay,
   selectionCovers,
+  useFeature,
   useLeaveCreation,
   usePanel,
   usePerson,
@@ -34,6 +35,7 @@ import { FailureNotice, LoadingNotice } from '../patterns/Notices'
 import { UNIT_STATE_KEYS } from '../patterns/units'
 import { restoreFailureKey } from '../patterns/restoreFailure'
 import { useNotices } from './notices'
+import { moveText } from './today/moveText'
 import { standingOf } from './today/standing'
 import { SoldierArchiveDrawer } from './manage/ArchiveDrawers'
 import { EditControls, ProfileBody } from './person/Profile'
@@ -58,15 +60,16 @@ function Days({ soldier }: { readonly soldier: Soldier }) {
   const types = useLeaveTypes()
   const creation = useLeaveCreation([soldier])
   const [selection, setSelection] = useState<DaySelection | null>(null)
+  const says = useFeature(FEATURE_IDS.phoneBoard)
   if (days === null) return null
   if (days.status !== 'ready') return <LoadingNotice />
-  const { today } = days.value
+  const { today, move } = days.value
   const standing = standingOf(today, days.value.days, types.status === 'ready' ? types.value : NO_ROWS)
   if (standing === null) return null
   const creates = creation.soldiers.some((candidate) => candidate.id === soldier.id)
   return (
     <section className="flex flex-col gap-md rounded-card bg-surface p-lg">
-      <p className="text-body font-semibold tabular-nums">{[standing.place, standing.next].join(SEPARATOR)}</p>
+      <p className="text-body font-semibold tabular-nums">{says ? (move === null ? standing.next : moveText(move)) : [standing.place, standing.next].join(SEPARATOR)}</p>
       <DayStrip
         days={standing.days}
         today={today}
