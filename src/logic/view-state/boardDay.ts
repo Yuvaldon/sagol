@@ -5,7 +5,7 @@ import { useCallback, useMemo } from 'react'
 import { usePrefetchLeaves } from '../leaves/hooks'
 import { useFeature } from '../runtime/features'
 import { useToday } from '../session/today'
-import { openingDay, reachFor, reachWindow } from './reach'
+import { monthReach, openingDay, reachFor, reachWindow } from './reach'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from './search'
 import { FIRST_MOVEMENTS, boardWindowOf, dateWindowOf, rotationDays, rotationOn, shiftedWindow, useDateWindow, type DateWindow } from './window'
 
@@ -153,9 +153,11 @@ export function useBoardPrefetch(phone: boolean, ready: boolean): void {
     if (today === null) return []
     const params = { from, to, range, rotation, day }
     const anchor = day ?? today
-    const views = VIEW_IDS.filter((view) => !phone || !DESKTOP_ONLY.has(view)).map((view) =>
-      reaches && view === 'timeline' ? reachWindow(reachFor(null, openingDay(anchor), BOARD.phone.days), today) : boardWindowOf(view, params, today, rotations, phone),
-    )
+    const views = VIEW_IDS.filter((view) => !phone || !DESKTOP_ONLY.has(view)).map((view) => {
+      if (reaches && view === 'timeline') return reachWindow(reachFor(null, openingDay(anchor), BOARD.phone.days), today)
+      if (reaches && view === 'calendar') return reachWindow(monthReach(anchor), today)
+      return boardWindowOf(view, params, today, rotations, phone)
+    })
     if (!phone || reaches) return views
     const pinched = BOARD.timeline.pinchRanges.flatMap((kind) => {
       if (kind !== 'rotation') return [dateWindowOf({ range: kind, from: anchor }, today, rotations)]

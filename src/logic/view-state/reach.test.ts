@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { dayInSight, insideReach, isWeekend, middleDay, openingDay, reachFor, reachWindow, startsWeek } from './reach'
+import { dayInSight, dayOfMonth, insideReach, isWeekend, middleDay, monthReach, monthWeeks, openingDay, opensRisen, reachFor, reachWindow, startsWeek, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -63,5 +63,43 @@ describe('the days a phone’s timeline holds around those in sight (D-511, G2 a
     expect(window).toMatchObject({ kind: 'custom', holdsToday: true, rotationId: null })
     expect(window.days[0]).toBe(window.from)
     expect(window.days.at(-1)).toBe(window.to)
+  })
+})
+
+describe('the days of a phone’s calendar (D-518)', () => {
+  it('shows the whole weeks of the month, and reads a day more on either side', () => {
+    const weeks = monthWeeks(TODAY)
+    expect(weeks.map((week) => [week[0], week.at(-1)])).toEqual([
+      ['2026-11-01', '2026-11-07'],
+      ['2026-11-08', '2026-11-14'],
+      ['2026-11-15', '2026-11-21'],
+      ['2026-11-22', '2026-11-28'],
+      ['2026-11-29', '2026-12-05'],
+    ])
+    expect(monthReach(TODAY)).toEqual({ from: '2026-10-31', to: '2026-12-06' })
+    expect([monthWeeks('2026-02-10').length, monthWeeks('2027-01-10').length]).toEqual([4, 6])
+  })
+
+  it('raises today in its own month, and the first day of another', () => {
+    expect(dayOfMonth('2026-11-20', TODAY)).toBe(TODAY)
+    expect(dayOfMonth('2026-12-20', TODAY)).toBe('2026-12-01')
+  })
+
+  it('opens risen on a day another view was left on, and on the month otherwise', () => {
+    expect([TODAY, '2026-12-01', '2026-11-18', '2026-12-02'].map((day) => opensRisen(day, TODAY))).toEqual([false, false, true, true])
+  })
+})
+
+describe('the year to jump by (D-518)', () => {
+  it('holds the months of three years, each from its own weekday', () => {
+    const years = yearMonths(TODAY)
+    expect(years.map(({ year, months }) => [year, months.length])).toEqual([
+      ['2025', 12],
+      ['2026', 12],
+      ['2027', 12],
+    ])
+    const november = years[1]?.months[10]
+    expect([november?.first, november?.lead, november?.days.length, november?.days.at(-1)]).toEqual(['2026-11-01', 0, 30, '2026-11-30'])
+    expect([years[1]?.months[1]?.days.length, years[1]?.months[9]?.lead]).toEqual([28, 4])
   })
 })
