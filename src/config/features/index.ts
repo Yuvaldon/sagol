@@ -16,6 +16,8 @@ export const FEATURE_IDS = {
   reportConfirmations: 'report_confirmations',
   /** The day report of several days at once. The report of one day stays (D-504). */
   reportSpan: 'report_span',
+  /** What people write about a leave, and the note beside a step (D-526). What was written stays stored. */
+  leaveComments: 'leave_comments',
   /** The definitions, for who may only read them. Who may add to them still opens them. */
   readOnlyDefinitions: 'read_only_definitions',
   /** The new board of a phone (D-511, D-512); where it is hidden the board of before shows. */

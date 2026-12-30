@@ -1,5 +1,5 @@
 import type { Leave, LeaveComment, LeaveEvent, LeaveFeedQuery, Result, SoldierPreferences, SoldierPreferencesRecord, Timestamp } from '@contracts'
-import { NOTIFICATIONS } from '@config'
+import { FEATURE_IDS, NOTIFICATIONS } from '@config'
 import { addDays, compareInstants, isUnread, startOfDay, unreadCount, updatesFor, type LeaveUpdate } from '@domain'
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -7,6 +7,7 @@ import { QUERY_KEYS } from '../queries/client'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { useMyPreferences, useUpdateMyPreferences } from '../session/preferences'
 import { useTimezone, useToday } from '../session/today'
 import { useActor, useMyLeaveRows } from './workflowHooks'
@@ -56,8 +57,9 @@ function useFeed(query: LeaveFeedQuery | null) {
   return { events, comments }
 }
 
-/** The actor's updates; NULL when the actor is not linked. */
+/** The actor's updates; NULL when the actor is not linked. A comment is none where comments are out of sight (D-526). */
 export function useMyUpdates(): Loaded<MyUpdates> | null {
+  const written = useFeature(FEATURE_IDS.leaveComments)
   const actor = useActor()
   const since = useWindowStart()
   const soldierId = actor?.soldier_id ?? null
@@ -73,7 +75,7 @@ export function useMyUpdates(): Loaded<MyUpdates> | null {
     if (comments.status !== 'ready') return comments
     if (preferences.status !== 'ready') return preferences
     const byId = new Map(leaves.value.map((leave) => [leave.id, leave]))
-    const updates = updatesFor(soldierId, { leaves: leaves.value, events: events.value, comments: comments.value }, query.since)
+    const updates = updatesFor(soldierId, { leaves: leaves.value, events: events.value, comments: written ? comments.value : [] }, query.since)
     const seenAt = preferences.value.updates_seen_at
     const lines = updates.flatMap((update): MyUpdateLine[] => {
       const leave = byId.get(update.leave_id)
@@ -85,7 +87,7 @@ export function useMyUpdates(): Loaded<MyUpdates> | null {
       status: 'ready',
       value: { lines, unread: unreadCount(lines.map((line) => line.update), seenAt), newest: lines[0]?.update.created_at ?? null },
     }
-  }, [soldierId, query, leaves, events, comments, preferences])
+  }, [soldierId, query, leaves, events, comments, preferences, written])
 }
 
 /**

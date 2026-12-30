@@ -15,10 +15,13 @@ import {
   type SoldierPreferencesRecord,
   type UpdateMyPreferencesInput,
 } from '@contracts'
+import { HIDDEN_FEATURES } from '@config'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { allowEverything, fakePorts, organizationIn, wrapperOf } from '../testing/ports'
+import type { LogicPorts } from '../ports'
+import { allowEverything, fakePorts, wrapperOf } from '../testing/ports'
 import { useMarkUpdatesSeen, useMyUpdates } from './updatesHooks'
+import { useLeaveActions, useLeaveThread } from './workflowHooks'
 
 // Sample rows, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -100,9 +103,9 @@ function portsWith(fakes: Fakes) {
     session: { current: () => Promise.resolve({ ok: true, value: session }), can: allowEverything },
     repositories: {
       leaves: { list: () => Promise.resolve({ ok: true, value: [leave] }) },
-      leave_events: { feed },
-      leave_comments: { feed: () => Promise.resolve({ ok: true, value: [shared] }) },
-      organizations: organizationIn(),
+      leave_events: { feed, list: () => Promise.resolve({ ok: true, value: fakes.events }) },
+      leave_comments: { feed: () => Promise.resolve({ ok: true, value: [shared] }), list: () => Promise.resolve({ ok: true, value: [shared] }) },
+      organizations: { current: () => Promise.resolve({ ok: true, value: { timezone: 'Asia/Jerusalem', settings: { reschedule_policy: 'keep_if_can_approve' } } }) },
       soldier_preferences: { mine: () => Promise.resolve({ ok: true, value: record() }) },
     },
     commands: { accounts: { updateMyPreferences: fakes.updateMyPreferences } },
@@ -231,5 +234,44 @@ describe('marking the updates seen (D-352)', () => {
     })
     expect(updateMyPreferences).toHaveBeenCalledTimes(2)
     expect(updateMyPreferences.mock.calls[1]?.[0].preferences.updates_seen_at).toBe(later)
+  })
+})
+
+describe('comments on a leave, where this deploy keeps them out of sight (D-526)', () => {
+  const events = [event(1, DAN, '2026-11-07T08:00:00.000Z')]
+  const shown = portsWith({ events }).ports
+  const hidden: LogicPorts = { ...portsWith({ events }).ports, hidden: HIDDEN_FEATURES.pilot }
+
+  it.each([
+    ['shown', shown, ['event', 'comment']],
+    ['hidden', hidden, ['event']],
+  ])('%s: the history keeps every step', async (_, ports, kinds) => {
+    const { result } = renderHook(() => useLeaveThread(LEAVE), { wrapper: wrapperOf(ports) })
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready')
+    })
+    expect(result.current.status === 'ready' ? result.current.value.map((entry) => entry.kind) : null).toEqual(kinds)
+  })
+
+  it.each([
+    ['shown', shown, true],
+    ['hidden', hidden, false],
+  ])('%s: whether the actor may write one, whatever else they may do', async (_, ports, may) => {
+    const { result } = renderHook(() => useLeaveActions(leave), { wrapper: wrapperOf(ports) })
+    await waitFor(() => {
+      expect(result.current.edit).toBe(true)
+    })
+    expect(result.current.comment).toEqual({ shared: may, internal: may })
+  })
+
+  it.each([
+    ['shown', shown, ['comment', 'approved']],
+    ['hidden', hidden, ['approved']],
+  ])('%s: what is news to a soldier', async (_, ports, kinds) => {
+    const { result } = renderHook(() => useMyUpdates(), { wrapper: wrapperOf(ports) })
+    await waitFor(() => {
+      expect(result.current?.status).toBe('ready')
+    })
+    expect(result.current?.status === 'ready' ? result.current.value.lines.map((line) => line.update.kind) : null).toEqual(kinds)
   })
 })

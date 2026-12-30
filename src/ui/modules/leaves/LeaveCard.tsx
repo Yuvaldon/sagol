@@ -1,6 +1,7 @@
 import type { Leave, LeaveType, LeaveTypeGroup, Soldier } from '@contracts'
+import { FEATURE_IDS } from '@config'
 import { t } from '@i18n'
-import { useLeave, useLeaveMove, useLeaveTypeGroups, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowAction } from '@logic'
+import { useFeature, useLeave, useLeaveMove, useLeaveTypeGroups, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowAction } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Fold } from '../../board/day/DayGroups'
@@ -33,6 +34,7 @@ interface CardProps {
 
 function Card({ leave, types, soldiers, onAction }: CardProps) {
   const today = useToday()
+  const written = useFeature(FEATURE_IDS.leaveComments)
   const actionsOf = useRowActions(useMemo(() => [leave], [leave]))
   const move = useLeaveMove(leave)
   const moved = move.status === 'ready' ? move.value : null
@@ -56,7 +58,7 @@ function Card({ leave, types, soldiers, onAction }: CardProps) {
         <p className="text-small text-text-muted tabular-nums">{[t('leaves.movedFrom'), leaveDatesText(moved.from), WORD, t('leaves.movedTo'), leaveDatesText(moved.to)].join('')}</p>
       )}
       <LeaveActions actions={actionsOf(leave.id)} onAction={onAction} />
-      <Fold label={t('leaves.threadTitle')} card>
+      <Fold label={t(written ? 'leaves.threadTitle' : 'leaves.historyOnly')} card>
         <li className="px-lg pb-sm">
           <LeaveThread leave={leave} types={types} nameOf={personNames(soldiers)} titled={false} />
         </li>

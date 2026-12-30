@@ -452,6 +452,7 @@ am = amends, ref = refines, ext = extends.
 | D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
 | D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
 | D-525 | One set of text sizes on every screen, and one motion for a page that opens over another | ui | |
+| D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7080,3 +7081,12 @@ their order did not change.
   it. Glass stays on what floats over content and holds no text to read.
 - Two dates of a form stand one under the other on a narrow phone, where a date's icon left its box.
 **Why:** a small, dense form behind a large, calm screen reads as another app; and a page that only appears does not say where back is.
+
+## D-526 — Comments on a leave are out of sight in the pilot
+2026-12-30 · accepted · amends D-118, D-119, D-352, D-502 · decided by the owner
+- **A setting, not a removal** (`leaveComments`): the pilot shows no comment, no box to write one, no note beside a step and no
+  notification of one. The full scope is as before. What was written stays stored, and the server's checks are the same.
+- **The history stays**: who asked, approved, declined or changed, and when. Its title is "היסטוריה" alone.
+- A decline therefore carries no words of its own: the note beside it was a comment, and one nobody can read must not be asked for.
+- Decided in logic: `useLeaveThread`, `useLeaveActions` and `useMyUpdates` answer without comments, so no screen has a rule of its own.
+**Why:** they load the drawer, and the reason of the request already shows.

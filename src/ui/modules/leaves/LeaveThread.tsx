@@ -1,7 +1,9 @@
 import type { AppError, CommentVisibility, Leave, LeaveComment, LeaveEvent, LeaveType, SoldierId } from '@contracts'
+import { FEATURE_IDS } from '@config'
 import { t, type I18nKey } from '@i18n'
 import {
   useTimezone,
+  useFeature,
   useIsOwnComment,
   useLeaveActions,
   useLeaveCommentCommands,
@@ -167,6 +169,7 @@ export function LeaveThread({
   readonly titled?: boolean
 }) {
   const thread = useLeaveThread(leave.id)
+  const written = useFeature(FEATURE_IDS.leaveComments)
   const actions = useLeaveActions(leave)
   const isOwn = useIsOwnComment()
   const timezone = useTimezone()
@@ -175,7 +178,7 @@ export function LeaveThread({
   return (
     <section className="flex flex-col gap-md">
       <h3 id="leave-thread" className={titled ? 'text-body font-bold' : 'sr-only'}>
-        {t('leaves.threadTitle')}
+        {t(written ? 'leaves.threadTitle' : 'leaves.historyOnly')}
       </h3>
       {thread.status === 'failed' ? <FailureNotice error={thread.error} /> : null}
       {thread.status === 'loading' ? <LoadingNotice /> : null}

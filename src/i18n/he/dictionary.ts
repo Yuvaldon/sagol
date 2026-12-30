@@ -835,6 +835,7 @@ export const dictionary = {
     editTitle: 'עריכת בקשה',
     returnsToPending: 'השינוי יחזיר את הבקשה להמתנה לאישור.',
     threadTitle: 'היסטוריה והערות',
+    historyOnly: 'היסטוריה',
     eventCreated: 'הבקשה נוצרה',
     eventCreatedApproved: 'הבקשה נוצרה ואושרה',
     eventApproved: 'הבקשה אושרה',
