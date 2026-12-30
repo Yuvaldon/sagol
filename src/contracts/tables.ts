@@ -2,7 +2,7 @@ import type { z } from 'zod'
 import { AccountLinkRequest, PushSubscriptionRecord, SoldierAccount, SoldierPreferencesRecord } from './entities/accounts'
 import { Deployment, DeploymentMember } from './entities/deployments'
 import { Unit, UnitLevel } from './entities/hierarchy'
-import { Leave, LeaveBatch, LeaveComment, LeaveEvent, LeaveType, LeaveTypeGroup } from './entities/leaves'
+import { Leave, LeaveBatch, LeaveComment, LeaveEvent, LeaveNote, LeaveType, LeaveTypeGroup } from './entities/leaves'
 import { Organization } from './entities/organization'
 import { AccessGrant, RankRoleBinding, Role, RolePermission } from './entities/permissions'
 import { PropertyDefinition } from './entities/properties'
@@ -47,6 +47,7 @@ export const TABLE_SCHEMAS = {
   leaves: Leave,
   leave_events: LeaveEvent,
   leave_comments: LeaveComment,
+  leave_notes: LeaveNote,
   deployments: Deployment,
   deployment_members: DeploymentMember,
   availability_rules: AvailabilityRule,

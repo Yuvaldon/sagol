@@ -7,6 +7,7 @@ import {
   LeaveCommentId,
   LeaveEventId,
   LeaveId,
+  LeaveNoteId,
   LeaveTypeGroupId,
   LeaveTypeId,
   OrganizationId,
@@ -131,3 +132,17 @@ export const LeaveComment = z.object({
   archived_at: Timestamp.nullable(),
 })
 export type LeaveComment = z.infer<typeof LeaveComment>
+
+/**
+ * `leave_notes`: what who declined a request wrote for themself (D-534), one per person and leave. Only its author is
+ * ever answered with it, an administrator included: no permission opens it, and it is in no export, notice or history.
+ */
+export const LeaveNote = z.object({
+  id: LeaveNoteId,
+  organization_id: OrganizationId,
+  leave_id: LeaveId,
+  author_id: SoldierId,
+  body: Text.trim().min(1),
+  updated_at: Timestamp,
+})
+export type LeaveNote = z.infer<typeof LeaveNote>

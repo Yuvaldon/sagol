@@ -3,7 +3,7 @@ import type { IdentitySource, Session, SessionPermissions, SessionService, TimeS
 import type { AccountLinkRequest, SoldierAccount, SoldierPreferencesRecord } from '../entities/accounts'
 import type { Deployment, DeploymentMember } from '../entities/deployments'
 import type { Unit, UnitLevel } from '../entities/hierarchy'
-import type { Leave, LeaveBatch, LeaveComment, LeaveType, LeaveTypeGroup } from '../entities/leaves'
+import type { Leave, LeaveBatch, LeaveComment, LeaveNote, LeaveType, LeaveTypeGroup } from '../entities/leaves'
 import type { Organization } from '../entities/organization'
 import type { AccessGrant, RankRoleBinding, Role } from '../entities/permissions'
 import type { PropertyDefinition } from '../entities/properties'
@@ -56,6 +56,7 @@ import type {
   ArchiveLeaveTypeInput,
   RestoreLeaveTypeGroupInput,
   RestoreLeaveTypeInput,
+  SaveLeaveNoteInput,
   CreateLeaveBatchInput,
   CreateLeavesInput,
   CreateLeaveInput,
@@ -247,6 +248,10 @@ export interface DataCommands {
     add: Command<AddLeaveCommentInput, LeaveComment>
     edit: Command<EditLeaveCommentInput, LeaveComment>
     archive: Command<ArchiveLeaveCommentInput, LeaveComment>
+  }
+  leave_notes: {
+    /** By who declined the request, for themself (D-534); NULL once it is emptied. */
+    save: Command<SaveLeaveNoteInput, LeaveNote | null>
   }
   deployments: ReferenceCommands<
     CreateDeploymentInput,

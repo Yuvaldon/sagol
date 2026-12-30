@@ -67,6 +67,10 @@ export type LeaveId = z.infer<typeof LeaveId>
 export const LeaveEventId = z.uuid().brand<'LeaveEventId'>()
 export type LeaveEventId = z.infer<typeof LeaveEventId>
 
+/** One person's note to themself on a leave (D-534). */
+export const LeaveNoteId = z.uuid().brand<'LeaveNoteId'>()
+export type LeaveNoteId = z.infer<typeof LeaveNoteId>
+
 export const LeaveCommentId = z.uuid().brand<'LeaveCommentId'>()
 export type LeaveCommentId = z.infer<typeof LeaveCommentId>
 

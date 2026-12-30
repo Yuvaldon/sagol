@@ -43,6 +43,9 @@
 -- Revision 3.3 changes vs revision 3.2
 --   + push_subscriptions: device rows, deleted rather than archived (D-351)
 --   * soldier_preferences.preferences: updates_seen_at (D-352), notifications (D-358)
+--
+-- Revision 3.4 changes vs revision 3.3
+--   + leave_notes: a note to oneself on a declined request, for its author alone (D-534)
 -- =============================================================================
 
 -- Extensions live outside the app's schema (D-188).
@@ -637,6 +640,19 @@ CREATE TABLE IF NOT EXISTS "leave_comments" (
 	"archived_at" TIMESTAMPTZ,
 	PRIMARY KEY("id"),
 	CONSTRAINT "leave_comments_visibility_check" CHECK ("visibility" IN ('shared', 'internal'))
+);
+
+-- What who declined a request wrote for themself (D-534): one row for one person and one leave. Only the command
+-- gateway reads or writes it, and answers it to its author alone. Never exported; deleted once its author empties it.
+CREATE TABLE IF NOT EXISTS "leave_notes" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"leave_id" UUID NOT NULL REFERENCES "leaves"("id"),
+	"author_id" UUID NOT NULL REFERENCES "soldiers"("id"),
+	"body" TEXT NOT NULL,
+	"updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY("id"),
+	CONSTRAINT "leave_notes_leave_author_key" UNIQUE ("leave_id", "author_id")
 );
 
 -- -----------------------------------------------------------------------------
