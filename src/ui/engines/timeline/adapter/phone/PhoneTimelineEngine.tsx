@@ -1,19 +1,43 @@
 import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
-import { dayInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useRowSize, type Reach } from '@logic'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { BoardEngine } from '../../../../board/BoardEngine'
+import { dayInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
+import { t } from '@i18n'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { createPortal } from 'react-dom'
+import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
 import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { useIsSideways } from '../../../../patterns/media'
 import { useFocusMode } from '../../../../shell/focusMode'
 import { monthTitle } from '../../../../board/title'
 import { PhoneTimeline } from './PhoneTimeline'
+import { DayPills } from './DayPills'
 import { TimelineChoices } from './TimelineChoices'
 import type { Sight, SightHandle } from './sight'
 
 // The timeline of a phone in its frame (D-511): it opens on the week of the board's day, reads more days on either side
 // before an end comes near, and leaves the board's day on what it shows, so another view opens there.
+
+/** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515). */
+function OnDayTimeline({ frame, beside, ...timeline }: Omit<ComponentProps<typeof PhoneTimeline>, 'shown' | 'empty'> & { readonly frame: BoardFrame; readonly beside: HTMLElement | null }) {
+  const { mark, show } = useBoardMark()
+  const onDay = useOnDay(frame.model, mark?.day, mark?.only)
+  return (
+    <>
+      <PhoneTimeline
+        {...timeline}
+        frame={frame}
+        shown={onDay?.items ?? frame.model.items}
+        empty={
+          <p role="status" className="text-body text-text-muted">
+            {t(mark?.only === 'away' ? 'timeline.everyonePresent' : 'timeline.nobodyPresent')}
+          </p>
+        }
+      />
+      {onDay === null || beside === null ? null : createPortal(<DayPills counts={onDay.counts} only={mark?.only} onShow={show} />, beside)}
+    </>
+  )
+}
 
 export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate }) {
   const { day, select } = useBoardDay()
@@ -33,6 +57,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const [sight, setSight] = useState<Sight>(() => ({ lead: opening, count: BOARD.phone.days }))
   const [reach, setReach] = useState<Reach>(() => reachFor(null, opening, BOARD.phone.days))
   const handle = useRef<SightHandle | null>(null)
+  const [beside, setBeside] = useState<HTMLElement | null>(null)
   const window = useMemo(() => reachWindow(reach, today), [reach, today])
   const month = middleDay(sight.lead, sight.count)
 
@@ -84,12 +109,14 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
         if (marked !== undefined) toggle({ day: marked })
         go(today, true)
       }}
+      bindBeside={setBeside}
       options={<TimelineChoices count={sight.count} onCount={setWanted} size={size} onSize={setSize} />}
     >
       <BoardEngine window={window} today={today} keepLast>
         {(frame) => (
-          <PhoneTimeline
+          <OnDayTimeline
             frame={frame}
+            beside={beside}
             size={size}
             wanted={sideways ? asked.sideways : asked.upright}
             opening={opening}

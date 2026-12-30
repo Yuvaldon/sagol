@@ -259,6 +259,58 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNothingPressed(page)
   })
 
+  await test.step('a marked date says who is present and who is away, and shows only them', async () => {
+    const side = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}, \\d+$`) })
+    const [present, away] = [side(he.presence.present), side(he.presence.absent)]
+    const count = async (pill: typeof present) => Number((await pill.getAttribute('aria-label'))?.split(', ')[1])
+    const names = board(page).locator('[data-row-name]')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await openTimeline(page)
+    const listed = await names.count()
+    await expect(present).toHaveCount(0)
+    await date(page, /18 בנובמבר/).tap()
+    const [here, gone] = [await count(present), await count(away)]
+    expect(here + gone).toBe(listed)
+    expect(Math.min(here, gone)).toBeGreaterThan(0)
+    // Both fit beside the month, "today" and the options on the narrowest phone, each a full target.
+    for (const control of [present, away, page.getByRole('button', { name: `${he.workspace.today} 11`, exact: true }), page.getByRole('button', { name: he.board.options, exact: true })]) {
+      const box = await control.boundingBox()
+      if (box === null) throw new Error('no control')
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      expect(box.x).toBeGreaterThanOrEqual(0)
+    }
+    await expectNoAxeViolations(page)
+    const { offset } = await expectWholeDays(page)
+    await away.tap()
+    await expect(names).toHaveCount(gone)
+    await expect(nameOf(page, 'יואב דהן')).toBeVisible()
+    await expect(away).toHaveAttribute('aria-pressed', 'true')
+    await expectNoAxeViolations(page)
+    await present.tap()
+    await expect(names).toHaveCount(here)
+    await expect(nameOf(page, 'יואב דהן')).toHaveCount(0)
+    await expect(away).toHaveAttribute('aria-pressed', 'false')
+    expect((await expectWholeDays(page)).offset).toBe(offset)
+    // It goes by the marked date, wherever the board is scrolled to.
+    for (let turn = 0; turn < 3; turn += 1) {
+      await board(page).evaluate((element) => { element.scrollTo({ left: -element.scrollWidth }) })
+      await page.waitForTimeout(REST_MS)
+    }
+    await expect(names).toHaveCount(here)
+    expect([await count(present), await count(away)]).toEqual([here, gone])
+    await present.tap()
+    await expect(names).toHaveCount(listed)
+    // The mark goes, and with it the numbers and what they show.
+    await openTimeline(page)
+    await date(page, /18 בנובמבר/).tap()
+    await away.tap()
+    await expect(names).toHaveCount(gone)
+    await date(page, /18 בנובמבר/).tap()
+    await expect(present).toHaveCount(0)
+    await expect(names).toHaveCount(listed)
+    await page.setViewportSize({ width: 390, height: 844 })
+  })
+
   await test.step('the names, the dates and their ground stay in place over all the days, both ways, at every row size', async () => {
     const places = () =>
       board(page).evaluate((element, group) => {

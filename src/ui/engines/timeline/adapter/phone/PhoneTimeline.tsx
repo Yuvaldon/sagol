@@ -8,10 +8,11 @@ import {
   useMayAct,
   usePanel,
   useRoundMoves,
+  type BoardItem,
   type BoardLeave,
   type BoardPress,
 } from '@logic'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import type { BoardFrame } from '../../../../board/BoardEngine'
 import { headingLabel } from '../../../../board/labels'
 import { useShellChrome } from '../../../../shell/chrome'
@@ -39,6 +40,10 @@ function groundBeside(index: number): string {
 
 export interface PhoneTimelineProps {
   readonly frame: BoardFrame
+  /** The rows shown: the board's, or some of them. The names' column stays as wide as all of them ask for. */
+  readonly shown: readonly BoardItem[]
+  /** What stands in the rows' place where none is shown. */
+  readonly empty: ReactNode
   readonly size: RowSize
   /** How many days were asked for. */
   readonly wanted: number
@@ -70,7 +75,7 @@ function useWidth(element: HTMLElement | null): number {
   return width
 }
 
-export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
   const { days, today, items, leaves } = frame.model
   const { openLeave } = frame
   const panel = usePanel()
@@ -171,7 +176,7 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
             <span className="fade-names sticky block h-full bg-canvas" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX + FADE_PAST_NAMES_PX)}px)` }} />
           </div>
           <ul ref={setList} aria-label={t('timeline.names')} className="text-row font-semibold">
-            {items.map((item) =>
+            {shown.map((item) =>
               item.kind === 'group' ? (
                 <li key={item.key}>
                   <h2 className="sticky start-none z-2 flex w-fit px-lg pt-lg pb-xs text-small font-bold text-text-muted">{headingLabel(item.label)}</h2>
@@ -197,6 +202,11 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
             )}
           </ul>
         </div>
+        {shown.length > 0 ? null : (
+          <div className="sticky start-none flex justify-center pt-2xl" style={{ width: screenPx }}>
+            {empty}
+          </div>
+        )}
       </div>
       {/* The last row scrolls clear of the tab bar (S12). */}
       <div aria-hidden className="h-page-end" />

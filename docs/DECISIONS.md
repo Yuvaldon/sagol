@@ -441,6 +441,7 @@ am = amends, ref = refines, ext = extends.
 | D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
+| D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -6916,3 +6917,16 @@ as loud as the next.
 - **What stays.** The names, the dates and the ground behind them keep their place over all the days, and the number of days
   asked for is the number seen beside the names. Browser tests hold these with a finger, on five widths of a phone.
 **Why:** who marked both was looking for one day of one soldier.
+
+## D-515 — A marked date says who is present and who is away
+2026-12-30 · accepted · extends D-512 · decided by the owner
+- **Two numbers and no words**, beside "היום" in the head of a phone's timeline, only while a date is marked: who is present in
+  the color of the bar, who is away in the gray of every absence's pill. The mark goes, and they go with it.
+- **Off until pressed.** Everyone is listed. A press shows only them, with all their other days; the same press again shows
+  everyone, and a press on the other one switches. The chosen one has a ring and the other's color steps back.
+- **By the marked date alone**, wherever the board is scrolled to. Who is away is who an approved leave takes away that day, as
+  "היום" and דוח 1 count (D-133): a request that waits leaves its soldier present. The two add up to the listed soldiers.
+- **Nothing else moves:** the days stay where they are and the names' column keeps its width.
+- The choice is a part of the mark in the address (`only`), and all of it is decided in logic (`board/onDay.ts`).
+**Why:** the owner looked for "who is with me that day". Full and empty pills looked like two states of one button, and words
+would be cut on his phone.

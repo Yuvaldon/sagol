@@ -2,7 +2,7 @@ import type { CalendarDate } from '@contracts'
 import { useCallback } from 'react'
 import type { BoardLeave } from '../board/leaves'
 import { freeForLeave } from '../board/presence'
-import type { BoardMark } from './boardMark'
+import type { BoardMark, DayPresence } from './boardMark'
 import type { NewLeaveDraft } from './draft'
 import { useChangeSearch, useWorkspaceSearch } from './search'
 
@@ -18,10 +18,19 @@ export function toggledMark(held: BoardMark | undefined, pressed: Pick<BoardMark
     else next.soldier_id = pressed.soldier_id
   }
   if ('day' in pressed) {
-    if (held?.day === pressed.day) delete next.day
-    else next.day = pressed.day
+    if (held?.day === pressed.day) {
+      delete next.day
+      delete next.only
+    } else next.day = pressed.day
   }
   return next.soldier_id === undefined && next.day === undefined ? undefined : next
+}
+
+/** The marks after a press on "present" or "away" of the marked day: only them, or everyone again. */
+export function shownMark(held: BoardMark | undefined, pressed: DayPresence): BoardMark | undefined {
+  if (held?.day === undefined) return held
+  const { only, ...marks } = held
+  return only === pressed ? marks : { ...marks, only: pressed }
 }
 
 /**
@@ -39,6 +48,8 @@ export function markedLeaveDraft(mark: BoardMark | undefined, today: CalendarDat
 export interface BoardMarkState {
   readonly mark: BoardMark | undefined
   readonly toggle: (pressed: Pick<BoardMark, 'soldier_id'> | Pick<BoardMark, 'day'>) => void
+  /** Shows only who is present, or away, on the marked day; again, everyone. */
+  readonly show: (pressed: DayPresence) => void
 }
 
 export function useBoardMark(): BoardMarkState {
@@ -50,5 +61,11 @@ export function useBoardMark(): BoardMarkState {
     },
     [change],
   )
-  return { mark, toggle }
+  const show = useCallback<BoardMarkState['show']>(
+    (pressed) => {
+      change((current) => ({ mark: shownMark(current.mark, pressed) }))
+    },
+    [change],
+  )
+  return { mark, toggle, show }
 }
