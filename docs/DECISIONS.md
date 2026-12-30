@@ -7131,7 +7131,7 @@ their order did not change.
 ## D-530 — The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it
 2026-12-30 · accepted · amends D-455, D-503, D-513 · decided by the owner
 - **The bar stands at the inline start and "+" at the other end**, on every destination, in one height. "+" has the bar's own edge,
-  depth and glass, in the main color.
+  depth, in the main color at its full strength.
 - **A page scrolled down folds the bar where it stands to one circle** with the icon of the place in sight, and "+" goes too. A small
   scroll up (`SHELL.barScrollPx`), a press on the circle or the keyboard reaching it brings both back. The press leads nowhere.
   A page that does not scroll never folds the bar. The page itself does not move: the room under its last row is the same.

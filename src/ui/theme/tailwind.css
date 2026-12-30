@@ -411,18 +411,13 @@
   }
 }
 
-/* The action circle beside the bar (D-530): the bar's own edge, depth and glass, in the main color. */
+/* The action circle beside the bar (D-530): the bar's own edge and depth, in the main color at its full strength, which a
+   see-through fill over a light page washes out. */
 @utility glass-bar-action {
-  background: var(--color-glass-action);
-  backdrop-filter: blur(20px) saturate(180%);
+  background: var(--color-action-solid);
   border: 1px solid var(--color-glass-action-edge);
   box-shadow: var(--shadow-float-action);
   color: var(--color-on-action);
-
-  @media (prefers-reduced-transparency: reduce) {
-    background: var(--color-action-solid);
-    backdrop-filter: none;
-  }
 }
 
 @utility glass-card {
