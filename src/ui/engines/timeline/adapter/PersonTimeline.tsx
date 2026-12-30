@@ -37,7 +37,7 @@ import { useDrag, type DragGesture } from './useDrag'
 
 // The timeline (the handoff's board spec, §3 "Timeline — who won't be here"; D-480, D-491): a row per person, the day
 // strip fixed above the rows. Each row is one person bar (§1.10): on base dark, the leave round a quiet gray, an
-// approved request lighter with its type's icon, a pending one amber. The leave round is part of the row, so a moved
+// approved request lighter with its type's icon, a pending one with a dashed edge. The leave round is part of the row, so a moved
 // leave shows where it went, and while its move waits, where it was, as a dashed gap (OI-398). A day's header selects it
 // and opens the unit's drawer on it; a name opens the person; a bar opens its leave card. Days on base in a row are
 // picked for a new leave, and the tray then offers it, with the impact line when it would break a rule. No summary row
@@ -61,10 +61,10 @@ function daysWide(count: number): string {
 }
 
 const LOOKS: Readonly<Record<Exclude<DayState, 'off'>, string>> = {
-  base: 'bg-time-base',
-  round: 'bg-time-round',
-  approved: 'bg-time-approved text-time-label',
-  pending: 'bg-time-pending text-time-label ring-1 ring-status-pending-line ring-inset',
+  base: 'bg-board-present',
+  round: '',
+  approved: 'bg-board-away text-text',
+  pending: 'board-asked text-text',
 }
 
 /** The edge of a drag's ghost: what the drop would break (D-143). */
@@ -248,7 +248,7 @@ function Row({
               className="pointer-events-none absolute inset-y-none flex items-center"
               style={{ insetInlineStart: daysWide(place.start), width: daysWide(place.length) }}
             >
-              <span className="h-badge w-full rounded-small border-2 border-dashed border-status-pending-line bg-canvas" />
+              <span className="h-badge w-full rounded-small asked-edge bg-canvas" />
             </span>
           ))}
           {ghost === null || dragged === null ? null : (

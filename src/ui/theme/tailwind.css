@@ -1014,3 +1014,9 @@
     min-height: 100dvh;
   }
 }
+
+/* A press shows on every control, on any ground (D-524): a light wash of the control's own ink over what it is drawn on.
+   In no layer, so the glass of a control, which sets its whole ground, does not cover it. */
+:where(button, a, [role='button'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='radio'])[data-pressed] {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent));
+}

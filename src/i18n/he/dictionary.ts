@@ -1660,7 +1660,7 @@ export const dictionary = {
     countedBy: 'לפי',
     soldier: 'חייל',
     week: 'שבוע',
-    baseDays: 'ימים בבסיס',
+    baseDays: 'ימים נוכח',
     homeDays: 'ימים בבית',
     gap: 'פער מהחציון',
     beyondMark: 'חורג מהחציון',
@@ -1711,7 +1711,7 @@ export const dictionary = {
     refusedHint: 'ייתכן שהוא הועבר לארכיון. אפשר לבחור מישהו אחר.',
   },
   myRotation: {
-    baseDays: 'ימים בבסיס',
+    baseDays: 'ימים נוכח',
     homeDays: 'ימים בבית',
   },
 } as const

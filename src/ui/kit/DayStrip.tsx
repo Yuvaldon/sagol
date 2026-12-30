@@ -2,21 +2,13 @@ import type { CalendarDate } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../patterns/dates'
-import { DAY_STATE_KEYS, type DayState, type StripDay } from './dayState'
+import { DAY_LOOKS, DAY_STATE_KEYS, type StripDay } from './dayState'
 
 // The 14-day strip (D-454): one segment a day, today first as a night-blue circle. A day on base is a full segment, a
-// day at home by the leave round a quiet one, another absence a filled one, a request that waits an amber outline; the words are read aloud, so color never stands alone.
+// day at home by the leave round none, another absence a pale one, a request that waits a dashed edge (D-524); the words are read aloud, so color never stands alone.
 // Days away by one leave are one segment across them, and a request that waits carries its type's name (OI-395).
 // Where days are chosen (the person card, D-482), each day is a toggle: a tap starts a range and a second tap ends it,
 // as on the month, and a chosen day carries a night-blue ring. Its days then wrap into weeks, each day a 44 px target.
-
-const SEGMENTS: Readonly<Record<DayState, string>> = {
-  base: 'bg-time-base',
-  // The leave round is quiet: it is the regular state. Another absence is an exception, and stands out.
-  round: 'border border-line bg-time-round',
-  away: 'border border-absence-edge bg-time-approved',
-  pending: 'border border-dashed border-status-pending-line bg-time-pending',
-}
 
 const WORD = ' '
 
@@ -45,10 +37,10 @@ function RunSegment({ day, length }: { readonly day: StripDay; readonly length: 
     <span
       aria-hidden
       style={{ inlineSize: `calc(${String(length)} * 100% + ${String(length - 1)} * var(--spacing-2xs))` }}
-      className={`absolute start-none top-none flex h-badge items-center justify-center overflow-hidden rounded-small px-xs ${SEGMENTS[day.state]}`}
+      className={`absolute start-none top-none flex h-badge items-center justify-center overflow-hidden rounded-small px-xs ${DAY_LOOKS[day.state]}`}
     >
       {day.state === 'pending' && day.label !== undefined && day.label !== null ? (
-        <span className="truncate text-caption font-semibold text-status-pending-text">{day.label}</span>
+        <span className="truncate text-caption font-semibold text-text-muted">{day.label}</span>
       ) : null}
     </span>
   )
@@ -58,7 +50,7 @@ function DayFace({ day, today, run = null }: { readonly day: StripDay; readonly 
   return (
     <>
       {run === null || day.state === 'base' ? (
-        <span aria-hidden className={`h-badge w-full rounded-small ${SEGMENTS[day.state]}`} />
+        <span aria-hidden className={`h-badge w-full rounded-small ${DAY_LOOKS[day.state]}`} />
       ) : (
         <span aria-hidden className="relative h-badge w-full">
           {run > 0 ? <RunSegment day={day} length={run} /> : null}

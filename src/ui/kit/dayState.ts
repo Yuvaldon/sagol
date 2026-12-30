@@ -22,6 +22,17 @@ export const DAY_STATE_KEYS: Readonly<Record<DayState, I18nKey>> = {
   pending: 'kit.dayPending',
 }
 
+/**
+ * How a day is drawn, one map for the strip and the month, and the language of the boards (D-511, D-524): a day on base is
+ * full, a day at home by the round is empty, another absence is pale, and a request that waits has a dashed edge.
+ */
+export const DAY_LOOKS: Readonly<Record<DayState, string>> = {
+  base: 'bg-board-present',
+  round: '',
+  away: 'bg-board-away',
+  pending: 'asked-edge',
+}
+
 /** A day of a month: with what the soldier's day is, or with no state where the month only picks days. */
 export interface MonthDay {
   readonly date: CalendarDate

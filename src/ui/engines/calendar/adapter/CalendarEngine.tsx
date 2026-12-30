@@ -109,7 +109,7 @@ function Bars({ day, compact }: { readonly day: BoardDay; readonly compact: bool
         {requests.slice(0, lines).map((entry) => (
           <span
             key={entry.leave.id}
-            className={`h-xs w-full shrink-0 rounded-full ${entry.leave.status === 'pending' ? 'border border-status-pending-line bg-time-pending' : 'bg-time-approved'}`}
+            className={`h-xs w-full shrink-0 rounded-full ${entry.leave.status === 'pending' ? 'asked-edge' : 'bg-board-away'}`}
           />
         ))}
       </span>
@@ -123,9 +123,9 @@ function Bars({ day, compact }: { readonly day: BoardDay; readonly compact: bool
       {named.map((entry) => {
         const pending = entry.leave.status === 'pending'
         const Icon = iconOf(entry.leave.type?.icon_key ?? null)
-        const look = pending ? 'border-status-pending-line bg-time-pending' : 'border-transparent bg-time-approved'
+        const look = pending ? 'asked-edge' : 'border border-transparent bg-board-away'
         return (
-          <span key={entry.leave.id} className={`flex min-w-none shrink-0 items-center gap-2xs rounded-small border px-2xs text-caption text-time-label ${look}`}>
+          <span key={entry.leave.id} className={`flex min-w-none shrink-0 items-center gap-2xs rounded-small px-2xs text-caption text-text ${look}`}>
             {Icon === null ? null : <Icon size={BAR_ICON} className="shrink-0" />}
             <span className="truncate">{firstName(entry)}</span>
           </span>

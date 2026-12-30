@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 // meaning; the color only repeats it.
 
 const TONES = {
-  pending: 'bg-status-pending-bg text-status-pending-text',
+  /** Waiting is quiet, on every screen (D-511, D-524): amber is for a rule that breaks. */
+  pending: 'bg-inner text-text',
   ok: 'bg-status-ok-bg text-status-ok-text',
   rejected: 'bg-status-rejected-bg text-status-rejected-text',
   neutral: 'bg-inner text-text-muted',

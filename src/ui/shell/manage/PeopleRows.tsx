@@ -21,7 +21,7 @@ const DOT: Readonly<Record<MyDay['state'], string>> = {
   base: 'bg-text',
   round: 'border border-text-muted',
   away: 'border border-text-muted',
-  pending: 'border border-dashed border-status-pending-line',
+  pending: 'border border-dashed border-text-muted',
 }
 
 const TODAY_KEYS = {

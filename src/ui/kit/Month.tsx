@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../patterns/dates'
-import { DAY_STATE_KEYS, type MonthDay } from './dayState'
+import { DAY_LOOKS, DAY_STATE_KEYS, type MonthDay } from './dayState'
 
 // The month the strip opens into (D-454): seven columns, the month's name between two arrows. Where days can be
 // chosen it is a grid: one day takes the Tab key, the arrow keys move between the days (and on to the next month at
@@ -17,14 +17,6 @@ const WEEK = 7
 const FOCUS = 'outline-focus outline-offset-2 data-focus-visible:outline-2'
 const ARROW = `inline-flex size-touch cursor-pointer items-center justify-center rounded-full text-text-muted aria-disabled:cursor-default aria-disabled:opacity-60 ${FOCUS}`
 const DAY_FOCUS = 'outline-focus outline-offset-2 focus-visible:outline-2'
-
-const STATES = {
-  base: '',
-  // The leave round is not drawn in the month: it is the regular state (the handoff's board spec, 1.10).
-  round: '',
-  away: 'bg-time-approved',
-  pending: 'border border-dashed border-status-pending-line bg-time-pending',
-} as const
 
 export interface MonthProps {
   /** A day of the month shown: it names the month. */
@@ -52,7 +44,7 @@ function nameOf(day: MonthDay): string {
 
 function lookOf(day: MonthDay, today: CalendarDate, chosen: boolean): string {
   return `flex size-touch items-center justify-center rounded-full text-small tabular-nums ${
-    chosen ? 'bg-action-solid font-bold text-on-action' : `${day.state === undefined ? '' : STATES[day.state]} ${day.date === today ? 'font-bold text-text ring-2 ring-action-solid' : 'text-text'}`
+    chosen ? 'bg-action-solid font-bold text-on-action' : `${day.state === undefined ? '' : DAY_LOOKS[day.state]} ${day.date === today ? 'font-bold ring-2 ring-action-solid' : ''} ${day.state === 'base' ? 'text-on-board-present' : 'text-text'}`
   }`
 }
 
