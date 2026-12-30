@@ -227,7 +227,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         style={{ width: `var(${NAMES})`, height: rowPx }}
       >
         {marked ? <span aria-hidden className="fade-names absolute inset-y-none start-none -end-cozy bg-board-mark" /> : null}
-        <span aria-hidden className="relative whitespace-nowrap">
+        <span aria-hidden data-row-name className="relative whitespace-nowrap">
           {name}
         </span>
         <span className="sr-only">{[fullName(item.soldier), ...(awayToday ? [t('timeline.awayToday')] : []), ...(offText === null ? [] : [offText])].join(', ')}</span>
