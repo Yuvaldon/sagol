@@ -1,0 +1,10 @@
+soldier tabs: היום | אני | יציאה חדשה
+
+FAILED soldier: TimeoutError: locator.waitFor: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('region', { name: 'לוח החיילים' }) to be visible[22m
+
+
+commander tabs: היום | לוח | ניהול | אני | יציאה חדשה
+
+commander board: {"day":"18.000","names":156,"count":"13.0000","first":"56.0000","top":0,"box":[64,844,390],"sizes":["13.5px"],"past":[],"rows":18,"last":687,"nav":766,"head":"ימי הטווח","search":"?tab=board&view=timeline","drawers":0,"docWidth":[390,390]}
