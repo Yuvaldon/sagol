@@ -1,15 +1,18 @@
 import { FEATURE_IDS, PANEL_IDS, SHELL } from '@config'
-import { useFeature, useMyLeavesAccess, useMyUpdates, usePanel, useToday } from '@logic'
+import { useFeature, useMyLeavesAccess, useMyUpdates, usePanel, useShellPlace, useToday } from '@logic'
 import { Bell } from 'lucide-react'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { GlassCircle } from '../kit/Glass'
 import { formatDate } from '../patterns/dates'
+import { useFloats } from '../patterns/floats'
+import { useIsDesktop } from '../patterns/media'
 import { useShellChrome } from './chrome'
+import { NoticesWindow } from './NoticesWindow'
 import { PageScrollContext } from './pageScroll'
 
 // A page of the shell (D-455): one column on the canvas that scrolls under the floating bar. Once scrolled, its top
 // blurs out in a 70 px band. The bell in the top corner of "היום", and of no other page (D-511, S14), opens the
-// notifications drawer: an icon alone until the page passes under it, then on glass.
+// notifications: an icon alone until the page passes under it, then on glass.
 
 /**
  * The bell (D-488): the notifications drawer, what others did on the soldier's own requests (D-352). For every linked
@@ -20,20 +23,29 @@ function UpdatesCircle({ quiet }: { readonly quiet: boolean }) {
   const panel = usePanel()
   const mine = useMyLeavesAccess()
   const updates = useMyUpdates()
+  const { openPage } = useShellPlace()
+  const floats = useFloats()
+  const wide = useIsDesktop()
+  const bell = useRef<HTMLDivElement>(null)
+  const [open, setOpen] = useState(false)
   if (mine?.view !== true) return null
   return (
-    <div className="pointer-events-none absolute end-sm top-sm">
+    <div ref={bell} className="pointer-events-none absolute end-sm top-sm">
       <GlassCircle
         labelKey="me.notificationsTitle"
         count={updates?.status === 'ready' ? updates.value.unread : 0}
         countKey="myLeaves.updatesUnread"
         quiet={quiet}
         onPress={() => {
-          panel.open(PANEL_IDS.notifications)
+          // A page on a phone; on a wide screen a window from the bell (D-523).
+          if (!floats) panel.open(PANEL_IDS.notifications)
+          else if (wide) setOpen(true)
+          else openPage('notifications')
         }}
       >
         <Bell aria-hidden size={SHELL.cornerIconPx} />
       </GlassCircle>
+      {floats && wide ? <NoticesWindow bell={bell} open={open} onOpen={setOpen} /> : null}
     </div>
   )
 }

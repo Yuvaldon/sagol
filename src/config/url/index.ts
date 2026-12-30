@@ -50,6 +50,8 @@ export const SEARCH_PARAMS = {
   page: 'page',
   /** The options of the list of "חיילים": its sort, grouping, the inactive and the dots (D-482). Absent: the defaults. */
   people: 'people',
+  /** The leave a notification led to, whose row its list opens; closing the list goes back to the notifications (D-523). */
+  request: 'request',
 } as const
 
 export type SearchParamName = (typeof SEARCH_PARAMS)[keyof typeof SEARCH_PARAMS]

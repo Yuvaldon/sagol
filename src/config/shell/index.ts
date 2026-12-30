@@ -14,9 +14,9 @@ export const DEFAULT_TAB: TabId = 'today'
 /**
  * A page a destination opens over itself: "בקשות לאישור" of "היום" (D-459); "הגדרות" of "ניהול" (D-456), and its designed
  * tools, "חיילים", "הצטרפות", "כללי נוכחות" and "הוספת חיילים" (D-482); "הסבב שלי", "כל הבקשות" and "העדפות" of "אני"
- * (D-488).
+ * (D-488); and the notifications of "היום", which its bell opens on a phone (D-523).
  */
-export const PAGE_IDS = ['requests', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences'] as const
+export const PAGE_IDS = ['requests', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications'] as const
 export const PageId = z.enum(PAGE_IDS)
 export type PageId = z.infer<typeof PageId>
 
@@ -31,6 +31,7 @@ export const PAGE_TABS = {
   rotation: 'me',
   my_requests: 'me',
   preferences: 'me',
+  notifications: 'today',
 } as const satisfies Record<PageId, TabId>
 
 /**

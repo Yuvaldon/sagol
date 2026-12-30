@@ -1,16 +1,18 @@
 import { PANEL_IDS } from '@config'
 import { t } from '@i18n'
-import { useMarkUpdatesSeen, useMyLeavesAccess, useMyUpdates, usePanel, useSoldiersWithArchived, useTimezone, type MyUpdateLine } from '@logic'
-import { useEffect, useRef, useState } from 'react'
+import { useMyLeavesAccess, useMyUpdates, usePanel, useReadUpdates, useShellPlace, useSoldiersWithArchived, useTimezone, type MyUpdateLine } from '@logic'
+import { useEffect } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { StopDrawer } from '../kit/StopDrawer'
 import { leaveDatesText, personNames, updateText } from '../modules/leaves/leaveText'
 import { formatInstant } from '../patterns/dates'
+import { useFloats } from '../patterns/floats'
 import { FailureNotice, LoadingNotice } from '../patterns/Notices'
 
 // The notifications drawer of the corner bell (the handoff's shared drawer "notifications", OI-391, D-488): what others
 // did on the actor's own requests in the last days (D-352), newest first. What was unread when it opened is bold, and
-// opening marks up to the newest line seen; a line opens its leave's card in the drawer's place (D-487).
+// opening marks up to the newest line seen; a line opens its leave's card in the drawer's place (D-487). Where the new
+// board of a phone is on, the notifications are a page or a window of the bell (D-523), and an address of the drawer leads there.
 
 const SEPARATOR = ' · '
 
@@ -30,18 +32,10 @@ function Line({ line, text, at, unread }: { readonly line: MyUpdateLine; readonl
 }
 
 function Lines({ lines, newest }: { readonly lines: readonly MyUpdateLine[]; readonly newest: string | null }) {
-  const mark = useMarkUpdatesSeen()
   const timezone = useTimezone()
   const soldiers = useSoldiersWithArchived()
   const nameOf = personNames(soldiers.status === 'ready' ? soldiers.value : [])
-  // What was unread when the drawer opened stays bold until it closes; the marking never reports a failure (D-352).
-  const [unread] = useState<ReadonlySet<string>>(() => new Set(lines.filter((line) => line.unread).map((line) => line.update.id)))
-  const marked = useRef(false)
-  useEffect(() => {
-    if (marked.current || newest === null || unread.size === 0) return
-    marked.current = true
-    void mark(newest)
-  }, [mark, newest, unread])
+  const isNew = useReadUpdates({ lines, newest })
   if (lines.length === 0) return <p className="text-body text-text-muted">{t('me.notificationsEmpty')}</p>
   return (
     <ul aria-label={t('me.notificationsTitle')} className="flex flex-col">
@@ -51,7 +45,7 @@ function Lines({ lines, newest }: { readonly lines: readonly MyUpdateLine[]; rea
             line={line}
             text={updateText(line, nameOf)}
             at={timezone === null ? '' : formatInstant(line.update.created_at, timezone)}
-            unread={line.unread || unread.has(line.update.id)}
+            unread={isNew(line)}
           />
         </li>
       ))}
@@ -70,7 +64,13 @@ export function NotificationsDrawer() {
   useEffect(() => {
     if (stray) close()
   }, [stray, close])
-  if (!here || stray || mine === null || !mine.known) return null
+  const floats = useFloats()
+  const { openNotices } = useShellPlace()
+  const moved = here && floats && mine !== null && mine.known && mine.view
+  useEffect(() => {
+    if (moved) openNotices()
+  }, [moved, openNotices])
+  if (!here || moved || stray || mine === null || !mine.known) return null
   return (
     <StopDrawer inUrl title={t('me.notificationsTitle')} detail={t('me.notificationsAbout')} onClose={panel.close}>
       {updates === null ? (

@@ -1,4 +1,4 @@
-import type { Leave } from '@contracts'
+import type { Leave, LeaveId } from '@contracts'
 import { useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday } from '@logic'
 import { useCallback } from 'react'
 import { leaveDatesText, leaveDaysText, personNames, typeNameOf } from '../../modules/leaves/leaveText'
@@ -21,9 +21,11 @@ interface RowsProps {
   readonly leaves: readonly Leave[]
   /** The rows are the reader's own: why, in place of who. */
   readonly own?: boolean
+  /** The request a notification led to: its row opens once, or only comes into sight when it offers nothing (D-523). */
+  readonly named?: LeaveId | null
 }
 
-export function LeaveRows({ leaves, own = false }: RowsProps) {
+export function LeaveRows({ leaves, own = false, named = null }: RowsProps) {
   const soldiers = useSoldiersWithArchived()
   const types = useLeaveTypes()
   const today = useToday()
@@ -53,6 +55,7 @@ export function LeaveRows({ leaves, own = false }: RowsProps) {
                 today={today}
                 actions={actionsOf(leave.id)}
                 answered={own}
+                named={page !== null && leave.id === named}
               />
             </li>
           )

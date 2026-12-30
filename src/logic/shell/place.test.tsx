@@ -1,5 +1,5 @@
 import { FEATURE_IDS, type FeatureId } from '@config'
-import { DeploymentId, OrganizationId, SoldierId, UnitId, UnitLevelId, type Deployment, type Unit, type PermissionCheck, type Result, type Soldier } from '@contracts'
+import { DeploymentId, LeaveId, OrganizationId, SoldierId, UnitId, UnitLevelId, type Deployment, type Unit, type PermissionCheck, type Result, type Soldier } from '@contracts'
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
@@ -131,6 +131,8 @@ describe('the destinations follow the permissions (D-455)', () => {
   })
 })
 
+const NOTICED = LeaveId.parse('00000000-0000-4000-8000-000000000010')
+
 function PlaceProbe() {
   const place = useShellPlace()
   const shown = `${place.tab}/${place.page ?? '-'}`
@@ -138,6 +140,10 @@ function PlaceProbe() {
     <div>
       <div data-testid="place">{shown}</div>
       <button type="button" data-testid="page" onClick={() => place.openPage('requests')} />
+      <div data-testid="request">{place.request ?? '-'}</div>
+      <button type="button" data-testid="notice" onClick={() => place.openNotice('my_requests', NOTICED)} />
+      <button type="button" data-testid="notices" onClick={() => place.openNotices()} />
+      <button type="button" data-testid="close" onClick={() => place.closePage()} />
       <button type="button" data-testid="me" onClick={() => place.openTab('me')} />
       <button type="button" data-testid="day" onClick={() => place.openBoardOn('2026-11-12')} />
       <button type="button" data-testid="today" onClick={() => place.openTab('today')} />
@@ -164,6 +170,36 @@ async function placeAt(url: string, hidden: readonly FeatureId[] = [FEATURE_IDS.
   }
   return { shown: () => screen.getByTestId('place').textContent, history, press, unmount: view.unmount }
 }
+
+describe('a notification leads to its leave, and back (D-523)', () => {
+  it('opens the list on the leave, and closing the list goes back to the notifications', async () => {
+    const place = await placeAt('/?page=notifications')
+    expect(place.shown()).toBe('today/notifications')
+    await place.press('notice')
+    expect(place.shown()).toBe('me/my_requests')
+    expect(screen.getByTestId('request').textContent).toBe(NOTICED)
+    await place.press('close')
+    expect(place.shown()).toBe('today/notifications')
+    expect(screen.getByTestId('request').textContent).toBe('-')
+    await place.press('close')
+    expect(place.shown()).toBe('today/-')
+  })
+
+  it('leaves the leave behind with any other destination', async () => {
+    const place = await placeAt('/?page=notifications')
+    await place.press('notice')
+    await place.press('today')
+    expect(place.shown()).toBe('today/-')
+    expect(place.history.location.search).not.toContain('request')
+  })
+
+  it('leaves the panel of the old drawer behind', async () => {
+    const place = await placeAt('/?panel=notifications')
+    await place.press('notices')
+    expect(place.shown()).toBe('today/notifications')
+    expect(place.history.location.search).not.toContain('panel')
+  })
+})
 
 describe('the destination and its page live in the URL (D-455, D-459)', () => {
   it('lands a bare address, and one that names no destination, on "היום"', async () => {

@@ -449,6 +449,7 @@ am = amends, ref = refines, ext = extends.
 | D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
 | D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | |
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
+| D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7032,3 +7033,18 @@ their order did not change.
 - **A commander's screen is the same with more in it**: the unit's number and its days come under the greeting, and the card of
   their own status is gone, since the sentence says it.
 **Why:** a large weekday read as today's, and a soldier opens the app to learn one thing.
+
+## D-523 — The bell opens a page, and a notification leads to its request
+2026-12-30 · accepted · amends D-487, D-488 where the new board of a phone is on · decided by the owner
+- **On a phone** the bell opens the page "התראות", an inner page like the others. The bar stays, with "היום" active. **On a wide
+  screen** it opens a small window under itself, which the bell, a press outside and Escape close.
+- **A card**: what was done, then why the leave is and its dates, and when it was done at the end. A new one is bold with a dot,
+  until the page or the window closes; opening marks it seen, as before (D-352).
+- **A press leads to the request in its own list, with its row open**, and no drawer: "הבקשות שלי", in the part that holds it. A
+  row that offers nothing only comes into sight. A routine leave of the round, which is no request (D-502), leads to "הסבב שלי".
+  Going back from there returns to the notifications. The address names the leave (`request`); where it leads is decided in logic.
+- An older address of the drawer (`panel=notifications`) opens the page.
+- With none, one line: "אין התראות".
+- In the dark appearance a menu, the main button and the marked tab wore the light edge of the light one: a shadow's class held its
+  value inside it. What changes with the appearance has a name of its own now (`--shade-*`).
+**Why:** the drawer only told, and hid the screen to do it; what can be done about a request is in its row.

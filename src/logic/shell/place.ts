@@ -1,5 +1,5 @@
 import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, type PageId, type TabId } from '@config'
-import type { CalendarDate, PermissionCheck, Soldier, SoldierId } from '@contracts'
+import type { CalendarDate, LeaveId, PermissionCheck, Soldier, SoldierId } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useQuickAction } from '../home/quickAction'
@@ -26,10 +26,16 @@ export interface ShellPlace {
   readonly tab: TabId
   /** The page open over the destination; NULL with none, and for a page of another destination. */
   readonly page: PageId | null
+  /** The leave a notification led to: the page opens its row (D-523). */
+  readonly request: LeaveId | null
   /** Moves to a destination, on its first screen. */
   openTab(tab: TabId): void
   /** Opens a page, on the destination it belongs to. */
   openPage(page: PageId): void
+  /** Opens the notifications as a page, and closes the panel an older address of them names (D-523). */
+  openNotices(): void
+  /** Opens the list a notification's leave lives in, on its row. Closing it goes back to the notifications (D-523). */
+  openNotice(page: PageId, request: LeaveId): void
   /** Closes the page: back to the page it opened over, else to the destination's first screen. */
   closePage(): void
   /**
@@ -38,6 +44,8 @@ export interface ShellPlace {
    */
   openBoardOn(day: CalendarDate): void
 }
+
+const NOTICES: PageId = 'notifications'
 
 /** What an address says of the board itself: its view, its dates, its order and its conditions. */
 const BOARD_PARAMS = ['view', 'from', 'to', 'range', 'rotation', 'sorts', 'sort', 'order', 'group', 'filter', 'leaves', 'saved'] as const satisfies readonly (keyof WorkspaceSearch)[]
@@ -63,16 +71,26 @@ export function useShellPlace(): ShellPlace {
   // A page names its destination: a link to it opens there, whatever else the address holds.
   const tab = search.tab ?? (search.page !== undefined ? PAGE_TABS[search.page] : namesBoard(search) ? 'board' : DEFAULT_TAB)
   const page = search.page !== undefined && PAGE_TABS[search.page] === tab ? search.page : null
+  const request = page === null ? null : (search.request ?? null)
   const holdsDay = useFeature(FEATURE_IDS.phoneBoard)
   const openTab = useCallback(
     (next: TabId) => {
-      change((current) => ({ tab: tabParam(next, current), page: undefined, people: undefined }))
+      change((current) => ({ tab: tabParam(next, current), page: undefined, people: undefined, request: undefined }))
     },
     [change],
   )
   const openPage = useCallback(
     (next: PageId) => {
-      change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next }))
+      change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next, request: undefined }))
+    },
+    [change],
+  )
+  const openNotices = useCallback(() => {
+    change((current) => ({ tab: tabParam(PAGE_TABS[NOTICES], current), page: NOTICES, panel: undefined, entity: undefined, request: undefined }))
+  }, [change])
+  const openNotice = useCallback(
+    (next: PageId, request: LeaveId) => {
+      change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next, request }))
     },
     [change],
   )
@@ -85,13 +103,14 @@ export function useShellPlace(): ShellPlace {
   // A page opened over another returns to it (D-482); the list's options live only while its page does.
   const closePage = useCallback(() => {
     change((current) => {
+      if (current.request !== undefined) return { tab: tabParam(PAGE_TABS[NOTICES], current), page: NOTICES, request: undefined }
       const parent = current.page === undefined ? undefined : PAGE_PARENTS[current.page]
       return { page: parent, people: parent === 'soldiers' ? current.people : undefined }
     })
   }, [change])
   return useMemo(
-    () => ({ tab, page, openTab, openPage, closePage, openBoardOn }),
-    [tab, page, openTab, openPage, closePage, openBoardOn],
+    () => ({ tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn }),
+    [tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn],
   )
 }
 

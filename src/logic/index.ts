@@ -16,7 +16,7 @@ export type {
 } from './ports'
 export { useAppUpdate, useInstallInvitation, useInstallOffer } from './shell/hooks'
 export { useDeviceNotifications, useNotificationKinds, type DeviceNotifications, type NotificationKinds } from './shell/push'
-export { useMarkUpdatesSeen, useMyUpdates, type MyUpdateLine, type MyUpdates } from './leaves/updatesHooks'
+export { useReadUpdates, useMyUpdates, type MyUpdateLine, type MyUpdates } from './leaves/updatesHooks'
 export {
   daysFrom,
   isBeforeDay,
@@ -32,6 +32,7 @@ export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type
 export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
 export { useQuickAction, type QuickAction } from './home/quickAction'
 export type { DayPart, Move, NextMove, When } from './leaves/nextMove'
+export { requestPart, useOpenNotice, type RequestPart } from './leaves/noticeTarget'
 export { LogicProvider } from './runtime/LogicProvider'
 export { useFeature } from './runtime/features'
 export { fieldNameOf, formIssues } from './forms/issues'

@@ -1,6 +1,6 @@
 import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS } from '@config'
 import { t } from '@i18n'
-import { useFeature, usePanel, usePresentWithMe, useSession, useShellPlace, type DaySelection } from '@logic'
+import { useFeature, useMyLeavesAccess, usePanel, usePresentWithMe, useSession, useShellPlace, type DaySelection } from '@logic'
 import { useEffect, useState } from 'react'
 import { Tray } from '../../kit/Tray'
 import { leaveDaysText } from '../../modules/leaves/leaveText'
@@ -12,6 +12,7 @@ import { ApprovalsCard, JoinsCard, MyRequestCard, MyStatusCard, ReportCard, Roun
 import { Greeting } from './Greeting'
 import { REQUESTS_OPENER } from './requestActions'
 import { RequestsScope } from './RequestsScope'
+import { NoticesPage } from './NoticesPage'
 import { RequestsPage } from './RequestsPage'
 import { SoldierBlock } from './SoldierBlock'
 import { useStanding } from './standing'
@@ -94,11 +95,14 @@ export function TodayPage(props: TodayPageProps) {
   // Who reads nothing else but is told who is on base with them has a page (D-479).
   const noAccess = noBoard && !(present.status === 'ready' && present.value !== null)
   // The page of requests is for who the card is for; an address that names it for anyone else is put right (D-076).
-  const stray = place.page === 'requests' && !props.approvals
+  const mine = useMyLeavesAccess()
+  const strayNotices = place.page === 'notifications' && mine !== null && mine.known && !mine.view
+  const stray = (place.page === 'requests' && !props.approvals) || strayNotices
   const { closePage } = place
   useEffect(() => {
     if (stray) closePage()
   }, [stray, closePage])
+  if (place.page === 'notifications' && !strayNotices) return <NoticesPage />
   if (noAccess) return <NoAccess name={props.name} />
   return <RequestsScope>{place.page === 'requests' && props.approvals ? <RequestsPage /> : <Today {...props} />}</RequestsScope>
 }

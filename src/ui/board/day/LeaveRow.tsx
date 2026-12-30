@@ -33,6 +33,8 @@ export interface LeaveRowProps {
   readonly inside?: boolean
   /** In a list of requests, where what became of each is the question: an approved one too has its sign. */
   readonly answered?: boolean
+  /** The row a link led to: it opens once by itself. */
+  readonly named?: boolean
 }
 
 const END = 'shrink-0 text-text-muted'
@@ -80,7 +82,7 @@ function Words({ leave, name, reason, note, inside, answered }: Pick<LeaveRowPro
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, named = false }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -95,10 +97,23 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     },
     [gone, id],
   )
+  const led = useRef(false)
+  const { toggle, unfolded } = list
+  const offers = actions.length > 0
+  useEffect(() => {
+    if (!named || led.current) return
+    // What it offers may come a moment after the row itself.
+    if (!offers) {
+      unfolded(box.current)
+      return
+    }
+    led.current = true
+    toggle(id, box.current)
+  }, [named, offers, toggle, unfolded, id])
   const row = `flex w-full min-w-none items-center gap-md px-lg py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} />
   const ground = inside ? '' : 'rounded-card bg-surface'
-  if (actions.length === 0) return <div className={`${row} ${ground}`}>{words}</div>
+  if (actions.length === 0) return <div ref={box} className={`${row} ${ground}`}>{words}</div>
   const answer = (action: RowAction): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {

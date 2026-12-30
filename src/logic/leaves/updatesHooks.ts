@@ -2,7 +2,7 @@ import type { Leave, LeaveComment, LeaveEvent, LeaveFeedQuery, Result, SoldierPr
 import { NOTIFICATIONS } from '@config'
 import { addDays, compareInstants, isUnread, startOfDay, unreadCount, updatesFor, type LeaveUpdate } from '@domain'
 import { useQuery } from '@tanstack/react-query'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { QUERY_KEYS } from '../queries/client'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
@@ -110,4 +110,20 @@ export function useMarkUpdatesSeen(): (newest: Timestamp) => Promise<Result<Sold
     },
     [ready, seenAt, run],
   )
+}
+
+/**
+ * The updates once they are in sight: opening them marks up to the newest one seen, and what was unread when they opened
+ * stays new until they close (D-352). The marking never reports a failure.
+ */
+export function useReadUpdates({ lines, newest }: Pick<MyUpdates, 'lines' | 'newest'>): (line: MyUpdateLine) => boolean {
+  const mark = useMarkUpdatesSeen()
+  const [unread] = useState<ReadonlySet<string>>(() => new Set(lines.filter((line) => line.unread).map((line) => line.update.id)))
+  const marked = useRef(false)
+  useEffect(() => {
+    if (marked.current || newest === null || unread.size === 0) return
+    marked.current = true
+    void mark(newest)
+  }, [mark, newest, unread])
+  return useCallback((line) => line.unread || unread.has(line.update.id), [unread])
 }

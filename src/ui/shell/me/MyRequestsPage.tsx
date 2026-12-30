@@ -1,7 +1,7 @@
 import { FEATURE_IDS, PANEL_IDS } from '@config'
-import type { Leave } from '@contracts'
+import type { Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { useFeature, useLeaveTypes, useMyLeaves, usePanel } from '@logic'
+import { requestPart, useFeature, useLeaveTypes, useMyLeaves, usePanel, useShellPlace, type RequestPart } from '@logic'
 import { useState } from 'react'
 import { LeaveRows } from '../../board/day/LeaveRows'
 import { PersonRow } from '../../kit/PersonRow'
@@ -20,20 +20,18 @@ import { PageTop } from '../manage/PageTop'
 const SEPARATOR = ' · '
 const NO_TYPES: readonly never[] = []
 
-type Part = 'open' | 'history'
-
 const PARTS = [
   { id: 'open', labelKey: 'me.openTab', icon: null },
   { id: 'history', labelKey: 'me.historyTab', icon: null },
 ] as const
 
-function Rows({ leaves, emptyKey }: { readonly leaves: readonly Leave[]; readonly emptyKey: 'me.noOpenRequests' | 'me.emptyHistory' }) {
+function Rows({ leaves, named, emptyKey }: { readonly leaves: readonly Leave[]; readonly named: LeaveId | null; readonly emptyKey: 'me.noOpenRequests' | 'me.emptyHistory' }) {
   const panel = usePanel()
   const types = useLeaveTypes()
   const rows = useFeature(FEATURE_IDS.phoneBoard)
   const typeList = types.status === 'ready' ? types.value : NO_TYPES
   if (leaves.length === 0) return <p className="py-sm text-body text-text-muted">{t(emptyKey)}</p>
-  if (rows) return <LeaveRows leaves={leaves} own />
+  if (rows) return <LeaveRows leaves={leaves} own named={named} />
   return (
     <ul className="flex flex-col">
       {leaves.map((leave) => (
@@ -54,7 +52,10 @@ function Rows({ leaves, emptyKey }: { readonly leaves: readonly Leave[]; readonl
 
 export function MyRequestsPage() {
   const mine = useMyLeaves()
-  const [part, setPart] = useState<Part>('open')
+  const { request } = useShellPlace()
+  // A notification leads to its request, in the part that holds it (D-523); otherwise the page opens on "פתוחות".
+  const [chosen, setPart] = useState<RequestPart | null>(null)
+  const part = chosen ?? (mine.status === 'ready' ? requestPart(mine.value, request) : null) ?? 'open'
   const rows = useFeature(FEATURE_IDS.phoneBoard)
   return (
     <PageFrame>
@@ -66,9 +67,9 @@ export function MyRequestsPage() {
         ) : mine.status === 'loading' ? (
           <LoadingNotice />
         ) : part === 'open' ? (
-          <Rows leaves={mine.value.open} emptyKey="me.noOpenRequests" />
+          <Rows leaves={mine.value.open} named={request} emptyKey="me.noOpenRequests" />
         ) : (
-          <Rows leaves={mine.value.history} emptyKey="me.emptyHistory" />
+          <Rows leaves={mine.value.history} named={request} emptyKey="me.emptyHistory" />
         )}
       </section>
     </PageFrame>
