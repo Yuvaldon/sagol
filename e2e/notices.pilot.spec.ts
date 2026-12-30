@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
-import { expectNoAxeViolations, openTab, signOut, waitForSettledScreen } from './support/workspace.ts'
+import { expectNoAxeViolations, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // The bell (D-523), with a platoon of 18: a page on a phone, a window on a wide screen, and a press that leads to the
 // request in its own list, with its row open, and back. RTL, with axe. Sample data, tests only.
@@ -10,6 +10,8 @@ const SETUP_MS = 120_000
 const main = (page: Page) => page.getByRole('main')
 const bell = (page: Page) => main(page).getByRole('button', { name: new RegExp(`^${he.me.notificationsTitle}`) })
 const cards = (page: Page) => page.getByRole('list', { name: he.me.notificationsTitle }).getByRole('button')
+/** The card of her own request; the others are of the round, and no list of requests holds them. */
+const own = (page: Page) => cards(page).filter({ hasText: '14–15' })
 const heading = (page: Page) => main(page).getByRole('heading', { level: 1 })
 
 test.use({ actionTimeout: 8_000 })
@@ -19,7 +21,8 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
   await setUpPlatoon(page)
   await signOut(page)
   await enterAsSoldier(page)
-  await openTab(page, 'today')
+  // Read afresh: the words the setup had read aloud are still in the page while its clock stands.
+  await page.goto('/?tab=today')
   await waitForSettledScreen(page)
 
   await test.step('it opens a page, with the bar in place and no drawer', async () => {
@@ -33,7 +36,7 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
   })
 
   await test.step('a card leads to its request, with its row open, and back returns to the page', async () => {
-    await cards(page).first().tap()
+    await own(page).tap()
     await expect(heading(page)).toHaveText(he.me.myRequests)
     const row = main(page).locator('[data-request][aria-expanded="true"]')
     await expect(row).toHaveCount(1)
@@ -46,6 +49,14 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
     await expect(cards(page).first()).not.toContainText(he.me.notificationNew)
     await main(page).getByRole('button', { name: he.shell.back }).tap()
     await expect(bell(page)).toHaveAccessibleName(he.me.notificationsTitle)
+  })
+
+  await test.step('a leave of the round leads to "הסבב שלי", and back returns too', async () => {
+    await bell(page).tap()
+    await cards(page).first().tap()
+    await expect(heading(page)).toHaveText(he.me.myRotation)
+    await main(page).getByRole('button', { name: he.shell.back }).tap()
+    await expect(heading(page)).toHaveText(he.me.notificationsTitle)
   })
 
   await test.step('an older address of the drawer opens the page', async () => {
@@ -69,7 +80,7 @@ test('the bell: a page on a phone, a window on a wide screen, and a card leads t
     await expect(window).toHaveCount(0)
     await expect(bell(page)).toBeFocused()
     await bell(page).click()
-    await cards(page).first().click()
+    await own(page).click()
     await expect(window).toHaveCount(0)
     await expect(heading(page)).toHaveText(he.me.myRequests)
   })
