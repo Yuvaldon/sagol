@@ -88,7 +88,7 @@ change that answers it, and what it replaces goes to the table of what was repla
 | C5 | No chevron and no pop-up calendar beside the month. (told) The month's name opens a year. |
 | C6 | Movements go day after day, only days with movements, and today always. A round that leaves or returns together on a day is one event that opens; a request always has its own row. The grouping is for display, and its rule lives in `logic`. |
 | C7 | While scrolling, the day and the group in sight stay: the group's heading stops under the day's line in its own place, and waits there until its group ends. |
-| C8 | (told) A grabber, a strip of the week in the whole day, and no lines between days. |
+| C8 | (told) A strip of the week in the whole day, and no lines between days. The day is a part of the page, with no grabber (D-518). |
 | C9 | In a month's cell the names stay, one or two and then "+N". The half screen scrolls inside and moves with the day pressed. |
 | C10 | What holds on the timeline's frame holds here: today and the options in the same place, no bell, soft fades, the last row clear. |
 

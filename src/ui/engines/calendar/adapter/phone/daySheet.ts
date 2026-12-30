@@ -170,6 +170,7 @@ class Controller implements DaySheet {
     px('--rise', at1.risePx)
     px('--day-top', at1.dayTopPx)
     px('--day-height', at1.dayPx)
+    px('--air', at1.airPx)
     px('--pill-top', at1.pillTopPx)
     px('--pill-step', at1.pillStepPx)
     px('--pill', at1.pillPx)

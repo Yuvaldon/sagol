@@ -31,6 +31,7 @@ import { BoardScreen, type BoardHeadProps } from '../../../board/BoardScreen'
 import { useLongPress, useSwipe, type SwipeDirection } from '../../../board/gestures'
 import { daysText } from '../../../board/labels'
 import { RequestRow, RoundRow } from '../../../board/LeaveRows'
+import { useEscape } from '../../../board/escape'
 import { useScopeName } from '../../../board/scopeName'
 import { useSheetIntent } from '../../../board/sheetIntent'
 import { Fraction } from '../../../kit/Fraction'
@@ -358,23 +359,6 @@ function DayPanelContent({
       ) : null}
     </div>
   )
-}
-
-/** Escape closes the split from anywhere, unless what has the key took it first (a menu, a dialog, a side panel). */
-function useEscape(open: boolean, close: () => void): void {
-  useEffect(() => {
-    if (!open) return undefined
-    // On the window, so whatever handles the key on its way (the fan, a side panel, an overlay) stops it first.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return
-      event.preventDefault()
-      close()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [open, close])
 }
 
 function Calendar({ frame, onStep }: { readonly frame: BoardFrame; readonly onStep: (step: -1 | 1) => void }) {

@@ -24,12 +24,12 @@ export function YearJump({ month, today, onMonth }: { readonly month: CalendarDa
             {months.map(({ first, lead, days }) => (
               <AriaButton
                 key={first}
-                aria-label={formatDate(first, 'monthYear')}
                 onPress={() => {
                   onMonth(first)
                 }}
                 className={`flex cursor-pointer flex-col gap-xs rounded-control p-sm text-start data-pressed:bg-board-away ${FOCUS}`}
               >
+                <span className="sr-only">{formatDate(first, 'monthYear')}</span>
                 <span aria-hidden className={`text-body font-bold ${first.slice(0, 7) === today.slice(0, 7) ? 'text-action-solid' : ''}`}>
                   {formatDate(first, 'month')}
                 </span>

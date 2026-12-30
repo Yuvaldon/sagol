@@ -89,13 +89,13 @@ const Week = memo(function Week({ people, week, month, today, chosen, weekPx, on
             onPress={() => {
               onDay(day)
             }}
-            className={`group relative flex min-w-none cursor-pointer flex-col items-center pt-xs ${FOCUS}`}
+            className={`group relative flex min-w-none cursor-pointer flex-col items-center ${FOCUS}`}
           >
             <span className="sr-only">{cellName(day, today, lanes.filter((held) => held.first <= index && held.last >= index))}</span>
             <span aria-hidden className={`absolute inset-x-2xs inset-y-hairline rounded-control ${day === chosen ? 'cal-chosen' : ''}`} />
             <span
               aria-hidden
-              className={`relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${look} ${day === today ? '' : 'group-data-pressed:bg-board-away'}`}
+              className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${look} ${day === today ? '' : 'group-data-pressed:bg-board-away'}`}
             >
               {formatDate(day, 'day')}
             </span>

@@ -1,9 +1,10 @@
 import { NEW_ENTITY, PANEL_IDS } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { boardPeople, dayOfMonth, monthReach, monthWeeks, opensRisen, reachWindow, startsLeave, steppedMonthDay, useBoardDay, useLeaveCreation, usePanel, useRowActions } from '@logic'
+import { boardPeople, dayOfMonth, monthReach, monthWeeks, opensRisen, reachWindow, startsLeave, steppedMonthDay, useBoardDay, useLeaveCreation, useOverlayLayer, usePanel, useRowActions } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
+import { useEscape } from '../../../../board/escape'
 import type { RowSource } from '../../../../board/day/DayGroups'
 import { useSwipe } from '../../../../board/gestures'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
@@ -54,6 +55,13 @@ function Calendar({ frame, month, today, chosen, onChoose, onMonth }: CalendarPr
     },
     onWeekPx: setWeekPx,
   })
+  // The phone's back and Escape send the day back down, as they close whatever opened last (D-337).
+  const risen = stop !== 0
+  const lower = useCallback(() => {
+    sheet.goTo(0)
+  }, [sheet])
+  useOverlayLayer(risen, lower)
+  useEscape(risen, lower)
   const swipe = useSwipe((direction) => {
     // The month runs right to left: a finger moving right brings the next month in.
     if (stop !== 0) return
@@ -145,6 +153,11 @@ export function PhoneCalendarEngine({ today }: { readonly today: CalendarDate })
     if (latest.current.named !== left) latest.current.select(left)
   }, [left])
 
+  const closeYear = useCallback(() => {
+    setYear(false)
+  }, [])
+  useOverlayLayer(year, closeYear)
+  useEscape(year, closeYear)
   const go = useCallback((to: CalendarDate) => {
     setYear(false)
     setChosen(null)

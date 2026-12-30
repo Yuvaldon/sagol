@@ -133,6 +133,16 @@ test('the calendar of a phone: the month, the day that rises from it, and a row 
     expect((await standing(page)).day).toBe(HALF)
   })
 
+  await test.step('the phone’s back sends the day down, and the month stays the one in sight', async () => {
+    await page.goBack()
+    const at = await standing(page)
+    expect(at.day).toBe(at.height)
+    await cell(page, '11-26').tap()
+    expect((await standing(page)).day).toBe(HALF)
+    await page.keyboard.press('Escape')
+    expect((await standing(page)).day).toBe(at.height)
+  })
+
   await test.step('someone present starts a leave on that day', async () => {
     await cell(page, '11-24').tap()
     await dayPart(page).getByRole('button', { name: he.board.present, exact: true }).tap()
@@ -150,5 +160,10 @@ test('the calendar of a phone: the month, the day that rises from it, and a row 
     await expect(cell(page, '12-15')).toBeVisible()
     const at = await standing(page)
     expect(at.day).toBe(at.height)
+    await cell(page, '12-15').tap()
+    expect((await standing(page)).day).toBe(HALF)
+    await page.goBack()
+    expect((await standing(page)).day).toBe(at.height)
+    await expect(cell(page, '12-15')).toBeVisible()
   })
 })

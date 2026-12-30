@@ -4,7 +4,7 @@ import { BOARD } from '@config'
 // half a screen of the day, 2 the whole day under its own week. A finger moves that number and nothing else, so no two
 // parts can disagree, and a movement can stop or turn back anywhere. Pure: pixels, and pixels per millisecond.
 
-const { weekPx, gapPx, name, line, names, morePx } = BOARD.calendar
+const { weekPx, gapPx, name, line, names, morePx, airPx } = BOARD.calendar
 
 /** What it is measured in: the room under the weekday letters, what the floating bar keeps of it, and the weeks. */
 export interface CalendarFrame {
@@ -44,6 +44,7 @@ export interface Placed {
   readonly risePx: number
   readonly dayTopPx: number
   readonly dayPx: number
+  readonly airPx: number
   readonly pillTopPx: number
   readonly pillStepPx: number
   readonly pillPx: number
@@ -62,6 +63,7 @@ export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Pl
     risePx: weekPx * Math.max(0, chosenWeek) * past,
     dayTopPx: dayTop(at, frame),
     dayPx: frame.height - dayTop(Math.max(1, at), frame),
+    airPx: mix(airPx.month, airPx.day),
     pillTopPx: mix(name.topPx, line.topPx),
     pillStepPx: mix(name.stepPx, line.stepPx),
     pillPx: mix(name.heightPx, line.heightPx),

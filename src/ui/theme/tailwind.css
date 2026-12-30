@@ -658,6 +658,11 @@
   transform: translateY(var(--day-top));
 }
 
+/* The air above a day's number: a little less over the lines than over the names. */
+@utility cal-number {
+  margin-top: var(--air);
+}
+
 /* A leave over its days: its line from the cell's top, and how high it is, a name in the month and a line above the day. */
 @utility cal-pill {
   top: calc(var(--pill-top) + var(--line) * var(--pill-step));
