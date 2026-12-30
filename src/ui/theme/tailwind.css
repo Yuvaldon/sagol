@@ -63,13 +63,6 @@
   --color-status-rejected-bg: #f7e3e0;
   --color-status-rejected-text: #9b2c24;
   --color-status-error: #8e2c22;
-  /*
-   * The swipe row's squares (D-498): approve and reject, solid under white icons, beneath a request row. Deeper than
-   * the status fills, since they are the answer itself, not a status beside a name.
-   */
-  --color-swipe-approve: #2e6b4a;
-  --color-swipe-reject: #8e2c22;
-  --color-on-swipe: #ffffff;
   /* The screens not yet rebuilt name a status by one color (D-464); these go with them. */
   --color-status-approved: #1e6b52;
   --color-status-pending: #d39a2c;
@@ -201,9 +194,9 @@
   --spacing-dock: 64px;
   --spacing-dock-low: 52px;
   --spacing-action: 56px;
-  /* A swipe row's square (D-498) at the row's full height, and the room two of them take when the row is open. */
-  --spacing-swipe-square: 56px;
-  --spacing-swipe-open: 112px;
+  /* The room a swipe row's circles take when it is open (D-516): 44 each, 6 between two, 8 before the row. */
+  --spacing-swipe-one: 52px;
+  --spacing-swipe-open: 102px;
   --spacing-badge: 26px;
   --spacing-page-end: 120px;
   --spacing-stop-half: 56dvh;
@@ -254,8 +247,6 @@
   --shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 20, 18, 0.06), 0 0 0 1px rgba(20, 20, 18, 0.06);
   --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
   --shadow-action: 0 12px 32px rgba(43, 58, 85, 0.3);
-  /* The soft shadow at a swipe row's moving edge (D-498), cast over its squares on the inline end. */
-  --shadow-swipe-edge: -6px 0 12px -8px rgba(27, 26, 31, 0.25);
 
   /* Motion (D-454): a tap, a menu or row, a drawer; one curve, fast in and slowing at the end. */
   --transition-duration-tap: 120ms;
@@ -305,9 +296,6 @@
     --color-status-rejected-text: #f0958b;
     --color-status-error: #f0958b;
     /* The squares stay solid and dark enough for their white icons (above 4.5:1), and lighter than the surface. */
-    --color-swipe-approve: #2f7550;
-    --color-swipe-reject: #9a3328;
-    --color-on-swipe: #ffffff;
     --color-status-approved: #7fd0b0;
     --color-status-pending: #d9a13a;
     --color-status-rejected: #f0958b;
@@ -362,7 +350,6 @@
     --shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
     --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.07);
     --shadow-action: 0 12px 32px rgba(0, 0, 0, 0.5);
-    --shadow-swipe-edge: -6px 0 12px -8px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -495,13 +482,18 @@
 }
 
 /*
- * A swipe row's edge (D-498): it springs to open or closed in 200 ms, fast in and slowing; a finger moves it with no
- * delay. Under reduced motion it jumps.
+ * A swipe row's end (D-498, D-516): it springs to open or closed in the one tempo of what crosses the screen; a finger
+ * moves it with no delay. Under reduced motion it jumps.
  */
 @utility swipe-motion {
   @media (prefers-reduced-motion: no-preference) {
-    transition: margin-inline-end var(--transition-duration-ui) var(--ease-standard);
+    transition: margin-inline-end var(--transition-duration-drawer) var(--ease-standard);
   }
+}
+
+/* What stands at a swipe row's end, such as the clock of a request that waits: it gives way as the end is pushed in. */
+@utility swipe-end {
+  opacity: calc(1 - var(--swiped, 0));
 }
 
 /* The board's fan (D-480): the other views open out of the one in sight, each a beat after the one before. */

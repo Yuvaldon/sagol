@@ -23,11 +23,16 @@ export function axisOf(dx: number, dy: number, slop: number): Axis {
 }
 
 /**
- * How far the finger has gone toward the row's inline end, where the squares are: to the left on a right-to-left
- * screen, to the right on a left-to-right one.
+ * How far the finger has pushed the row's end inward, which is what uncovers the buttons there (D-516): to the right on
+ * a right-to-left screen, whose rows end on the left, and to the left on a left-to-right one.
  */
 export function travelOf(startX: number, x: number, direction: 'rtl' | 'ltr'): number {
-  return direction === 'rtl' ? startX - x : x - startX
+  return direction === 'rtl' ? x - startX : startX - x
+}
+
+/** Whether a finger went down so near a side of the screen that the move is the phone's own. */
+export function atScreenEdge(x: number, screenPx: number, edgePx: number): boolean {
+  return x < edgePx || x > screenPx - edgePx
 }
 
 /**

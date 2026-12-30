@@ -1,14 +1,14 @@
-import { GESTURE, SWIPE_ROW } from '@config'
+import { SWIPE_ROW } from '@config'
 import { describe, expect, it, vi } from 'vitest'
-import { axisOf, createOpenRowStore, offsetOf, settle, travelOf } from './swipeRow'
+import { atScreenEdge, axisOf, createOpenRowStore, offsetOf, settle, travelOf } from './swipeRow'
 
 // The swipe row's state (D-498): the axis a finger takes, how far the row's edge follows it, where it settles, and the
 // one open row of the app. Sample values, tests only.
 
-const OPEN = 112
-const ONE = 56
-const LOCK = SWIPE_ROW.lockPx
-const SLOP = GESTURE.slopPx
+const OPEN = 102
+const ONE = 52
+const LOCK = OPEN * SWIPE_ROW.openShare
+const SLOP = SWIPE_ROW.slopPx
 
 describe('the axis of a press', () => {
   it('waits until the finger has moved past the slop', () => {
@@ -25,10 +25,14 @@ describe('the axis of a press', () => {
 })
 
 describe('the row edge', () => {
-  it('follows the finger toward the inline end: left when the screen reads from the right', () => {
-    expect(travelOf(300, 260, 'rtl')).toBe(40)
-    expect(travelOf(300, 340, 'rtl')).toBe(-40)
-    expect(travelOf(300, 340, 'ltr')).toBe(40)
+  it('goes where the finger pushes it: right when the screen reads from the right, whose rows end on the left (D-516)', () => {
+    expect(travelOf(260, 300, 'rtl')).toBe(40)
+    expect(travelOf(300, 260, 'rtl')).toBe(-40)
+    expect(travelOf(300, 260, 'ltr')).toBe(40)
+  })
+
+  it('leaves the sides of the screen to the phone', () => {
+    expect([10, 23, 24, 200, 336, 337, 350].map((x) => atScreenEdge(x, 360, 24))).toEqual([true, true, false, false, false, true, true])
   })
 
   it('uncovers no less than none and no more than every square', () => {
@@ -59,12 +63,14 @@ describe('where a row settles', () => {
     expect(settle(OPEN, OPEN, OPEN, LOCK)).toBe('open')
   })
 
-  it('opens a row of one square by the same lock', () => {
-    expect(settle(0, LOCK, ONE, LOCK)).toBe('open')
-    expect(settle(ONE, ONE - LOCK, ONE, LOCK)).toBe('closed')
+  it('opens a row of one circle past half of its own room', () => {
+    const half = ONE * SWIPE_ROW.openShare
+    expect(settle(0, half, ONE, half)).toBe('open')
+    expect(settle(0, half - 1, ONE, half)).toBe('closed')
+    expect(settle(ONE, ONE - half, ONE, half)).toBe('closed')
   })
 
-  it('never opens a row with no squares', () => {
+  it('never opens a row with no circles', () => {
     expect(settle(0, 0, 0, LOCK)).toBe('closed')
   })
 })
