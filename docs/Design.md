@@ -779,6 +779,7 @@ the screen are **מצב**: שגרה, סבב, מיקוד. Every module inside "נ
 | שיוך (tagging) | `soldier_tags` | rename: תיוג | the soldier's card |
 | סטטוס / מצב (of a leave) | the leave's state | merge: סטטוס | requests, the leave's drawer |
 | חסרים היום | the presence count | merge into דוח 1 | bottom strip |
+| בבסיס / לא בבסיס / חסרים | whether a soldier is with the unit | merge: נוכח / לא נוכח, נוכחים / לא נוכחים (D-509) | lists, counts, דוח 1, rules |
 | העדפות | the approve-now default | move to the requests hub | requests hub |
 
 ### Navigation (D-252 … D-256)
@@ -975,7 +976,7 @@ is absent. The owner sees everything because the owner role holds every permissi
 - **Tags on a soldier's page (D-130):** a section with the tags held, each a pill on `inner` with its color's dot, under
   its category; "עריכת תגיות" opens a `SmallDialog` with a list per category.
 - **Present and absent lists (D-134):** the day as a heading between "יום קודם" and "יום הבא", "היום" while another day
-  shows, a hint, then "חסרים" and "נוכחים", each an `h3` with its count and a list: the name and rank, a quiet line of why
+  shows, a hint, then "לא נוכחים" and "נוכחים", each an `h3` with its count and a list: the name and rank, a quiet line of why
   (the types, "ממתין לאישור", markers), and a dot of the absence's color.
 - **A thread:** an `ol`, oldest first, of what happened and what was written. A line has a bold title, its day and time
   in the organization's time zone (`formatInstant`), quiet lines of what changed (`before ← after`), and who did it.

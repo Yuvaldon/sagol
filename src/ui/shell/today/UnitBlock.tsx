@@ -70,7 +70,7 @@ export function UnitBlock({ name }: { readonly name: string }) {
             className="flex cursor-pointer flex-col rounded-control text-start outline-focus outline-offset-2 data-focus-visible:outline-2"
           >
             <Fraction value={first.counts.present} of={first.counts.total} low={broken.has(first.date)} />
-            <span className="text-body text-text-muted">{t('today.onBase')}</span>
+            <span className="text-body text-text-muted">{t('today.present')}</span>
           </AriaButton>
         )}
         {reportButton}
@@ -85,7 +85,7 @@ export function UnitBlock({ name }: { readonly name: string }) {
               String(day.counts.present),
               t('kit.fractionOf'),
               String(day.counts.total),
-              t('today.onBase'),
+              t('today.present'),
               ...(low ? [t('kit.fractionLow')] : []),
             ].join(WORD)
             return (
