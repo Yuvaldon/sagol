@@ -47,7 +47,7 @@ export function MonthJump({ month, today, onDay }: { readonly month: CalendarDat
         </span>
         <ChevronDown aria-hidden size={18} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-ui ${open ? 'rotate-180' : ''}`} />
       </AriaButton>
-      <Popover placement="bottom start" offset={4} className="glass-regular rounded-card p-md shadow-menu">
+      <Popover placement="bottom start" offset={4} className="glass-menu rounded-card p-md shadow-menu">
         <Dialog aria-label={t('board.jump')} className="outline-none">
           <Days
             month={month}

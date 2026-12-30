@@ -31,7 +31,7 @@ export const DayTints = memo(function DayTints({ days, marked }: Pick<DaysProps,
         <span
           key={day}
           data-day-column={day}
-          className={`absolute inset-y-none snap-start ${day === marked ? 'bg-board-mark' : isWeekend(day) ? 'bg-board-weekend' : ''}`}
+          className={`absolute inset-y-none beside-names snap-start ${day === marked ? 'bg-board-mark' : isWeekend(day) ? 'bg-board-weekend' : ''}`}
           style={at(index)}
         />
       ))}
@@ -70,7 +70,7 @@ export const DayHead = memo(function DayHead({ days, today, marked, onMark }: Da
         onPress={() => {
           onMark(day)
         }}
-        className={`absolute inset-y-none flex cursor-pointer flex-col items-center justify-center text-caption leading-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 ${isMarked ? 'rounded-t-chip bg-board-mark' : ''}`}
+        className={`beside-names absolute inset-y-none flex cursor-pointer flex-col items-center justify-center text-caption leading-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 ${isMarked ? 'rounded-t-chip bg-board-mark' : ''}`}
         style={at(index)}
       >
         <span className="sr-only">{[formatDate(day, 'full'), ...(isToday ? [t('board.todayTag')] : [])].join(SEPARATOR)}</span>
@@ -84,7 +84,15 @@ export const DayHead = memo(function DayHead({ days, today, marked, onMark }: Da
             isToday ? 'bg-action-solid font-bold text-on-action' : day < today ? 'font-medium text-text-muted' : 'font-semibold text-text'
           }`}
         >
-          {formatDate(day, day.endsWith(FIRST_OF_MONTH) ? 'dayMonthDigits' : 'day')}
+          {day.endsWith(FIRST_OF_MONTH) ? (
+            <>
+              {/* The month beside the first of it, where a day has the room. */}
+              <span className="group-data-wide/board:hidden">{formatDate(day, 'day')}</span>
+              <span className="hidden group-data-wide/board:inline">{formatDate(day, 'dayMonthDigits')}</span>
+            </>
+          ) : (
+            formatDate(day, 'day')
+          )}
         </span>
         {isMarked ? <span aria-hidden className="board-under fade-down absolute inset-x-none top-full bg-board-mark" /> : null}
       </AriaButton>

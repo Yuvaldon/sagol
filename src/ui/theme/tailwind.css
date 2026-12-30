@@ -605,11 +605,23 @@
  */
 @utility board-days {
   scroll-snap-type: x mandatory;
-  scroll-padding-inline-start: var(--names);
 
   &[data-pinched] {
     scroll-snap-type: none;
   }
+}
+
+/* The dates pass out of sight in the last pixels before the first whole day, so no half of a date is ever read. */
+@utility fade-dates {
+  mask-image: linear-gradient(to left, #000 calc(100% - 8px), rgb(0 0 0 / 0.85) calc(100% - 6px), rgb(0 0 0 / 0.31) calc(100% - 3px), transparent 100%);
+}
+
+/*
+ * What scrolls into sight on the board stops beside the names, not under them. It is the days' own margin and not the
+ * board's padding: a padding would push the names too, which never move, whenever the keyboard reaches one.
+ */
+@utility beside-names {
+  scroll-margin-inline-start: var(--names);
 }
 
 /* A date follows the width of its day a little, so nothing jumps while two fingers move (D-511). */

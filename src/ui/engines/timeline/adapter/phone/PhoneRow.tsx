@@ -79,7 +79,7 @@ function LeaveButton({ leave, at, label, onPress }: { readonly leave: BoardLeave
       aria-label={label}
       data-mark={leave.id}
       onPress={onPress}
-      className={`group absolute inset-y-none z-1 cursor-pointer rounded-chip ${FOCUS}`}
+      className={`group beside-names absolute inset-y-none z-1 cursor-pointer rounded-chip ${FOCUS}`}
       style={across(at.start, at.end + 1)}
     >
       <span aria-hidden className="absolute inset-x-none inset-y-2xs rounded-chip bg-board-touch opacity-0 transition-opacity duration-0 group-data-pressed:opacity-100 group-data-pressed:delay-75" />

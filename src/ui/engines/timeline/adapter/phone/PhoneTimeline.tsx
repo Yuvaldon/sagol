@@ -25,6 +25,11 @@ import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
 // behind them and nothing meets them in a cut. A name and a date only mark; a press inside the board opens the leave
 // under it, or a new one with the soldier and the day (`boardPress`).
 
+/** The names' ground starts this far off the screen, so a scroll that rests on a part of a pixel shows nothing beside it. */
+const EDGE_PX = 1
+/** The fade at the names ends this far into the first day. */
+const FADE_PAST_NAMES_PX = 10
+
 export interface PhoneTimelineProps {
   readonly frame: BoardFrame
   readonly size: RowSize
@@ -140,7 +145,7 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
         <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar bg-canvas">
           <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
           {/* Over the first days as they pass under the names. */}
-          <span aria-hidden className="fade-names sticky start-none z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ width: `calc(var(${NAMES}) + 10px)` }}>
+          <span aria-hidden className="fade-dates sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
             {corner}
           </span>
           <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
@@ -150,7 +155,7 @@ export function PhoneTimeline({ frame, size, wanted, opening, corner, onSight, o
           <DayLines days={days} today={today} />
           {/* The names' own ground: opaque, and soft where the days pass under it. */}
           <div aria-hidden className="pointer-events-none absolute inset-none z-2">
-            <span className="fade-names sticky start-none block h-full bg-canvas" style={{ width: `calc(var(${NAMES}) + 10px)` }} />
+            <span className="fade-names sticky block h-full bg-canvas" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX + FADE_PAST_NAMES_PX)}px)` }} />
           </div>
           <ul ref={setList} aria-label={t('timeline.names')} className="text-row font-semibold">
             {items.map((item) =>
