@@ -57,7 +57,7 @@ function Requests({ soldier }: { readonly soldier: Soldier }) {
   const more = events.length - shown.length
   return (
     <section className="flex flex-col gap-2xs">
-      <h3 className="text-small font-bold text-text-muted">{t('screens.requests')}</h3>
+      <h2 className="text-small font-bold text-text-muted">{t('screens.requests')}</h2>
       <RowListContext value={rows}>
         <EventRows events={shown} today={today} actionsOf={actionsOf} soldierOf={null} />
       </RowListContext>
