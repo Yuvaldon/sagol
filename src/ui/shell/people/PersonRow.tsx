@@ -1,7 +1,7 @@
 import { PANEL_IDS, TODAY, TWO_SCREENS } from '@config'
 import type { Soldier } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useOpenPerson, usePanel, usePerson, useRowActions, useSoldierCalendar, useSoldierDays, useToday, type PeopleRow, type Person } from '@logic'
+import { fullName, presentOn, useOpenPerson, usePanel, usePerson, useRowActions, useSoldierCalendar, useSoldierDays, useToday, type PeopleRow, type Person } from '@logic'
 import { CalendarSearch, ChevronDown, IdCard } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -32,7 +32,7 @@ function Whereabouts({ soldier }: { readonly soldier: Soldier }) {
   if (days === null || days.status !== 'ready') return null
   const [first] = days.value.days
   if (first === undefined) return null
-  const present = first.state === 'base' || first.state === 'pending'
+  const present = presentOn(first)
   const { move } = days.value
   return (
     <p className="flex items-center gap-sm text-body tabular-nums">
