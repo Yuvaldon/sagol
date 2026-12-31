@@ -461,6 +461,7 @@ am = amends, ref = refines, ext = extends.
 | D-532 | "היום" of a soldier: every request by itself until its last day passes, and everyone who is with them by name | logic, i18n, ui, e2e | |
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
+| D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7199,3 +7200,13 @@ their order did not change.
 - **On the screen** a word beside "ביטול" opens it in the row that was just declined, and the seconds of the answer stand still while it is
   open. Later it is in the opened request, under what may be done.
 **Why:** a commander who declined wants to remember what was agreed, and would not write it where the soldier may read it.
+
+## D-535 — The brand's color is a deep purple, and presence is a quiet purple: tokens only
+2026-12-31 · accepted · amends D-181, D-454, D-511 · decided by the owner
+- **The action color is `#5F2B7B`**, lifted to `#CDABE3` on dark, in place of the night blue: the main action, the tab in sight, the day of
+  today, focus. Its soft form, `action-soft`, is the ground of what is chosen.
+- **A day of presence is a quiet purple**, `time-base` thinned over the canvas, under the ink of the page in both appearances. A request is a
+  neutral gray, and a day at home is empty.
+- **Only tokens change.** No screen names a color, so none is touched. Checked: words on every one of these grounds pass 4.5:1.
+**Why:** the owner saw these colors on the platoon's page of leaves and asked for them; purple that means "here" and gray that means "asked" need
+no legend.

@@ -147,7 +147,7 @@ is then removed or rewritten here.
 
 - **Four places.** "היום" (what needs me now), "לוח" (the force over time), "ניהול" (the unit's tools), "אני"
   (my own details, rotation and requests). Tabs follow permissions, never a role name (D-455).
-- **Color is meaning.** Night blue is the one action color. Amber is "below the threshold" or "waiting". Green and
+- **Color is meaning.** Deep purple is the one action color (D-535). Amber is "below the threshold" or "waiting". Green and
   red are only a closed status. A leave type has no color; its icon and name carry it (D-454).
 - **One fact, one indicator, and every indicator is a door.** A number, a cell or a badge opens the thing it counts.
 - **Open block and card.** A screen's main fact sits open on the background (a figure at 48); everything else is a
@@ -164,9 +164,9 @@ name and takes the new value, so untouched screens move with the theme.
 
 | Package | Token | Light |
 |---|---|---|
-| `color-primary` | `action-solid` | `#2B3A55` |
+| `color-primary` | `action-solid` | `#5F2B7B` (D-535) |
 | on primary | `on-action` | `#FFFFFF` |
-| `color-primary-soft` / on it | `action-soft` / `on-action-soft` | `#E3E8F0` / `#1E2A40` |
+| `color-primary-soft` / on it | `action-soft` / `on-action-soft` | `#EBE0F1` / `#431B59` |
 | `color-bg` | `canvas` | `#F2F1EE` |
 | `color-surface` | `surface` | `#FFFFFF` |
 | `color-surface-subtle` | `surface-subtle` | `#F7F6F3` |
@@ -181,7 +181,7 @@ name and takes the new value, so untouched screens move with the theme.
 | ok | `status-ok-bg`, `-text` | `#E1F0EA`, `#1E6B52` |
 | rejected | `status-rejected-bg`, `-text` | `#F7E3E0`, `#9B2C24` |
 | error text | `status-error` | `#8E2C22` |
-| on base | `time-base` | `#3A3743` |
+| on base | `time-base` | `#867C9E` |
 | leave round | `time-round` | `rgba(139,136,146,.28)` |
 | approved request | `time-approved` | `#C9C5BC` |
 | pending request | `time-pending` (fill), `status-pending-line` (border) | `#F6E4C2` |
@@ -190,9 +190,9 @@ name and takes the new value, so untouched screens move with the theme.
 - **Dark (D-181 stays).** The package is light only. The dark set is derived by the same roles: `canvas` `#121214`,
   `surface` `#1C1C20`, `surface-subtle` `#222227`, `inner` `#2A2A30`; `text` `#EDEDF0`, `text-muted` `#A9A7B0`,
   `text-faint` `#7F7C88`, `past` `#77747F`; `line` `#3A3A41`, `divider` `#26262B`, `divider-strong` `#303036`;
-  night blue lifted to `#9FB4DC` under `on-action` `#131A28`, `action-soft` `#263147` under `#D5DEF0`; pending
+  the purple lifted to `#CDABE3` under `on-action` `#17131C`, `action-soft` `#372B41` under `#ECDFF5`; pending
   `#3A2E14` / `#F0C670` (line `#D39A2C`, cell `#2A2313`), ok `#15332A` / `#7FD0B0`, rejected `#3D1D1A` / `#F0958B`;
-  time: base `#CFCCD8`, approved `#5A5861`, pending `#5A4520`, label `#EDEDF0`.
+  time: base `#8D84A8`, approved `#5A5861`, pending `#5A4520`, label `#EDEDF0`.
 - **Names in transit (D-464).** `status-approved`, `status-pending`, `status-rejected`, `marker`, `today`,
   `absence`, `palette-*`, the `text-name` to `text-micro` steps, the `bar`, `panel`, `pill` and `sheet` radii, the
   `rim`, `float` and `action` shadows and the `glass-bar`, `-card`, `-menu`, `-action` utilities serve only the
@@ -299,7 +299,7 @@ placement map; `07` is current and wins over them for the tab bar, numbers and t
   day clears it. The tray "בקשת יציאה · 3 ימים" then replaces the tab bar and opens the new-leave form with the
   days filled.
 - **היום, a commander.** The unit's name and the date, the fraction of who is on base today, "דוח 1" for who reads
-  the unit's soldiers while a rotation runs, and seven day columns, today first in night blue, amber where a rule
+  the unit's soldiers while a rotation runs, and seven day columns, today first in the action color, amber where a rule
   is broken. The fraction opens the unit's drawer on today; a column opens the board on its day, the calendar split open on it (D-480, D-501).
 - **Cards**, in D-459's order, each absent when empty: "בקשות לאישור" (three swipe rows and a count; its title opens the page, D-499),
   "בקשות הצטרפות", "הבקשה שלי" (type, dates, badge; its title opens "כל הבקשות"), "דוח 1" (a door, for who has no unit block, D-472), "איתך
