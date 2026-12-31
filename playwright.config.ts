@@ -11,6 +11,9 @@ const SAMPLE_PUSH_PUBLIC_KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVl
 /** The same app as the testing deploy shows it: the pilot's scope (D-502) and the testing tools (D-507), checked by their own specs alone. */
 const PILOT_URL = 'http://localhost:5174'
 const PILOT_ONLY = /pilot\.spec\.ts/
+/** And the pilot in two screens (D-536), as the testing deploy shows it once it is the default. */
+const SCREENS_URL = 'http://localhost:5175'
+const SCREENS_ONLY = /\.screens\.spec\.ts/
 const PREVIEW_URL = 'http://localhost:4173'
 const PRODUCTION_ONLY = /pwa\.spec\.ts/
 /** A phone on its side gets the layout checks only: the demos already walk the same bars upright (D-190). */
@@ -37,10 +40,11 @@ export default defineConfig({
     timezoneId: 'Asia/Jerusalem',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY] },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY] },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY] },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY] },
     { name: 'landscape', use: { ...devices['Pixel 7 landscape'] }, testMatch: LAYOUT },
     { name: 'pilot', use: { ...devices['Pixel 7'], baseURL: PILOT_URL }, testMatch: PILOT_ONLY },
+    { name: 'screens', use: { ...devices['Pixel 7'], baseURL: SCREENS_URL }, testMatch: SCREENS_ONLY },
     { name: 'installable', use: { ...devices['Pixel 7'], baseURL: PREVIEW_URL }, testMatch: PRODUCTION_ONLY },
   ],
   webServer: [
@@ -56,6 +60,12 @@ export default defineConfig({
       command: 'npm run dev -- --port 5174 --strictPort',
       url: PILOT_URL,
       env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.pilot, [ENV_VARIABLES.appStage]: APP_STAGES.staging },
+      reuseExistingServer: !onCi,
+    },
+    {
+      command: 'npm run dev -- --port 5175 --strictPort',
+      url: SCREENS_URL,
+      env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.screens, [ENV_VARIABLES.appStage]: APP_STAGES.staging },
       reuseExistingServer: !onCi,
     },
     {

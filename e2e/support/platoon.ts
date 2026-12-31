@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { dictionary as he } from '../../src/i18n/he/dictionary.ts'
 import { NOW, choose, closeDrawer, createType, drawer, openNewLeave, openRotation, press, typeDate } from './leaves.ts'
 import { leavesFile, type LoadLeave } from './load.ts'
-import { OWNER, addUnit, backToBoard, enterAsOwner, openModule, signIn, tab } from './workspace.ts'
+import { OWNER, addUnit, backToBoard, capsule, enterAsOwner, inScreens, openModule, signIn, tab } from './workspace.ts'
 
 // A platoon of the pilot's size as staging has it: its roles, two halves who take turns at home, each turn entered as
 // one collective leave (D-012), leaves with a reason, a duty and requests that wait. Invented people, tests only.
@@ -171,5 +171,6 @@ export async function enterAsSoldier(page: Page, soldier: { readonly email: stri
   await page.getByLabel(he.linkRequest.lastName).fill(soldier.last)
   await page.getByLabel(he.linkRequest.personalId).fill(soldier.personalId)
   await page.getByRole('button', { name: he.linkRequest.submit, exact: true }).click()
-  await expect(tab(page, 'today')).toHaveAttribute('aria-current', 'page')
+  if (inScreens(page)) await expect(capsule(page)).toBeVisible()
+  else await expect(tab(page, 'today')).toHaveAttribute('aria-current', 'page')
 }
