@@ -72,6 +72,12 @@ export function requireLinked(session: Session): Extract<Session, { status: 'lin
   return session
 }
 
+/** The actor, for what belongs to the person who signed in and not to whom an administrator looks as (D-351, D-534). */
+export async function requireOwnSession(source: SessionSource): Promise<Extract<Session, { status: 'linked' }>> {
+  const actor = requireLinked(await resolveSession(source))
+  return viewedSoldier(actor) === null ? actor : fail({ code: 'forbidden' })
+}
+
 /** Bootstrap rule (D-005, D-006, D-086): a verified identity the claimant accepts, no organization, no account. */
 export async function bootstrapAllowed(
   database: Store,

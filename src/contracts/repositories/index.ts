@@ -32,6 +32,7 @@ import type {
   Leave,
   LeaveBatch,
   LeaveComment,
+  LeaveNote,
   LeaveEvent,
   LeaveType,
   LeaveTypeGroup,
@@ -115,6 +116,10 @@ export type AccountLinkRequestQuery = z.infer<typeof AccountLinkRequestQuery>
 /** Comments of one leave, oldest first. */
 export const LeaveThreadQuery = z.strictObject({ leave_id: LeaveId })
 export type LeaveThreadQuery = z.infer<typeof LeaveThreadQuery>
+
+/** The actor's own note on one leave (D-534). */
+export const OwnLeaveNoteQuery = z.strictObject({ leave_id: LeaveId })
+export type OwnLeaveNoteQuery = z.infer<typeof OwnLeaveNoteQuery>
 
 /**
  * Leave events written after a change number, of the given leaves or of any (D-373), in change order. A leave's
@@ -291,6 +296,8 @@ export interface DataRepositories {
   leave_comments: EntityRepository<LeaveComment, LeaveCommentId, LeaveThreadQuery> & {
     feed(query: LeaveFeedQuery): AsyncResult<LeaveComment[]>
   }
+  /** The actor's own and nobody else's, whatever they may see; NULL until written. Refused to who looks as another soldier (D-534). */
+  leave_notes: { mine(query: OwnLeaveNoteQuery): AsyncResult<LeaveNote | null> }
   deployments: EntityRepository<Deployment, DeploymentId, ReferenceQuery>
   deployment_members: ListRepository<DeploymentMember, DeploymentMemberQuery>
   availability_rules: EntityRepository<AvailabilityRule, AvailabilityRuleId, ReferenceQuery>

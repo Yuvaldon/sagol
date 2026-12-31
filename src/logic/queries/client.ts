@@ -31,6 +31,7 @@ export const QUERY_KEYS = {
   leaves: [TABLE_SCOPE, 'leaves'],
   leaveEvents: [TABLE_SCOPE, 'leave_events'],
   leaveComments: [TABLE_SCOPE, 'leave_comments'],
+  leaveNotes: [TABLE_SCOPE, 'leave_notes'],
   availabilityRules: [TABLE_SCOPE, 'availability_rules'],
   leaveBatches: [TABLE_SCOPE, 'leave_batches'],
   deployments: [TABLE_SCOPE, 'deployments'],

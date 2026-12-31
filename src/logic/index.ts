@@ -214,7 +214,8 @@ export {
   type WeekLane,
 } from './board/dayEvents'
 export { useKeepRoundDates } from './leaves/keepDates'
-export { decides, useRowActions, type RowAction } from './leaves/rowActions'
+export { decides, useRowActions, type RowAction, type RowStep } from './leaves/rowActions'
+export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
 export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'

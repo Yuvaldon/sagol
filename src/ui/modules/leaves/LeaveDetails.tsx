@@ -5,6 +5,7 @@ import {
   useTimezone,
   useLeave,
   useLeaveActions,
+  useMayNote,
   useLeaveMove,
   useLeaveCreation,
   useLeaveTransition,
@@ -16,6 +17,7 @@ import {
 import { ArrowLeftRight, Check, Copy, History, Pencil, RotateCcw, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useFullStop } from '../../kit/drawerStop'
+import { OwnNote } from '../../board/day/OwnNote'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { formatInstant } from '../../patterns/dates'
 import { Button } from '../../primitives/Button'
@@ -57,6 +59,7 @@ function LeaveView({
   readonly types: readonly LeaveType[]
 }) {
   const actions = useLeaveActions(leave)
+  const mayNote = useMayNote()
   const transition = useLeaveTransition()
   const keep = useKeepRoundDates()
   const move = useLeaveMove(leave)
@@ -247,6 +250,7 @@ function LeaveView({
           ) : null}
         </div>
       </section>
+      {mayNote(leave) ? <OwnNote id={leave.id} /> : null}
       <LeaveThread leave={leave} types={types} nameOf={nameOf} />
       <RuleGateDialog gate={gate} isPending={transition.isPending} />
       {asking === null ? null : (

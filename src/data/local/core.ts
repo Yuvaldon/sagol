@@ -15,6 +15,7 @@ import { createLeaveCommands } from './leaveCommands'
 import { createLeaveBatchRepository, createLeaveCreationCommands } from './leaveCreation'
 import { createSeniorityOverrideCommands, createSeniorityOverrideRepository } from './seniorityOverrides'
 import { createLeaveCommentCommands, createLeaveCommentRepository } from './leaveComments'
+import { createLeaveNoteCommands, createLeaveNoteRepository } from './leaveNotes'
 import { createLeaveEventRepository, createLeaveRepository } from './leaves'
 import {
   createLeaveTypeCommands,
@@ -90,6 +91,7 @@ export interface LocalDataAdapter {
     | 'leaves'
     | 'leave_events'
     | 'leave_comments'
+    | 'leave_notes'
     | 'availability_rules'
     | 'property_definitions'
     | 'seniority_overrides'
@@ -115,6 +117,7 @@ export interface LocalDataAdapter {
     readonly leave_types: DataCommands['leave_types']
     readonly leaves: DataCommands['leaves']
     readonly leave_comments: DataCommands['leave_comments']
+    readonly leave_notes: DataCommands['leave_notes']
     readonly availability_rules: DataCommands['availability_rules']
     readonly property_definitions: DataCommands['property_definitions']
     readonly seniority_overrides: DataCommands['seniority_overrides']
@@ -157,6 +160,7 @@ export function createAdapterCore(dependencies: LocalDependencies): LocalDataAda
       leaves: createLeaveRepository(dependencies),
       leave_events: createLeaveEventRepository(dependencies),
       leave_comments: createLeaveCommentRepository(dependencies),
+      leave_notes: createLeaveNoteRepository(dependencies),
       availability_rules: createAvailabilityRuleRepository(dependencies),
       property_definitions: createPropertyDefinitionRepository(dependencies),
       seniority_overrides: createSeniorityOverrideRepository(dependencies),
@@ -182,6 +186,7 @@ export function createAdapterCore(dependencies: LocalDependencies): LocalDataAda
       leave_types: createLeaveTypeCommands(dependencies),
       leaves: { ...createLeaveCommands(dependencies), ...createLeaveCreationCommands(dependencies) },
       leave_comments: createLeaveCommentCommands(dependencies),
+      leave_notes: createLeaveNoteCommands(dependencies),
       availability_rules: createAvailabilityRuleCommands(dependencies),
       property_definitions: createPropertyDefinitionCommands(dependencies),
       seniority_overrides: createSeniorityOverrideCommands(dependencies),

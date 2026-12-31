@@ -1,4 +1,4 @@
-import { SoldierId, SoldierPreferences, type AuthIdentity, type BootstrapOwnerInput, type Permission } from '@contracts'
+import { LeaveId, SoldierId, SoldierPreferences, type AuthIdentity, type BootstrapOwnerInput, type Permission } from '@contracts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ContractHarness } from './harness'
 import { NOW, errorOf, seedActor, valueOf } from './support'
@@ -95,6 +95,15 @@ export function describeViewAsContract(
       await harness.seed('soldiers', soldiers.filter((row) => row.id === actor.soldierId).map((row) => ({ ...row, archived_at: NOW })))
       harness.viewAs(actor.soldierId)
       expect(errorOf(await harness.adapter.session.current()).code).toBe('forbidden')
+    })
+
+    it('never opens what the soldier wrote for themself, and writes no such note as them (D-534)', async () => {
+      const leave_id = LeaveId.parse(crypto.randomUUID())
+      expect(valueOf(await harness.adapter.session.current())).toMatchObject({ soldier_id: ownerId })
+      harness.viewAs(actor.soldierId)
+      expect(errorOf(await harness.adapter.repositories.leave_notes.mine({ leave_id })).code).toBe('forbidden')
+      expect(errorOf(await harness.adapter.commands.leave_notes.save({ leave_id, body: 'As them' })).code).toBe('forbidden')
+      expect(await harness.rows('leave_notes')).toEqual([])
     })
 
     it("leaves the administrator's browser theirs: no install is recorded for the soldier (D-351)", async () => {

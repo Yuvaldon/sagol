@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { LeaveCommentId, LeaveId, LeaveTypeGroupId, LeaveTypeId } from '../common/ids'
 import { checkDateRange } from '../common/refinements'
+import { Text } from '../common/scalars'
 import {
   LeaveBatch,
   LeaveColumns,
@@ -240,3 +241,9 @@ export type EditLeaveCommentInput = z.infer<typeof EditLeaveCommentInput>
 
 export const ArchiveLeaveCommentInput = z.strictObject({ id: LeaveCommentId })
 export type ArchiveLeaveCommentInput = z.infer<typeof ArchiveLeaveCommentInput>
+
+// ---------------------------------------------------------------- a note to oneself
+
+/** The actor's own note on a request they declined (D-534), as it stands from now on; an empty one is no note. */
+export const SaveLeaveNoteInput = z.strictObject({ leave_id: LeaveId, body: Text.trim() })
+export type SaveLeaveNoteInput = z.infer<typeof SaveLeaveNoteInput>

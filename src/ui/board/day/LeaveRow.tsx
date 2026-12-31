@@ -1,6 +1,6 @@
 import type { Leave, LeaveStatus } from '@contracts'
 import { t } from '@i18n'
-import { useGivenAnswers, type RowAction } from '@logic'
+import { useGivenAnswers, type RowAction, type RowStep } from '@logic'
 import { Check, Clock } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { LeaveBadge } from '../../modules/leaves/LeaveMarks'
@@ -135,7 +135,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   const line = beside ? `side-line ${SIDE_LINES[leave.status]}` : ''
   if (actions.length === 0) return <div ref={box} data-line={beside ? leave.status : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
-  const answer = (action: RowAction): SwipeAnswer => ({
+  const answer = (action: RowStep): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
       run(action, leave, true)
@@ -167,6 +167,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
               {/* A row with no card has its days right above, by weekday and date. */}
               {beside ? null : <LeaveFacts leave={leave} today={today} />}
               <LeaveActions
+                leaveId={leave.id}
                 actions={actions}
                 onAction={(action) => {
                   run(action, leave, true)

@@ -846,6 +846,8 @@ export const dictionary = {
     cancelTitle: 'לבטל את הבקשה?',
     closeHint: 'הבקשה תיסגר ותרד מהלוח. אפשר יהיה לפתוח אותה מחדש מתוך "בקשות".',
     note: 'הערה (לא חובה)',
+    ownNote: 'הערה',
+    ownNoteLabel: 'הערה לעצמי',
     editTitle: 'עריכת בקשה',
     returnsToPending: 'השינוי יחזיר את הבקשה להמתנה לאישור.',
     threadTitle: 'היסטוריה והערות',

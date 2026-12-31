@@ -37,6 +37,7 @@ export {
   Leave,
   LeaveBatch,
   LeaveComment,
+  LeaveNote,
   LeaveEvent,
   LeaveType,
   LeaveTypeGroup,
