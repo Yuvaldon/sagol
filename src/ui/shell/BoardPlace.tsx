@@ -6,6 +6,7 @@ import type { BuilderTarget } from './builderOpen'
 import { useFocusMode } from './focusMode'
 import { RuleBuilder } from './RuleBuilder'
 import { SavedViewDroppedNotice } from './SavedViewDroppedNotice'
+import { useScreens } from './screens/screens'
 import { Viewport } from './Viewport'
 
 /**
@@ -26,12 +27,14 @@ function OrganizationName({ name }: { readonly name: string }) {
 function useStartOnce(started: boolean, onStarted: () => void) {
   const search = useWorkspaceSearch()
   const { settled, open } = useStartView()
+  // The pilot opens on the calendar for everyone (D-536).
+  const always = useScreens() !== null
   const bare = Object.entries(search).every(([key, value]) => key === 'tab' || value === undefined)
   useEffect(() => {
     if (started || !settled) return
     onStarted()
-    if (bare) open()
-  }, [started, onStarted, settled, bare, open])
+    if (bare && !always) open()
+  }, [started, onStarted, settled, bare, always, open])
 }
 
 /**

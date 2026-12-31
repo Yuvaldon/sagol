@@ -6,6 +6,8 @@ import { useMemo, useState } from 'react'
 import { Button as AriaButton, Dialog, DialogTrigger } from 'react-aria-components'
 import { Month } from '../kit/Month'
 import { Popover } from '../primitives/overlays'
+import { useScreens } from '../shell/screens/screens'
+import { MonthWords } from './MonthWords'
 import { monthTitle } from './title'
 
 // The month of the timeline (D-511, G8): large, alone at the head's start. A press opens a small calendar to jump to a
@@ -35,6 +37,7 @@ function Days({ month, today, onDay }: { readonly month: CalendarDate; readonly 
 
 export function MonthJump({ month, today, onDay }: { readonly month: CalendarDate; readonly today: CalendarDate; readonly onDay: (day: CalendarDate) => void }) {
   const [open, setOpen] = useState(false)
+  const screens = useScreens()
   const title = monthTitle(month, today)
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
@@ -42,10 +45,9 @@ export function MonthJump({ month, today, onDay }: { readonly month: CalendarDat
         aria-label={[title, t('board.jump')].join(', ')}
         className="inline-flex h-tab min-w-none cursor-pointer items-center gap-2xs rounded-full px-md text-month font-extrabold tracking-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 data-pressed:bg-inner"
       >
-        <span aria-hidden className="truncate">
-          {title}
-        </span>
-        <ChevronDown aria-hidden size={18} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-ui ${open ? 'rotate-180' : ''}`} />
+        <MonthWords month={month} today={today} />
+        {/* In the pilot's head the calendar's month and the gantt's look the same (D-536). */}
+        {screens === null ? <ChevronDown aria-hidden size={18} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-ui ${open ? 'rotate-180' : ''}`} /> : null}
       </AriaButton>
       <Popover placement="bottom start" offset={4} className="glass-menu rounded-card p-md shadow-menu">
         <Dialog aria-label={t('board.jump')} className="outline-none">

@@ -78,6 +78,22 @@ export async function openBoardOnTimeline(page: Page, isMobile: boolean) {
   }, DEFAULT_VIEW_BY_DEVICE.desktop)
 }
 
+/** The pilot in its two screens (D-536) runs on a server of its own: its calendar is the first screen, and its tools open from the profile. */
+const SCREENS_PORT = '5175'
+export const inScreens = (page: Page) => page.url().includes(`:${SCREENS_PORT}`)
+
+/** The capsule that adds a request on the calendar's day. */
+export function capsule(page: Page) {
+  return navigation(page).getByRole('button', { name: new RegExp(`^${he.screens.addOn}`) })
+}
+
+export async function openProfile(page: Page) {
+  await page.getByRole('button', { name: he.screens.profile, exact: true }).click()
+  const profile = page.getByRole('dialog', { name: he.screens.profile })
+  await expect(profile).toBeVisible()
+  return profile
+}
+
 /** The destinations of the tab bar (D-455), by their names. "ניהול" also reads what waits behind it. */
 export const TABS = {
   today: he.shell.tabToday,
@@ -102,6 +118,16 @@ export async function openBar(page: Page) {
 
 /** Moves to a destination from its tab; on it already, nothing is pressed. */
 export async function openTab(page: Page, name: TabName) {
+  if (inScreens(page)) {
+    if (name === 'manage') {
+      if (!/[?&]page=tools/.test(page.url())) await page.goto('/?page=tools')
+      await expect(page.getByRole('heading', { level: 1, name: he.navigation.tab, exact: true })).toBeVisible()
+    } else {
+      if (/[?&](page|tab)=/.test(page.url())) await page.goto('/')
+      await expect(page.getByRole('button', { name: he.screens.profile, exact: true })).toBeVisible()
+    }
+    return
+  }
   await expect(async () => {
     await openBar(page)
     if ((await tab(page, name).getAttribute('aria-current', { timeout: 1_000 })) !== 'page') await tab(page, name).click({ timeout: 1_000 })
@@ -115,6 +141,10 @@ export async function openTab(page: Page, name: TabName) {
  */
 export async function backToBoard(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  if (inScreens(page)) {
+    await openTab(page, 'board')
+    return
+  }
   // Counted folded or not: the page may still be coming to rest, and the bar folds and opens with it (D-530).
   const places = navigation(page).getByRole('button', { name: TABS.board, exact: true, includeHidden: true })
   if ((await places.count()) > 0) await openTab(page, 'board')
@@ -149,6 +179,12 @@ export async function openMePage(page: Page, which: 'preferences' | 'requests' |
 
 /** Signs out from "העדפות" of "אני", where the account is (D-488). */
 export async function signOut(page: Page) {
+  if (inScreens(page)) {
+    await openTab(page, 'board')
+    await (await openProfile(page)).getByRole('button', { name: he.account.signOut, exact: true }).click()
+    await expect(page).toHaveURL(/\/sign-in/)
+    return
+  }
   await openMePage(page, 'preferences')
   await page.getByRole('button', { name: he.account.signOut, exact: true }).click()
   await expect(page).toHaveURL(/\/sign-in(\?view=\w+(&tab=today)?)?$/)
@@ -270,7 +306,9 @@ export async function openModule(page: Page, name: string | RegExp) {
     // A press that landed while the page was busy can still time out: when the module's drawer opened since, the
     // step is done, and the caller checks what it opened.
     if ((await dialogs.count()) > openedBefore) return
-    if ((await tab(page, 'manage').getAttribute('aria-current', { timeout: 1_000 })) !== 'page') await tab(page, 'manage').click({ timeout: 1_000 })
+    if (inScreens(page)) {
+      if (!/[?&]page=(tools|settings)/.test(page.url())) await openTab(page, 'manage')
+    } else if ((await tab(page, 'manage').getAttribute('aria-current', { timeout: 1_000 })) !== 'page') await tab(page, 'manage').click({ timeout: 1_000 })
     const row = managePage(page).getByRole('button', options)
     if (!(await row.isVisible())) {
       // A module of the unit's settings is a step in, behind the index's last row; from the settings, the index is a step
@@ -278,7 +316,7 @@ export async function openModule(page: Page, name: string | RegExp) {
       const settingsRow = managePage(page).getByRole('button', { name: he.navigation.setupOpen, exact: true })
       if (await settingsHeading(page).isVisible()) await managePage(page).getByRole('button', { name: he.shell.back, exact: true }).click({ timeout: 1_000 })
       else if (await settingsRow.isVisible()) await settingsRow.click({ timeout: 1_000 })
-      else await tab(page, 'manage').click({ timeout: 1_000 })
+      else if (!inScreens(page)) await tab(page, 'manage').click({ timeout: 1_000 })
     }
     await row.click({ timeout: 1_000 })
     await expect(dialogs).not.toHaveCount(openedBefore, { timeout: 1_000 })

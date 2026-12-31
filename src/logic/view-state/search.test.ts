@@ -33,7 +33,7 @@ describe('a link to a list that became a page of "ניהול" (D-482)', () => {
 describe('the options of "חיילים" (D-482)', () => {
   it('keeps what differs from the default, and drops what does not read', () => {
     expect(WorkspaceSearch.parse({ people: { sort: 'name', inactive: true } }).people).toEqual({ sort: 'name', inactive: true })
-    expect(WorkspaceSearch.parse({ people: { sort: 'rank' } }).people).toBeUndefined()
+    expect(WorkspaceSearch.parse({ people: { sort: 'age' } }).people).toBeUndefined()
   })
 })
 

@@ -13,6 +13,7 @@ import {
   type LeaveTransition,
   type PermissionCheck,
   type Result,
+  type SoldierId,
 } from '@contracts'
 import {
   COMMENT_PERMISSIONS,
@@ -70,7 +71,8 @@ import {
   type LeaveEditValues,
   type ThreadEntry,
 } from './workflow'
-import { myRound, type MyRound } from './myRound'
+import { calendarEvents, type CalendarEvent } from './calendarEvents'
+import { myRound, type MyRound, type RoundDay } from './myRound'
 
 // Reading and changing one leave, and the lists of the inbox (D-117 … D-120).
 
@@ -386,11 +388,10 @@ export function useMyLeavesAccess(): {
   return { view: can(view), create: can(create), approve: can(approve), known: checks.every(known) }
 }
 
-/** Every leave of the actor's own soldier; one list behind "my requests", "my next days" and the updates. */
-export function useMyLeaveRows(): Loaded<readonly Leave[]> {
+/** Every leave of one soldier, whatever became of it, as far as the actor reads them; none without a soldier. */
+export function useLeaveRowsOf(soldierId: SoldierId | null): Loaded<readonly Leave[]> {
   const { data } = usePorts()
-  const actor = useActor()
-  const query = actor === null ? null : myLeavesQuery(actor.soldier_id)
+  const query = soldierId === null ? null : myLeavesQuery(soldierId)
   return loaded(
     useQuery({
       queryKey: query === null ? [...QUERY_KEYS.leaves, { soldier_ids: null }] : leaveListKey(query),
@@ -399,6 +400,11 @@ export function useMyLeaveRows(): Loaded<readonly Leave[]> {
       enabled: query !== null,
     }),
   )
+}
+
+/** Every leave of the actor's own soldier; one list behind "my requests", "my next days" and the updates. */
+export function useMyLeaveRows(): Loaded<readonly Leave[]> {
+  return useLeaveRowsOf(useActor()?.soldier_id ?? null)
 }
 
 /** The actor's own leaves, open and history (D-167). Today is the organization's day. */
@@ -529,4 +535,43 @@ export function useMyRotation(): Loaded<MyRotation> | null {
     const round = myRound({ soldierId, leaves: leaves.value, types: types.value, served, today })
     return { status: 'ready', value: { rotation, figures, round } }
   }, [soldierId, deployments, membership, leaves, types, groups, today])
+}
+
+/** One soldier's calendar (D-536): what is written in its days, and each day of their round as the board tells it. */
+export interface SoldierCalendar {
+  readonly events: readonly CalendarEvent[]
+  /** The days of the round, by date; a day outside it is absent. */
+  readonly days: ReadonlyMap<CalendarDate, RoundDay>
+}
+
+const NO_CALENDAR_DAYS: ReadonlyMap<CalendarDate, RoundDay> = new Map()
+
+/** The days of a round, by date. */
+export function roundDays(round: MyRound): ReadonlyMap<CalendarDate, RoundDay> {
+  return new Map(
+    round.months.flatMap(({ weeks }) => weeks.flatMap((week) => week.flatMap((day) => (day === null || day.kind === 'outside' ? [] : [[day.date, day] as const])))),
+  )
+}
+
+/** The calendar of one soldier the actor reads, themself included. With no round to read, its events alone. */
+export function useSoldierCalendar(soldierId: SoldierId | null): Loaded<SoldierCalendar> {
+  const today = useToday()
+  const leaves = useLeaveRowsOf(soldierId)
+  const types = useLeaveTypes()
+  const groups = useLeaveTypeGroups()
+  const deployments = useDeployments()
+  const membership = useLoadedRotationMembership()
+  return useMemo((): Loaded<SoldierCalendar> => {
+    if (leaves.status !== 'ready') return leaves
+    if (types.status !== 'ready') return types
+    if (groups.status !== 'ready') return groups
+    if (deployments.status === 'loading' || membership.status === 'loading' || today === null) return { status: 'loading' }
+    const chosen =
+      soldierId === null || deployments.status !== 'ready' || membership.status !== 'ready' ? null : myRotationOf(deployments.value, membership.value, soldierId, today)
+    const days =
+      soldierId === null || chosen === null
+        ? NO_CALENDAR_DAYS
+        : roundDays(myRound({ soldierId, leaves: leaves.value, types: types.value, served: chosen.served, today }))
+    return { status: 'ready', value: { events: calendarEvents(leaves.value, types.value, groups.value), days } }
+  }, [soldierId, leaves, types, groups, deployments, membership, today])
 }

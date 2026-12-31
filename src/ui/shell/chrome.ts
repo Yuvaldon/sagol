@@ -1,4 +1,5 @@
 import { SHELL } from '@config'
+import type { CalendarDate } from '@contracts'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 // What the pages and the floating bar of the shell share (D-455): the bar folds while a page scrolls down and opens
@@ -28,6 +29,11 @@ export interface ShellChrome {
   /** The page scrolled to an offset from its top. */
   readonly onScroll: (top: number) => void
   readonly showBar: () => void
+  /** The page has opened something of its own that needs the room: the bar folds, as it does for a page read downward (D-536). */
+  readonly foldBar: () => void
+  /** The day chosen on the calendar in sight, which a new request is written for (D-536); NULL with none. */
+  readonly day: CalendarDate | null
+  readonly chooseDay: (day: CalendarDate | null) => void
   /** The page was moved to an offset by the screen, not by the reader: the bar is open, and the next scroll counts from there. */
   readonly settle: (top: number) => void
   readonly cover: (on: boolean) => void
@@ -51,6 +57,9 @@ const NONE: ShellChrome = {
   bindScroller: () => undefined,
   onScroll: () => undefined,
   showBar: () => undefined,
+  foldBar: () => undefined,
+  day: null,
+  chooseDay: () => undefined,
   settle: () => undefined,
   cover: () => undefined,
   toTop: () => undefined,
@@ -71,6 +80,7 @@ export function useShellChromeScope(): ShellChrome {
   const [asking, setAsking] = useState<Asking | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [covered, setCovered] = useState(false)
+  const [day, chooseDay] = useState<CalendarDate | null>(null)
   const scroller = useRef<HTMLElement | null>(null)
   /** Where the page was when the bar last changed, or when it last turned around. */
   const anchor = useRef(0)
@@ -90,6 +100,9 @@ export function useShellChromeScope(): ShellChrome {
   }, [])
   const showBar = useCallback(() => {
     setBarFolded(false)
+  }, [])
+  const foldBar = useCallback(() => {
+    setBarFolded(true)
   }, [])
   const settle = useCallback((top: number) => {
     anchor.current = top
@@ -117,8 +130,8 @@ export function useShellChromeScope(): ShellChrome {
     return true
   }, [])
   return useMemo(
-    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
-    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
+    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, foldBar, day, chooseDay, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
+    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, foldBar, day, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
   )
 }
 

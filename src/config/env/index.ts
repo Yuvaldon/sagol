@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { AuthMode, DataAdapterMode, DEVELOPMENT_ONLY_AUTH_MODES } from '@contracts'
-import { APP_STAGES, ENV_VARIABLES, PRODUCT_SCOPES, type EnvVariable, type ProductScopeName } from './names'
+import { APP_STAGES, DEFAULT_PRODUCT_SCOPE, ENV_VARIABLES, PRODUCT_SCOPES, type EnvVariable, type ProductScopeName } from './names'
 
 // Environment contract (D-006, D-048). `app` parses `import.meta.env` through `parseEnv`
 // at startup and fails fast on any issue. Only `VITE_` variables reach the client bundle;
@@ -22,8 +22,8 @@ const EnvVariableName = z.enum([
 /** The deploy's own marking (D-300): one of `APP_STAGES`, or unset for production. */
 export const AppStage = z.enum([APP_STAGES.staging])
 
-/** How much of the app the deploy shows (D-502): one of `PRODUCT_SCOPES`, or unset for the pilot. */
-export const ProductScope = z.enum([PRODUCT_SCOPES.pilot, PRODUCT_SCOPES.full])
+/** How much of the app the deploy shows (D-502): one of `PRODUCT_SCOPES`, or unset for the default one. */
+export const ProductScope = z.enum([PRODUCT_SCOPES.pilot, PRODUCT_SCOPES.screens, PRODUCT_SCOPES.full])
 
 /** A blank value (`VAR=`) counts as not set. */
 function optional<T extends z.ZodType>(schema: T) {
@@ -130,7 +130,7 @@ export function parseEnv(raw: RawEnv, options: EnvOptions): EnvResult {
   const url = data[ENV_VARIABLES.remoteUrl]
   const anonKey = data[ENV_VARIABLES.remoteAnonKey]
   const pushPublicKey = data[ENV_VARIABLES.pushPublicKey] ?? null
-  const productScope = data[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
+  const productScope = data[ENV_VARIABLES.productScope] ?? DEFAULT_PRODUCT_SCOPE
   const testingTools = data[ENV_VARIABLES.appStage] === APP_STAGES.staging
   const version = data[ENV_VARIABLES.appVersion] ?? null
   const issues: EnvIssue[] = []

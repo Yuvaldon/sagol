@@ -8,7 +8,7 @@ import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { DEVELOPMENT_ONLY_AUTH_MODES } from './src/contracts/auth/development-modes.ts'
-import { APP_STAGES, ENV_VARIABLES, PRODUCT_SCOPES } from './src/config/env/names.ts'
+import { APP_STAGES, DEFAULT_PRODUCT_SCOPE, ENV_VARIABLES } from './src/config/env/names.ts'
 import { PWA } from './src/config/pwa/index.ts'
 import { dictionary } from './src/i18n/he/dictionary.ts'
 
@@ -181,7 +181,7 @@ function vendorTest(packages: readonly string[]): RegExp {
 export default defineConfig(({ mode }) => {
   const identity = appIdentity(mode)
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const scope = env[ENV_VARIABLES.productScope] ?? PRODUCT_SCOPES.pilot
+  const scope = env[ENV_VARIABLES.productScope] ?? DEFAULT_PRODUCT_SCOPE
   // Vite hands the app every `VITE_` variable of the process, so the version travels the way the others do.
   const version = env[ENV_VARIABLES.appStage] === APP_STAGES.staging ? stageVersion() : undefined
   if (version !== undefined) process.env[ENV_VARIABLES.appVersion] ??= version

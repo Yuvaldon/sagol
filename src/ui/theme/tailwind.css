@@ -83,6 +83,8 @@
   --color-on-board-present: var(--color-text);
   --color-board-waiting: var(--color-text-muted);
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
+  /* The soft ground of a day in a month (D-536): a tone and no line. */
+  --color-board-cell: color-mix(in srgb, var(--color-surface) 60%, var(--color-canvas));
   --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
   --color-board-mark: color-mix(in srgb, var(--color-surface) 72%, var(--color-canvas));
   --color-board-touch: color-mix(in srgb, var(--color-text) 16%, transparent);
@@ -100,7 +102,7 @@
   /* The capsule behind the tab in sight (D-455): lighter than the bar's glass in both sets. */
   --color-tab-active: #ffffff;
   --color-glass-card: rgba(255, 255, 255, 0.5);
-  --color-glass-menu: rgba(255, 255, 255, 0.85);
+  --color-glass-menu: rgba(255, 255, 255, 0.93);
   --color-glass-drawer: rgba(255, 255, 255, 0.94);
   --color-glass-edge: rgba(255, 255, 255, 0.8);
   --color-glass-solid: #ffffff;
@@ -348,7 +350,7 @@
     --color-glass-bar: rgba(40, 40, 46, 0.62);
     --color-tab-active: #46374f;
     --color-glass-card: rgba(40, 40, 46, 0.55);
-    --color-glass-menu: rgba(40, 40, 46, 0.9);
+    --color-glass-menu: rgba(40, 40, 46, 0.95);
     --color-glass-drawer: rgba(28, 28, 32, 0.95);
     --color-glass-edge: rgba(255, 255, 255, 0.08);
     --color-glass-solid: #28282e;
@@ -738,6 +740,38 @@
   opacity: var(--words, 1);
 }
 
+/*
+ * A request in the month of the pilot's two screens (D-536): its words on the ground of a request, with where it stands as a
+ * stripe at its side. As the day rises the words go and the stripe grows to the whole of it, one thin line over the days;
+ * and the lines go as the day takes the screen.
+ */
+@utility cal-event {
+  opacity: var(--lines, 1);
+}
+
+@utility cal-event-ground {
+  opacity: var(--words, 1);
+}
+
+@utility cal-event-stripe {
+  width: calc(3px + (100% - 3px) * (1 - var(--words, 1)));
+}
+
+/* What a request says in two lines of a narrow cell, broken where it must be. */
+@utility cal-two-lines {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* The days one is present, at the height of their numbers. */
+@utility cal-run {
+  top: var(--air);
+  height: var(--spacing-badge);
+}
+
 /* The chosen day: a thin outline, never a fill (D-518). */
 @utility cal-chosen {
   box-shadow: inset 0 0 0 1.5px var(--color-text);
@@ -822,6 +856,158 @@
     transition-property: opacity, scale, visibility;
     transition-duration: var(--transition-duration-ui);
     transition-timing-function: var(--ease-standard);
+  }
+}
+
+/*
+ * The bar of the pilot's two screens (D-536), in the middle of the screen at every width. At rest the two destinations stand
+ * at the bottom, and the capsule that adds a request in a row above them. As a page is read downward the bar shrinks to one
+ * circle with the icon of the screen in sight, at the leading edge of the capsule's row, and the capsule makes room for it:
+ * one row, in the one tempo of what crosses the screen.
+ */
+@utility pair-dock {
+  --pair-tab: 60px;
+  --pair-pad: 5px;
+  --pair-gap: var(--spacing-sm);
+  height: var(--spacing-action);
+}
+
+@utility pair-nav {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: calc(50% - var(--pair-tab) - var(--pair-pad));
+  height: var(--spacing-action);
+  padding: calc(var(--pair-pad) - 1px);
+
+  [data-folded='true'] & {
+    inset-inline-start: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+@utility pair-tab {
+  width: var(--pair-tab);
+  overflow: hidden;
+
+  [data-folded='true'] & {
+    width: calc(var(--spacing-action) - 2 * var(--pair-pad));
+  }
+
+  [data-folded='true'] &:not([aria-current='page']) {
+    width: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: width, opacity, visibility;
+    transition-duration: var(--transition-duration-drawer);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+@utility pair-place {
+  inset-block: calc(var(--pair-pad) - 1px);
+  inset-inline-start: calc(var(--pair-pad) - 1px + var(--pair-tab) * var(--place, 0));
+  width: var(--pair-tab);
+
+  [data-folded='true'] & {
+    inset-inline-start: calc(var(--pair-pad) - 1px);
+    width: calc(var(--spacing-action) - 2 * var(--pair-pad));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: inset-inline-start, width;
+    transition-duration: var(--transition-duration-drawer);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+@utility pair-capsule {
+  position: absolute;
+  bottom: calc(var(--spacing-action) + var(--pair-gap));
+  inset-inline: 0;
+  height: var(--spacing-action);
+
+  [data-folded='true'] & {
+    bottom: 0;
+    inset-inline-start: calc(var(--spacing-action) + var(--pair-gap));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition-property: bottom, inset-inline-start;
+    transition-duration: var(--transition-duration-drawer);
+    transition-timing-function: var(--ease-standard);
+  }
+}
+
+/* With no destinations under it, the capsule alone, in the middle. */
+@utility lone-capsule {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 14%;
+  height: var(--spacing-action);
+}
+
+/* What a page keeps under itself for them: two rows, or one. */
+@utility pair-room {
+  --spacing-above-bottom-bar: 148px;
+  --spacing-page-end: 160px;
+  --spacing-board-end: 156px;
+  --spacing-dock-clear: 148px;
+}
+
+@utility lone-room {
+  --spacing-above-bottom-bar: 84px;
+  --spacing-page-end: 104px;
+  --spacing-board-end: 96px;
+  --spacing-dock-clear: 84px;
+}
+
+/* A few icons in one small capsule (D-536): the lighter place slides under the chosen one. */
+@utility icon-switch {
+  --side: 42px;
+  height: var(--spacing-touch);
+}
+
+@utility icon-switch-side {
+  width: var(--side);
+  height: 100%;
+}
+
+@utility icon-switch-place {
+  inset-block: var(--spacing-2xs);
+  inset-inline-start: calc(var(--spacing-2xs) + var(--side) * var(--place, 0));
+  width: var(--side);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+/* The head of the calendar (D-536): its middle stays in the middle, whatever stands at its sides. */
+@utility screen-head {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+  align-items: center;
+}
+
+/* What gives its place to what a marked day brings there. */
+@utility gives-way {
+  :has(> [data-beside] > *) > & {
+    display: none;
+  }
+}
+
+/* What is written over the screen's keyboard (D-536): it stands on it, wherever the keyboard ends. */
+@utility over-keyboard {
+  padding-bottom: calc(var(--keyboard, 0px) + var(--spacing-sm) + var(--safe-bottom) * var(--keyboard-closed, 1));
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: padding-bottom var(--transition-duration-tap) var(--ease-standard);
   }
 }
 

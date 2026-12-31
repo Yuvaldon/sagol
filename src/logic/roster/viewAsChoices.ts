@@ -5,7 +5,7 @@ import { NO_GROUPING } from '../view-state/grouping'
 import type { PeopleView } from '../view-state/people'
 import { usePeopleList, type PeopleItem, type PeopleRow } from './people'
 
-const VIEW: PeopleView = { sort: 'rank', group: NO_GROUPING, inactive: false, days: false }
+const VIEW: PeopleView = { sort: 'rank', group: NO_GROUPING, inactive: false, days: false, tag: null, report: false }
 
 /** Whom an administrator may look at the app as, of the listed soldiers (D-507): anyone but themself. */
 export function viewAsChoices(items: readonly PeopleItem[], administratorId: SoldierId): PeopleRow[] {

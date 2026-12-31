@@ -21,6 +21,7 @@ import { OptionsMenu, type OptionAction, type OptionRow } from '../kit/OptionsMe
 import { formatDate, formatDateRange } from '../patterns/dates'
 import { useBuilderOpen } from '../shell/builderOpen'
 import { useFocusMode } from '../shell/focusMode'
+import { useScreens } from '../shell/screens/screens'
 import { CustomRangeDialog } from '../shell/WindowNavigator'
 import { useConditions } from './conditions'
 import { ViewChoices } from './ViewChoices'
@@ -295,6 +296,7 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   // "טווח אחר" starts from the days the view shows, a phone's own week included.
   const { window } = useBoardWindow(view, phone)
   const focusMode = useFocusMode()
+  const screens = useScreens()
   const saved = useSavedViews(view)
   const unit = useUnitRow()
   const range = useRangeRow(view, phone, () => {
@@ -305,7 +307,8 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   const filter = useFilterRow()
   // The order and the groups are the timeline's rows; the other views of a phone have their own.
   const rows = (onNewBoard ? (view === 'timeline' ? [unit, sort, group, filter] : [unit, filter]) : [unit, range, sort, group, filter]).filter((row) => row !== null)
-  const footer: OptionAction[] = [
+  // The pilot's two screens keep to the views and what orders them (D-536).
+  const footer: OptionAction[] = screens !== null && phone ? [] : [
     ...(onSavedViews === null
       ? []
       : [

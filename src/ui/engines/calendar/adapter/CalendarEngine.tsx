@@ -43,6 +43,8 @@ import { RequestsScope } from '../../../shell/today/RequestsScope'
 import { UnitDrawer } from '../../../shell/today/UnitDrawer'
 import { iconOf } from '../../../theme/icons'
 import { useDaySplit } from './daySplit'
+import { useScreens } from '../../../shell/screens/screens'
+import { EventCalendar } from './phone/EventCalendar'
 import { PhoneCalendarEngine } from './phone/PhoneCalendarEngine'
 
 // The calendar (the handoff's board spec, §3 "Calendar — where the gaps are"; D-480, D-501): the month fills the
@@ -521,6 +523,11 @@ export function CalendarEngine() {
   const desktop = useIsDesktop()
   const today = useToday()
   const renewed = useFeature(FEATURE_IDS.phoneBoard)
+  const screens = useScreens()
+  if (screens !== null && !desktop && today !== null) {
+    const { person } = screens.whose
+    return <EventCalendar today={today} plain={false} {...(person === null ? {} : { soldierId: person })} />
+  }
   return !desktop && renewed && today !== null ? <PhoneCalendarEngine today={today} /> : <SplitCalendarEngine desktop={desktop} />
 }
 

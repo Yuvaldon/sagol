@@ -39,16 +39,11 @@ import { SelectField, type SelectOption } from '../../primitives/SelectField'
 import { SwitchField } from '../../primitives/SwitchField'
 import { CopyActions } from './CopyActions'
 import { imageLines } from './reportImage'
-import { entryDetails, GROUP_KEYS, reportWords } from './reportWords'
+import { entryDetails, GROUP_KEYS, reportWords, scopeName } from './reportWords'
 
 // The day report (D-193 … D-196, D-504): a drawer on the URL's day, of the unit chosen in it. A plain list of names in
 // four groups, the same one that is copied and sent: who is on base, at home, left on the day and came back on it.
 // Where units confirm their report, each unit's line follows the list, and the owner reads the tally (D-293).
-
-/** The unit the report is of, by name. */
-function scopeName(scope: ReportScope): string {
-  return scope.units.find((row) => row.unit.id === scope.unitId)?.unit.name ?? t('workspace.wholeOrganization')
-}
 
 const EVERYONE_OPTION: SelectOption<UnitId | null> = { key: 'everyone', label: { key: 'workspace.wholeOrganization' }, value: null }
 

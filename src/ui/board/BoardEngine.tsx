@@ -3,16 +3,13 @@ import type { CalendarDate, FilterExpression, Leave } from '@contracts'
 import { t } from '@i18n'
 import {
   hasLeaveConditions,
+  useAskedOfBoard,
   useBoard,
   useBoardPrefetch,
-  useLeaveConditions,
   useLeaves,
   useModuleAccess,
   usePanel,
   useSetupUnfinished,
-  useSortRules,
-  useWorkspaceSearch,
-  useViewFilter,
   type BoardConditions,
   type BoardModel,
   type DateWindow,
@@ -136,11 +133,7 @@ function BoardData({
   readonly keepLast: boolean
   readonly draw: Draw
 }) {
-  const { filter, rules } = useViewFilter()
-  const { conditions } = useLeaveConditions()
-  const { rules: sorts } = useSortRules()
-  const { group: grouping } = useWorkspaceSearch()
-  const board = useMemo((): BoardConditions => ({ leaves: conditions, sorts, grouping }), [conditions, sorts, grouping])
+  const { filter, rules, conditions: board } = useAskedOfBoard()
   const model = useBoard(window, today, filter, board)
   // Once this board is in, the other views' and a pinch's windows are read ahead, so the next one opens drawn (D-501).
   useBoardPrefetch(!useIsDesktop(), model.status === 'ready')

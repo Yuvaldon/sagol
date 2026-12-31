@@ -75,6 +75,21 @@ export const BOARD = {
     airPx: { month: 4, day: 1 },
     name: { topPx: 33, stepPx: 21, heightPx: 18 },
     line: { topPx: 28, stepPx: 5, heightPx: 4 },
+    /**
+     * The calendar of the pilot's two screens (D-536): its weeks are a little higher over the day, so the ground of a chosen day
+     * shows around its number, and up to `most` one-line names stand in a tall cell. `words` is for what a request says in two
+     * lines, where the week has room for it.
+     */
+    events: {
+      weekPx: 48,
+      airPx: { month: 6, day: 5 },
+      name: { topPx: 38, stepPx: 21, heightPx: 18 },
+      words: { topPx: 38, stepPx: 35, heightPx: 32 },
+      line: { topPx: 34, stepPx: 5, heightPx: 3 },
+      most: 5,
+      /** How many thin lines a low week holds; the rest go with the words. */
+      low: 3,
+    },
     slopPx: 6,
     flickPxPerMs: 0.35,
   },

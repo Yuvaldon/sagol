@@ -134,6 +134,21 @@ them.
 - "בבית": whether the word stays, and where. The icon of "היום". Words in the tab bar. The look of buttons and cards. The new
   look of the form, beyond S4 and S16. The feminine form.
 
+### The pilot in two screens (D-536)
+
+What the two screens have in place of the rules above; where this table says nothing, the rules hold.
+
+| Rule | |
+|---|---|
+| P1 | A soldier has one screen, their calendar. Who commands has two: the calendar and "אנשים". Nothing between them. |
+| P2 | The bar is in the middle, and the capsule that adds is over it. Read downward, or with a day raised, the bar is one circle at the start of the capsule's row (in place of S8). |
+| P3 | The head is one line in every view: the month and its options, whose calendar, today, the profile. Its controls are 44 px, so all of it fits a screen 360 px wide (in place of S9). |
+| P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red and struck through declined (in place of R1). Never by the color alone. |
+| P5 | The month, the month over a day and the day are one page moved by one swipe: no card, no grabber, no line between them. The thin lines go as the day takes the screen. |
+| P6 | The chosen day is a soft ground as high as its cell, under everything in it, with no outline. Today is the filled circle. |
+| P7 | What waits is a number beside "בקשות" and a dot on "אנשים" in the bar, and nowhere else (in place of S14). |
+| P8 | A list is of plain rows on the page's own ground; headings carry the weight and stay in sight while their rows are, and names are regular. |
+
 ## The new interface (R5, D-453 … D-464)
 
 The owner's concept, adopted in D-453. **Its source is `design/handoff/`:** `03-board-spec.md`, then

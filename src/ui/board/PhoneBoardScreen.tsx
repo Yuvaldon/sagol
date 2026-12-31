@@ -7,6 +7,8 @@ import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../patterns/dates'
 import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
+import { ScreenHead } from '../shell/screens/ScreenHead'
+import { useScreens } from '../shell/screens/screens'
 import { BoardOptions } from './BoardOptions'
 import { RoutineBand } from './RoutineBand'
 import { TodayIcon } from './TodayIcon'
@@ -32,27 +34,62 @@ export interface PhoneBoardScreenProps {
   readonly bindBeside?: ((element: HTMLElement | null) => void) | undefined
   /** What the view adds to the options. */
   readonly options?: ReactNode
+  /** A calendar of one's own has nothing to sort, group or filter (D-536). */
+  readonly plain?: boolean
   readonly children: ReactNode
 }
 
-export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, options, children }: PhoneBoardScreenProps) {
+export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, options, plain = false, children }: PhoneBoardScreenProps) {
   const focusMode = useFocusMode()
   const { view } = useBoardView()
   const saved = useSavedViews(view)
   const scope = useRotationScope()
   const [savedViews, setSavedViews] = useState(false)
+  const screens = useScreens()
+  const words = (
+    <h2 className="sr-only" aria-live="polite">
+      {monthTitle(month, today)}
+    </h2>
+  )
+  const shownTitle = title ?? (
+    <span aria-hidden className="truncate px-md text-month font-extrabold tracking-tight">
+      {monthTitle(month, today)}
+    </span>
+  )
+  const menu = (
+    <BoardOptions
+      view={view}
+      phone
+      phoneTop={options ?? null}
+      onSavedViews={
+        saved.available
+          ? () => {
+              setSavedViews(true)
+            }
+          : null
+      }
+    />
+  )
   return (
     <div className="flex h-full flex-col">
-      {focusMode.on ? null : (
+      {focusMode.on ? null : screens !== null ? (
+        <>
+          {words}
+          <ScreenHead
+            screens={screens}
+            today={today}
+            title={shownTitle}
+            options={plain ? null : menu}
+            bindBeside={bindBeside}
+            onToday={onToday}
+            // The keyboard returns here when focus mode ends (D-301).
+            todayRef={focusMode.bind('control')}
+          />
+        </>
+      ) : (
         <header className="flex h-head shrink-0 items-center justify-between ps-xs pe-sm">
-          <h2 className="sr-only" aria-live="polite">
-            {monthTitle(month, today)}
-          </h2>
-          {title ?? (
-            <span aria-hidden className="truncate px-md text-month font-extrabold tracking-tight">
-              {monthTitle(month, today)}
-            </span>
-          )}
+          {words}
+          {shownTitle}
           <div className="flex shrink-0 items-center">
             {bindBeside === undefined ? null : <span ref={bindBeside} className="contents" />}
             <AriaButton
@@ -65,18 +102,7 @@ export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, opt
             >
               <TodayIcon today={today} size={TODAY_ICON} />
             </AriaButton>
-            <BoardOptions
-              view={view}
-              phone
-              phoneTop={options ?? null}
-              onSavedViews={
-                saved.available
-                  ? () => {
-                      setSavedViews(true)
-                    }
-                  : null
-              }
-            />
+            {menu}
           </div>
         </header>
       )}

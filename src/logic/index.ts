@@ -28,6 +28,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
+export { useWaiting, type Waiting } from './shell/waiting'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
 export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
 export { useQuickAction, type QuickAction } from './home/quickAction'
@@ -135,6 +136,8 @@ export {
   useReportScope,
   useReportSentAt,
   type ReportScope,
+  useReportOfDay,
+  type ReportOfDay,
 } from './presence/hooks'
 export { presentByName, usePresentWithMe } from './presence/withMe'
 export {
@@ -202,6 +205,7 @@ export {
   boardPeople,
   dayEvents,
   dayRest,
+  dayTurns,
   moreOn,
   movementDays,
   weekLanes,
@@ -303,6 +307,7 @@ export {
   newLeaveSheetValues,
   newSheetRow,
   sheetCandidates,
+  type WrittenRequest,
   type LeaveSheetRow,
   type LeaveSheetValues,
   type RotationOf,
@@ -322,6 +327,7 @@ export {
   useLeaveTypeCommands,
   useLeaveTypeGroupCommands,
   useLeaveTypeGroups,
+  useLeavesOfAnyStatus,
   useLeaveTypePermissions,
   useLeaveTypes,
   useLeaves,
@@ -332,6 +338,7 @@ export {
   leaveEditIssues,
   leaveEditValues,
   myStanding,
+  presentOn,
   requestName,
   type LeaveEditValues,
   type MyDay,
@@ -357,7 +364,12 @@ export {
   myRotationOf,
   useMyRotation,
   type MyRotation,
+  useSoldierCalendar,
+  type SoldierCalendar,
 } from './leaves/workflowHooks'
+export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
+export { askedDay, quickTypes, spanFrom, steppedSpan, useQuickRequest, type QuickRequest, type QuickValues } from './leaves/quick'
+export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,
   moveCandidates,
@@ -672,7 +684,7 @@ export {
   type TemplateStage,
   type TemplateStep,
 } from './organization/template'
-export { usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
+export { peopleFilter, usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
 export { useViewAsChoices } from './roster/viewAsChoices'
 export { useArchiveSoldiers, useMovePermissions, useMoveSoldiers, type ArchiveAnswers, type MoveAnswers } from './roster/bulk'
 export {

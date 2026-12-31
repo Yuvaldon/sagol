@@ -48,6 +48,13 @@ export interface PeopleList {
 const ACTIVE_ONLY: FilterExpression = { where: { kind: 'soldier_status', statuses: ['active'] } }
 /** A status condition brings the inactive back (D-131): with none, the board's rows leave them out. */
 const EVERY_STATUS: FilterExpression = { where: { kind: 'soldier_status', statuses: ['active', 'inactive'] } }
+
+/** Who the list holds: by status, and by the one tag it is filtered on (D-536). */
+export function peopleFilter({ inactive, tag }: Pick<PeopleView, 'inactive' | 'tag'>): FilterExpression {
+  const status = inactive ? EVERY_STATUS : ACTIVE_ONLY
+  if (tag === null || status.where === undefined) return status
+  return { where: { kind: 'and', nodes: [status.where, { kind: 'tag', match: 'any', tag_ids: [tag] }] } }
+}
 const BY_RANK: readonly SortRule[] = [{ key: 'rank', order: 'desc' }]
 const BY_NAME: readonly SortRule[] = [{ key: 'name', order: 'asc' }]
 const NO_SOLDIERS: readonly Soldier[] = []
@@ -93,7 +100,7 @@ export function usePeopleList(view: PeopleView, query: string): Loaded<PeopleLis
       soldiers: source.value.soldiers.filter((soldier) => matchesName(soldier, query)),
       days: [today],
       today,
-      filter: view.inactive ? EVERY_STATUS : ACTIVE_ONLY,
+      filter: peopleFilter(view),
       scopeUnitId: null,
       readsPlacements: placements.readsOrPending,
       marked: null,
