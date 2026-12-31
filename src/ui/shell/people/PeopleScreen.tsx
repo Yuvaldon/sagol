@@ -129,7 +129,7 @@ export function PeopleScreen() {
   const footer = useFooter()
   const answers = waiting.answers || waiting.admits
   return (
-    <PageFrame wide>
+    <PageFrame wide high>
       <header className="flex min-h-tab items-center justify-between gap-sm">
         <PageHeading className="sr-only">{t(shown === 'requests' ? 'screens.requests' : 'screens.people')}</PageHeading>
         <Tabs

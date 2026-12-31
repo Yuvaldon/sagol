@@ -72,12 +72,14 @@ export interface PageFrameProps {
   readonly tray?: ReactNode
   /** A page that holds a table on a wide screen takes the width it needs, not the feed's column (D-460). */
   readonly wide?: boolean
+  /** Its first line stands where the head of the calendar does (D-536), so nothing jumps between the two. */
+  readonly high?: boolean
   readonly children: ReactNode
 }
 
 const MOTIONS = { in: 'page-in', back: 'page-back' } as const
 
-export function PageFrame({ updates = false, tray = null, wide = false, children }: PageFrameProps) {
+export function PageFrame({ updates = false, tray = null, wide = false, high = false, children }: PageFrameProps) {
   const chrome = useShellChrome()
   // As it came into sight: a page that stays never moves again.
   const [motion] = useState(useContext(PageMotionContext))
@@ -110,7 +112,7 @@ export function PageFrame({ updates = false, tray = null, wide = false, children
         // The scroller holds what is placed in it, a reader's hidden text too, so nothing hangs below the screen (D-497).
         className="relative h-full overflow-x-hidden overflow-y-auto"
       >
-        <div className={`mx-auto flex w-full flex-col gap-lg px-lg pt-xl pb-page-end ${wide ? 'md:max-w-wide-page' : 'max-w-drawer'} ${motion === null ? '' : MOTIONS[motion]}`}>
+        <div className={`mx-auto flex w-full flex-col gap-lg px-lg ${high ? 'pt-snug' : 'pt-xl'} pb-page-end ${wide ? 'md:max-w-wide-page' : 'max-w-drawer'} ${motion === null ? '' : MOTIONS[motion]}`}>
           <PageScrollContext value={scroller}>{children}</PageScrollContext>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { BOARD } from '@config'
 import type { CalendarDate, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import { eventsBeyond, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
@@ -57,7 +58,7 @@ function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name
     <span
       aria-hidden
       data-event={status}
-      className={`cal-pill cal-event pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
+      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
       style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
       <span className={`cal-event-ground absolute inset-none flex items-center bg-board-away ps-snug pe-2xs text-caption leading-tight font-medium ${declined ? 'text-text-muted line-through' : 'text-text'}`}>
