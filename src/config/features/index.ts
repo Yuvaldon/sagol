@@ -22,13 +22,19 @@ export const FEATURE_IDS = {
   readOnlyDefinitions: 'read_only_definitions',
   /** The new board of a phone (D-511, D-512); where it is hidden the board of before shows. */
   phoneBoard: 'phone_board',
+  /** The pilot's two screens (D-536), the calendar and the people, in place of the four destinations. */
+  twoScreens: 'two_screens',
 } as const
 export type FeatureId = (typeof FEATURE_IDS)[keyof typeof FEATURE_IDS]
 
 /** What the pilot shows before the full app does: its new screens, one at a time (D-512). */
 const PILOT_FIRST: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]
+/** The pilot in its two screens (D-536): its boards, put together anew. */
+const SCREENS_FIRST: readonly FeatureId[] = [...PILOT_FIRST, FEATURE_IDS.twoScreens]
+const allBut = (shown: readonly FeatureId[]) => Object.values(FEATURE_IDS).filter((id) => !shown.includes(id))
 
 export const HIDDEN_FEATURES: Readonly<Record<ProductScopeName, readonly FeatureId[]>> = {
-  [PRODUCT_SCOPES.pilot]: Object.values(FEATURE_IDS).filter((id) => !PILOT_FIRST.includes(id)),
-  [PRODUCT_SCOPES.full]: PILOT_FIRST,
+  [PRODUCT_SCOPES.pilot]: allBut(PILOT_FIRST),
+  [PRODUCT_SCOPES.screens]: allBut(SCREENS_FIRST),
+  [PRODUCT_SCOPES.full]: SCREENS_FIRST,
 }

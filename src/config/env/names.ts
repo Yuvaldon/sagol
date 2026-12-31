@@ -23,8 +23,10 @@ export const APP_STAGES = { staging: 'staging' } as const
 export type AppStageName = (typeof APP_STAGES)[keyof typeof APP_STAGES]
 
 /**
- * How much of the app a deploy shows (D-502). Unset means `pilot`: what is not part of the pilot is out of sight, and
- * nothing is deleted. `full` brings every screen back.
+ * How much of the app a deploy shows (D-502). `pilot`: what is not part of the pilot is out of sight, and nothing is
+ * deleted. `screens`: the pilot in its two screens, the calendar and the people (D-536). `full` brings every screen back.
  */
-export const PRODUCT_SCOPES = { pilot: 'pilot', full: 'full' } as const
+export const PRODUCT_SCOPES = { pilot: 'pilot', screens: 'screens', full: 'full' } as const
 export type ProductScopeName = (typeof PRODUCT_SCOPES)[keyof typeof PRODUCT_SCOPES]
+/** What a deploy that names no scope shows. */
+export const DEFAULT_PRODUCT_SCOPE: ProductScopeName = PRODUCT_SCOPES.pilot

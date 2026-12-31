@@ -52,6 +52,10 @@ export const SEARCH_PARAMS = {
   people: 'people',
   /** The leave a notification led to, whose row its list opens; closing the list goes back to the notifications (D-523). */
   request: 'request',
+  /** Whose calendar shows, in the pilot's two screens (`BoardWho`, D-536). Absent: everyone's, for who reads others. */
+  who: 'who',
+  /** The one soldier the calendar is on (D-536), over every other condition. */
+  person: 'person',
 } as const
 
 export type SearchParamName = (typeof SEARCH_PARAMS)[keyof typeof SEARCH_PARAMS]

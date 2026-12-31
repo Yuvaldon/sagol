@@ -30,7 +30,7 @@ export {
 export { FEATURE_IDS, HIDDEN_FEATURES, type FeatureId } from './features'
 export { CHANGE_FEED_CHANNEL, DEVICE_KEYS, INDEXED_DB_NAME, STORAGE_KEYS, type DeviceKey, type StorageKey } from './storage'
 export { INBOX, MINE } from './inbox'
-export { DEFAULT_TAB, FULL_SCREEN_PAGES, MANAGE, PAGE_IDS, PAGE_PARENTS, PAGE_TABS, PageId, SHELL, TAB_IDS, TODAY, TabId } from './shell'
+export { BOARD_WHO, BoardWho, DEFAULT_TAB, FULL_SCREEN_PAGES, MANAGE, PAGE_IDS, PAGE_PARENTS, PAGE_TABS, PageId, SHELL, TAB_IDS, TODAY, TWO_SCREENS, TabId } from './shell'
 export { DASHBOARD, DASHBOARD_TEMPLATES } from './dashboard'
 export { NOTIFICATIONS } from './notifications'
 export { DAY_REPORT, DAY_REPORT_GROUPS, type DayReportGroup } from './report'

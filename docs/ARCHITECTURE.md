@@ -109,7 +109,7 @@ The data layer is written as if it were the server:
 - **Testing tools (D-507):** on that same deploy an administrator may look at the app as another soldier. The client
   sends `x-sagol-view-as`; the gateway takes it only where the function's `VIEW_AS` is `on` (set by `staging.yml` alone)
   and only from a holder of every permission over the organization, and records each write in `audit.viewed_acts`.
-- **Product scope (D-502):** `VITE_PRODUCT_SCOPE` is `pilot` (also when unset) or `full`. `src/config/features/` lists
+- **Product scope (D-502):** `VITE_PRODUCT_SCOPE` is `pilot`, `screens` (the pilot in its two screens, D-536) or `full`; unset is `DEFAULT_PRODUCT_SCOPE`. `src/config/features/` lists
   what the pilot hides; `logic` answers it through `useFeature`. It hides screens only: data and permissions are the same.
 - **Accounts:** `soldier_accounts` links a provider identity to a soldier. Commanders may
   create soldiers with names only (personal ID and email optional). Linking is automatic

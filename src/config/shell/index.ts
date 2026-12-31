@@ -12,17 +12,18 @@ export type TabId = z.infer<typeof TabId>
 export const DEFAULT_TAB: TabId = 'today'
 
 /**
- * A page a destination opens over itself: "בקשות לאישור" of "היום" (D-459); "הגדרות" of "ניהול" (D-456), and its designed
+ * A page a destination opens over itself: the index of the tools, which only the two screens name (D-536); "בקשות לאישור" of "היום" (D-459); "הגדרות" of "ניהול" (D-456), and its designed
  * tools, "חיילים", "הצטרפות", "כללי נוכחות" and "הוספת חיילים" (D-482); "הסבב שלי", "כל הבקשות" and "העדפות" of "אני"
  * (D-488); and the notifications of "היום", which its bell opens on a phone (D-523).
  */
-export const PAGE_IDS = ['requests', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications'] as const
+export const PAGE_IDS = ['requests', 'tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications'] as const
 export const PageId = z.enum(PAGE_IDS)
 export type PageId = z.infer<typeof PageId>
 
 /** The tab each page belongs to; a page shows only on its tab. */
 export const PAGE_TABS = {
   requests: 'today',
+  tools: 'manage',
   settings: 'manage',
   soldiers: 'manage',
   joins: 'manage',
@@ -39,6 +40,33 @@ export const PAGE_TABS = {
  * Absent: the destination's first screen.
  */
 export const PAGE_PARENTS: Partial<Readonly<Record<PageId, PageId>>> = { add_soldiers: 'soldiers' }
+
+/**
+ * The pilot in two screens (D-536): the calendar says when and the people say who. The same destinations and pages are
+ * read another way: what waits is a list of the people's screen, and what is there to set up opens over either screen and
+ * closes back to it.
+ */
+export const TWO_SCREENS = {
+  tabs: ['board', 'manage'],
+  home: 'board',
+  /** The list of the people's screen a page names. */
+  list: 'requests',
+  /** The pages that open over whichever screen is in sight. */
+  over: ['tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'preferences'],
+  /** Where a page over a page goes back to. */
+  parents: { settings: 'tools', soldiers: 'tools', joins: 'tools', rules: 'tools', preferences: 'tools', add_soldiers: 'soldiers' },
+} as const satisfies {
+  readonly tabs: readonly TabId[]
+  readonly home: TabId
+  readonly list: PageId
+  readonly over: readonly PageId[]
+  readonly parents: Partial<Record<PageId, PageId>>
+}
+
+/** Whose calendar shows (D-536): everyone in sight, or the reader alone. */
+export const BOARD_WHO = ['all', 'me'] as const
+export const BoardWho = z.enum(BOARD_WHO)
+export type BoardWho = z.infer<typeof BoardWho>
 
 /** The pages that take the tab bar's place, as a temporary full screen does (the handoff's placement map). */
 export const FULL_SCREEN_PAGES: readonly PageId[] = ['add_soldiers']
