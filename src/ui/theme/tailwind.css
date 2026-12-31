@@ -742,7 +742,7 @@
 
 /*
  * A request in the month of the pilot's two screens (D-536): its words on the ground of a request, with where it stands as a
- * stripe at its side. As the day rises the words go and the stripe grows to the whole of it, one thin line over the days;
+ * stripe at its side. As the day rises the words go and the ground thins, and only then the stripe grows to the whole of it, one line over the days;
  * and the lines go as the day takes the screen.
  */
 @utility cal-event {
@@ -750,11 +750,11 @@
 }
 
 @utility cal-event-ground {
-  opacity: var(--words, 1);
+  opacity: calc(1 - var(--thin, 0));
 }
 
 @utility cal-event-stripe {
-  width: calc(3px + (100% - 3px) * (1 - var(--words, 1)));
+  width: calc(3px + (100% - 3px) * var(--thin, 0));
 }
 
 /* What a request says in two lines of a narrow cell, broken where it must be. */

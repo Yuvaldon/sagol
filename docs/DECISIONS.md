@@ -7214,7 +7214,7 @@ no legend.
 
 ## D-536 — The pilot in two screens: a calendar for everyone, and the people for who commands
 2026-12-31 · accepted · amends D-455, D-479, D-502, D-511, D-518, D-520, D-522, D-530, D-532, D-533 · decided by the owner
-- **One more scope, `screens`**, beside `pilot` and `full` (D-502): the same app and the same code. "היום", "אני", "ניהול" as a tab and the
+- **One more scope, `screens`**, beside `pilot` and `full` (D-502): the same app and the same code, and what a deploy that names none shows. "היום", "אני", "ניהול" as a tab and the
   bell are hidden by it, not removed; every page behind them keeps its address, and another scope brings them back.
 - **A soldier has one screen**, the calendar, about themself alone, with no bar. **Who commands has two**: the calendar and "אנשים". An
   administrator reaches every tool from the profile, where it is shown to who has one.

@@ -74,7 +74,7 @@ describe('env', () => {
   it('parses the local development environment', () => {
     expect(parseEnv(LOCAL, DEV)).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot', testingTools: false, version: null },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'screens', testingTools: false, version: null },
     })
   })
 
@@ -86,7 +86,7 @@ describe('env', () => {
         dataAdapter: 'remote',
         remote: { url: 'https://example.test', anonKey: 'anon' },
         pushPublicKey: null,
-        productScope: 'pilot',
+        productScope: 'screens',
         testingTools: false,
         version: null,
       },
@@ -100,7 +100,7 @@ describe('env', () => {
     )
     expect(result).toEqual({
       ok: true,
-      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'pilot', testingTools: false, version: null },
+      value: { authMode: 'local', dataAdapter: 'local', remote: null, pushPublicKey: null, productScope: 'screens', testingTools: false, version: null },
     })
   })
 
@@ -158,9 +158,10 @@ describe('env', () => {
     expect(parseEnv({ ...REMOTE, VITE_APP_ENV: ' ' }, PROD)).toMatchObject({ ok: true, value: { testingTools: false, version: null } })
   })
 
-  it('shows the pilot unless the deploy asks for the full app (D-502)', () => {
+  it('shows the pilot in its two screens unless the deploy asks for another scope (D-502, D-536)', () => {
     expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: 'full' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'full' } })
-    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: ' ' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'pilot' } })
+    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: 'pilot' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'pilot' } })
+    expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: ' ' }, DEV)).toMatchObject({ ok: true, value: { productScope: 'screens' } })
     expect(parseEnv({ ...LOCAL, VITE_PRODUCT_SCOPE: 'half' }, DEV)).toEqual({
       ok: false,
       issues: [{ variable: 'VITE_PRODUCT_SCOPE', code: 'invalid' }],

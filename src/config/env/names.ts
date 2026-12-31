@@ -29,4 +29,4 @@ export type AppStageName = (typeof APP_STAGES)[keyof typeof APP_STAGES]
 export const PRODUCT_SCOPES = { pilot: 'pilot', screens: 'screens', full: 'full' } as const
 export type ProductScopeName = (typeof PRODUCT_SCOPES)[keyof typeof PRODUCT_SCOPES]
 /** What a deploy that names no scope shows. */
-export const DEFAULT_PRODUCT_SCOPE: ProductScopeName = PRODUCT_SCOPES.pilot
+export const DEFAULT_PRODUCT_SCOPE: ProductScopeName = PRODUCT_SCOPES.screens

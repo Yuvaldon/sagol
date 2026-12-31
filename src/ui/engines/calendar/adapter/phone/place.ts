@@ -18,6 +18,9 @@ export interface CalendarFrame {
   readonly writes?: Writes
 }
 
+/** Where on the way to half a screen a request begins to turn into its line. */
+const THIN_FROM = 0.7
+
 export type Writes = 'names' | 'words'
 
 export type Stop = 0 | 1 | 2
@@ -57,6 +60,8 @@ export interface Placed {
   readonly pillTopPx: number
   readonly pillStepPx: number
   readonly pillPx: number
+  /** How far a request has gone from words on a ground to one thin line, 0 to 1: only once it is nearly as thin as one. */
+  readonly thin: number
   /** How much of a cell's words is left. */
   readonly words: number
   /** How much of its lines is left: none once the whole screen is the day's (D-536). */
@@ -80,6 +85,7 @@ export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Pl
     pillTopPx: mix(written.topPx, line.topPx),
     pillStepPx: mix(written.stepPx, line.stepPx),
     pillPx: mix(written.heightPx, line.heightPx),
+    thin: Math.max(0, (risen - THIN_FROM) / (1 - THIN_FROM)),
     words: Math.max(0, 1 - 2.4 * risen),
     lines: Math.max(0, 1 - 1.8 * past),
   }

@@ -1,7 +1,9 @@
-import { DAY_REPORT_GROUPS, DEVICE_KEYS } from '@config'
+import { DAY_REPORT_GROUPS, DEVICE_KEYS, type DayReportGroup } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { fullName, reportGroups, reportText, useDeviceFlag, useReportOfDay } from '@logic'
+import { ArrowDownRight, ArrowUpLeft, House, User, type LucideIcon } from 'lucide-react'
+import { SectionTitle } from '../../kit/SectionTitle'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { CopyActions } from '../../modules/presence/CopyActions'
 import { imageLines } from '../../modules/presence/reportImage'
@@ -9,6 +11,14 @@ import { entryDetails, GROUP_KEYS, reportWords, scopeName } from '../../modules/
 
 // "דוח 1" of one day in its place (D-536), the same among the people and under the calendar: the report's four groups of
 // names, and the button that copies them as they are sent (D-504). The day is whoever shows it's to choose.
+
+/** The signs of the groups: the ones a day's movements have, and one for who is here and who is home. */
+const SIGNS: Readonly<Record<DayReportGroup, { readonly Icon: LucideIcon; readonly look: string }>> = {
+  present: { Icon: User, look: 'bg-board-present text-on-board-present' },
+  home: { Icon: House, look: 'bg-board-away text-text' },
+  left: { Icon: ArrowUpLeft, look: 'bg-board-away text-text' },
+  returned: { Icon: ArrowDownRight, look: 'bg-board-present text-on-board-present' },
+}
 
 export function ReportOfDay({ day }: { readonly day: CalendarDate }) {
   const loaded = useReportOfDay(day)
@@ -35,8 +45,10 @@ export function ReportOfDay({ day }: { readonly day: CalendarDate }) {
       {told.counts.total === 0 ? <p className="text-body text-text-muted">{t('presence.nobody')}</p> : null}
       {DAY_REPORT_GROUPS.filter((group) => groups[group].length > 0).map((group) => (
         <section key={group} data-group={group} aria-label={t(GROUP_KEYS[group])} className="flex flex-col">
-          <h4 className="sticky top-none z-2 flex h-bar items-center gap-xs bg-canvas text-body font-bold">
-            {t(GROUP_KEYS[group])}
+          <h4 className="sticky top-none z-2 flex h-bar items-center gap-sm bg-canvas text-body font-bold">
+            <SectionTitle {...SIGNS[group]} size="list">
+              {t(GROUP_KEYS[group])}
+            </SectionTitle>
             <span className="font-semibold text-text-muted tabular-nums">{groups[group].length}</span>
             {/* What passes under the heading fades, and only while something does (S11). */}
             <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
