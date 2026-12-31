@@ -349,6 +349,11 @@ export interface MyDay {
   readonly type_id: LeaveTypeId | null
 }
 
+/** Whether a soldier is present on a day: a request that still waits keeps nobody away. */
+export function presentOn(day: Pick<MyDay, 'state'>): boolean {
+  return day.state === 'base' || day.state === 'pending'
+}
+
 /** The soldier's days from a day on: an approved absence wins over a request that waits, which wins over the base. The leave round is told apart from another absence. */
 export function myDays(
   soldierId: SoldierId,

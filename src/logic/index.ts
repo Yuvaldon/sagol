@@ -338,6 +338,7 @@ export {
   leaveEditIssues,
   leaveEditValues,
   myStanding,
+  presentOn,
   requestName,
   type LeaveEditValues,
   type MyDay,
