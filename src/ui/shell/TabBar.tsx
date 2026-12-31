@@ -1,10 +1,11 @@
 import { NEW_ENTITY, PANEL_IDS, SHELL, TOOLTIP, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { useDateWindow, useLinkReviewAccess, useNewLeaveFill, usePanel, useShellPlace } from '@logic'
-import { Calendar, ClipboardCheck, House, Plus, User, type LucideIcon } from 'lucide-react'
+import { useDateWindow, useLinkReviewAccess, useNewLeaveFill, usePanel, useShellPlace, useWaiting } from '@logic'
+import { Calendar, ClipboardCheck, House, Plus, User, Users, type LucideIcon } from 'lucide-react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
 import { useBoardView } from '../board/views'
 import { NameTooltip } from '../primitives/Button'
+import { useScreens } from './screens/screens'
 import { useShellChrome } from './chrome'
 
 // The tab bar (D-455): the destinations as icons on one floating glass capsule at the inline start, each with its name read
@@ -21,6 +22,8 @@ const TABS: Readonly<Record<TabId, { readonly Icon: LucideIcon; readonly labelKe
   manage: { Icon: ClipboardCheck, labelKey: 'navigation.tab' },
   me: { Icon: User, labelKey: 'shell.tabMe' },
 }
+
+const PEOPLE = { Icon: Users, labelKey: 'screens.people' } as const
 
 const WORD = ' '
 const FOCUS = 'outline-focus outline-offset-2 data-focus-visible:outline-2'
@@ -44,7 +47,12 @@ function useTabs(current: TabId) {
   const fill = useNewLeaveFill(current, view)
   // What waits behind "ניהול": the join requests the actor reviews (D-150), so none hides behind the tab (D-254).
   const links = useLinkReviewAccess()
-  const waiting = links.allowed ? links.pending : 0
+  const joins = links.allowed ? links.pending : 0
+  // In the pilot's two screens the second is the people, and both kinds of request wait behind it (D-536).
+  const paired = useScreens() !== null
+  const { count } = useWaiting()
+  const waiting = paired ? count : joins
+  const metaOf = (tab: TabId) => (paired && tab === 'manage' ? PEOPLE : TABS[tab])
   const press = (tab: TabId) => {
     place.openTab(tab)
     if (tab !== current) return
@@ -54,13 +62,13 @@ function useTabs(current: TabId) {
     if (tab === 'board') goToToday()
   }
   const nameOf = (tab: TabId) => {
-    const label = t(TABS[tab].labelKey)
+    const label = t(metaOf(tab).labelKey)
     return tab === 'manage' && waiting > 0 ? [label, String(waiting), t('navigation.waiting')].join(WORD) : label
   }
   const newLeave = () => {
     panel.open(PANEL_IDS.leaves, { entity: NEW_ENTITY, ...(fill === null ? {} : { draft: fill }) })
   }
-  return { chrome, press, nameOf, counted: (tab: TabId) => tab === 'manage' && waiting > 0, newLeave }
+  return { chrome, press, nameOf, counted: (tab: TabId) => tab === 'manage' && waiting > 0, newLeave, metaOf }
 }
 
 /** The dot of what waits behind a destination. */
@@ -142,7 +150,7 @@ export function TabBar({ tabs, current, action }: TabBarProps) {
  * bar's own circle does (D-503). The rail stays while a page scrolls and while a tray is up: the tray has its own place.
  */
 export function SideRail({ tabs, current, action }: TabBarProps) {
-  const { press, nameOf, counted, newLeave } = useTabs(current)
+  const { press, nameOf, counted, newLeave, metaOf } = useTabs(current)
   return (
     <nav aria-label={t('workspace.navigation')} className="rail-safe flex w-rail shrink-0 flex-col items-center gap-md border-e border-divider-strong">
       {action ? (
@@ -158,7 +166,7 @@ export function SideRail({ tabs, current, action }: TabBarProps) {
         </TooltipTrigger>
       ) : null}
       {tabs.map((tab) => {
-        const { Icon, labelKey } = TABS[tab]
+        const { Icon, labelKey } = metaOf(tab)
         const active = tab === current
         return (
           <AriaButton

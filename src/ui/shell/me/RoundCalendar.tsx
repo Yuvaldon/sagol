@@ -1,8 +1,9 @@
 import type { CalendarDate, LeaveId } from '@contracts'
-import { t, type I18nKey } from '@i18n'
-import { mayMark, selectionCovers, type DaySelection, type MyRound, type RoundDay, type RoundDayKind, type RoundWeek } from '@logic'
+import { t } from '@i18n'
+import { mayMark, selectionCovers, type DaySelection, type MyRound, type RoundDay, type RoundWeek } from '@logic'
 import { Button as AriaButton } from 'react-aria-components'
 import { daysSpanText, formatDate } from '../../patterns/dates'
+import { KIND_KEYS, LOOKS } from './roundLooks'
 
 // "הסבב שלי" as a calendar (D-533), in the language of the board: presence is filled, a request is a pale shape, dashed
 // while it waits, and the days at home are left empty. No grid and no cells. Two weeks, or every month of the round, one
@@ -10,22 +11,6 @@ import { daysSpanText, formatDate } from '../../patterns/dates'
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const COMMA = ', '
-
-const LOOKS: Readonly<Record<RoundDayKind, string>> = {
-  present: 'round-run bg-board-present text-on-board-present',
-  home: '',
-  away: 'round-run bg-board-away',
-  waiting: 'round-run round-edge bg-board-away',
-  outside: 'text-text-faint',
-}
-
-const KIND_KEYS: Readonly<Record<RoundDayKind, I18nKey>> = {
-  present: 'me.dayKinds.present',
-  home: 'me.dayKinds.home',
-  away: 'me.dayKinds.away',
-  waiting: 'me.dayKinds.waiting',
-  outside: 'me.dayKinds.outside',
-}
 
 export interface RoundCalendarProps {
   readonly round: MyRound

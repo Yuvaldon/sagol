@@ -1,6 +1,7 @@
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { Button as AriaButton } from 'react-aria-components'
+import { MonthWords } from './MonthWords'
 import { monthTitle } from './title'
 
 /** The month above a phone's calendar and movements (D-518): a press opens its year, and another goes back. */
@@ -13,9 +14,7 @@ export function YearTitle({ month, today, open, onOpen }: { readonly month: Cale
       onPress={onOpen}
       className="inline-flex h-tab min-w-none cursor-pointer items-center rounded-full px-md text-month font-extrabold tracking-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 data-pressed:bg-inner"
     >
-      <span aria-hidden className="truncate">
-        {title}
-      </span>
+      <MonthWords month={month} today={today} />
     </AriaButton>
   )
 }

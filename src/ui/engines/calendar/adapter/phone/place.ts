@@ -4,13 +4,15 @@ import { BOARD } from '@config'
 // half a screen of the day, 2 the whole day under its own week. A finger moves that number and nothing else, so no two
 // parts can disagree, and a movement can stop or turn back anywhere. Pure: pixels, and pixels per millisecond.
 
-const { weekPx, gapPx, name, line, names, morePx, airPx } = BOARD.calendar
+const { weekPx, gapPx, name, words, line, names, morePx, airPx } = BOARD.calendar
 
 /** What it is measured in: the room under the weekday letters, what the floating bar keeps of it, and the weeks. */
 export interface CalendarFrame {
   readonly height: number
   readonly reserve: number
   readonly weeks: number
+  /** Whether what is written in a cell takes two lines of it (D-536). */
+  readonly inWords?: boolean
 }
 
 export type Stop = 0 | 1 | 2
@@ -50,6 +52,8 @@ export interface Placed {
   readonly pillPx: number
   /** How much of a cell's words is left. */
   readonly words: number
+  /** How much of its lines is left: none once the whole screen is the day's (D-536). */
+  readonly lines: number
 }
 
 export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Placed {
@@ -57,6 +61,7 @@ export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Pl
   const past = Math.max(0, at - 1)
   const mix = (from: number, to: number) => from + (to - from) * risen
   const week = mix(monthWeekPx(frame), weekPx)
+  const written = frame.inWords === true ? words : name
   return {
     weekPx: week,
     monthPx: at <= 1 ? frame.weeks * week : weekPx * (frame.weeks - (frame.weeks - 1) * past),
@@ -64,10 +69,11 @@ export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Pl
     dayTopPx: dayTop(at, frame),
     dayPx: frame.height - dayTop(Math.max(1, at), frame),
     airPx: mix(airPx.month, airPx.day),
-    pillTopPx: mix(name.topPx, line.topPx),
-    pillStepPx: mix(name.stepPx, line.stepPx),
-    pillPx: mix(name.heightPx, line.heightPx),
+    pillTopPx: mix(written.topPx, line.topPx),
+    pillStepPx: mix(written.stepPx, line.stepPx),
+    pillPx: mix(written.heightPx, line.heightPx),
     words: Math.max(0, 1 - 2.4 * risen),
+    lines: Math.max(0, 1 - 1.8 * past),
   }
 }
 
@@ -82,8 +88,13 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
 }
 
 /** How many leaves a cell names, when some day of the week has `most`: never one cut in half, with room for the count. */
-export function linesOf(weekHeight: number, most: number): number {
+export function linesOf(weekHeight: number, most: number, atMost: number = names): number {
   const room = weekHeight - name.topPx
-  const fit = Math.max(1, Math.min(names, Math.floor(room / name.stepPx)))
+  const fit = Math.max(1, Math.min(atMost, Math.floor(room / name.stepPx)))
   return most > fit && fit > 1 && room < fit * name.stepPx + morePx ? fit - 1 : fit
+}
+
+/** Whether every leave of the month has two lines of a cell to be written in, when some week of it has `most` (D-536). */
+export function inWords(weekHeight: number, most: number): boolean {
+  return weekHeight - words.topPx >= Math.max(1, most) * words.stepPx
 }

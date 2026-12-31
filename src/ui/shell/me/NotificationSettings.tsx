@@ -2,6 +2,7 @@ import { NotificationKind } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import { useDeviceNotifications, useNotificationKinds } from '@logic'
 import { Bell } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Card } from '../../kit/Card'
 import { SwitchField } from '../../primitives/SwitchField'
@@ -17,7 +18,12 @@ const KIND_KEYS: Readonly<Record<NotificationKind, I18nKey>> = {
   awaiting_me: 'notifications.kindAwaitingMe',
 }
 
-export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: () => void }) {
+/** On its own card, or as plain rows inside a menu (`plain`, D-536). */
+function Ground({ plain, children }: { readonly plain: boolean; readonly children: ReactNode }) {
+  return plain ? children : <Card titleKey="notifications.group">{children}</Card>
+}
+
+export function NotificationSettings({ onIosInstall, plain = false }: { readonly onIosInstall: () => void; readonly plain?: boolean }) {
   const device = useDeviceNotifications()
   const { kinds, setKind } = useNotificationKinds()
   const approves = useInboxAccess()
@@ -27,7 +33,7 @@ export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: 
 
   if (availability === 'ios_install') {
     return (
-      <Card titleKey="notifications.group">
+      <Ground plain={plain}>
         <AriaButton
           onPress={onIosInstall}
           className="flex min-h-touch w-full cursor-pointer items-center gap-sm rounded-control text-start text-small outline-focus outline-offset-2 data-focus-visible:outline-2"
@@ -35,7 +41,7 @@ export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: 
           <Bell aria-hidden size={16} className="shrink-0 text-text-muted" />
           {t('notifications.iosInstall')}
         </AriaButton>
-      </Card>
+      </Ground>
     )
   }
 
@@ -43,7 +49,7 @@ export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: 
   const denied = availability === 'denied'
   const offered = NotificationKind.options.filter((kind) => kind !== NotificationKind.enum.awaiting_me || approves)
   return (
-    <Card titleKey="notifications.group">
+    <Ground plain={plain}>
       <SwitchField
         labelKey="notifications.device"
         name="notifications_device"
@@ -69,6 +75,6 @@ export function NotificationSettings({ onIosInstall }: { readonly onIosInstall: 
             />
           ))
         : null}
-    </Card>
+    </Ground>
   )
 }

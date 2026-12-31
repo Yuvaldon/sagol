@@ -30,6 +30,7 @@ import { propertyFieldName } from '../../patterns/properties/usePropertyFields'
 import { IconButton } from '../../primitives/Button'
 import { SelectField } from '../../primitives/SelectField'
 import { TextField } from '../../primitives/fields'
+import { useScreens } from '../screens/screens'
 import { TagPicker } from './TagPicker'
 import type { ProfileEdit } from './useProfileEdit'
 
@@ -47,6 +48,7 @@ const NO_ROWS: readonly never[] = []
  * The answer shows under the value, where the eye already is.
  */
 export function CopyField({ labelKey, value }: { readonly labelKey: 'soldiers.personalId' | 'soldiers.phone'; readonly value: string }) {
+  const paired = useScreens() !== null
   const [answer, setAnswer] = useState<'manage.person.copied' | 'presence.copyFailed' | null>(null)
   useEffect(() => {
     if (answer === null) return undefined
@@ -62,7 +64,14 @@ export function CopyField({ labelKey, value }: { readonly labelKey: 'soldiers.pe
       <div className="flex min-w-none flex-col">
         <span className="text-small text-text-muted">{t(labelKey)}</span>
         <span dir="ltr" className="truncate text-start text-heading font-bold tabular-nums">
-          {value}
+          {labelKey === 'soldiers.phone' && paired ? (
+            // Among the people a phone number is there to be called (D-536).
+            <a href={`tel:${value}`} className="rounded-control outline-focus outline-offset-2 focus-visible:outline-2">
+              {value}
+            </a>
+          ) : (
+            value
+          )}
         </span>
         <span role="status" className="text-small text-text-muted">
           {answer === null ? null : t(answer)}

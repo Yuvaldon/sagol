@@ -1,0 +1,157 @@
+import type { CalendarDate, LeaveStatus } from '@contracts'
+import { t, type I18nKey } from '@i18n'
+import { eventsBeyond, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
+import { memo, type CSSProperties } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { formatDate } from '../../../../patterns/dates'
+import { KIND_KEYS, LOOKS } from '../../../../shell/me/roundLooks'
+
+// The month of the pilot's two screens (D-536), as a phone's own calendar has it: what a request says is written in its days,
+// with a stripe for where it stands, and becomes one thin line as the day rises. The days one is present are a block at the
+// height of their numbers, over a soldier's own calendar. The chosen day has a soft ground under all of it.
+
+const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
+const SEPARATOR = ', '
+const WORD = ' '
+const EDGE_PX = 2
+
+type Line = CSSProperties & Record<'--line', number>
+const share = (days: number, by: number) => `calc(${String((days * 100) / 7)}% + ${String(by)}px)`
+
+const STRIPES: Readonly<Record<LeaveStatus, string>> = {
+  pending: 'bg-status-pending',
+  approved: 'bg-status-approved',
+  rejected: 'bg-status-rejected',
+  cancelled: 'bg-divider-strong',
+}
+const STATUS_KEYS: Readonly<Record<LeaveStatus, I18nKey>> = {
+  pending: 'board.waits',
+  approved: 'leaves.badgeApproved',
+  rejected: 'leaves.badgeRejected',
+  cancelled: 'leaves.badgeCancelled',
+}
+
+export interface EventMonthProps {
+  readonly weeks: readonly (readonly CalendarDate[])[]
+  /** What each week writes, in the weeks' order. */
+  readonly lanes: readonly (readonly EventLane[])[]
+  /** The days of the soldier's round; NULL over everyone's calendar, where a day has no one place. */
+  readonly days: ReadonlyMap<CalendarDate, RoundDay> | null
+  readonly nameOf: (event: CalendarEvent) => string
+  readonly month: CalendarDate
+  readonly today: CalendarDate
+  readonly chosen: CalendarDate | null
+  /** How many lines a cell has room for, and whether each is two lines of words. */
+  readonly lines: number
+  readonly inWords: boolean
+  readonly onDay: (day: CalendarDate) => void
+}
+
+function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean }) {
+  const { status } = held.event.leave
+  const declined = status === 'rejected'
+  const start = held.before ? 0 : EDGE_PX
+  const end = held.after ? 0 : EDGE_PX
+  const line: Line = { '--line': held.lane }
+  return (
+    <span
+      aria-hidden
+      data-event={status}
+      className={`cal-pill cal-event pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
+      style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
+    >
+      <span className={`cal-event-ground absolute inset-none flex items-center bg-board-away ps-snug pe-2xs text-caption leading-tight font-medium ${declined ? 'text-text-muted line-through' : 'text-text'}`}>
+        <span className={inWords ? 'cal-two-lines' : 'overflow-hidden whitespace-nowrap'}>{name}</span>
+      </span>
+      <span className={`cal-event-stripe absolute inset-y-none start-none ${STRIPES[status]} ${declined ? 'opacity-60' : ''}`} />
+    </span>
+  )
+}
+
+function cellName(day: CalendarDate, today: CalendarDate, about: RoundDay | undefined, held: readonly EventLane[], nameOf: (event: CalendarEvent) => string): string {
+  return [
+    formatDate(day, 'full'),
+    ...(day === today ? [t('board.todayTag')] : []),
+    ...(about === undefined ? [] : [t(KIND_KEYS[about.kind])]),
+    ...held.map(({ event }) => [nameOf(event), t(STATUS_KEYS[event.leave.status])].join(WORD)),
+  ].join(SEPARATOR)
+}
+
+interface WeekProps extends Omit<EventMonthProps, 'weeks' | 'lanes'> {
+  readonly week: readonly CalendarDate[]
+  readonly held: readonly EventLane[]
+}
+
+const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen, lines, inWords, onDay }: WeekProps) {
+  return (
+    <div className="cal-week relative grid grid-cols-7">
+      {week.map((day, index) => {
+        const about = days?.get(day)
+        const more = eventsBeyond(held, index, lines)
+        const outside = day.slice(0, 7) !== month.slice(0, 7)
+        const isToday = day === today
+        const filled = about !== undefined && about.kind !== 'home'
+        const ink = isToday ? 'bg-action-solid font-bold text-on-action' : outside ? 'text-text-faint' : filled ? 'font-semibold' : day < today ? 'font-medium text-text-muted' : 'font-semibold'
+        const beyond: Line = { '--line': lines }
+        return (
+          <AriaButton
+            key={day}
+            data-day={day}
+            aria-pressed={day === chosen}
+            onPress={() => {
+              onDay(day)
+            }}
+            className={`group relative flex min-w-none cursor-pointer flex-col items-center ${FOCUS}`}
+          >
+            <span className="sr-only">
+              {cellName(
+                day,
+                today,
+                about,
+                held.filter((lane) => lane.first <= index && lane.last >= index),
+                nameOf,
+              )}
+            </span>
+            <span aria-hidden data-ground="" className={`absolute inset-x-hairline inset-y-hairline rounded-bar ${day === chosen ? 'bg-action-soft' : 'group-data-pressed:bg-inner'}`} />
+            {about === undefined ? null : (
+              <span
+                aria-hidden
+                data-kind={about.kind}
+                data-starts={about.starts}
+                data-ends={about.ends}
+                className={`cal-run absolute inset-x-none ${LOOKS[about.kind]} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
+              />
+            )}
+            <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
+              {formatDate(day, 'day')}
+            </span>
+            {more === 0 ? null : (
+              <span aria-hidden className="cal-more cal-words absolute text-caption text-text-muted tabular-nums" style={beyond}>
+                {[t('board.morePrefix'), String(more)].join('')}
+              </span>
+            )}
+          </AriaButton>
+        )
+      })}
+      {held
+        .filter((lane) => lane.lane < lines)
+        .map((lane) => (
+          <Chip key={lane.event.leave.id} held={lane} name={nameOf(lane.event)} inWords={inWords} />
+        ))}
+    </div>
+  )
+})
+
+export function EventMonth({ weeks, lanes, ...week }: EventMonthProps) {
+  return (
+    <div role="group" aria-label={t('engines.calendarLabel')} className="cal-month mx-cozy overflow-hidden">
+      <div className="cal-rise">
+        {weeks.map((days, index) => (
+          <Week key={days[0]} week={days} held={lanes[index] ?? NO_LANES} {...week} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const NO_LANES: readonly EventLane[] = []

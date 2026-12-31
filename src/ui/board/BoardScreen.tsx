@@ -11,6 +11,9 @@ import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { RoutineBand } from './RoutineBand'
 import { BoardOptions } from './BoardOptions'
+import { ProfileMenu } from '../shell/screens/ProfileMenu'
+import { useScreens } from '../shell/screens/screens'
+import { WhoSwitch } from '../shell/screens/WhoSwitch'
 import { monthTitle } from './title'
 import { ViewFan } from './ViewFan'
 
@@ -68,6 +71,7 @@ function Head({ month, steps, away, onToday, onSavedViews, collapses = false }: 
   const { view, phone } = useBoardView()
   const { scrolled } = useShellChrome()
   const [fanned, setFanned] = useState(false)
+  const screens = useScreens()
   const title = month === null ? '' : monthTitle(month, today)
   const collapsed = collapses && scrolled
   return (
@@ -117,6 +121,12 @@ function Head({ month, steps, away, onToday, onSavedViews, collapses = false }: 
         {fanned ? null : <BoardOptions view={view} phone={phone} onSavedViews={onSavedViews} />}
         <ViewFan open={fanned} onOpenChange={setFanned} onSavedViews={onSavedViews} />
       </GlassCapsule>
+      {screens === null ? null : (
+        <>
+          <WhoSwitch whose={screens.whose} />
+          <ProfileMenu identity={screens.identity} />
+        </>
+      )}
     </header>
   )
 }

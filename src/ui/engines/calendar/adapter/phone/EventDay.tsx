@@ -1,0 +1,108 @@
+import { DOM } from '@config'
+import type { CalendarDate } from '@contracts'
+import { t } from '@i18n'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { RowListContext, useOpenRow, type OnRow } from '../../../../board/day/openRow'
+import { fadeUnder, revealed } from '../../../../board/day/reveal'
+import { formatDate } from '../../../../patterns/dates'
+import { useShellChrome } from '../../../../shell/chrome'
+import type { DaySheet } from './daySheet'
+import type { Stop } from './place'
+
+// The day of a calendar in the pilot's two screens (D-536), on the screen's own ground with no card and no grip: its number,
+// large, its weekday beside it, and what is on it. A row that opens in half a screen raises the day with it, and closing it
+// goes back to where the reader was (D-518).
+
+const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
+/** Room a group's heading keeps above a row brought up under it. */
+const HEADING_PX = 34
+
+export interface EventDayProps {
+  readonly day: CalendarDate
+  readonly sheet: DaySheet
+  readonly stop: Stop
+  /** What stands across from the day's name. */
+  readonly aside?: ReactNode
+  readonly children: ReactNode
+}
+
+export function EventDay({ day, sheet, stop, aside = null, children }: EventDayProps) {
+  const chrome = useShellChrome()
+  const list = useRef<HTMLDivElement | null>(null)
+  /** Where the reader was in half a screen, when a row raised the day; a drag since forgets it. */
+  const raised = useRef<number | null>(null)
+  const [room, setRoom] = useState(0)
+  const [move, setMove] = useState<{ readonly to: number } | null>(null)
+  const { bindList } = sheet
+  const bind = useCallback(
+    (element: HTMLDivElement | null) => {
+      list.current = element
+      bindList(element)
+    },
+    [bindList],
+  )
+  const onRow: OnRow = ({ opened }) => {
+    const element = list.current
+    if (element === null) return
+    if (opened === null) {
+      const back = raised.current
+      raised.current = null
+      if (back !== null && sheet.stop() === 2) sheet.goWith(1, back)
+      return
+    }
+    const { top, content } = revealed(element, opened)
+    if (sheet.stop() === 1) raised.current = element.scrollTop
+    const to = Math.max(0, top - (opened.closest(DOM.dayGroup) === null ? 0 : HEADING_PX))
+    // The last rows come to the top too: the list has free room at its end for as long as it takes.
+    setRoom(Math.max(0, to + sheet.listPx(2) - (content - room)))
+    setMove({ to })
+  }
+  const rows = useOpenRow(onRow)
+  // Once that room is there, the day and its rows move as one.
+  useLayoutEffect(() => {
+    if (move !== null) sheet.goWith(2, move.to)
+  }, [sheet, move])
+  // A finger that lowered the day decided where it stands.
+  useLayoutEffect(() => {
+    if (stop !== 2) raised.current = null
+  }, [stop])
+  return (
+    <RowListContext value={rows}>
+      <div className="flex min-h-head shrink-0 items-center justify-between gap-sm ps-md pe-lg">
+        <h3 className="min-w-none">
+          <AriaButton
+            aria-expanded={stop === 2}
+            onPress={() => {
+              raised.current = null
+              sheet.goTo(stop === 1 ? 2 : 1)
+            }}
+            className={`flex min-h-touch cursor-pointer items-baseline gap-sm rounded-control px-sm text-start ${FOCUS}`}
+          >
+            <span className="text-title font-bold tracking-tight tabular-nums">{formatDate(day, 'day')}</span>
+            <span className="text-body font-semibold text-text-muted">{formatDate(day, 'weekdayLong')}</span>
+            <span className="sr-only">{formatDate(day, 'monthYear')}</span>
+          </AriaButton>
+        </h3>
+        {aside}
+      </div>
+      <div
+        ref={bind}
+        onScroll={(event) => {
+          chrome.onScroll(event.currentTarget.scrollTop)
+          fadeUnder(event.currentTarget, 0)
+        }}
+        className="relative min-h-none flex-1 touch-pan-y overflow-y-auto overscroll-contain px-lg"
+      >
+        {children}
+        <div aria-hidden className="h-board-end" />
+        <div aria-hidden style={{ height: room }} />
+      </div>
+    </RowListContext>
+  )
+}
+
+/** Nothing on the day: one quiet line. */
+export function NoEvents() {
+  return <p className="px-sm py-sm text-body text-text-muted">{t('screens.noEvents')}</p>
+}

@@ -29,7 +29,9 @@ import { LoadingNotice } from '../../patterns/Notices'
 import { useIsDesktop } from '../../patterns/media'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { AddSoldiersPage } from './AddSoldiersPage'
+import { useScreens } from '../screens/screens'
 import { JoinsPage } from './JoinsPage'
+import { PageTop } from './PageTop'
 import { DESIGNED_TOOLS, KEPT_TOOLS, ROUND_ROW_AFTER, useInboxEntry, useSettingsSections } from './rows'
 import { RulesPage } from './RulesPage'
 import { SettingsPage } from './SettingsPage'
@@ -187,13 +189,18 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
 }
 
 function Index({ name }: { readonly name: string }) {
+  const paired = useScreens() !== null
   useOpenerFallback(SETTINGS_OPENER)
   return (
     <PageFrame>
-      <PageHead>
-        <PageHeading className="text-title font-bold tracking-tight">{t('navigation.tab')}</PageHeading>
-        <p className="text-body text-text-muted">{name}</p>
-      </PageHead>
+      {paired ? (
+        <PageTop titleKey="navigation.tab" detail={name} />
+      ) : (
+        <PageHead>
+          <PageHeading className="text-title font-bold tracking-tight">{t('navigation.tab')}</PageHeading>
+          <p className="text-body text-text-muted">{name}</p>
+        </PageHead>
+      )}
       <ToolRows current={null} />
     </PageFrame>
   )
@@ -243,6 +250,7 @@ function usePages(): Readonly<Record<ManagePageId, PageAccess>> {
     soldiers: module(access.soldiers),
     joins: { allowed: links.allowed, known: links.known },
     rules: module(access.rules),
+    tools: { allowed: true, known: true },
     add_soldiers: {
       allowed: access.soldiers && roster.create,
       known: access.known && (!access.soldiers || roster.create || (units.status !== 'loading' && roster.settled)),

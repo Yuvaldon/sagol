@@ -1,7 +1,7 @@
 import { DAY_REPORT, type DayReportGroup } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { fullName, type ReportEntry, type ReportWords } from '@logic'
+import { fullName, type ReportEntry, type ReportScope, type ReportWords } from '@logic'
 import { TEXT_SEPARATOR } from '../../board/labels'
 import { formatDate } from '../../patterns/dates'
 
@@ -23,6 +23,11 @@ const { separator: SEPARATOR, details: DETAILS } = DAY_REPORT.text
 export function entryDetails(entry: ReportEntry, withReasons: boolean): string {
   if (!entry.leaving) return ''
   return [...(withReasons ? entry.why : []), ...(entry.returning ? [t('presence.backSameDay')] : [])].join(TEXT_SEPARATOR)
+}
+
+/** The unit the report is of, by name. */
+export function scopeName(scope: ReportScope): string {
+  return scope.units.find((row) => row.unit.id === scope.unitId)?.unit.name ?? t('workspace.wholeOrganization')
 }
 
 export function reportWords(scope: string): ReportWords {

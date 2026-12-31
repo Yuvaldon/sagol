@@ -14,6 +14,8 @@ export interface SheetEvents {
   /** The month's weeks, and the place of the chosen day's among them. */
   readonly weeks: number
   readonly chosenWeek: number
+  /** What is written in a cell takes two lines of it (D-536). */
+  readonly inWords?: boolean
   /** A finger starts to raise the day with none chosen. */
   readonly onLift: () => void
   /** It is on its way to a stop, or was put there. */
@@ -154,7 +156,7 @@ class Controller implements DaySheet {
   }
 
   private frame(): CalendarFrame {
-    return this.held ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks }
+    return this.held ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks, inWords: this.latest.inWords === true }
   }
 
   private apply(at: number) {
@@ -175,6 +177,7 @@ class Controller implements DaySheet {
     px('--pill-step', at1.pillStepPx)
     px('--pill', at1.pillPx)
     style.setProperty('--words', at1.words.toFixed(3))
+    style.setProperty('--lines', at1.lines.toFixed(3))
   }
 
   private onDown = (event: PointerEvent) => {
@@ -249,12 +252,12 @@ class Controller implements DaySheet {
 /** The calendar's day; it opens at `opens`. */
 export function useDaySheet(opens: Stop, events: SheetEvents): DaySheet {
   const controller = useMemo(() => new Controller(opens), [opens])
-  const { weeks, chosenWeek } = events
+  const { weeks, chosenWeek, inWords } = events
   useLayoutEffect(() => {
     controller.follow(events)
   })
   useLayoutEffect(() => {
     controller.relayout()
-  }, [controller, weeks, chosenWeek])
+  }, [controller, weeks, chosenWeek, inWords])
   return controller
 }
