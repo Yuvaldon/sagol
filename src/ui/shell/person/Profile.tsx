@@ -60,7 +60,7 @@ export function CopyField({ labelKey, value }: { readonly labelKey: 'soldiers.pe
     }
   }, [answer])
   return (
-    <div className="flex min-w-none flex-1 items-end gap-xs">
+    <div className="flex min-w-none flex-auto items-end gap-xs">
       <div className="flex min-w-none flex-col">
         <span className="text-small text-text-muted">{t(labelKey)}</span>
         <span dir="ltr" className="truncate text-start text-heading font-bold tabular-nums">
