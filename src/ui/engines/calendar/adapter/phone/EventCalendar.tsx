@@ -1,4 +1,3 @@
-import { BOARD } from '@config'
 import type { CalendarDate, LeaveId, Soldier, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -44,7 +43,7 @@ import { useDaySheet } from './daySheet'
 import { EventDay, NoEvents } from './EventDay'
 import { EventMonth } from './EventMonth'
 import { WeekdayLetters } from './PhoneMonth'
-import { inWords, linesOf, type Stop } from './place'
+import { eventLinesOf, inWords, type Stop } from './place'
 
 // The calendar of the pilot's two screens (D-536): the whole month with what its requests say, the month over half a screen
 // of the chosen day, and the day under its own week, in one vertical swipe, as a phone's own calendar has it. The same for one
@@ -78,12 +77,12 @@ function Calendar({ events, days, nameOf, declined, month, today, chosen, onChoo
   const [weekPx, setWeekPx] = useState(0)
   // One soldier's own words take two lines where there is room; the names of many take one each.
   const roomy = days !== null && inWords(weekPx, most)
-  const lines = roomy ? Math.max(1, most) : linesOf(weekPx, most, BOARD.calendar.most)
+  const lines = roomy ? Math.max(1, most) : eventLinesOf(weekPx, most)
   const { chooseDay, foldBar, showBar } = useShellChrome()
   const sheet = useDaySheet(opens, {
     weeks: weeks.length,
     chosenWeek: chosen === null ? 0 : weeks.findIndex((week) => week.includes(chosen)),
-    inWords: roomy,
+    writes: roomy ? 'words' : 'names',
     onLift: () => {
       if (chosen === null) onChoose(dayOfMonth(month, today))
     },

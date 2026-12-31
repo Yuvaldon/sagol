@@ -112,7 +112,7 @@ const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen
                 nameOf,
               )}
             </span>
-            <span aria-hidden data-ground="" className={`absolute inset-x-hairline inset-y-hairline rounded-bar ${day === chosen ? 'bg-action-soft' : 'group-data-pressed:bg-inner'}`} />
+            <span aria-hidden data-ground="" className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${day === chosen ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`} />
             {about === undefined ? null : (
               <span
                 aria-hidden

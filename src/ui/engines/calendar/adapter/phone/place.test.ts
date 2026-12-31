@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayTop, landing, linesOf, monthWeekPx, placed, placeOf } from './place'
+import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placeOf } from './place'
 
 const FRAME = { height: 700, reserve: 80, weeks: 5 }
 
@@ -34,5 +34,21 @@ describe('where a phone’s calendar stands (D-518)', () => {
     expect(linesOf(80, 2)).toBe(2)
     expect(linesOf(80, 3)).toBe(1)
     expect(linesOf(60, 3)).toBe(1)
+  })
+
+  it('lets the lines of the cells go as the day takes the screen, and not before (D-536)', () => {
+    expect([0, 1].map((at) => placed(at, FRAME, 0).lines)).toEqual([1, 1])
+    expect(placed(1.3, FRAME, 0).lines).toBeLessThan(1)
+    expect(placed(2, FRAME, 0).lines).toBe(0)
+  })
+
+  it('writes in two lines only where every one of them has the room (D-536)', () => {
+    expect(inWords(120, 2)).toBe(true)
+    expect(inWords(90, 2)).toBe(false)
+    expect(inWords(73, 0)).toBe(true)
+    expect(placed(0, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ pillTopPx: 38, pillPx: 32, words: 1 })
+    expect(placed(0, { ...FRAME, writes: 'names' }, 0)).toMatchObject({ pillPx: 18 })
+    expect(placed(1, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ weekPx: 48, pillPx: 4, words: 0 })
+    expect(eventLinesOf(124, 9)).toBe(3)
   })
 })

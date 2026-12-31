@@ -4,26 +4,33 @@ import { BOARD } from '@config'
 // half a screen of the day, 2 the whole day under its own week. A finger moves that number and nothing else, so no two
 // parts can disagree, and a movement can stop or turn back anywhere. Pure: pixels, and pixels per millisecond.
 
-const { weekPx, gapPx, name, words, line, names, morePx, airPx } = BOARD.calendar
+const { gapPx, name, names, morePx, events } = BOARD.calendar
+
+/** What the parts measure: the board's calendar, or the one of the pilot's two screens (D-536). */
+const measuresOf = ({ writes }: CalendarFrame) => (writes === undefined ? BOARD.calendar : events)
 
 /** What it is measured in: the room under the weekday letters, what the floating bar keeps of it, and the weeks. */
 export interface CalendarFrame {
   readonly height: number
   readonly reserve: number
   readonly weeks: number
-  /** Whether what is written in a cell takes two lines of it (D-536). */
-  readonly inWords?: boolean
+  /** What a cell writes, in the calendar of the pilot's two screens (D-536): names of a line each, or words in two. */
+  readonly writes?: Writes
 }
+
+export type Writes = 'names' | 'words'
 
 export type Stop = 0 | 1 | 2
 
 /** A week of the month at rest: the weeks share the room above the bar. */
 export function monthWeekPx(frame: CalendarFrame): number {
-  return Math.max(weekPx, (frame.height - frame.reserve) / frame.weeks)
+  return Math.max(measuresOf(frame).weekPx, (frame.height - frame.reserve) / frame.weeks)
 }
 
 /** The day's top at each stop. */
-function tops({ height, weeks }: CalendarFrame): readonly [number, number, number] {
+function tops(frame: CalendarFrame): readonly [number, number, number] {
+  const { height, weeks } = frame
+  const { weekPx } = measuresOf(frame)
   return [height, weeks * weekPx + gapPx, weekPx + gapPx]
 }
 
@@ -57,11 +64,12 @@ export interface Placed {
 }
 
 export function placed(at: number, frame: CalendarFrame, chosenWeek: number): Placed {
+  const { weekPx, airPx, line, name: named } = measuresOf(frame)
+  const written = frame.writes === 'words' ? events.words : named
   const risen = Math.min(1, at)
   const past = Math.max(0, at - 1)
   const mix = (from: number, to: number) => from + (to - from) * risen
   const week = mix(monthWeekPx(frame), weekPx)
-  const written = frame.inWords === true ? words : name
   return {
     weekPx: week,
     monthPx: at <= 1 ? frame.weeks * week : weekPx * (frame.weeks - (frame.weeks - 1) * past),
@@ -88,13 +96,19 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
 }
 
 /** How many leaves a cell names, when some day of the week has `most`: never one cut in half, with room for the count. */
-export function linesOf(weekHeight: number, most: number, atMost: number = names): number {
-  const room = weekHeight - name.topPx
-  const fit = Math.max(1, Math.min(atMost, Math.floor(room / name.stepPx)))
-  return most > fit && fit > 1 && room < fit * name.stepPx + morePx ? fit - 1 : fit
+export function linesOf(weekHeight: number, most: number, measures: { readonly name: { readonly topPx: number; readonly stepPx: number }; readonly names: number } = { name, names }): number {
+  const { topPx, stepPx } = measures.name
+  const room = weekHeight - topPx
+  const fit = Math.max(1, Math.min(measures.names, Math.floor(room / stepPx)))
+  return most > fit && fit > 1 && room < fit * stepPx + morePx ? fit - 1 : fit
+}
+
+/** The same in the calendar of the pilot's two screens (D-536): as many as a tall cell holds. */
+export function eventLinesOf(weekHeight: number, most: number): number {
+  return linesOf(weekHeight, most, { name: events.name, names: events.most })
 }
 
 /** Whether every leave of the month has two lines of a cell to be written in, when some week of it has `most` (D-536). */
 export function inWords(weekHeight: number, most: number): boolean {
-  return weekHeight - words.topPx >= Math.max(1, most) * words.stepPx
+  return weekHeight - events.words.topPx >= Math.max(1, most) * events.words.stepPx
 }

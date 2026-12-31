@@ -3,7 +3,7 @@ import { animate } from 'motion/react'
 import { useLayoutEffect, useMemo } from 'react'
 import { claimOf, createVelocityTracker } from '../../../../patterns/gesture'
 import { keepsFinger, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from '../../../../patterns/pointer'
-import { dayTop, landing, monthWeekPx, placed, placeOf, type CalendarFrame, type Stop } from './place'
+import { dayTop, landing, monthWeekPx, placed, placeOf, type CalendarFrame, type Stop, type Writes } from './place'
 
 // The day of a phone's calendar under a finger, a press and a row that opens (D-518): it writes the one number of
 // `place` to the page on every frame, with no render. A drag anywhere on the month or the day's title moves it one to
@@ -14,8 +14,8 @@ export interface SheetEvents {
   /** The month's weeks, and the place of the chosen day's among them. */
   readonly weeks: number
   readonly chosenWeek: number
-  /** What is written in a cell takes two lines of it (D-536). */
-  readonly inWords?: boolean
+  /** What a cell writes, in the calendar of the pilot's two screens (D-536). */
+  readonly writes?: Writes
   /** A finger starts to raise the day with none chosen. */
   readonly onLift: () => void
   /** It is on its way to a stop, or was put there. */
@@ -156,7 +156,7 @@ class Controller implements DaySheet {
   }
 
   private frame(): CalendarFrame {
-    return this.held ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks, inWords: this.latest.inWords === true }
+    return this.held ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks, ...(this.latest.writes === undefined ? {} : { writes: this.latest.writes }) }
   }
 
   private apply(at: number) {
@@ -252,12 +252,12 @@ class Controller implements DaySheet {
 /** The calendar's day; it opens at `opens`. */
 export function useDaySheet(opens: Stop, events: SheetEvents): DaySheet {
   const controller = useMemo(() => new Controller(opens), [opens])
-  const { weeks, chosenWeek, inWords } = events
+  const { weeks, chosenWeek, writes } = events
   useLayoutEffect(() => {
     controller.follow(events)
   })
   useLayoutEffect(() => {
     controller.relayout()
-  }, [controller, weeks, chosenWeek, inWords])
+  }, [controller, weeks, chosenWeek, writes])
   return controller
 }

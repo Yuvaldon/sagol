@@ -5,7 +5,7 @@ import { formatDate } from '../patterns/dates'
 export function MonthWords({ month, today }: { readonly month: CalendarDate; readonly today: CalendarDate }) {
   const [year] = month.split('-')
   return (
-    <span aria-hidden className="flex min-w-none flex-col leading-none">
+    <span aria-hidden className="flex min-w-none flex-col leading-tight">
       <span className="truncate">{formatDate(month, 'month')}</span>
       {month.slice(0, 4) === today.slice(0, 4) ? null : <span className="text-caption font-semibold tracking-normal text-text-muted tabular-nums">{year}</span>}
     </span>

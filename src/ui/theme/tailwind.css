@@ -83,6 +83,8 @@
   --color-on-board-present: var(--color-text);
   --color-board-waiting: var(--color-text-muted);
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
+  /* The soft ground of a day in a month (D-536): a tone and no line. */
+  --color-board-cell: color-mix(in srgb, var(--color-surface) 60%, var(--color-canvas));
   --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
   --color-board-mark: color-mix(in srgb, var(--color-surface) 72%, var(--color-canvas));
   --color-board-touch: color-mix(in srgb, var(--color-text) 16%, transparent);
@@ -100,7 +102,7 @@
   /* The capsule behind the tab in sight (D-455): lighter than the bar's glass in both sets. */
   --color-tab-active: #ffffff;
   --color-glass-card: rgba(255, 255, 255, 0.5);
-  --color-glass-menu: rgba(255, 255, 255, 0.85);
+  --color-glass-menu: rgba(255, 255, 255, 0.93);
   --color-glass-drawer: rgba(255, 255, 255, 0.94);
   --color-glass-edge: rgba(255, 255, 255, 0.8);
   --color-glass-solid: #ffffff;
@@ -348,7 +350,7 @@
     --color-glass-bar: rgba(40, 40, 46, 0.62);
     --color-tab-active: #46374f;
     --color-glass-card: rgba(40, 40, 46, 0.55);
-    --color-glass-menu: rgba(40, 40, 46, 0.9);
+    --color-glass-menu: rgba(40, 40, 46, 0.95);
     --color-glass-drawer: rgba(28, 28, 32, 0.95);
     --color-glass-edge: rgba(255, 255, 255, 0.08);
     --color-glass-solid: #28282e;
