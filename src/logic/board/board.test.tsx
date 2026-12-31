@@ -586,6 +586,8 @@ describe('the rows of the board (D-105)', () => {
       expect(defaultGrouping(units, PLATOON_A)).toEqual(UNIT_GROUPING)
       expect(defaultGrouping(units, null)).toEqual(UNIT_GROUPING)
       expect(defaultGrouping([unit(13, 'כיתה 1', 11)], null)).toEqual(NO_GROUPING)
+      // Who reads no unit has no name to group by.
+      expect(defaultGrouping([], null)).toEqual(NO_GROUPING)
     })
 
     it('holds a category it cannot group by, and applies the default instead', () => {

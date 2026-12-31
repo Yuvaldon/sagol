@@ -21,11 +21,11 @@ export function groupsByCategory(category: Pick<TagCategory, 'selection_mode' | 
 }
 
 /**
- * The grouping when the URL names none (D-452): none when the scope holds one live unit the actor sees, by unit
- * otherwise. `units` are the live units the actor sees; `scopeUnitId` the filter's unit, NULL for everything they see.
+ * The grouping when the URL names none (D-452): none when the scope holds one live unit the actor sees or none at all,
+ * by unit otherwise. `units` are the live units the actor sees; `scopeUnitId` the filter's unit, NULL for everything they see.
  */
 export function defaultGrouping(units: readonly Pick<Unit, 'id' | 'parent_id'>[], scopeUnitId: UnitId | null): BoardGrouping {
-  const single = scopeUnitId === null ? units.length === 1 : !units.some((unit) => unit.parent_id === scopeUnitId)
+  const single = scopeUnitId === null ? units.length <= 1 : !units.some((unit) => unit.parent_id === scopeUnitId)
   return single ? NO_GROUPING : UNIT_GROUPING
 }
 
