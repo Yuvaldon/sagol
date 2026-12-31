@@ -36,7 +36,7 @@ export function Segmented<Id extends string>({ labelKey, options, value, onChang
         <ToggleButton
           key={option.id}
           id={option.id}
-          className="flex min-h-touch cursor-pointer items-center justify-center gap-xs rounded-pill px-md text-control font-semibold text-text-muted outline-focus md:min-h-control data-focus-visible:outline-2 data-selected:bg-surface data-selected:text-text"
+          className="flex min-h-touch cursor-pointer items-center justify-center gap-xs rounded-pill px-md text-control font-semibold text-text-muted outline-focus md:min-h-control data-focus-visible:outline-2 data-selected:bg-tab-active data-selected:text-text"
         >
           {option.icon}
           {t(option.labelKey)}

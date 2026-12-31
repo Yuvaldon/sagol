@@ -41,6 +41,11 @@ export function fadeUnder(list: HTMLElement, line: number): void {
   }
 }
 
+/** The same at the list's own top, where rows with no heading go under the line above the list. */
+export function fadeTop(list: HTMLElement, edge: HTMLElement | null): void {
+  edge?.style.setProperty(UNDER, Math.max(0, Math.min(1, list.scrollTop / FADE_PX)).toFixed(2))
+}
+
 /** The last of a day's rows, in pixels, over which its own words above them go too. */
 const LAST_PX = 40
 const LEFT = '--left'

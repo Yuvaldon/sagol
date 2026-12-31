@@ -16,7 +16,7 @@ import {
 } from '@logic'
 import { Archive, Search, SlidersHorizontal, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Tab, TabList, Tabs } from 'react-aria-components'
+import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import { headingLabel } from '../../board/labels'
 import { OptionsMenu, type OptionAction } from '../../kit/OptionsMenu'
 import { ReportOfDay } from '../../board/day/ReportOfDay'
@@ -130,15 +130,16 @@ export function PeopleScreen() {
   const answers = waiting.answers || waiting.admits
   return (
     <PageFrame wide high>
-      <header className="flex min-h-tab items-center justify-between gap-sm">
-        <PageHeading className="sr-only">{t(shown === 'requests' ? 'screens.requests' : 'screens.people')}</PageHeading>
-        <Tabs
-          selectedKey={shown}
-          onSelectionChange={(key) => {
-            if (key === 'requests') place.openPage(TWO_SCREENS.list)
-            else place.openTab('manage')
-          }}
-        >
+      <PageHeading className="sr-only">{t(shown === 'requests' ? 'screens.requests' : 'screens.people')}</PageHeading>
+      <Tabs
+        selectedKey={shown}
+        onSelectionChange={(key) => {
+          if (key === 'requests') place.openPage(TWO_SCREENS.list)
+          else place.openTab('manage')
+        }}
+        className="contents"
+      >
+        <header className="flex min-h-tab items-center justify-between gap-sm">
           <TabList aria-label={t('screens.lists')} className="flex items-center gap-lg px-sm">
             <Tab id="people" className={TITLE}>
               {t('screens.people')}
@@ -152,28 +153,30 @@ export function PeopleScreen() {
               </Tab>
             ) : null}
           </TabList>
-        </Tabs>
-        <div className="flex shrink-0 items-center">
-          {shown === 'people' && view.report ? null : (
-            <CapsuleButton
-              labelKey="manage.people.search"
-              pressed={searching}
-              onPress={() => {
-                if (searching) setQuery('')
-                setSearching(!searching)
-              }}
-            >
-              <Search aria-hidden size={ICON} />
-            </CapsuleButton>
-          )}
-          {shown === 'people' ? <OptionsMenu labelKey="manage.people.options" icon={<SlidersHorizontal aria-hidden size={ICON} />} rows={rows} footer={footer} /> : null}
-        </div>
-      </header>
-      {searching && !(shown === 'people' && view.report) ? (
-        // The field takes the keyboard as it opens: the search is what the press asked for.
-        <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={setQuery} error={null} autoFocus />
-      ) : null}
-      {shown === 'requests' ? <WaitingList query={query} /> : <People view={view} query={view.report ? '' : query} />}
+          <div className="flex shrink-0 items-center">
+            {shown === 'people' && view.report ? null : (
+              <CapsuleButton
+                labelKey="manage.people.search"
+                pressed={searching}
+                onPress={() => {
+                  if (searching) setQuery('')
+                  setSearching(!searching)
+                }}
+              >
+                <Search aria-hidden size={ICON} />
+              </CapsuleButton>
+            )}
+            {shown === 'people' ? <OptionsMenu labelKey="manage.people.options" icon={<SlidersHorizontal aria-hidden size={ICON} />} rows={rows} footer={footer} /> : null}
+          </div>
+        </header>
+        <TabPanel id={shown} className="flex flex-col gap-lg outline-focus outline-offset-2 data-focus-visible:outline-2">
+          {searching && !(shown === 'people' && view.report) ? (
+            // The field takes the keyboard as it opens: the search is what the press asked for.
+            <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={setQuery} error={null} autoFocus />
+          ) : null}
+          {shown === 'requests' ? <WaitingList query={query} /> : <People view={view} query={view.report ? '' : query} />}
+        </TabPanel>
+      </Tabs>
     </PageFrame>
   )
 }

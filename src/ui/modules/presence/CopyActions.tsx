@@ -20,6 +20,7 @@ export function CopyActions({
   title,
   copyKey,
   imageKey,
+  flat = false,
 }: {
   /** The text copy, worked out when pressed. */
   readonly text: () => string
@@ -34,6 +35,8 @@ export function CopyActions({
   readonly copyKey: I18nKey
   /** The image button's name; NULL names it by what the browser does with the file ("שיתוף" or "הורדה"). */
   readonly imageKey: I18nKey | null
+  /** On a page's own ground, where the pair scrolls with the rest. */
+  readonly flat?: boolean
 }) {
   const [notice, setNotice] = useState<Notice>(null)
   const notify = useCallback((kind: keyof typeof NOTICES) => {
@@ -87,7 +90,7 @@ export function CopyActions({
   return (
     <>
       <div className="flex flex-wrap gap-sm">
-        <Button variant="primary" onPress={copy}>
+        <Button variant={flat ? 'solid' : 'primary'} onPress={copy}>
           <Copy aria-hidden size={14} />
           {t(copyKey)}
         </Button>

@@ -21,6 +21,8 @@ const TILE =
 
 const VARIANTS = {
   primary: `${BASE} glass-action md:min-h-bar px-lg`,
+  /** The main action on a page's own ground, with nothing passing under it: the color alone, no glass and no glow (D-536). */
+  solid: `${BASE} bg-action-solid text-on-action md:min-h-bar px-lg`,
   quiet: `${BASE} bg-inner text-text data-hovered:bg-line`,
   /** What takes something away, confirmed (D-461): red on its soft fill, never the primary color. */
   danger: `${BASE} bg-status-rejected-bg text-status-rejected-text md:min-h-bar px-lg`,

@@ -4,7 +4,7 @@ import { t } from '@i18n'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { RowListContext, useOpenRow, type OnRow } from '../../../../board/day/openRow'
-import { fadeUnder, revealed } from '../../../../board/day/reveal'
+import { fadeTop, fadeUnder, revealed } from '../../../../board/day/reveal'
 import { formatDate } from '../../../../patterns/dates'
 import { useShellChrome } from '../../../../shell/chrome'
 import type { DaySheet } from './daySheet'
@@ -30,6 +30,7 @@ export interface EventDayProps {
 export function EventDay({ day, sheet, stop, aside = null, children }: EventDayProps) {
   const chrome = useShellChrome()
   const list = useRef<HTMLDivElement | null>(null)
+  const edge = useRef<HTMLDivElement>(null)
   /** Where the reader was in half a screen, when a row raised the day; a drag since forgets it. */
   const raised = useRef<number | null>(null)
   const [room, setRoom] = useState(0)
@@ -90,10 +91,15 @@ export function EventDay({ day, sheet, stop, aside = null, children }: EventDayP
         ref={bind}
         onScroll={(event) => {
           chrome.onScroll(event.currentTarget.scrollTop)
-          fadeUnder(event.currentTarget, 0)
+          fadeUnder(event.currentTarget, HEADING_PX)
+          fadeTop(event.currentTarget, edge.current)
         }}
         className="relative min-h-none flex-1 touch-pan-y overflow-y-auto overscroll-contain px-lg"
       >
+        {/* Rows go under the day's own line softly; a heading that waits there stands over this. */}
+        <div ref={edge} aria-hidden className="pointer-events-none sticky top-none z-1 h-none">
+          <span className="board-under fade-down absolute inset-x-none top-none bg-canvas" />
+        </div>
         {children}
         <div aria-hidden className="h-board-end" />
         <div aria-hidden style={{ height: room }} />

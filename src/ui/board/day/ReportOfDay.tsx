@@ -30,13 +30,16 @@ export function ReportOfDay({ day }: { readonly day: CalendarDate }) {
         title={t('presence.title')}
         copyKey="presence.copy"
         imageKey={null}
+        flat
       />
       {told.counts.total === 0 ? <p className="text-body text-text-muted">{t('presence.nobody')}</p> : null}
       {DAY_REPORT_GROUPS.filter((group) => groups[group].length > 0).map((group) => (
-        <section key={group} aria-label={t(GROUP_KEYS[group])} className="flex flex-col">
+        <section key={group} data-group={group} aria-label={t(GROUP_KEYS[group])} className="flex flex-col">
           <h4 className="sticky top-none z-2 flex h-bar items-center gap-xs bg-canvas text-body font-bold">
             {t(GROUP_KEYS[group])}
             <span className="font-semibold text-text-muted tabular-nums">{groups[group].length}</span>
+            {/* What passes under the heading fades, and only while something does (S11). */}
+            <span aria-hidden className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas" />
           </h4>
           <ul className="flex flex-col divide-y divide-divider">
             {groups[group].map((entry) => {

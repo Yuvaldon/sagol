@@ -100,7 +100,12 @@ function End({ status, answered, onLine }: { readonly status: LeaveStatus; reado
   )
 }
 
-function Words({ leave, name, reason, note, inside, answered, onLine, told }: Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'onLine' | 'told'>): ReactNode {
+interface WordsProps extends Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'onLine' | 'told'> {
+  /** The row gave its end to the two answers: its days stay whole, and what for gives its room. */
+  readonly swiped?: boolean
+}
+
+function Words({ leave, name, reason, note, inside, answered, onLine, told, swiped = false }: WordsProps): ReactNode {
   // In the pilot's two screens the headings carry the weight, and the names are plain (D-536).
   const weight = useScreens() === null ? 'font-semibold' : 'font-normal'
   const declined = told !== undefined && leave.status === 'rejected'
@@ -112,7 +117,7 @@ function Words({ leave, name, reason, note, inside, answered, onLine, told }: Pi
         <span className={`truncate text-heading ${weight} ${declined ? 'line-through' : ''}`}>{name}</span>
         {sub && inside !== true ? (
           <span className="flex min-w-none items-center gap-cozy text-small text-text-muted tabular-nums">
-            {reason === null ? null : (
+            {reason === null || (swiped && note !== null && note !== undefined) ? null : (
               <span className="flex min-w-none items-center gap-xs">
                 {reason.Icon === null ? null : <reason.Icon aria-hidden size={SUB_ICON} strokeWidth={STROKE} className="shrink-0" />}
                 <span className="truncate">{reason.text}</span>
@@ -159,11 +164,11 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     onLed?.()
   }, [named, offers, open, toggle, unfolded, onLed, id])
   const row = `flex w-full min-w-none items-center gap-md ${told === undefined ? 'px-lg' : 'px-sm'} py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
-  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} told={told} />
+  const words = (swiped: boolean) => <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} onLine={onLine} told={told} swiped={swiped} />
   const ground = beside || inside || told !== undefined ? '' : onLine && leave.status === 'pending' ? 'rounded-card asked-edge-inside' : 'rounded-card bg-surface'
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   const line = beside ? `side-line ${SIDE_LINES[leave.status]}` : ''
-  if (actions.length === 0) return <div ref={box} data-line={beside ? leave.status : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
+  if (actions.length === 0) return <div ref={box} data-line={beside ? leave.status : undefined} className={`${row} ${ground} ${line}`}>{words(false)}</div>
   const answer = (action: RowStep): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
@@ -187,7 +192,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
         // Open, the ground is around the row and what it opened to.
         layerClassName={shown ? '' : ground}
       >
-        {() => words}
+        {words}
       </SwipeRow>
       {shown ? (
         <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>
