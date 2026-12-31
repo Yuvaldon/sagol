@@ -28,6 +28,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
+export { useWaiting, type Waiting } from './shell/waiting'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
 export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
 export { useQuickAction, type QuickAction } from './home/quickAction'
@@ -204,6 +205,7 @@ export {
   boardPeople,
   dayEvents,
   dayRest,
+  dayTurns,
   moreOn,
   movementDays,
   weekLanes,
@@ -305,6 +307,7 @@ export {
   newLeaveSheetValues,
   newSheetRow,
   sheetCandidates,
+  type WrittenRequest,
   type LeaveSheetRow,
   type LeaveSheetValues,
   type RotationOf,
@@ -324,6 +327,7 @@ export {
   useLeaveTypeCommands,
   useLeaveTypeGroupCommands,
   useLeaveTypeGroups,
+  useLeavesOfAnyStatus,
   useLeaveTypePermissions,
   useLeaveTypes,
   useLeaves,
@@ -363,7 +367,7 @@ export {
   type SoldierCalendar,
 } from './leaves/workflowHooks'
 export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
-export { quickTypes, spanFrom, steppedSpan, useQuickRequest, type QuickRequest, type QuickValues } from './leaves/quick'
+export { askedDay, quickTypes, spanFrom, steppedSpan, useQuickRequest, type QuickRequest, type QuickValues } from './leaves/quick'
 export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,

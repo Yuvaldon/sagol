@@ -133,6 +133,16 @@ export function dayEvents(people: readonly BoardPerson[], day: CalendarDate, wai
   return ORDER.map((kind) => ({ kind, rows: rowsOf(kind, eventsOf(people, day, kind, waiting)) })).filter((group) => group.rows.length > 0)
 }
 
+/** Whose turn begins or ends on the day (D-536): its groups with nothing but the round's own leaves in them. */
+export function dayTurns(people: readonly BoardPerson[], day: CalendarDate): DayGroup[] {
+  return dayEvents(people, day, 'covered').flatMap(({ kind, rows }) => {
+    const turns = rows
+      .map((row) => ({ ...row, events: row.events.filter((event) => event.ordinary && event.entry.leave.status === 'approved') }))
+      .filter((row) => row.events.length > 0)
+    return turns.length === 0 ? [] : [{ kind, rows: turns }]
+  })
+}
+
 export interface DayRest {
   readonly present: readonly BoardSoldierItem[]
   /** Who is away and neither left nor returned that day, each with the leave that says why. */

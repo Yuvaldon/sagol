@@ -20,6 +20,11 @@ export function quickTypes(groups: readonly LeaveTypeGroup[], types: readonly Le
   return orderedLeaveTypes(groups, types).filter((type) => type.availability_effect === AvailabilityEffect.enum.unavailable && !isRotationLeave(type, groups))
 }
 
+/** The day a request is written for: the chosen one, and today when none is chosen or the chosen one has passed. */
+export function askedDay(chosen: CalendarDate | null, today: CalendarDate): CalendarDate {
+  return chosen === null || compareDates(chosen, today) < 0 ? today : chosen
+}
+
 /** The days it starts with: the chosen day. */
 export function spanFrom(day: CalendarDate): DaySelection {
   return { start: day, end: day }

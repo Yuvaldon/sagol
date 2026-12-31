@@ -107,7 +107,7 @@ export function soldierRows(
 }
 
 /** Matches like account linking does: no niqqud, final letters as regular ones (D-066, D-094). */
-export function matchesName(soldier: Soldier, query: string): boolean {
+export function matchesName(soldier: Pick<Soldier, 'first_name' | 'last_name'> & { readonly nickname?: string | null }, query: string): boolean {
   const wanted = normalizeName(query)
   if (wanted === '') return true
   const names = [
