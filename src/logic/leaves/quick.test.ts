@@ -1,6 +1,6 @@
 import { LeaveTypeGroupId, LeaveTypeId, type LeaveType, type LeaveTypeGroup } from '@contracts'
 import { describe, expect, it } from 'vitest'
-import { quickTypes, spanFrom, steppedSpan } from './quick'
+import { askedDay, quickTypes, spanFrom, steppedSpan } from './quick'
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const TURNS = LeaveTypeGroupId.parse(uuid(1))
@@ -28,5 +28,13 @@ describe('a request written on the calendar (D-536)', () => {
 
   it('never ends before it starts', () => {
     expect(steppedSpan(spanFrom('2027-01-30'), -1)).toEqual(spanFrom('2027-01-30'))
+  })
+})
+
+describe('the day a request is written for (D-536)', () => {
+  it('is the chosen one, and today when none is or it has passed', () => {
+    expect(askedDay('2026-11-20', '2026-11-11')).toBe('2026-11-20')
+    expect(askedDay(null, '2026-11-11')).toBe('2026-11-11')
+    expect(askedDay('2026-11-10', '2026-11-11')).toBe('2026-11-11')
   })
 })
