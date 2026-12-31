@@ -78,4 +78,24 @@ describe('a floating control', () => {
     expect(onPress).toHaveBeenCalledTimes(2)
     vi.useRealTimers()
   })
+
+  it('is not pressed by a drag that begins while the one before it is still being forgotten', () => {
+    vi.useFakeTimers()
+    const onPress = vi.fn()
+    render(<Floating onPress={onPress} onDropped={vi.fn()} />)
+    const button = screen.getByRole('button', { name: NAME })
+    // The first is let go beside the control, as at the corner of the screen: no press comes of it.
+    fireEvent.pointerDown(button, at(20, 20))
+    fireEvent.pointerMove(document.body, at(399, 799))
+    fireEvent.pointerUp(document.body, at(399, 799))
+    fireEvent.pointerDown(button, at(20, 20))
+    fireEvent.pointerMove(button, at(300, 300))
+    act(() => {
+      vi.runAllTimers()
+    })
+    fireEvent.pointerUp(button, at(300, 300))
+    fireEvent.click(button)
+    expect(onPress).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
 })
