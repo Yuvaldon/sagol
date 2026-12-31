@@ -51,6 +51,8 @@ export const TWO_SCREENS = {
   home: 'board',
   /** The list of the people's screen a page names. */
   list: 'requests',
+  /** How many of a person's requests their row shows before the rest are asked for. */
+  shownRequests: 5,
   /** The pages that open over whichever screen is in sight. */
   over: ['tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'preferences'],
   /** Where a page over a page goes back to. */
@@ -59,6 +61,7 @@ export const TWO_SCREENS = {
   readonly tabs: readonly TabId[]
   readonly home: TabId
   readonly list: PageId
+  readonly shownRequests: number
   readonly over: readonly PageId[]
   readonly parents: Partial<Record<PageId, PageId>>
 }
