@@ -42,6 +42,12 @@ describe('where a phone’s calendar stands (D-518)', () => {
     expect(placed(2, FRAME, 0).lines).toBe(0)
   })
 
+  it('turns a request into its line only once it is nearly as thin as one (D-536)', () => {
+    expect([0, 0.5, 0.7].map((at) => placed(at, FRAME, 0).thin)).toEqual([0, 0, 0])
+    expect(placed(1, FRAME, 0).thin).toBeCloseTo(1)
+    expect(placed(2, FRAME, 0).thin).toBeCloseTo(1)
+  })
+
   it('writes in two lines only where every one of them has the room (D-536)', () => {
     expect(inWords(120, 2)).toBe(true)
     expect(inWords(90, 2)).toBe(false)

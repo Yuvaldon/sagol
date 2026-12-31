@@ -177,6 +177,7 @@ class Controller implements DaySheet {
     px('--pill-step', at1.pillStepPx)
     px('--pill', at1.pillPx)
     style.setProperty('--words', at1.words.toFixed(3))
+    style.setProperty('--thin', at1.thin.toFixed(3))
     style.setProperty('--lines', at1.lines.toFixed(3))
   }
 
