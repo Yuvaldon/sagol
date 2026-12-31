@@ -1,5 +1,8 @@
+import { FEATURE_IDS } from '@config'
+import type { TagId } from '@contracts'
 import { useCallback, useMemo } from 'react'
-import type { BoardGrouping } from './grouping'
+import { useFeature } from '../runtime/features'
+import { NO_GROUPING, type BoardGrouping } from './grouping'
 import { PeopleOptions, type PeopleSort } from './peopleOptions'
 import { useChangeSearch, useWorkspaceSearch } from './search'
 
@@ -14,19 +17,35 @@ export interface PeopleView {
   readonly inactive: boolean
   /** Whether each row shows its next days. */
   readonly days: boolean
+  /** Only who holds this tag; NULL for everyone. */
+  readonly tag: TagId | null
+  /** Today's report stands in place of the list, which it sorts into who is present and who is not (D-536). */
+  readonly report: boolean
 }
+
+/**
+ * What the list starts as: by rank under its units, or, on the people's screen (D-536), one run by name, as a person looks
+ * for one.
+ */
+const STARTS = {
+  page: { sort: 'rank', group: undefined },
+  screen: { sort: 'name', group: NO_GROUPING },
+} as const
 
 export interface PeopleViewState extends PeopleView {
   setSort(sort: PeopleSort): void
   setGroup(group: BoardGrouping): void
   setInactive(inactive: boolean): void
   setDays(days: boolean): void
+  setTag(tag: TagId | null): void
+  setReport(report: boolean): void
 }
 
 /** The list's options as the URL holds them, and their setters. */
 export function usePeopleView(): PeopleViewState {
   const held = useWorkspaceSearch().people
   const change = useChangeSearch()
+  const starts = useFeature(FEATURE_IDS.twoScreens) ? STARTS.screen : STARTS.page
   const write = useCallback(
     (next: Partial<PeopleOptions>) => {
       change((current) => {
@@ -39,12 +58,14 @@ export function usePeopleView(): PeopleViewState {
   )
   return useMemo(
     () => ({
-      sort: held?.sort ?? 'rank',
-      group: held?.group,
+      sort: held?.sort ?? starts.sort,
+      group: held?.group ?? starts.group,
       inactive: held?.inactive === true,
       days: held?.days !== false,
+      tag: held?.tag ?? null,
+      report: held?.report === true,
       setSort: (sort: PeopleSort) => {
-        write({ sort: sort === 'name' ? 'name' : undefined })
+        write({ sort: sort === starts.sort ? undefined : sort, report: undefined })
       },
       setGroup: (group: BoardGrouping) => {
         write({ group })
@@ -55,7 +76,13 @@ export function usePeopleView(): PeopleViewState {
       setDays: (days: boolean) => {
         write({ days: days ? undefined : false })
       },
+      setTag: (tag: TagId | null) => {
+        write({ tag: tag ?? undefined })
+      },
+      setReport: (report: boolean) => {
+        write({ report: report ? true : undefined })
+      },
     }),
-    [held, write],
+    [held, write, starts],
   )
 }

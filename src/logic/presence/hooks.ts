@@ -39,10 +39,10 @@ import { dateWindowOf, scopeRotations } from '../view-state/window'
 import { usePlacementHints } from '../roster/hooks'
 import { useUnits } from '../units/hooks'
 import { unitTreeRows, type UnitTreeRow } from '../units/tree'
-import { filterUnitOf } from '../view-state/filter'
+import { filterUnitOf, unitFilterOf } from '../view-state/filter'
 import { presenceLists, type PresenceLists } from './presence'
 import { dayConfirmations, type DayConfirmations, type ReadChanges } from './confirmations'
-import { dayReport, type DayReport } from './report'
+import { dayReport, isReportable, type DayReport } from './report'
 
 // The present and absent lists of a day, read like the board (D-134), and the day report (D-193).
 
@@ -188,6 +188,30 @@ export function useReportScope(): { readonly scope: Loaded<ReportScope>; readonl
   )
   return { scope, choose }
 }
+
+/** The report of one day, as the calendar and the people's screen show it (D-536): of the report's own unit. */
+export interface ReportOfDay {
+  /** NULL on a day no rotation runs on, which has no report (D-222). */
+  readonly report: DayReport | null
+  readonly scope: ReportScope
+}
+
+export function useReportOfDay(day: CalendarDate | null): Loaded<ReportOfDay> {
+  const { scope } = useReportScope()
+  const rotations = scope.status === 'ready' ? scope.value.rotations : NO_ROTATIONS
+  const unitId = scope.status === 'ready' ? scope.value.unitId : null
+  const days = useMemo(() => (day !== null && isReportable(rotations, day) ? [day] : NO_DAYS), [day, rotations])
+  const filter = useMemo(() => unitFilterOf(unitId) ?? null, [unitId])
+  const report = useDayReport(days, filter, rotations)
+  return useMemo((): Loaded<ReportOfDay> => {
+    if (scope.status !== 'ready') return scope
+    if (day === null) return { status: 'loading' }
+    if (days.length === 0) return { status: 'ready', value: { report: null, scope: scope.value } }
+    return report.status === 'ready' ? { status: 'ready', value: { report: report.value, scope: scope.value } } : report
+  }, [scope, day, days, report])
+}
+
+const NO_ROTATIONS: readonly Deployment[] = []
 
 interface ConfirmationReads {
   readonly confirmations: readonly ReportConfirmation[]

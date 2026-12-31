@@ -1,3 +1,4 @@
+import { FEATURE_IDS } from '@config'
 import type { PermissionCheck, Result, Timestamp } from '@contracts'
 import type { ReactNode } from 'react'
 import type { LogicPorts } from '../ports'
@@ -75,6 +76,8 @@ export function fakePorts(parts: FakePortParts = {}): LogicPorts {
     },
     device: { local: memoryDeviceStore(), session: memoryDeviceStore(), ...parts.device },
     ...(parts.viewAs === undefined ? {} : { viewAs: parts.viewAs }),
+    // The two screens stand in place of the four destinations (D-536): a test that wants them asks for them.
+    hidden: [FEATURE_IDS.twoScreens],
   } as unknown as LogicPorts
 }
 

@@ -1,4 +1,4 @@
-import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, type PageId, type TabId } from '@config'
+import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, TWO_SCREENS, type PageId, type TabId } from '@config'
 import type { CalendarDate, LeaveId, PermissionCheck, Soldier, SoldierId } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -60,6 +60,52 @@ function tabParam(tab: TabId, search: WorkspaceSearch): TabId | undefined {
   return tab === DEFAULT_TAB && !namesBoard(search) ? undefined : tab
 }
 
+const OVER: readonly PageId[] = TWO_SCREENS.over
+const SCREENS: readonly TabId[] = TWO_SCREENS.tabs
+const PARENTS: Partial<Readonly<Record<PageId, PageId>>> = TWO_SCREENS.parents
+
+/** Where an address is, in the pilot's two screens or among the destinations of before. */
+export interface PlaceRules {
+  /** The destination and the page an address names. */
+  readonly read: (search: WorkspaceSearch) => { readonly tab: TabId; readonly page: PageId | null }
+  /** What opening a destination, or a page, writes. */
+  readonly toTab: (tab: TabId, search: WorkspaceSearch) => Partial<WorkspaceSearch>
+  readonly toPage: (page: PageId, search: WorkspaceSearch) => Partial<WorkspaceSearch>
+  /** The page a page goes back to; absent for a destination's first screen. */
+  readonly parentOf: (page: PageId) => PageId | undefined
+}
+
+export const DESTINATIONS: PlaceRules = {
+  read: (search) => {
+    // A page names its destination: a link to it opens there, whatever else the address holds.
+    const tab = search.tab ?? (search.page !== undefined ? PAGE_TABS[search.page] : namesBoard(search) ? 'board' : DEFAULT_TAB)
+    return { tab, page: search.page !== undefined && PAGE_TABS[search.page] === tab ? search.page : null }
+  },
+  toTab: (tab, search) => ({ tab: tabParam(tab, search), page: undefined }),
+  toPage: (page, search) => ({ tab: tabParam(PAGE_TABS[page], search), page }),
+  parentOf: (page) => PAGE_PARENTS[page],
+}
+
+const screenParam = (tab: TabId): TabId | undefined => (tab === TWO_SCREENS.home || !SCREENS.includes(tab) ? undefined : tab)
+
+/**
+ * The pilot's two screens (D-536): an address that names none is the calendar, a tool's page opens over whichever screen is
+ * in sight, and a link to a page of before that is no more leads to the calendar.
+ */
+export const SCREENS_PLACE: PlaceRules = {
+  read: (search) => {
+    if (search.page === TWO_SCREENS.list) return { tab: PAGE_TABS.tools, page: search.page }
+    return {
+      tab: search.tab !== undefined && SCREENS.includes(search.tab) ? search.tab : TWO_SCREENS.home,
+      page: search.page !== undefined && OVER.includes(search.page) ? search.page : null,
+    }
+  },
+  toTab: (tab) => ({ tab: screenParam(tab), page: undefined }),
+  toPage: (page) =>
+    OVER.includes(page) ? { page } : page === TWO_SCREENS.list ? { tab: PAGE_TABS.tools, page } : { tab: undefined, page: undefined },
+  parentOf: (page) => PARENTS[page],
+}
+
 /**
  * The destination and the page (D-455, D-459). An address that names no destination shows "היום", and the board when
  * it names a view, a range or a condition of it, so a link to a board still opens it. A change replaces the history
@@ -68,31 +114,30 @@ function tabParam(tab: TabId, search: WorkspaceSearch): TabId | undefined {
 export function useShellPlace(): ShellPlace {
   const search = useWorkspaceSearch()
   const change = useChangeSearch()
-  // A page names its destination: a link to it opens there, whatever else the address holds.
-  const tab = search.tab ?? (search.page !== undefined ? PAGE_TABS[search.page] : namesBoard(search) ? 'board' : DEFAULT_TAB)
-  const page = search.page !== undefined && PAGE_TABS[search.page] === tab ? search.page : null
+  const rules = useFeature(FEATURE_IDS.twoScreens) ? SCREENS_PLACE : DESTINATIONS
+  const { tab, page } = rules.read(search)
   const request = page === null ? null : (search.request ?? null)
   const holdsDay = useFeature(FEATURE_IDS.phoneBoard)
   const openTab = useCallback(
     (next: TabId) => {
-      change((current) => ({ tab: tabParam(next, current), page: undefined, people: undefined, request: undefined }))
+      change((current) => ({ ...rules.toTab(next, current), people: undefined, request: undefined }))
     },
-    [change],
+    [change, rules],
   )
   const openPage = useCallback(
     (next: PageId) => {
-      change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next, request: undefined }))
+      change((current) => ({ ...rules.toPage(next, current), request: undefined }))
     },
-    [change],
+    [change, rules],
   )
   const openNotices = useCallback(() => {
-    change((current) => ({ tab: tabParam(PAGE_TABS[NOTICES], current), page: NOTICES, panel: undefined, entity: undefined, request: undefined }))
-  }, [change])
+    change((current) => ({ ...rules.toPage(NOTICES, current), panel: undefined, entity: undefined, request: undefined }))
+  }, [change, rules])
   const openNotice = useCallback(
     (next: PageId, request: LeaveId) => {
-      change((current) => ({ tab: tabParam(PAGE_TABS[next], current), page: next, request }))
+      change((current) => ({ ...rules.toPage(next, current), request }))
     },
-    [change],
+    [change, rules],
   )
   const openBoardOn = useCallback(
     (day: CalendarDate) => {
@@ -103,11 +148,11 @@ export function useShellPlace(): ShellPlace {
   // A page opened over another returns to it (D-482); the list's options live only while its page does.
   const closePage = useCallback(() => {
     change((current) => {
-      if (current.request !== undefined) return { tab: tabParam(PAGE_TABS[NOTICES], current), page: NOTICES, request: undefined }
-      const parent = current.page === undefined ? undefined : PAGE_PARENTS[current.page]
+      if (current.request !== undefined) return { ...rules.toPage(NOTICES, current), request: undefined }
+      const parent = current.page === undefined ? undefined : rules.parentOf(current.page)
       return { page: parent, people: parent === 'soldiers' ? current.people : undefined }
     })
-  }, [change])
+  }, [change, rules])
   return useMemo(
     () => ({ tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn }),
     [tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn],

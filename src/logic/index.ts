@@ -135,6 +135,8 @@ export {
   useReportScope,
   useReportSentAt,
   type ReportScope,
+  useReportOfDay,
+  type ReportOfDay,
 } from './presence/hooks'
 export { presentByName, usePresentWithMe } from './presence/withMe'
 export {
@@ -357,7 +359,12 @@ export {
   myRotationOf,
   useMyRotation,
   type MyRotation,
+  useSoldierCalendar,
+  type SoldierCalendar,
 } from './leaves/workflowHooks'
+export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
+export { quickTypes, spanFrom, steppedSpan, useQuickRequest, type QuickRequest, type QuickValues } from './leaves/quick'
+export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,
   moveCandidates,
@@ -672,7 +679,7 @@ export {
   type TemplateStage,
   type TemplateStep,
 } from './organization/template'
-export { usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
+export { peopleFilter, usePeopleList, usePerson, useSoldierDays, type PeopleItem, type PeopleList, type PeopleRow, type Person } from './roster/people'
 export { useViewAsChoices } from './roster/viewAsChoices'
 export { useArchiveSoldiers, useMovePermissions, useMoveSoldiers, type ArchiveAnswers, type MoveAnswers } from './roster/bulk'
 export {

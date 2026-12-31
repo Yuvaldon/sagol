@@ -151,7 +151,7 @@ function PlaceProbe() {
   )
 }
 
-async function placeAt(url: string, hidden: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]) {
+async function placeAt(url: string, hidden: readonly FeatureId[] = [FEATURE_IDS.phoneBoard, FEATURE_IDS.twoScreens]) {
   const rootRoute = createRootRoute()
   const route = createRoute({ getParentRoute: () => rootRoute, path: '/', component: PlaceProbe, validateSearch: WorkspaceSearch })
   const history = createMemoryHistory({ initialEntries: [url] })
@@ -219,7 +219,7 @@ describe('the destination and its page live in the URL (D-455, D-459)', () => {
     await waitFor(() => expect(before.history.location.search).toContain('day=2026-11-12'))
     expect(before.history.location.search).toContain('view=timeline')
     before.unmount()
-    const { shown, history, press } = await placeAt('/?view=timeline', [])
+    const { shown, history, press } = await placeAt('/?view=timeline', [FEATURE_IDS.twoScreens])
     await press('today')
     await press('day')
     await waitFor(() => expect(shown()).toBe('board/-'))
@@ -293,5 +293,19 @@ describe('whoever is looked as next (D-507)', () => {
     })
     expect(await screen.findByText('today')).toBeDefined()
     expect(router.state.location.search).toEqual({})
+  })
+})
+
+describe('the pilot in two screens (D-536)', () => {
+  it('is on the calendar, also when a destination of before is asked for', async () => {
+    const place = await placeAt('/', [])
+    expect(place.shown()).toBe('board/-')
+    await place.press('today')
+    expect(place.shown()).toBe('board/-')
+    expect(place.history.location.search).toBe('')
+  })
+
+  it('reads a link to what waits as the list of the people', async () => {
+    expect((await placeAt('/?page=requests', [])).shown()).toBe('manage/requests')
   })
 })

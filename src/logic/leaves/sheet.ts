@@ -58,6 +58,9 @@ export function newSheetRow(start: CalendarDate | '', end: CalendarDate | '' = s
   }
 }
 
+/** What was already written of a request before the form was asked for (D-536): it goes on with it. */
+export type WrittenRequest = Pick<LeaveSheetRow, 'reason' | 'leave_type_id'>
+
 /**
  * A new sheet: one row. "Approve now" starts from the actor's own default (D-121). A drag's draft fills the soldier and
  * the first row's days (D-143); `onlySoldier` is the one soldier the sheet offers, prefilled (D-167).
@@ -67,10 +70,12 @@ export function newLeaveSheetValues(
   approveNow = false,
   draft: NewLeaveDraft | null = null,
   onlySoldier: SoldierId | null = null,
+  written: WrittenRequest | null = null,
 ): LeaveSheetValues {
+  const row = newSheetRow(draft?.start_date ?? today, draft?.end_date ?? today)
   return {
     soldier_id: draft?.soldier_id ?? onlySoldier,
-    rows: [newSheetRow(draft?.start_date ?? today, draft?.end_date ?? today)],
+    rows: [written === null ? row : { ...row, ...written }],
     as_approved: approveNow,
   }
 }
