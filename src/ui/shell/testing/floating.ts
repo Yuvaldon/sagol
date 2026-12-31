@@ -66,12 +66,15 @@ export function useFloating(
 ): Floating {
   const [dragged, setDragged] = useState<Place | null>(null)
   const drag = useRef(false)
+  const forgets = useRef<number | undefined>(undefined)
   const stop = useRef<(() => void) | null>(null)
   useEffect(() => () => stop.current?.(), [])
 
   const onPointerDownCapture = (event: ReactPointerEvent) => {
     if (!event.isPrimary || event.button !== 0 || control.current === null) return
     stop.current?.()
+    // The drag before this one forgets itself after a moment, which may fall within this one.
+    window.clearTimeout(forgets.current)
     drag.current = false
     const start = { x: event.clientX, y: event.clientY }
     const { left, top } = control.current.getBoundingClientRect()
@@ -92,7 +95,7 @@ export function useFloating(
       onDropped(place)
       setDragged(null)
       // The press that the release may still make comes at once; a later one, a key's too, is a press.
-      window.setTimeout(() => {
+      forgets.current = window.setTimeout(() => {
         drag.current = false
       }, MOTION.uiMs)
     }
