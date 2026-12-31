@@ -61,7 +61,7 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await page.getByRole('textbox', { name: he.screens.reason }).fill(REASON)
     await expectNoAxeViolations(page)
     await page.getByRole('button', { name: he.leaves.submit, exact: true }).tap()
-    await expect(panel(page).getByRole('button', { name: new RegExp(REASON) })).toBeVisible()
+    await expect(panel(page).getByText(REASON)).toBeVisible()
     await expect(panel(page)).toContainText(he.board.waits)
     await expectNoAxeViolations(page)
   })
@@ -71,7 +71,7 @@ test('from a day of a soldier’s calendar to the answer they read there', async
 
   await test.step('their commander finds it in the day of everyone’s calendar', async () => {
     await openDay(page, ASKED)
-    await expect(panel(page).getByRole('button', { name: new RegExp(NAME) })).toBeVisible()
+    await expect(panel(page).locator('[data-request]').filter({ hasText: NAME })).toBeVisible()
     await expectNoAxeViolations(page)
   })
 
@@ -96,12 +96,12 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await page.goto('/')
     await goTo(page, he.screens.people)
     await main(page).getByRole('button', { name: new RegExp(NAME) }).tap()
-    await expect(main(page).getByRole('button', { name: new RegExp(REASON) })).toBeVisible()
+    await expect(main(page).getByText(REASON)).toBeVisible()
     await waitForSettledScreen(page)
     await expectNoAxeViolations(page)
     await main(page).getByRole('button', { name: he.screens.viewCalendar, exact: true }).tap()
     await openDay(page, ASKED)
-    await expect(panel(page).getByRole('button', { name: new RegExp(REASON) })).toBeVisible()
+    await expect(panel(page).getByText(REASON)).toBeVisible()
     await page.getByRole('button', { name: new RegExp(he.screens.everyone) }).tap()
     await expect(page.getByRole('radio', { name: he.screens.whoAll })).toBeChecked()
   })
