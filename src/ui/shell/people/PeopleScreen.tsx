@@ -169,7 +169,7 @@ export function PeopleScreen() {
             {shown === 'people' ? <OptionsMenu labelKey="manage.people.options" icon={<SlidersHorizontal aria-hidden size={ICON} />} rows={rows} footer={footer} /> : null}
           </div>
         </header>
-        <TabPanel id={shown} className="flex flex-col gap-lg outline-focus outline-offset-2 data-focus-visible:outline-2">
+        <TabPanel key={shown} id={shown} className="flex flex-col gap-lg outline-focus outline-offset-2 data-focus-visible:outline-2">
           {searching && !(shown === 'people' && view.report) ? (
             // The field takes the keyboard as it opens: the search is what the press asked for.
             <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={setQuery} error={null} autoFocus />
