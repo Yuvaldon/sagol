@@ -462,6 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7210,3 +7211,30 @@ their order did not change.
 - **Only tokens change.** No screen names a color, so none is touched. Checked: words on every one of these grounds pass 4.5:1.
 **Why:** the owner saw these colors on the platoon's page of leaves and asked for them; purple that means "here" and gray that means "asked" need
 no legend.
+
+## D-536 — The pilot in two screens: a calendar for everyone, and the people for who commands
+2026-12-31 · accepted · amends D-455, D-479, D-502, D-511, D-518, D-520, D-522, D-530, D-532, D-533 · decided by the owner
+- **One more scope, `screens`**, beside `pilot` and `full` (D-502): the same app and the same code. "היום", "אני", "ניהול" as a tab and the
+  bell are hidden by it, not removed; every page behind them keeps its address, and another scope brings them back.
+- **A soldier has one screen**, the calendar, about themself alone, with no bar. **Who commands has two**: the calendar and "אנשים". An
+  administrator reaches every tool from the profile, where it is shown to who has one.
+- **The head is the same in every view**: the month, which opens the year, and the options at the start; whose calendar it is in the middle,
+  one's own or everyone's; and at the end the way back to today and the profile: the account, the appearance, notifications on this
+  phone and the way out. A soldier has no options, and no choice of whose.
+- **The calendar opens on the whole month**, and one vertical swipe leads to the month over half a screen and to the day under its own week
+  (D-518). What a request says is written in its days and becomes a thin line as the day rises, green once approved and yellow while it
+  waits, and gone where the day has the screen. Days of presence are a block at the height of the numbers. The chosen day has a soft
+  ground in all three, and today stays the filled circle.
+- **An event is a plain row**: a stripe and a sign for where it stands, never a color alone; it opens in its place, and a swipe uncovers the
+  two answers (D-516). A declined one is struck through, on the calendar of its soldier and in no cell of everyone's.
+- **The capsule asks for a leave on the chosen day**: it takes the reason and the days, and sends; the full form is one press away with all
+  of it. What may be asked is decided in the logic (`useQuickRequest`). On everyone's calendar it opens the full form, for who it is for
+  is asked there.
+- **The bar is in the middle, under the capsule.** Read downward, or with a day raised, it shrinks to one circle at the start of the capsule's
+  own row, with the place in sight (D-530).
+- **"אנשים" has two titles**: everyone by name, each opening in their place with where they are, their tags, every request of theirs and
+  the way to their calendar; and "בקשות", only what waits for the reader, those who ask to join first. The number is beside the title, and
+  the bar has a dot alone.
+- **דוח 1 is one component** (`ReportOfDay`), in the day of everyone's calendar and as an order of the people.
+**Why:** the pilot is for people who open the app for one thing and leave: a soldier to ask and to see, a commander to answer and to know who is
+here. Every screen that was between them and that was one more to learn.
