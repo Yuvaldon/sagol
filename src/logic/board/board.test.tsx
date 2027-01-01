@@ -37,7 +37,7 @@ import { allowEverything, fakePorts, organizationIn, wrapperOf } from '../testin
 import { usePastHour, useToday } from '../session/today'
 import { filterUnitOf, unitFilterOf, useViewFilter } from '../view-state/filter'
 import { usePanel } from '../view-state/panel'
-import { NO_GROUPING, UNIT_GROUPING, appliedGrouping, defaultGrouping } from '../view-state/grouping'
+import { NO_GROUPING, UNIT_GROUPING, appliedGrouping, isGrouped } from '../view-state/grouping'
 import { WorkspaceSearch, useWorkspaceSearch } from '../view-state/search'
 import { usePresenceDay, useTableSort } from '../view-state/board'
 import { useActiveView } from '../view-state/view'
@@ -208,7 +208,6 @@ describe('the rows of the board (D-105)', () => {
     days: WEEK,
     today: TODAY,
     filter: null,
-    scopeUnitId: null,
     readsPlacements: () => true,
     marked: null,
     sorts: [{ key: 'seniority', order: 'desc' }],
@@ -223,7 +222,7 @@ describe('the rows of the board (D-105)', () => {
   const describeItems = (items: readonly BoardItem[]) =>
     items.map((item) =>
       item.kind === 'group'
-        ? `# ${item.label.kind === 'unit' ? item.label.path.join(' · ') : item.label.kind} (${item.size})`
+        ? `# ${item.label.kind === 'unit' ? item.label.names.join(', ') : item.label.kind} (${item.size})`
         : `${item.soldier.first_name} ${item.inScope.map((on) => (on ? '■' : '□')).join('')}`,
     )
 
@@ -249,12 +248,12 @@ describe('the rows of the board (D-105)', () => {
       }),
     )
     expect(describeItems(items)).toEqual([
-      '# פלוגה · מחלקה א (4)',
+      '# מחלקה א (4)',
       'גיל ■■■■■■■',
       'בני ■■■■■■■',
       'אבי ■■■■■■■',
       'דן ■■■■■■■',
-      '# פלוגה · מחלקה א · כיתה 1 (1)',
+      '# כיתה 1 (1)',
       'הדר ■■■■■■■',
     ])
   })
@@ -284,8 +283,8 @@ describe('the rows of the board (D-105)', () => {
           }),
         ),
       )
-    const first = ['# פלוגה · מחלקה א (3)']
-    const second = ['# פלוגה · מחלקה א · כיתה 1 (1)', 'הדר ■■■■■■■']
+    const first = ['# מחלקה א (3)']
+    const second = ['# כיתה 1 (1)', 'הדר ■■■■■■■']
     expect(input({ key: 'name', order: 'asc' })).toEqual([...first, 'בני ■■■■■■■', 'גיל ■■■■■■■', 'אבי ■■■■■■■', ...second])
     expect(input({ key: 'name', order: 'desc' })).toEqual([...first, 'אבי ■■■■■■■', 'גיל ■■■■■■■', 'בני ■■■■■■■', ...second])
     // No rank comes last whichever way.
@@ -351,11 +350,10 @@ describe('the rows of the board (D-105)', () => {
     expect(input([])).toEqual(['בני ■■■■■■■', 'גיל ■■■■■■■', 'אבי ■■■■■■■', 'דן ■■■■■■■'])
   })
 
-  it('keeps who served one day of the week, mutes the other days, and names paths below the selected unit', () => {
+  it('keeps who served one day of the week, and mutes the other days', () => {
     const items = boardItems(
       base({
         filter: unitFilterOf(PLATOON_A) ?? null,
-        scopeUnitId: PLATOON_A,
         soldiers: [soldier(1, 'אבי', 'כהן'), soldier(2, 'בני', 'כהן'), soldier(3, 'גיל', 'כהן'), soldier(4, 'דן', 'כהן')],
         memberships: [
           // Leaves for מחלקה ב on Tuesday.
@@ -387,7 +385,6 @@ describe('the rows of the board (D-105)', () => {
           units: live,
           unitTree,
           filter: unitFilterOf(PLATOON_A) ?? null,
-          scopeUnitId: PLATOON_A,
           soldiers: [soldier(1, 'אבי', 'כהן'), soldier(2, 'בני', 'כהן')],
           memberships: [membership(70, 1, 13, '2026-01-01', null), membership(71, 2, 12, '2026-01-01', null)],
         }),
@@ -443,12 +440,12 @@ describe('the rows of the board (D-105)', () => {
   it('groups by today when the soldier is in the view today, else by the first day they are', () => {
     const memberships = [membership(70, 1, 13, '2026-01-01', '2026-11-12'), membership(71, 1, 11, '2026-11-13', null)]
     const withToday = boardItems(base({ soldiers: [soldier(1, 'אבי', 'כהן')], memberships }))
-    expect(describeItems(withToday)[0]).toBe('# פלוגה · מחלקה א · כיתה 1 (1)')
+    expect(describeItems(withToday)[0]).toBe('# כיתה 1 (1)')
     const later = boardItems(base({ soldiers: [soldier(1, 'אבי', 'כהן')], memberships, today: '2026-11-20' }))
-    expect(describeItems(later)[0]).toBe('# פלוגה · מחלקה א · כיתה 1 (1)')
+    expect(describeItems(later)[0]).toBe('# כיתה 1 (1)')
     const nextWeek = ['2026-11-15', '2026-11-16']
     expect(describeItems(boardItems(base({ soldiers: [soldier(1, 'אבי', 'כהן')], memberships, days: nextWeek })))[0]).toBe(
-      '# פלוגה · מחלקה א (1)',
+      '# מחלקה א (1)',
     )
   })
 
@@ -575,29 +572,27 @@ describe('the rows of the board (D-105)', () => {
         base({ soldiers: people, memberships: placed, grouping: NO_GROUPING, sorts: [{ key: 'name', order: 'asc' }] }),
       )
       expect(items.flatMap((item) => (item.kind === 'soldier' ? [item.unit] : []))).toEqual([
-        { kind: 'unit', path: ['פלוגה', 'מחלקה א'] },
-        { kind: 'unit', path: ['פלוגה', 'מחלקה א', 'כיתה 1'] },
-        { kind: 'unit', path: ['פלוגה', 'מחלקה ב'] },
+        { kind: 'unit', names: ['מחלקה א'] },
+        { kind: 'unit', names: ['כיתה 1'] },
+        { kind: 'unit', names: ['מחלקה ב'] },
       ])
     })
 
-    it('defaults to no grouping over one unit, and to units over several', () => {
-      expect(defaultGrouping(units, UnitId.parse(uuid(13)))).toEqual(NO_GROUPING)
-      expect(defaultGrouping(units, PLATOON_A)).toEqual(UNIT_GROUPING)
-      expect(defaultGrouping(units, null)).toEqual(UNIT_GROUPING)
-      expect(defaultGrouping([unit(13, 'כיתה 1', 11)], null)).toEqual(NO_GROUPING)
-      // Who reads no unit has no name to group by.
-      expect(defaultGrouping([], null)).toEqual(NO_GROUPING)
+    it('applies none until the reader asks for one (D-540)', () => {
+      expect(appliedGrouping(undefined, [])).toEqual(NO_GROUPING)
+      expect(isGrouped(NO_GROUPING)).toBe(false)
+      expect(isGrouped(UNIT_GROUPING)).toBe(true)
+      expect(isGrouped({ category: ROLE })).toBe(true)
     })
 
-    it('holds a category it cannot group by, and applies the default instead', () => {
+    it('holds a category it cannot group by, and applies none instead', () => {
       const held = { category: ROLE }
-      expect(appliedGrouping(held, [role(30, 'single')], UNIT_GROUPING)).toEqual(held)
-      expect(appliedGrouping(held, [role(30, 'multiple')], UNIT_GROUPING)).toEqual(UNIT_GROUPING)
-      expect(appliedGrouping(held, [{ ...role(30, 'single'), archived_at: AT }], NO_GROUPING)).toEqual(NO_GROUPING)
-      expect(appliedGrouping(held, [], UNIT_GROUPING)).toEqual(UNIT_GROUPING)
-      expect(appliedGrouping(undefined, [], NO_GROUPING)).toEqual(NO_GROUPING)
-      expect(appliedGrouping({ key: 'rank' }, [], NO_GROUPING)).toEqual({ key: 'rank' })
+      expect(appliedGrouping(held, [role(30, 'single')])).toEqual(held)
+      expect(appliedGrouping(held, [role(30, 'multiple')])).toEqual(NO_GROUPING)
+      expect(appliedGrouping(held, [{ ...role(30, 'single'), archived_at: AT }])).toEqual(NO_GROUPING)
+      expect(appliedGrouping(held, [])).toEqual(NO_GROUPING)
+      expect(appliedGrouping({ key: 'rank' }, [])).toEqual({ key: 'rank' })
+      expect(appliedGrouping(UNIT_GROUPING, [])).toEqual(UNIT_GROUPING)
     })
   })
 

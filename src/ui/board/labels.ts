@@ -12,7 +12,7 @@ const PATH_SEPARATOR = ' · '
 export const TEXT_SEPARATOR = ', '
 
 export function groupLabel(label: BoardGroupLabel): string {
-  return label.kind === 'unit' ? label.path.join(PATH_SEPARATOR) : t(UNIT_STATE_KEYS[label.kind])
+  return label.kind === 'unit' ? label.names.join(TEXT_SEPARATOR) : t(UNIT_STATE_KEYS[label.kind])
 }
 
 /** A group header of the board, whatever groups it (D-452): a unit, a rank or a tag, or what holds none. */

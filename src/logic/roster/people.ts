@@ -12,7 +12,7 @@ import { useCanAnswers } from '../permissions/hooks'
 import type { Loaded } from '../queries/loaded'
 import { useToday } from '../session/today'
 import { useTagCategories, useTags } from '../tags/hooks'
-import { appliedGrouping, defaultGrouping, groupsByCategory, type BoardGrouping } from '../view-state/grouping'
+import { appliedGrouping, groupsByCategory, type BoardGrouping } from '../view-state/grouping'
 import type { PeopleView } from '../view-state/people'
 import { useRotationScope } from '../view-state/rotation'
 import type { SortRule } from '../view-state/sort-rules'
@@ -37,10 +37,8 @@ export interface PeopleList {
   readonly items: readonly PeopleItem[]
   /** The soldiers the list holds, headers aside. */
   readonly count: number
-  /** The grouping applied: the asked one when it reads, else the default for what the list covers. */
+  /** The grouping applied: the asked one when it reads, else none (D-540). */
   readonly grouping: BoardGrouping
-  /** Whether the default groups: the list covers several units. */
-  readonly defaultGrouping: BoardGrouping
   /** The categories that can group the list: live and single-selection. */
   readonly categories: readonly TagCategory[]
 }
@@ -93,15 +91,13 @@ export function usePeopleList(view: PeopleView, query: string): Loaded<PeopleLis
     if (today === null || !placements.settled) return { status: 'loading' }
     if (view.days && leaves.status !== 'ready') return leaves
     if (!readsKnown) return { status: 'loading' }
-    const fallback = defaultGrouping(source.value.units, null)
-    const grouping = appliedGrouping(view.group, categories.value, fallback)
+    const grouping = appliedGrouping(view.group, categories.value)
     const items = boardItems({
       ...source.value,
       soldiers: source.value.soldiers.filter((soldier) => matchesName(soldier, query)),
       days: [today],
       today,
       filter: peopleFilter(view),
-      scopeUnitId: null,
       readsPlacements: placements.readsOrPending,
       marked: null,
       sorts: view.sort === 'name' ? BY_NAME : BY_RANK,
@@ -135,7 +131,6 @@ export function usePeopleList(view: PeopleView, query: string): Loaded<PeopleLis
         items: rows,
         count: rows.filter((item) => item.kind === 'soldier').length,
         grouping,
-        defaultGrouping: fallback,
         categories: categories.value.filter(groupsByCategory),
       },
     }

@@ -1,9 +1,9 @@
 import { BoardGroupKey } from '@config'
-import { TagCategoryId, TagSelectionMode, type TagCategory, type Unit, type UnitId } from '@contracts'
+import { TagCategoryId, TagSelectionMode, type TagCategory } from '@contracts'
 import { z } from 'zod'
 
-// The board's grouping in the URL (D-452): no groups, the unit (D-105), the command rank, or a tag category. Absent, the
-// default holds: no groups when the board covers one unit, by unit when it covers several.
+// The grouping of a board and of the people, in the URL (D-452): no groups, the unit (D-105), the command rank, or a tag
+// category. Absent, there are none (D-540): a list groups only when its reader asks for it.
 
 export const BoardGrouping = z.union([z.object({ key: BoardGroupKey }).strict(), z.object({ category: TagCategoryId }).strict()])
 export type BoardGrouping = z.infer<typeof BoardGrouping>
@@ -20,26 +20,21 @@ export function groupsByCategory(category: Pick<TagCategory, 'selection_mode' | 
   return category.archived_at === null && category.selection_mode === TagSelectionMode.enum.single
 }
 
-/**
- * The grouping when the URL names none (D-452): none when the scope holds one live unit the actor sees or none at all,
- * by unit otherwise. `units` are the live units the actor sees; `scopeUnitId` the filter's unit, NULL for everything they see.
- */
-export function defaultGrouping(units: readonly Pick<Unit, 'id' | 'parent_id'>[], scopeUnitId: UnitId | null): BoardGrouping {
-  const single = scopeUnitId === null ? units.length <= 1 : !units.some((unit) => unit.parent_id === scopeUnitId)
-  return single ? NO_GROUPING : UNIT_GROUPING
+/** Whether the rows are gathered under headings: the reader added a grouping, and it is applied. */
+export function isGrouped(grouping: BoardGrouping): boolean {
+  return !sameGrouping(grouping, NO_GROUPING)
 }
 
 /**
- * The grouping the board applies: the held one when it still reads, the default otherwise. A category that is
- * archived, no longer `single` or unknown is held but not applied (D-452).
+ * The grouping a list applies: the held one when it still reads, none otherwise. A category that is archived, no longer
+ * `single` or unknown is held but not applied (D-452).
  */
 export function appliedGrouping(
   held: BoardGrouping | undefined,
   categories: readonly Pick<TagCategory, 'id' | 'selection_mode' | 'archived_at'>[],
-  fallback: BoardGrouping,
 ): BoardGrouping {
-  if (held === undefined) return fallback
+  if (held === undefined) return NO_GROUPING
   if ('key' in held) return held
   const category = categories.find((candidate) => candidate.id === held.category)
-  return category !== undefined && groupsByCategory(category) ? held : fallback
+  return category !== undefined && groupsByCategory(category) ? held : NO_GROUPING
 }

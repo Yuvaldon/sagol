@@ -28,7 +28,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
-export { useWaiting, type Waiting } from './shell/waiting'
+export { usePeopleLists, useWaiting, type PeopleLists, type Waiting } from './shell/waiting'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
 export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
 export { useQuickAction, type QuickAction } from './home/quickAction'
@@ -186,7 +186,7 @@ export {
   type BoardSoldierItem,
 } from './board/rows'
 export { useBoard, useBoardGrouping, type BoardConditions, type BoardGroupingState, type BoardModel } from './board/hooks'
-export { NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
+export { isGrouped, NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
 export {
   boardPress,
   byPrecedence,

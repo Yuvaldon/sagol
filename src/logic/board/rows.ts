@@ -20,6 +20,7 @@ import { byName, compareText, membershipsBySoldier, unitStateOn, type UnitState 
 import { DEFAULT_SORT_RULES, type SortRule } from '../view-state/sort-rules'
 import type { BoardGrouping } from '../view-state/grouping'
 import { unitTreeRows } from '../units/tree'
+import { unitNamesOf } from './unitNames'
 
 // The rows of the board (D-105, D-174): who served in the selected unit during the window, grouped as the view asks
 // (D-452) — by unit like the tree, by command rank, by a tag category, or not at all — in the order of the sort rules
@@ -32,8 +33,6 @@ export interface BoardInput extends FilterSource {
   readonly today: CalendarDate
   /** NULL selects everyone. */
   readonly filter: FilterExpression | null
-  /** The selected unit, whose name starts no path below it. */
-  readonly scopeUnitId: UnitId | null
   /**
    * Whether the actor may read the soldier's placements; NULL while that hint has not answered. A soldier with no
    * placement read yet waits out of the board until it does, so their row never says "unknown" early (D-122, OI-093).
@@ -54,9 +53,9 @@ export interface BoardInput extends FilterSource {
   readonly tagCategories: readonly TagCategory[]
 }
 
-/** What a group header says: a unit by its path, or one of the states of D-106. */
+/** What a group header says: a unit by its name, with those above it only where another in sight goes by it (D-540), or a state of D-106. */
 export type BoardGroupLabel =
-  | { readonly kind: 'unit'; readonly path: readonly string[] }
+  | { readonly kind: 'unit'; readonly names: readonly string[] }
   | { readonly kind: 'none' }
   | { readonly kind: 'other' }
   | { readonly kind: 'unknown' }
@@ -195,19 +194,9 @@ function rowOrder(
   }
 }
 
-/** The names from below the selected unit down to `unitId`; the selected unit names itself. */
-export function unitPathOf(unitId: UnitId, unitById: ReadonlyMap<UnitId, Unit>, scopeUnitId: UnitId | null): string[] {
-  const names: string[] = []
-  const seen = new Set<UnitId>()
-  for (let current = unitById.get(unitId); current !== undefined; ) {
-    if (seen.has(current.id)) break
-    seen.add(current.id)
-    if (current.id === scopeUnitId && names.length > 0) break
-    names.unshift(current.name)
-    if (current.id === scopeUnitId || current.parent_id === null) break
-    current = unitById.get(current.parent_id)
-  }
-  return names
+/** What a unit's state says in a list: the unit by the names that tell it apart there, or the state itself. */
+export function unitLabelOf(state: UnitState, names: ReadonlyMap<UnitId, readonly string[]>): BoardGroupLabel {
+  return state.kind === 'unit' ? { kind: 'unit', names: names.get(state.unit.id) ?? [state.unit.name] } : { kind: state.kind }
 }
 
 export function groupKeyOf(state: UnitState): string {
@@ -287,23 +276,27 @@ export function boardItems(input: BoardInput): BoardItem[] {
     category !== null ? tagGrouper(input, category) : 'key' in grouping && grouping.key === 'rank' ? rankGrouper(input) : null
   const byUnit = 'key' in grouping && grouping.key === 'unit'
 
-  const groups = new Map<string, Group>()
-  for (const soldier of input.soldiers) {
-    if (!inPopulation(soldier)) continue
-    if (input.marked !== null && !input.marked(soldier.id)) continue
+  const inSight = input.soldiers.flatMap((soldier) => {
+    if (!inPopulation(soldier)) return []
+    if (input.marked !== null && !input.marked(soldier.id)) return []
     const inScope = days.map((day) => context.matches(filter, soldier.id, day))
-    if (!inScope.some((on) => on)) continue
+    if (!inScope.some((on) => on)) return []
     const firstMatch = inScope.indexOf(true)
     // Today when the soldier is in the view today, otherwise the first day they are (D-105).
     const referenceDay = todayIndex >= 0 && inScope[todayIndex] === true ? today : (days[firstMatch] ?? null)
     const own = bySoldier.get(soldier.id) ?? []
     const reads = input.readsPlacements(soldier.id)
-    if (reads === null && own.length === 0) continue
+    if (reads === null && own.length === 0) return []
     const placed = unitStateOn(own, unitById, soldier.id, referenceDay, reads === true)
     const state: UnitState = placed.kind === 'none' && root !== null ? { kind: 'unit', unit: root } : placed
+    return [{ soldier, inScope, referenceDay, state }]
+  })
+
+  const unitNames = unitNamesOf(inSight.flatMap(({ state }) => (state.kind === 'unit' ? [state.unit.id] : [])), unitById)
+  const groups = new Map<string, Group>()
+  for (const { soldier, inScope, referenceDay, state } of inSight) {
     const unitKey = groupKeyOf(state)
-    const unit: BoardGroupLabel =
-      state.kind === 'unit' ? { kind: 'unit', path: unitPathOf(state.unit.id, unitById, input.scopeUnitId) } : { kind: state.kind }
+    const unit = unitLabelOf(state, unitNames)
     const rank = soldier.command_rank_id === null ? null : (rankById.get(soldier.command_rank_id) ?? null)
     const seniorityDay = referenceDay ?? days[0]
     values.set(soldier.id, {

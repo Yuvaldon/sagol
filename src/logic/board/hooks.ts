@@ -7,11 +7,9 @@ import { useFilterSource } from '../filters/source'
 import type { Loaded } from '../queries/loaded'
 import { useLeaves, useLeaveTypes } from '../leaves/hooks'
 import { useTagCategories, useTags } from '../tags/hooks'
-import { useUnits } from '../units/hooks'
 import { usePlacementHints } from '../roster/hooks'
 import { hasLeaveConditions, leaveMatches, type LeaveConditions } from '../view-state/conditions'
-import { filterUnitOf } from '../view-state/filter'
-import { appliedGrouping, defaultGrouping, groupsByCategory, sameGrouping, type BoardGrouping } from '../view-state/grouping'
+import { appliedGrouping, groupsByCategory, sameGrouping, type BoardGrouping } from '../view-state/grouping'
 import { useChangeSearch, useWorkspaceSearch } from '../view-state/search'
 import { DEFAULT_SORT_RULES, type SortRule } from '../view-state/sort-rules'
 import type { DateWindow } from '../view-state/window'
@@ -73,8 +71,6 @@ export function useBoard(
     if (categories.status !== 'ready') return categories
     // What a row says about its unit waits for the hints (D-122).
     if (!placements.settled) return { status: 'loading' }
-    const unit = filterUnitOf(filter)
-    const scopeUnitId = unit.kind === 'unit' ? unit.unitId : null
     const definitions = new Map(source.value.propertyDefinitions.map((definition) => [definition.id, definition]))
     const drawn = boardLeaves(
       leaves.value.filter((leave) => leaveMatches(leaveConditions, definitions, leave)),
@@ -97,13 +93,12 @@ export function useBoard(
       days: window.days,
       today,
       filter,
-      scopeUnitId,
       readsPlacements: placements.readsOrPending,
       marked: hasLeaveConditions(leaveConditions) ? (soldierId) => drawn.has(soldierId) : null,
       sorts,
       daysAway: countsAway ? (soldierId) => daysTally(window.days, everyDay, isAway(soldierId)).home : null,
       presentToday: asksPresent ? (soldierId) => !isAway(soldierId)(today) : null,
-      grouping: appliedGrouping(held, categories.value, defaultGrouping(source.value.units, scopeUnitId)),
+      grouping: appliedGrouping(held, categories.value),
       tags: tags.value,
       tagCategories: categories.value,
     })
@@ -123,14 +118,12 @@ export interface BoardGroupingState {
   set(next: BoardGrouping): void
 }
 
-/** The board's grouping (D-452): the URL's when it applies, else the default for the board's scope. */
+/** The board's grouping (D-452): the URL's when it applies, else none (D-540). */
 export function useBoardGrouping(): BoardGroupingState {
   const search = useWorkspaceSearch()
   const change = useChangeSearch()
-  const units = useUnits()
   const categories = useTagCategories()
   const held = search.group
-  const filter = search.filter ?? null
   const set = useCallback(
     (next: BoardGrouping) => {
       change({ group: next })
@@ -138,17 +131,15 @@ export function useBoardGrouping(): BoardGroupingState {
     [change],
   )
   return useMemo((): BoardGroupingState => {
-    if (units.status !== 'ready' || categories.status !== 'ready') return { grouping: null, unavailable: null, categories: [], set }
-    const unit = filterUnitOf(filter)
-    const fallback = defaultGrouping(units.value, unit.kind === 'unit' ? unit.unitId : null)
-    const grouping = appliedGrouping(held, categories.value, fallback)
+    if (categories.status !== 'ready') return { grouping: null, unavailable: null, categories: [], set }
+    const grouping = appliedGrouping(held, categories.value)
     return {
       grouping,
       unavailable: held !== undefined && !sameGrouping(held, grouping) ? held : null,
       categories: categories.value.filter(groupsByCategory).sort((a, b) => a.sort_order - b.sort_order),
       set,
     }
-  }, [units, categories, held, filter, set])
+  }, [categories, held, set])
 }
 
 const NO_SOLDIERS: readonly never[] = []

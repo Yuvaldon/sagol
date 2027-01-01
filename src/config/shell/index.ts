@@ -41,6 +41,9 @@ export const PAGE_TABS = {
  */
 export const PAGE_PARENTS: Partial<Readonly<Record<PageId, PageId>>> = { add_soldiers: 'soldiers' }
 
+/** The two lists of the people's screen: what waits for an answer, and everyone. */
+export type PeopleListId = 'requests' | 'people'
+
 /**
  * The pilot in two screens (D-536): the calendar says when and the people say who. The same destinations and pages are
  * read another way: what waits is a list of the people's screen, and what is there to set up opens over either screen and
@@ -49,7 +52,9 @@ export const PAGE_PARENTS: Partial<Readonly<Record<PageId, PageId>>> = { add_sol
 export const TWO_SCREENS = {
   tabs: ['board', 'manage'],
   home: 'board',
-  /** The list of the people's screen a page names. */
+  /** The lists of the people's screen, in the order of their titles; it opens on the first (D-540). */
+  lists: ['requests', 'people'],
+  /** The list a page names, so that whoever links to what waits reaches it. */
   list: 'requests',
   /** How many of a person's requests their row shows before the rest are asked for. */
   shownRequests: 5,
@@ -60,6 +65,7 @@ export const TWO_SCREENS = {
 } as const satisfies {
   readonly tabs: readonly TabId[]
   readonly home: TabId
+  readonly lists: readonly PeopleListId[]
   readonly list: PageId
   readonly shownRequests: number
   readonly over: readonly PageId[]

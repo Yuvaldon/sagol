@@ -1,6 +1,6 @@
 import { SoldierId } from '@contracts'
 import { describe, expect, it } from 'vitest'
-import { DESTINATIONS, SCREENS_PLACE } from '../shell/place'
+import { DESTINATIONS, SCREENS_PLACE, listInSight } from '../shell/place'
 import { whoseCalendar } from './who'
 
 const PERSON = SoldierId.parse('00000000-0000-4000-8000-000000000001')
@@ -43,7 +43,17 @@ describe('the two screens by their address (D-536)', () => {
 
   it('leaves the calendar out of the address', () => {
     expect(SCREENS_PLACE.toTab('board', { view: 'timeline' })).toEqual({ tab: undefined, page: undefined })
-    expect(SCREENS_PLACE.toTab('manage', {})).toEqual({ tab: 'manage', page: undefined })
+  })
+
+  it('opens the people on what waits, whichever list was in sight before (D-540)', () => {
+    expect(SCREENS_PLACE.toTab('manage', {})).toEqual({ tab: 'manage', page: 'requests' })
+    expect(SCREENS_PLACE.toTab('manage', { tab: 'manage' })).toEqual({ tab: 'manage', page: 'requests' })
+  })
+
+  it('shows the list an address names, and everyone to who has nothing to answer', () => {
+    expect(listInSight('requests', ['requests', 'people'])).toBe('requests')
+    expect(listInSight(null, ['requests', 'people'])).toBe('people')
+    expect(listInSight('requests', ['people'])).toBe('people')
   })
 
   it('leaves the destinations of before as they were', () => {

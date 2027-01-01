@@ -65,7 +65,7 @@ function section(unitId: UnitId | null, present: readonly number[]): ReportSecti
   return {
     key: unitId ?? 'none',
     unitId,
-    label: unitId === null ? { kind: 'none' } : { kind: 'unit', path: [unitId] },
+    label: unitId === null ? { kind: 'none' } : { kind: 'unit', names: [unitId] },
     counts: COUNTS,
     present: present.map(entry),
     absent: [],
