@@ -2,6 +2,7 @@ import { ARCHIVE_ENTITY, NEW_ENTITY, PANEL_IDS } from '@config'
 import type { Soldier, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
+  isGrouped,
   NO_GROUPING,
   UNIT_GROUPING,
   archivedRows,
@@ -79,7 +80,7 @@ function useOptionRows(view: PeopleViewState, list: PeopleList | null): OptionRo
     key: 'group',
     labelKey: 'manage.people.group',
     value: groupings.find((choice) => applied !== null && groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? '',
-    changed: applied !== null && list !== null && groupKeyOf(applied) !== groupKeyOf(list.defaultGrouping),
+    changed: applied !== null && isGrouped(applied),
     choices: {
       selected: applied === null ? null : groupKeyOf(applied),
       options: groupings.map((choice) => ({ key: groupKeyOf(choice.grouping), label: choice.label })),

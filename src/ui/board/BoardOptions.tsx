@@ -4,6 +4,7 @@ import { t, type I18nKey } from '@i18n'
 import {
   unitTreeRows,
   useBoardFilters,
+  isGrouped,
   useBoardGrouping,
   useBoardWindow,
   useDateWindow,
@@ -202,7 +203,6 @@ function useSortRow(offered: readonly BoardSortKey[]): OptionRow {
 
 function useGroupRow(): OptionRow | null {
   const grouping = useBoardGrouping()
-  const { group } = useWorkspaceSearch()
   if (grouping.grouping === null) return null
   const shown = grouping.unavailable ?? grouping.grouping
   const category = 'category' in shown ? grouping.categories.find((candidate) => candidate.id === shown.category) : undefined
@@ -212,7 +212,7 @@ function useGroupRow(): OptionRow | null {
     key: 'group',
     labelKey: 'board.group',
     value,
-    changed: group !== undefined,
+    changed: isGrouped(grouping.grouping),
     choices: {
       selected: groupKeyOf(shown),
       options: [

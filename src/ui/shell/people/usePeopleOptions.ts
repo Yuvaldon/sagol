@@ -1,6 +1,6 @@
 import type { Tag } from '@contracts'
 import { t } from '@i18n'
-import { NO_GROUPING, UNIT_GROUPING, useTags, type BoardGrouping, type PeopleList, type PeopleViewState } from '@logic'
+import { isGrouped, NO_GROUPING, UNIT_GROUPING, useTags, type BoardGrouping, type PeopleList, type PeopleViewState } from '@logic'
 import type { OptionRow } from '../../kit/OptionsMenu'
 
 // The options of the people (D-536): their order, whose last choice is today's report, the groups, one tag, and those who are
@@ -51,7 +51,7 @@ export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null)
     key: 'group',
     labelKey: 'manage.people.group',
     value: groupings.find((choice) => groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? '',
-    changed: groupKeyOf(applied) !== groupKeyOf(NO_GROUPING),
+    changed: isGrouped(applied),
     choices: {
       selected: groupKeyOf(applied),
       options: groupings.map((choice) => ({ key: groupKeyOf(choice.grouping), label: choice.label })),
