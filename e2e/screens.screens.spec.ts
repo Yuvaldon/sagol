@@ -104,6 +104,8 @@ test('from a day of a soldier’s calendar to the answer they read there', async
   await enterAsSoldier(page, COMMANDER)
 
   await test.step('their commander finds it in the day of everyone’s calendar', async () => {
+    // The address still names the day the soldier had left: the commander starts from the month.
+    await page.goto('/')
     await openDay(page, ASKED)
     await expect(panel(page).locator('[data-request]').filter({ hasText: NAME })).toBeVisible()
     await expectNoAxeViolations(page)
@@ -162,6 +164,7 @@ test('from a day of a soldier’s calendar to the answer they read there', async
   await signIn(page, SOLDIER.email)
 
   await test.step('the soldier reads the answer on the day', async () => {
+    await page.goto('/')
     await openDay(page, ASKED)
     await expect(panel(page)).toContainText(REASON)
     await expect(panel(page)).toContainText(he.leaves.badgeApproved)

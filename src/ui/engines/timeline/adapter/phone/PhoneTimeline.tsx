@@ -87,7 +87,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
     [bindToShell],
   )
   const soldiers = useMemo(() => items.flatMap((item) => (item.kind === 'soldier' ? [item.soldier] : [])), [items])
-  const names = useRowNames(list, soldiers, screenPx)
+  const names = useRowNames(list, soldiers, screenPx, counts.most)
   const sight = useSight(scroller, { days, namesPx: names.px, wanted, counts, opening, onSight, onRest, onCount })
   useEffect(() => {
     bind(sight)
