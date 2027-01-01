@@ -7274,3 +7274,12 @@ here. Every screen that was between them and that was one more to learn.
 - **Three days to two weeks** (`BOARD.phone`, four weeks with the phone on its side). Two fingers rest on any whole number between them, and the options name three days,
   a week and two weeks.
 **Why:** full bars made the board one field of purple, where a request was hard to find; and a press on the first day met a half hidden one.
+
+## D-540 — What waits comes first, no groups until they are asked for, and a unit goes by its own name
+2027-01-01 · accepted · amends D-452, D-504, D-536 · decided by the owner
+- **"בקשות" is the first title of the people's screen and where it opens**, whichever list was in sight before; "אנשים" is second. Who answers nobody has "אנשים" alone.
+- **One default for every list: no grouping**, on the board and among the people, however many units are in sight. The dot on the options counts a grouping only when one
+  is added. A grouping somebody chose before is kept, and a category that can no longer group applies none.
+- **A unit is called by its own name**, never by the chain above it. Where two units in sight go by the same name, each adds the unit above it, and goes on up only until
+  they differ: "כיתה 1, מחלקה 2". The rule is the logic's (`unitNamesOf`), for the board, the table, the people and the day's report alike.
+**Why:** the lists opened gathered under long chains nobody asked for, with a dot that said something was on; and a commander opens the screen to answer.

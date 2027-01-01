@@ -147,9 +147,10 @@ What the two screens have in place of the rules above; where this table says not
 | P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red declined, with no line through it. Never by the color alone. |
 | P5 | The month, the month over a day and the day are one page moved by one swipe: no card, no grabber, no line between them. The thin lines go as the day takes the screen. |
 | P6 | The chosen day is a soft ground as high as its cell, under everything in it, with no outline. Today is the filled circle. Nothing but presence stands behind a number. |
-| P7 | What waits is a number beside "בקשות" and a dot on "אנשים" in the bar, and nowhere else (in place of S14). |
+| P7 | What waits is a number beside "בקשות" and a dot on "אנשים" in the bar, and nowhere else (in place of S14). "בקשות" is the first title of that screen, and where it always opens (D-540). |
 | P8 | A list is of plain rows on the page's own ground; headings carry the weight and stay in sight while their rows are, and names are regular. |
 | P9 | In the whole month a press on a day chooses it, and the capsule follows; a second press on it, or a swipe up, raises it. |
+| P10 | No list is grouped until its reader asks for it, and only then does the dot on the options light. A unit's heading is its own name; where two in sight share it, the unit above is added: "כיתה 1, מחלקה 2" (D-540). |
 
 ## The new interface (R5, D-453 … D-464)
 
