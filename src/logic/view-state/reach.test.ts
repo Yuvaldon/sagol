@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { dayInSight, dayOfMonth, insideReach, isWeekend, middleDay, monthReach, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { dayInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -114,5 +114,25 @@ describe('the days a phone’s movements read (D-519)', () => {
     for (let step = 0; step < 20; step += 1) reach = widerReach(reach, 'after')
     expect(daysBetween(reach.from, reach.to) + 1).toBe(DATE_WINDOW.maxDays)
     expect(widerReach(reach, 'before')).toBe(reach)
+  })
+})
+
+describe('what a press on a day of the calendar does (D-538)', () => {
+  const [DAY, OTHER] = ['2026-11-18', '2026-11-19'] as const
+
+  it('in the whole month chooses the day and no more; on the chosen one, raises it', () => {
+    expect(dayPressed(DAY, null, 0)).toEqual({ chooses: true, stop: 0 })
+    expect(dayPressed(DAY, OTHER, 0)).toEqual({ chooses: true, stop: 0 })
+    expect(dayPressed(DAY, DAY, 0)).toEqual({ chooses: false, stop: 1 })
+  })
+
+  it('over half a screen goes to another day, and on the chosen one back to the month', () => {
+    expect(dayPressed(DAY, OTHER, 1)).toEqual({ chooses: true, stop: 1 })
+    expect(dayPressed(DAY, DAY, 1)).toEqual({ chooses: false, stop: 0 })
+  })
+
+  it('in the strip above a whole day goes to another day, and on the chosen one does nothing', () => {
+    expect(dayPressed(DAY, OTHER, 2)).toEqual({ chooses: true, stop: 2 })
+    expect(dayPressed(DAY, DAY, 2)).toEqual({ chooses: false, stop: 2 })
   })
 })

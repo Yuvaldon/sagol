@@ -45,6 +45,24 @@ export interface MyRoundInput {
   readonly today: CalendarDate
 }
 
+type Told = Pick<RoundDay, 'date' | 'kind' | 'leave_id'>
+
+/** Days in a row, each with whether a run of one thing starts or ends on it. */
+function inRuns(days: readonly Told[]): RoundDay[] {
+  const oneThing = (a: Told, b: Told | undefined) => b !== undefined && a.kind === b.kind && a.leave_id === b.leave_id
+  return days.map((day, index) => ({ ...day, starts: !oneThing(day, days[index - 1]), ends: !oneThing(day, days[index + 1]) }))
+}
+
+/**
+ * The days of the round as a calendar that writes the requests themselves (D-538): where the soldier is, and no more. One that
+ * waits takes nobody away, so its days are days of presence, in one run with those around them.
+ */
+export function calendarDays(round: MyRound): ReadonlyMap<CalendarDate, RoundDay> {
+  const days = round.months.flatMap(({ weeks }) => weeks.flatMap((week) => week.flatMap((day) => (day === null ? [] : [day]))))
+  const placed = inRuns(days.map(({ date, kind, leave_id }) => (kind === 'waiting' ? { date, kind: 'present', leave_id: null } : { date, kind, leave_id })))
+  return new Map(placed.flatMap((day) => (day.kind === 'outside' ? [] : [[day.date, day] as const])))
+}
+
 export function myRound({ soldierId, leaves, types, served, today }: MyRoundInput): MyRound {
   const first = served[0]?.valid_from ?? today
   // A round with no end yet shows some months ahead.
@@ -57,8 +75,7 @@ export function myRound({ soldierId, leaves, types, served, today }: MyRoundInpu
   const told = myDays(soldierId, leaves, types, from, daysBetween(from, to) + 1).map(({ date, state, leave_id }) =>
     inside(date) ? { date, kind: KINDS[state], leave_id } : { date, kind: 'outside' as const, leave_id: null },
   )
-  const oneThing = (a: (typeof told)[number], b: (typeof told)[number] | undefined) => b !== undefined && a.kind === b.kind && a.leave_id === b.leave_id
-  const days = told.map((day, index): RoundDay => ({ ...day, starts: !oneThing(day, told[index - 1]), ends: !oneThing(day, told[index + 1]) }))
+  const days = inRuns(told)
   const cut = (start: CalendarDate, count: number) => weeksOf(days.slice(daysBetween(from, start), daysBetween(from, start) + count))
   const months: MyRound['months'][number][] = []
   for (let month = startOfMonth(first); compareDates(month, last) <= 0; month = addMonths(month, 1)) {

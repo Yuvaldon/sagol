@@ -1,6 +1,6 @@
 import { AvailabilityEffect, CalendarDate, DeploymentId, LeaveBatchId, LeaveId, LeaveTypeId, OrganizationId, SoldierId, type Leave } from '@contracts'
 import { describe, expect, it } from 'vitest'
-import { markDay, mayMark, myRound, type RoundDay } from './myRound'
+import { calendarDays, markDay, mayMark, myRound, type RoundDay } from './myRound'
 
 // Sample rows, test data only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -94,5 +94,22 @@ describe('marking days for a request (D-533)', () => {
     expect(markDay({ start: a, end: a }, a)).toBeNull()
     expect(markDay({ start: a, end: b }, day('2026-11-12'))).toBeNull()
     expect(markDay({ start: a, end: b }, c)).toEqual({ start: c, end: c })
+  })
+})
+
+describe('the days of a soldier’s calendar (D-538)', () => {
+  const days = calendarDays(round)
+
+  it('tells where they are, so a day asked for that waits is still a day of presence, in one run with its neighbors', () => {
+    expect(days.get(day('2026-11-17'))).toMatchObject({ kind: 'present', starts: false, ends: false })
+    expect(days.get(day('2026-11-18'))).toMatchObject({ kind: 'present', leave_id: null, starts: false, ends: false })
+    expect(days.get(day('2026-11-20'))).toMatchObject({ kind: 'present', starts: false })
+  })
+
+  it('keeps what was approved apart, and tells nothing of a day out of the round', () => {
+    expect(days.get(day('2026-11-14'))).toMatchObject({ kind: 'away', starts: true })
+    expect(days.get(day('2026-11-16'))).toMatchObject({ kind: 'present', starts: true })
+    expect(days.get(day('2026-11-02'))).toBeUndefined()
+    expect(days.get(day('2026-11-03'))).toMatchObject({ kind: 'present', starts: true })
   })
 })
