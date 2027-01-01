@@ -317,6 +317,7 @@ export const dictionary = {
     range: 'טווח',
     ranges: {
       day: 'יום',
+      three_days: '3 ימים',
       week: 'שבוע',
       two_weeks: 'שבועיים',
       four_weeks: 'ארבעה שבועות',
