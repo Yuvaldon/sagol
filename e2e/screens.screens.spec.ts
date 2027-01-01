@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { COMMANDER, SOLDIER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
 import { drag } from './support/touch.ts'
@@ -106,6 +106,47 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await openDay(page, ASKED)
     await expect(panel(page).locator('[data-request]').filter({ hasText: NAME })).toBeVisible()
     await expectNoAxeViolations(page)
+  })
+
+  await test.step('one row at the foot of both screens: what adds over the calendar searches the lists, in the very same place (D-541)', async () => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto('/')
+    await waitForSettledScreen(page)
+    const bar = (name: string) => navigation(page).getByRole('button', { name: new RegExp(`^${name}`) })
+    const places = async (capsuleOf: Locator) => Promise.all([bar(he.workspace.board), bar(he.screens.people), capsuleOf].map((part) => part.evaluate((element) => {
+      const { left, width, top, height } = element.getBoundingClientRect()
+      return [left, width, top, height].map(Math.round)
+    })))
+    const adds = await places(capsule(page))
+    await openDay(page, ASKED)
+    expect(await places(capsule(page))).toEqual(adds)
+    await goTo(page, he.screens.people)
+    const search = (label: string) => navigation(page).getByRole('searchbox', { name: label, exact: true })
+    const searches = navigation(page).locator('.pair-capsule')
+    expect(await places(searches)).toEqual(adds)
+    await expect(navigation(page).getByRole('button', { name: he.leaves.new, exact: true })).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: he.manage.people.search, exact: true })).toHaveCount(0)
+    await expectNoAxeViolations(page)
+
+    // Words found among the requests are looked for among the people too, and the cross takes them out.
+    await search(he.screens.searchRequests).fill(SOLDIER.last)
+    await expect(main(page).locator('[data-request]')).toHaveCount(1)
+    await list(page, he.screens.people).tap()
+    await expect(search(he.screens.searchPeople)).toHaveValue(SOLDIER.last)
+    await expect(main(page).getByRole('list', { name: he.manage.people.listLabel }).getByRole('listitem')).toHaveCount(1)
+    await expectNoAxeViolations(page)
+    await navigation(page).getByRole('button', { name: he.screens.clearSearch, exact: true }).tap()
+    await expect(search(he.screens.searchPeople)).toHaveValue('')
+
+    // Read to its end, the list moves and the row does not, and its last person stands clear of it.
+    const last = main(page).getByRole('list', { name: he.manage.people.listLabel }).getByRole('listitem').last()
+    await last.scrollIntoViewIfNeeded()
+    await main(page).locator('> div').first().evaluate((element) => { element.scrollTo(0, element.scrollHeight) })
+    await waitForSettledScreen(page)
+    expect(await places(searches)).toEqual(adds)
+    const [end, row] = [await last.boundingBox(), await searches.boundingBox()]
+    expect((end?.y ?? 0) + (end?.height ?? 0)).toBeLessThanOrEqual(row?.y ?? 0)
+    await page.setViewportSize({ width: 412, height: 839 })
   })
 
   await test.step('declines, takes it back, and approves, from the people’s screen', async () => {
