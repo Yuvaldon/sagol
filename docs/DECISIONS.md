@@ -7269,7 +7269,8 @@ here. Every screen that was between them and that was one more to learn.
   height in its place, with its type's icon; what waits is a yellow capsule 2 px lower on each side, so it stands inside the bar, with a clock. One that waits on
   a day at home stands on the empty row at the same size. A duty keeps its sign inside the bar. No dashes.
 - **No edge fades.** The names, the dates and the end of the rows stop what passes under them in a clean cut, still or moving: the fade at the names hid a part of the
-  first day. Without its room the names' column is 6 px narrower, and two weeks fit a screen 360 px wide.
+  first day. The names' column is never so wide that two weeks
+  have no room on a screen of 360 px or more: a longer family name is shown by its first letter.
 - **One thin line between every two days**, in every range and between the dates as well; each week's stays a little stronger.
 - **Three days to two weeks** (`BOARD.phone`, four weeks with the phone on its side). Two fingers rest on any whole number between them, and the options name three days,
   a week and two weeks.
