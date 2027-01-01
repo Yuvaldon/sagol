@@ -46,14 +46,17 @@ export const BOARD = {
    */
   timeline: { nameColumnPx: 124, wideNameColumnPx: 176, minDayPx: 24, pinchRanges: ['week', 'month', 'rotation'] },
   /**
-   * A phone's timeline (D-511): the days in sight when it opens, upright and on its side, a row's three heights with the height of their bars,
-   * and how long the scroll rests before it is sure to stand on a whole day.
+   * A phone's timeline (D-511, D-539): the days in sight when it opens, upright and on its side, which are also the most it shows, and
+   * the fewest two fingers reach; a row's three heights with the height of their bars, and how much lower what waits stands
+   * inside one; and how long the scroll rests before it is sure to stand on a whole day.
    */
   phone: {
     days: 14,
     /** The phone on its side (D-511): twice the days, at much the same width. */
     sidewaysDays: 28,
-    rows: { dense: { rowPx: 28, barPx: 20 }, regular: { rowPx: 36, barPx: 22 }, roomy: { rowPx: 44, barPx: 26 } },
+    closestDays: 3,
+    rows: { dense: { rowPx: 28, barPx: 14 }, regular: { rowPx: 36, barPx: 16 }, roomy: { rowPx: 44, barPx: 18 } },
+    waitingInsetPx: 2,
     restMs: 140,
   },
   /**
