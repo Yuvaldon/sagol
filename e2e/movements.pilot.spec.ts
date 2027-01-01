@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { setUpPlatoon } from './support/platoon.ts'
 import { drag } from './support/touch.ts'
@@ -9,10 +9,12 @@ import { expectNoAxeViolations, waitForSettledScreen } from './support/workspace
 
 const SETUP_MS = 120_000
 const REST_MS = 700
+/** Where a request stands, by its color (D-537): waits, settled, declined. */
+const [YELLOW, GREEN, RED] = ['rgb(211, 154, 44)', 'rgb(30, 107, 82)', 'rgb(155, 44, 36)']
 
 const list = (page: Page) => page.getByRole('region', { name: he.board.movements })
 const day = (page: Page, date: string) => list(page).locator(`[data-movements="2026-${date}"]`)
-const group = (page: Page, date: string, kind: 'waiting' | 'leaving' | 'returning') => day(page, date).locator(`[data-group="${kind}"]`)
+const group = (page: Page, date: string, kind: 'waiting' | 'leaving' | 'returning' | 'declined') => day(page, date).locator(`[data-group="${kind}"]`)
 
 async function openMovements(page: Page, on?: string) {
   await page.goto(`/?tab=board&view=list${on === undefined ? '' : `&day=2026-${on}`}`)
@@ -26,6 +28,17 @@ async function under(page: Page, date: string) {
   const [item, box] = [await day(page, date).boundingBox(), await list(page).boundingBox()]
   if (item === null || box === null) throw new Error('not drawn')
   return Math.round(item.y - box.y)
+}
+
+/** The sign of a row stands at its far end, and its stripe where it starts. */
+async function signAcross(row: Locator) {
+  const at = await row.evaluate((element) => {
+    const [box, stripe, sign] = [element, element.querySelector('[data-stripe]'), element.querySelector('.swipe-end svg')].map((each) => each?.getBoundingClientRect())
+    return box === undefined || stripe === undefined || sign === undefined ? null : { stripe: box.right - stripe.right, sign: sign.left - box.left }
+  })
+  if (at === null) throw new Error('no stripe or no sign')
+  expect(at.stripe).toBeLessThanOrEqual(12)
+  expect(at.sign).toBeLessThanOrEqual(12)
 }
 
 test.use({ actionTimeout: 8_000 })
@@ -52,11 +65,15 @@ test('the movements of a phone: days with something on them, lines that stay, an
     await expect(group(page, '11-12', 'leaving')).toHaveCount(0)
   })
 
-  await test.step('a day is one line with its signs on it, and a row that waits is an outline with one clock (D-528)', async () => {
+  await test.step('a day is one line with its signs on it, and a row has a stripe and its sign across from it (D-528, D-537)', async () => {
     await expect(day(page, '11-13').locator('[data-day-line]')).toHaveCount(1)
     const waits = group(page, '11-12', 'waiting')
-    await expect(waits.locator('svg.lucide-clock')).toHaveCount(1)
+    await expect(waits.locator('li svg.lucide-clock')).toHaveCount(1)
     await expect(waits.locator('li')).toContainText(he.board.waits)
+    await expect(waits.locator('[data-stripe]')).toHaveCSS('background-color', YELLOW)
+    await expect(group(page, '11-12', 'returning').locator('li svg.lucide-check')).toHaveCount(1)
+    await expect(group(page, '11-12', 'returning').locator('[data-stripe]')).toHaveCSS('background-color', GREEN)
+    for (const row of [waits.locator('li').first(), group(page, '11-12', 'returning').locator('li').first()]) await signAcross(row)
     const drawn = await day(page, '11-13').evaluate((element) => {
       const line = element.querySelector('[data-day-line]')?.getBoundingClientRect()
       const signs = [...element.querySelectorAll('h4 span:has(> svg)')].map((sign) => sign.getBoundingClientRect())
@@ -91,6 +108,7 @@ test('the movements of a phone: days with something on them, lines that stay, an
   await test.step('whoever returns from an ordinary leave is one event that opens to its names', async () => {
     const event = group(page, '11-13', 'returning').getByRole('button').first()
     await expect(event).toHaveText(new RegExp(he.board.soldiers))
+    await expect(event.locator('[data-stripe]')).toHaveCSS('background-color', GREEN)
     await event.tap()
     await page.waitForTimeout(REST_MS)
     await expect(event).toHaveAttribute('aria-expanded', 'true')
@@ -128,6 +146,24 @@ test('the movements of a phone: days with something on them, lines that stay, an
     await expect(group(page, '11-12', 'leaving')).toHaveCount(0)
     await expect(group(page, '11-12', 'leaving').locator('[data-request]')).toHaveCount(1, { timeout: 12_000 })
     await expect(group(page, '11-12', 'waiting')).toHaveCount(0)
+  })
+
+  await test.step('a declined request stays on the day it was to begin, last, red and with no line through it (D-537)', async () => {
+    await openMovements(page, '11-14')
+    await group(page, '11-14', 'waiting').locator('[data-request]').tap()
+    await page.waitForTimeout(REST_MS)
+    await group(page, '11-14', 'waiting').getByRole('button', { name: he.leaves.reject, exact: true }).tap()
+    // While it can be taken back it stands where it waited, and there alone.
+    await expect(group(page, '11-14', 'waiting').locator('[data-answered]')).toHaveCount(1)
+    await expect(group(page, '11-14', 'declined')).toHaveCount(0)
+    const declined = group(page, '11-14', 'declined')
+    await expect(declined.locator('li')).toHaveCount(1, { timeout: 12_000 })
+    await expect(group(page, '11-14', 'waiting')).toHaveCount(0)
+    await expect(declined.locator('[data-stripe]')).toHaveCSS('background-color', RED)
+    await expect(declined.locator('li')).toContainText(he.leaves.badgeRejected)
+    expect(await declined.locator('li').evaluate((row) => [row, ...row.querySelectorAll('*')].some((each) => getComputedStyle(each).textDecorationLine.includes('line-through')))).toBe(false)
+    expect(await day(page, '11-14').locator('[data-group]').evaluateAll((groups) => groups.at(-1)?.getAttribute('data-group'))).toBe('declined')
+    await expectNoAxeViolations(page)
   })
 
   await test.step('the last row that opens comes up from behind the bar', async () => {

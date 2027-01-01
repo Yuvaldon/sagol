@@ -9,6 +9,8 @@ import { expectNoAxeViolations, openTab, signOut, waitForSettledScreen } from '.
 
 const SETUP_MS = 120_000
 const REST_MS = 700
+/** Where a request stands, by its color (D-537): waits, settled. */
+const [YELLOW, GREEN] = ['rgb(211, 154, 44)', 'rgb(30, 107, 82)']
 const REASON = 'בר מצווה של אחיין'
 const part = (page: Page, name: string) => page.getByRole('main').getByRole('region', { name })
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
@@ -31,11 +33,11 @@ test('"היום" of a soldier: their requests, each with where it stands, and ev
     await expect(rows.nth(0)).toContainText('חתונה של אח')
     await expect(rows.nth(0)).toContainText('שבת 14.11 - ראשון 15.11')
     await expect(rows.nth(0)).toContainText(he.leaves.badgeApproved)
-    await expect(rows.nth(0).locator('[data-line="approved"]')).toHaveCSS('border-inline-start-style', 'solid')
+    await expect(rows.nth(0).locator('[data-line="approved"]')).toHaveCSS('border-inline-start-color', GREEN)
     await expect(rows.nth(1)).toContainText(REASON)
     await expect(rows.nth(1)).toContainText('חמישי 19.11 - שישי 20.11')
     await expect(rows.nth(1)).toContainText(he.board.waits)
-    await expect(rows.nth(1).locator('[data-line="pending"]')).toHaveCSS('border-inline-start-style', 'dashed')
+    await expect(rows.nth(1).locator('[data-line="pending"]')).toHaveCSS('border-inline-start-color', YELLOW)
     // A leave of the round is no request.
     await expect(requests).not.toContainText(he.leaveTypes.rotationTypeName)
     await expectNoAxeViolations(page)
