@@ -18,26 +18,18 @@ import { headingLabel } from '../../../../board/labels'
 import { useShellChrome } from '../../../../shell/chrome'
 import { DayHead, DayLines, DayTints } from './PhoneDays'
 import { PhoneRow } from './PhoneRow'
+import type { DayCounts } from '../../core/fit'
 import { useLift } from './lift'
 import { useRowNames } from './names'
 import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
 
 // The timeline of a phone (D-511): a row for each soldier, the names and the dates always in sight, whole days at every
-// zoom. The names' column and the dates are the ground's own color and end in a soft fade, so nothing shows readable
-// behind them and nothing meets them in a cut. A name and a date only mark; a press inside the board opens the leave
+// zoom. The names' column and the dates are the ground's own color, and what passes under them stops at their edge in a clean
+// cut, still or moving: a fade would hide a part of the first day (D-539). A name and a date only mark; a press inside the board opens the leave
 // under it, or a new one with the soldier and the day (`boardPress`).
 
 /** The names' ground starts this far off the screen, so a scroll that rests on a part of a pixel shows nothing beside it. */
 const EDGE_PX = 1
-/** The fade at the names ends this far into the first day. */
-const FADE_PAST_NAMES_PX = 10
-
-/** The fade's ground, open where the marked day has its own: two over each other would hide the rows under them. */
-function groundBeside(index: number): string {
-  const start = `calc(var(${NAMES}) + var(${DAY}) * ${String(index)})`
-  const end = `calc(var(${NAMES}) + var(${DAY}) * ${String(index + 1)})`
-  return `linear-gradient(to left, var(--color-canvas) ${start}, transparent ${start}, transparent ${end}, var(--color-canvas) ${end})`
-}
 
 export interface PhoneTimelineProps {
   readonly frame: BoardFrame
@@ -48,6 +40,8 @@ export interface PhoneTimelineProps {
   readonly size: RowSize
   /** How many days were asked for. */
   readonly wanted: number
+  /** The fewest and the most days it shows. */
+  readonly counts: DayCounts
   /** The first day in sight when the board opens. */
   readonly opening: CalendarDate
   readonly onSight: (sight: Sight) => void
@@ -76,7 +70,7 @@ function useWidth(element: HTMLElement | null): number {
   return width
 }
 
-export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
   const { days, today, items, leaves } = frame.model
   const { openLeave } = frame
   const panel = usePanel()
@@ -94,7 +88,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
   )
   const soldiers = useMemo(() => items.flatMap((item) => (item.kind === 'soldier' ? [item.soldier] : [])), [items])
   const names = useRowNames(list, soldiers, screenPx)
-  const sight = useSight(scroller, { days, namesPx: names.px, wanted, opening, onSight, onRest, onCount })
+  const sight = useSight(scroller, { days, namesPx: names.px, wanted, counts, opening, onSight, onRest, onCount })
   useEffect(() => {
     bind(sight)
     return () => {
@@ -164,22 +158,17 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, opening, corn
         <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar shrink-0 bg-canvas">
           <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
           {/* Over the first days as they pass under the names. */}
-          <span aria-hidden className="fade-dates sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
+          <span aria-hidden className="sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
             {corner}
           </span>
-          <span
-            aria-hidden
-            className="board-under fade-down pointer-events-none absolute inset-x-none top-full bg-canvas"
-            style={markedIndex < 0 ? undefined : { background: groundBeside(markedIndex) }}
-          />
         </div>
         {/* The days run on to the end of the screen, under the last row too (D-527). */}
         <div className={`relative ${shown.length > 0 ? 'flex-1' : ''}`}>
           <DayTints days={days} marked={mark?.day} />
           <DayLines days={days} today={today} />
-          {/* The names' own ground: opaque, and soft where the days pass under it. */}
+          {/* The names' own ground: opaque to its edge, where the days stop. */}
           <div aria-hidden className="pointer-events-none absolute inset-none z-2">
-            <span className="fade-names sticky block h-full bg-canvas" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX + FADE_PAST_NAMES_PX)}px)` }} />
+            <span data-names-ground className="sticky block h-full bg-canvas" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }} />
           </div>
           <ul ref={setList} aria-label={t('timeline.names')} className="text-row font-semibold">
             {shown.map((item) =>

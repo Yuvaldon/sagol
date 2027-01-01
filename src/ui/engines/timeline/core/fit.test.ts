@@ -2,22 +2,25 @@ import { describe, expect, it } from 'vitest'
 import { countAt, countThatFits, dayWidth, mostDays, namesWidth, pinchedWidth, restIndex, settledIndex, shortName } from './fit'
 
 const WIDTHS = Array.from({ length: 71 }, (_, index) => 360 + index)
-const NAMES = 116
+const NAMES = 110
+const [TWO_WEEKS, FOUR_WEEKS] = [{ fewest: 3, most: 14 }, { fewest: 3, most: 28 }]
 
 describe('whole days between the names and the edge of the screen (D-511, G2 and G3)', () => {
-  it('shows from a week up to as many days as still show their dates', () => {
-    // The names' column at each phone's width, as the longest usual name makes it.
-    expect(mostDays(360 - NAMES)).toBe(13)
-    expect(mostDays(390 - NAMES)).toBe(15)
-    expect(mostDays(412 - NAMES)).toBe(16)
-    expect(mostDays(40)).toBe(7)
-    expect(mostDays(4000)).toBe(31)
+  it('shows from three days up to the most the board gives, on every phone with names of a usual length (D-539)', () => {
+    for (const width of WIDTHS) expect(mostDays(width - NAMES, TWO_WEEKS)).toBe(14)
+    expect(mostDays(932 - NAMES, FOUR_WEEKS)).toBe(28)
+    expect(mostDays(4000, FOUR_WEEKS)).toBe(28)
+  })
+
+  it('shows fewer where their dates would not fit, and never fewer than three', () => {
+    expect(mostDays(320 - NAMES, TWO_WEEKS)).toBe(12)
+    expect(mostDays(40, TWO_WEEKS)).toBe(3)
   })
 
   it('gives every count of days the whole room, with nothing left over, at every width of a phone', () => {
     for (const width of WIDTHS) {
       const free = width - NAMES
-      for (let count = 7; count <= mostDays(free); count += 1) {
+      for (let count = 3; count <= mostDays(free, TWO_WEEKS); count += 1) {
         const day = dayWidth(count, free)
         expect(day * count).toBeCloseTo(free, 6)
         expect(day).toBeGreaterThanOrEqual(17.5)
@@ -31,9 +34,10 @@ describe('whole days between the names and the edge of the screen (D-511, G2 and
   })
 
   it('keeps the count asked for where it fits, and the most that fit where it does not', () => {
-    expect(countThatFits(14, 390 - NAMES)).toBe(14)
-    expect(countThatFits(14, 360 - NAMES)).toBe(13)
-    expect(countThatFits(3, 390 - NAMES)).toBe(7)
+    expect(countThatFits(14, 390 - NAMES, TWO_WEEKS)).toBe(14)
+    expect(countThatFits(14, 320 - NAMES, TWO_WEEKS)).toBe(12)
+    expect(countThatFits(20, 390 - NAMES, TWO_WEEKS)).toBe(14)
+    expect(countThatFits(1, 390 - NAMES, TWO_WEEKS)).toBe(3)
   })
 })
 
@@ -47,10 +51,11 @@ describe('where a scroll and a pinch rest', () => {
 
   it('lands a pinch on the number of whole days nearest to its width', () => {
     const free = 274
-    expect(countAt(free / 9.4, free)).toBe(9)
-    expect(countAt(free / 9.6, free)).toBe(10)
-    expect(countAt(200, free)).toBe(7)
-    expect(countAt(2, free)).toBe(15)
+    expect(countAt(free / 9.4, free, TWO_WEEKS)).toBe(9)
+    expect(countAt(free / 9.6, free, TWO_WEEKS)).toBe(10)
+    expect(countAt(free / 4.2, free, TWO_WEEKS)).toBe(4)
+    expect(countAt(200, free, TWO_WEEKS)).toBe(3)
+    expect(countAt(2, free, TWO_WEEKS)).toBe(14)
   })
 
   it('keeps the day under the fingers in its place: the first day in sight is the whole day that moves it least', () => {
@@ -62,21 +67,21 @@ describe('where a scroll and a pinch rest', () => {
 
   it('follows the fingers freely between the two ends, and less and less past them', () => {
     const free = 280
-    expect(pinchedWidth(20, 1.5, free)).toBe(30)
-    const widest = free / 7
-    expect(pinchedWidth(widest, 2, free)).toBeGreaterThan(widest)
-    expect(pinchedWidth(widest, 20, free)).toBeLessThanOrEqual(widest * 1.08)
-    const narrowest = free / 16
-    expect(pinchedWidth(narrowest, 0.5, free)).toBeLessThan(narrowest)
-    expect(pinchedWidth(narrowest, 0.01, free)).toBeGreaterThanOrEqual(narrowest * 0.92)
+    expect(pinchedWidth(20, 1.5, free, TWO_WEEKS)).toBe(30)
+    const widest = free / 3
+    expect(pinchedWidth(widest, 2, free, TWO_WEEKS)).toBeGreaterThan(widest)
+    expect(pinchedWidth(widest, 20, free, TWO_WEEKS)).toBeLessThanOrEqual(widest * 1.08)
+    const narrowest = free / 14
+    expect(pinchedWidth(narrowest, 0.5, free, TWO_WEEKS)).toBeLessThan(narrowest)
+    expect(pinchedWidth(narrowest, 0.01, free, TWO_WEEKS)).toBeGreaterThanOrEqual(narrowest * 0.92)
   })
 })
 
 describe('the column of the names', () => {
   it('is as wide as the longest name with its margins, within a third of the screen', () => {
-    expect(namesWidth([60, 82, 71], 390)).toBe(82 + 34)
+    expect(namesWidth([60, 82, 71], 390)).toBe(82 + 28)
     expect(namesWidth([20], 390)).toBe(80)
-    expect(namesWidth([300], 390)).toBeCloseTo(390 * 0.33 + 34, 6)
+    expect(namesWidth([300], 390)).toBeCloseTo(390 * 0.33 + 28, 6)
     expect(namesWidth([], 390)).toBe(120)
   })
 
