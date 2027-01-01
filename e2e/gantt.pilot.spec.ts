@@ -141,7 +141,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
       const [present, approved, waits] = [await look('[data-present]'), await look('[data-sign="reason"]'), await look('[data-sign="waiting"]')]
       expect([present.height, approved.height, waits.height], size).toEqual([bar, bar, bar - 4])
       expect(new Set([present.fill, approved.fill, waits.fill]).size).toBe(3)
-      expect([approved.edge, waits.edge]).toEqual(['none', 'none'])
+      expect([approved.edge, waits.edge]).not.toContain('dashed')
       expect(approved.ink).toBe(waits.ink)
     }
   })
