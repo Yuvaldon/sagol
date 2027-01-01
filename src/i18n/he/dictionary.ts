@@ -163,6 +163,7 @@ export const dictionary = {
       waiting: 'מחכים לאישור',
       leaving: 'יוצאים',
       returning: 'חוזרים',
+      declined: 'נדחו',
     },
     waits: 'מחכה לאישור',
     sameDay: 'חוזר באותו יום',
