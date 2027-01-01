@@ -8,11 +8,11 @@ export interface DayCounts {
 }
 
 /** The least width of a day that still shows a date of two digits: 13 px of digits, and air to the next one. */
-const LEAST_DAY_PX = 17.5
+const LEAST_DAY_PX = 17
 /** How far past its ends a pinch may pull a day, as a share of the end's width, and how fast it gives. */
 const GIVE = { share: 0.08, rate: 2 } as const
 /** The names' column: the room around the longest name, 16 before it and 12 to the edge the days stop at; and its bounds. */
-const NAMES = { aroundPx: 28, leastPx: 80, emptyPx: 120, screenShare: 0.33, leastNamePx: 96 } as const
+const NAMES = { aroundPx: 28, leastPx: 80, emptyPx: 120, screenShare: 0.33, leastNamePx: 92 } as const
 
 const within = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value))
 
@@ -73,15 +73,15 @@ export function pinchedWidth(startPx: number, ratio: number, free: number, count
   return raw
 }
 
-/** The widest a name may be on a screen before its family name is shortened. */
-export function longestName(screenPx: number): number {
-  return Math.max(NAMES.leastNamePx, screenPx * NAMES.screenShare)
+/** The widest a name may be on a screen before its family name is shortened: a third of it, and never so wide that `most` days have no room. */
+export function longestName(screenPx: number, most: number): number {
+  return Math.max(NAMES.leastNamePx, Math.min(screenPx * NAMES.screenShare, Math.floor(screenPx - most * LEAST_DAY_PX - NAMES.aroundPx)))
 }
 
 /** The names' column, as wide as the longest name on it needs. */
-export function namesWidth(names: readonly number[], screenPx: number): number {
+export function namesWidth(names: readonly number[], screenPx: number, most: number): number {
   if (names.length === 0) return NAMES.emptyPx
-  return Math.max(NAMES.leastPx, Math.min(longestName(screenPx), Math.max(...names)) + NAMES.aroundPx)
+  return Math.max(NAMES.leastPx, Math.min(longestName(screenPx, most), Math.max(...names)) + NAMES.aroundPx)
 }
 
 const GERESH = '׳'

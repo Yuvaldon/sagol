@@ -79,10 +79,15 @@ describe('where a scroll and a pinch rest', () => {
 
 describe('the column of the names', () => {
   it('is as wide as the longest name with its margins, within a third of the screen', () => {
-    expect(namesWidth([60, 82, 71], 390)).toBe(82 + 28)
-    expect(namesWidth([20], 390)).toBe(80)
-    expect(namesWidth([300], 390)).toBeCloseTo(390 * 0.33 + 28, 6)
-    expect(namesWidth([], 390)).toBe(120)
+    expect(namesWidth([60, 82, 71], 390, 14)).toBe(82 + 28)
+    expect(namesWidth([20], 390, 14)).toBe(80)
+    expect(namesWidth([300], 430, 14)).toBeCloseTo(430 * 0.33 + 28, 6)
+    expect(namesWidth([], 390, 14)).toBe(120)
+  })
+
+  it('leaves room for two weeks on every phone, however long the names are (D-539)', () => {
+    for (const width of WIDTHS) expect(mostDays(width - Math.ceil(namesWidth([300], width, 14)), TWO_WEEKS)).toBe(14)
+    expect(mostDays(740 - Math.ceil(namesWidth([300], 740, 28)), FOUR_WEEKS)).toBe(28)
   })
 
   it('shortens a family name to its first letter, as a phone’s contacts do, and leaves a single name whole', () => {
