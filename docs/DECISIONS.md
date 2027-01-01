@@ -7238,3 +7238,17 @@ no legend.
 - **דוח 1 is one component** (`ReportOfDay`), in the day of everyone's calendar and as an order of the people.
 **Why:** the pilot is for people who open the app for one thing and leave: a soldier to ask and to see, a commander to answer and to know who is
 here. Every screen that was between them and that was one more to learn.
+
+## D-537 — One row for every event of a day, and one meaning for a color on every screen
+2027-01-01 · accepted · amends D-454, D-511, D-517, D-518, D-524, D-528, D-532, D-536 · decided by the owner
+- **Purple is present, yellow waits, green is settled.** A leave of the round and an approved request are settled alike, so both are
+  green. It holds for a stripe, a bar, a cell and a line at a row's side, on a phone and on a wide screen; the gray dashes and the gray of an approved
+  leave are gone. What a fill is made of is the theme's (`board-asked`, `board-approved`), with the ink that reads on it in both appearances.
+- **One row** (`LeaveRow`, `told`) for the day of a calendar, the movements and the lists of the people: a stripe, the name, the reason under it, and the
+  sign (a clock, a check, an ✕) across from them, which gives way as a swipe uncovers the answers. The movements have no cards; their
+  headings and the line of a day stay. Several leaves of the round are one row with one green stripe, and its arrow stands where a sign would.
+- **A declined request stays in the movements**, once, on the day it was to begin, after whoever moves (`useDeclined`, `dayEvents`). It is not
+  counted and takes nobody away. Until its answer can no longer be taken back it stands where it waited (D-529). One its soldier took back is not shown, and
+  the timeline and everyone's month never show a declined one.
+- **No line through words**, on any screen: a declined request has its red stripe and sign, and its words are a little faded.
+**Why:** the same thing looked one way in a calendar's day and another in the movements, and gray said both "waits" and "approved".
