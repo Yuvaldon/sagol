@@ -147,7 +147,6 @@ function input(overrides: Partial<DayReportInput> = {}): DayReportInput {
     types: [HOME],
     groups: [],
     days: [DAY],
-    scopeUnitId: null,
     rotations: [],
     readsLeavesOf: () => true,
     readsPlacements: () => true,
@@ -171,8 +170,8 @@ describe('the day report (D-193)', () => {
 
   it('groups by unit in the tree’s order, then those with no unit, each with its own counts', () => {
     expect(day.units.map((section) => section.label)).toEqual([
-      { kind: 'unit', path: ['פלוגה'] },
-      { kind: 'unit', path: ['פלוגה', 'כיתה'] },
+      { kind: 'unit', names: ['פלוגה'] },
+      { kind: 'unit', names: ['כיתה'] },
       { kind: 'none' },
     ])
     expect(day.units.map((section) => section.counts)).toEqual([
@@ -223,10 +222,9 @@ describe('the day report (D-193)', () => {
     expect(rotationDay?.counts.absent).toBe(2)
   })
 
-  it('leaves out the soldiers whose leaves the viewer may not read (D-161), and starts paths below the scope', () => {
-    const report = dayReport(input({ readsLeavesOf: (row) => row.first_name !== 'F1', scopeUnitId: COMPANY }))
+  it('leaves out the soldiers whose leaves the viewer may not read (D-161)', () => {
+    const report = dayReport(input({ readsLeavesOf: (row) => row.first_name !== 'F1'}))
     expect(report.days[0]?.counts.total).toBe(3)
-    expect(report.days[0]?.units[1]?.label).toEqual({ kind: 'unit', path: ['כיתה'] })
   })
 
   it('follows the soldier filter, and holds one block per day of a span', () => {

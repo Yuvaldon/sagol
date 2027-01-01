@@ -14,9 +14,10 @@ import type {
   UnitId,
 } from '@contracts'
 import { addDays, APPROVED_ONLY, compareDates, createAvailabilityContext, dayMovements, isRotationLeaveType, type SoldierMovement } from '@domain'
-import { groupKeyOf, STATE_GROUPS, unitPathOf, type BoardGroupLabel } from '../board/rows'
+import { groupKeyOf, STATE_GROUPS, unitLabelOf, type BoardGroupLabel } from '../board/rows'
+import { unitNamesOf } from '../board/unitNames'
 import { filterContextOf, populationOf, type FilterSource } from '../filters/source'
-import { byName, membershipsBySoldier, unitStateOn } from '../roster/roster'
+import { byName, membershipsBySoldier, unitStateOn, type UnitState } from '../roster/roster'
 import { unitTreeRows } from '../units/tree'
 
 // The day report (D-193, D-194): who the board's soldier filter selects on a day, present or absent, who leaves and
@@ -86,8 +87,6 @@ export interface DayReportInput {
   /** Archived ones too: a leave of the built-in group's types shows no reason (D-347). */
   readonly groups: readonly LeaveTypeGroup[]
   readonly days: readonly CalendarDate[]
-  /** The selected unit, whose name starts no path below it. */
-  readonly scopeUnitId: UnitId | null
   /** The scope's live rotations (D-211). */
   readonly rotations: readonly Deployment[]
   /** Whether the viewer may read the soldier's leaves; the others are left out (D-161). */
@@ -225,21 +224,22 @@ export function dayReport(input: DayReportInput): DayReport {
     })
     const isAbsent = (entry: ReportEntry) => absentIds.has(entry.soldier.id)
 
-    const groups = new Map<string, { unitId: UnitId | null; label: BoardGroupLabel; entries: ReportEntry[] }>()
+    const groups = new Map<string, { state: UnitState; entries: ReportEntry[] }>()
     for (const entry of entries) {
       const own = bySoldier.get(entry.soldier.id) ?? []
       const reads = input.readsPlacements(entry.soldier.id)
       const state = unitStateOn(own, unitById, entry.soldier.id, date, reads === true)
       const key = groupKeyOf(state)
-      const label: BoardGroupLabel =
-        state.kind === 'unit' ? { kind: 'unit', path: unitPathOf(state.unit.id, unitById, input.scopeUnitId) } : { kind: state.kind }
-      const group = groups.get(key) ?? { unitId: state.kind === 'unit' ? state.unit.id : null, label, entries: [] }
+      const group = groups.get(key) ?? { state, entries: [] }
       group.entries.push(entry)
       groups.set(key, group)
     }
+    const unitNames = unitNamesOf([...groups.values()].flatMap(({ state }) => (state.kind === 'unit' ? [state.unit.id] : [])), unitById)
     const units = order.flatMap((key): ReportSection[] => {
       const group = groups.get(key)
-      return group === undefined ? [] : [{ key, unitId: group.unitId, label: group.label, ...listsOf(group.entries, isAbsent) }]
+      if (group === undefined) return []
+      const unitId = group.state.kind === 'unit' ? group.state.unit.id : null
+      return [{ key, unitId, label: unitLabelOf(group.state, unitNames), ...listsOf(group.entries, isAbsent) }]
     })
     return {
       date,

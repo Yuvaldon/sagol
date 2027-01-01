@@ -39,7 +39,7 @@ import { dateWindowOf, scopeRotations } from '../view-state/window'
 import { usePlacementHints } from '../roster/hooks'
 import { useUnits } from '../units/hooks'
 import { unitTreeRows, type UnitTreeRow } from '../units/tree'
-import { filterUnitOf, unitFilterOf } from '../view-state/filter'
+import { unitFilterOf } from '../view-state/filter'
 import { presenceLists, type PresenceLists } from './presence'
 import { dayConfirmations, type DayConfirmations, type ReadChanges } from './confirmations'
 import { dayReport, isReportable, type DayReport } from './report'
@@ -115,7 +115,6 @@ export function useDayReport(
     if (groups.status !== 'ready') return groups
     // The report waits for every answer, so a soldier never moves out of it a moment later (D-161, D-122).
     if (!checks.every(answers.known) || !placements.settled) return { status: 'loading' }
-    const unit = filterUnitOf(filter)
     return {
       status: 'ready',
       value: {
@@ -127,7 +126,6 @@ export function useDayReport(
           types: types.value,
           groups: groups.value,
           days,
-          scopeUnitId: unit.kind === 'unit' ? unit.unitId : null,
           rotations,
           readsLeavesOf: (soldier) => answers.can(leavesCheckOf(soldier)),
           readsPlacements: placements.readsOrPending,

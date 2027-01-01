@@ -1,4 +1,4 @@
-import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, TWO_SCREENS, type PageId, type TabId } from '@config'
+import { DEFAULT_TAB, FEATURE_IDS, PAGE_PARENTS, PAGE_TABS, TWO_SCREENS, type PageId, type PeopleListId, type TabId } from '@config'
 import type { CalendarDate, LeaveId, PermissionCheck, Soldier, SoldierId } from '@contracts'
 import { LEAVE_PERMISSIONS } from '@domain'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
@@ -30,6 +30,8 @@ export interface ShellPlace {
   readonly request: LeaveId | null
   /** Moves to a destination, on its first screen. */
   openTab(tab: TabId): void
+  /** Shows one of the lists of the people's screen (D-540). */
+  openList(list: PeopleListId): void
   /** Opens a page, on the destination it belongs to. */
   openPage(page: PageId): void
   /** Opens the notifications as a page, and closes the panel an older address of them names (D-523). */
@@ -100,10 +102,16 @@ export const SCREENS_PLACE: PlaceRules = {
       page: search.page !== undefined && OVER.includes(search.page) ? search.page : null,
     }
   },
-  toTab: (tab) => ({ tab: screenParam(tab), page: undefined }),
+  // The people open on the first of their lists, whichever was in sight before (D-540).
+  toTab: (tab) => ({ tab: screenParam(tab), page: tab === PAGE_TABS.tools ? TWO_SCREENS.list : undefined }),
   toPage: (page) =>
     OVER.includes(page) ? { page } : page === TWO_SCREENS.list ? { tab: PAGE_TABS.tools, page } : { tab: undefined, page: undefined },
   parentOf: (page) => PARENTS[page],
+}
+
+/** The list the people's screen shows (D-540): what waits where the address names it and the reader has it, else everyone. */
+export function listInSight(page: PageId | null, lists: readonly PeopleListId[]): PeopleListId {
+  return page === TWO_SCREENS.list && lists.includes(TWO_SCREENS.list) ? TWO_SCREENS.list : 'people'
 }
 
 /**
@@ -123,6 +131,12 @@ export function useShellPlace(): ShellPlace {
       change((current) => ({ ...rules.toTab(next, current), people: undefined, request: undefined }))
     },
     [change, rules],
+  )
+  const openList = useCallback(
+    (list: PeopleListId) => {
+      change({ tab: PAGE_TABS.tools, page: list === TWO_SCREENS.list ? TWO_SCREENS.list : undefined, people: undefined, request: undefined })
+    },
+    [change],
   )
   const openPage = useCallback(
     (next: PageId) => {
@@ -154,8 +168,8 @@ export function useShellPlace(): ShellPlace {
     })
   }, [change, rules])
   return useMemo(
-    () => ({ tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn }),
-    [tab, page, request, openTab, openPage, openNotices, openNotice, closePage, openBoardOn],
+    () => ({ tab, page, request, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn }),
+    [tab, page, request, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn],
   )
 }
 

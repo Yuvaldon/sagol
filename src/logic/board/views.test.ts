@@ -41,8 +41,8 @@ function model(): BoardModel {
     days: WEEK,
     today: '2026-11-11',
     items: [
-      { kind: 'group', key: 'g1', label: { kind: 'unit', path: ['A'] }, size: 1 },
-      { kind: 'soldier', key: one.id, soldier: one, rank: null, unit: { kind: 'unit', path: ['A'] }, inScope: ALL_WEEK },
+      { kind: 'group', key: 'g1', label: { kind: 'unit', names: ['A'] }, size: 1 },
+      { kind: 'soldier', key: one.id, soldier: one, rank: null, unit: { kind: 'unit', names: ['A'] }, inScope: ALL_WEEK },
       { kind: 'group', key: 'g2', label: { kind: 'none' }, size: 1 },
       // Out of the unit from Thursday on.
       { kind: 'soldier', key: two.id, soldier: two, rank: null, unit: { kind: 'none' }, inScope: WEEK.map((day) => day < '2026-11-12') },
