@@ -113,6 +113,16 @@ test('"ניהול" opens "חיילים", where soldiers are added, found, sorted
   })
 })
 
+/** The list has no headings until they are asked for (D-540). */
+async function groupByUnit(page: Page) {
+  await page.getByRole('button', { name: he.manage.people.options }).click()
+  await page.getByRole('button', { name: new RegExp(`^${he.manage.people.group}`) }).click()
+  const menu = page.getByRole('dialog', { name: he.manage.people.options })
+  await menu.locator('label').filter({ has: page.getByRole('radio', { name: he.workspace.groupKeys.unit, exact: true }) }).click()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+}
+
 test('a multi-select moves several soldiers to another unit at once', async ({ page, isMobile }) => {
   await openModule(page, he.units.open)
   await addUnit(page, 'מחלקה א')
@@ -152,11 +162,13 @@ test('a multi-select moves several soldiers to another unit at once', async ({ p
   await page.getByRole('option', { name: 'מחלקה א', exact: true }).click()
   await dialog.getByRole('button', { name: he.manage.move.submit, exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: `2 ${he.manage.move.done}` })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 2, name: /מחלקה א/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: /מחלקה א/ })).toHaveCount(0)
+  await groupByUnit(page)
+  await expect(page.getByRole('heading', { level: 2, name: /^מחלקה א/ })).toBeVisible()
 })
 
 test('a whole group is chosen by its heading and archived at once, and comes back from the archive (D-505)', async ({ page }) => {
-  // With one unit the list has no headings; the second makes them, and the owner shares the first.
+  // Grouped by unit, the owner shares the first heading.
   await openModule(page, he.units.open)
   await addUnit(page, 'מחלקה א')
   await closeDrawers(page)
@@ -164,6 +176,7 @@ test('a whole group is chosen by its heading and archived at once, and comes bac
     ['אורי', 'כהן'],
     ['יעל', 'שחר'],
   ])
+  await groupByUnit(page)
   await page.getByRole('button', { name: he.manage.people.options }).click()
   await page.getByRole('button', { name: he.manage.people.select }).click()
   const tray = page.getByRole('group', { name: he.manage.people.selectionLabel })

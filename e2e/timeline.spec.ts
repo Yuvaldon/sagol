@@ -99,7 +99,7 @@ test('the board: rows by unit, a unit and a week in the URL, and the soldier beh
     await expect(boardRows(page).nth(4)).toContainText('יעל שחר')
     await expect(groupHeading(page, he.soldiers.noUnit)).toHaveCount(0)
     await expectNoAxeViolations(page)
-    await chooseOption(page, he.board.group, he.workspace.groupKeys.none)
+    await chooseOption(page, he.board.group, he.board.empty)
     await expect(board(page).getByRole('heading', { level: 2 })).toHaveCount(0)
   })
 
