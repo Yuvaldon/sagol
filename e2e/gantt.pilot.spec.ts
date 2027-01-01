@@ -129,6 +129,42 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNoAxeViolations(page)
   })
 
+  await test.step('a bar is seventy hundredths of what it was, an approved leave is as high and green, and what waits is lower and yellow inside it (D-539)', async () => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openTimeline(page)
+    const look = (sign: string) => board(page).locator(sign).first().evaluate((element) => ({ height: Math.round(element.getBoundingClientRect().height), fill: getComputedStyle(element).backgroundColor, edge: getComputedStyle(element).borderStyle, ink: getComputedStyle(element).color }))
+    for (const [size, bar] of [[he.board.rowSizes.regular, 16], [he.board.rowSizes.roomy, 18], [he.board.rowSizes.dense, 14]] as const) {
+      await page.getByRole('button', { name: he.board.options, exact: true }).tap()
+      await page.getByText(size, { exact: true }).tap()
+      await page.keyboard.press('Escape')
+      await waitForSettledScreen(page)
+      const [present, approved, waits] = [await look('[data-present]'), await look('[data-sign="reason"]'), await look('[data-sign="waiting"]')]
+      expect([present.height, approved.height, waits.height], size).toEqual([bar, bar, bar - 4])
+      expect(new Set([present.fill, approved.fill, waits.fill]).size).toBe(3)
+      expect([approved.edge, waits.edge]).toEqual(['none', 'none'])
+      expect(approved.ink).toBe(waits.ink)
+    }
+  })
+
+  await test.step('a thin line stands between every two days in every range, over the dates too, and no edge of the board fades (D-539)', async () => {
+    const at = await middle(page)
+    for (const [from, to, count] of [[60, 320, 3], [320, 40, 14]] as const) {
+      await pinch(page, at, from, to)
+      await expectWholeDays(page, count)
+      const lines = await board(page).evaluate((element, group) => {
+        const head = element.querySelector(`[role=group][aria-label="${group}"]`)
+        const all = [...element.querySelectorAll('[data-day-start]')].filter((line) => getComputedStyle(line).opacity !== '0' && Math.round(line.getBoundingClientRect().width) === 1)
+        const box = element.getBoundingClientRect()
+        const inSight = all.filter((line) => line.getBoundingClientRect().left >= box.left && line.getBoundingClientRect().right <= box.right)
+        return { head: inSight.filter((line) => head?.contains(line)).length, rows: inSight.filter((line) => head?.contains(line) !== true).length, faded: [...element.querySelectorAll('*')].some((each) => getComputedStyle(each).maskImage !== 'none') }
+      }, he.board.days)
+      expect(lines.head).toBeGreaterThanOrEqual(count)
+      expect(lines.rows).toBe(lines.head)
+      expect(lines.faded).toBe(false)
+    }
+    await openTimeline(page)
+  })
+
   await test.step('a finger drags the days: they stop on a whole one, and the end of a scroll presses nothing', async () => {
     const { x, y } = await middle(page)
     const before = await expectWholeDays(page)
@@ -140,15 +176,15 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNothingPressed(page)
   })
 
-  await test.step('two fingers: any number of whole days, a week at the closest, and nothing opens', async () => {
+  await test.step('two fingers: any number of whole days, from three to two weeks, and nothing opens (D-539)', async () => {
     const at = await middle(page)
-    await pinch(page, at, 120, 240)
-    await expectWholeDays(page, 7)
+    await pinch(page, at, 60, 320)
+    await expectWholeDays(page, 3)
     await pinch(page, at, 220, 150)
     const between = await expectWholeDays(page)
-    expect(Math.round(between.count)).toBeGreaterThan(7)
-    await pinch(page, at, 260, 60)
-    expect(Math.round((await expectWholeDays(page)).count)).toBeGreaterThan(Math.round(between.count))
+    expect(Math.round(between.count)).toBeGreaterThan(3)
+    await pinch(page, at, 320, 40)
+    await expectWholeDays(page, 14)
     await expectNothingPressed(page)
   })
 
@@ -156,10 +192,10 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     for (const [width, height] of [[320, 640], [360, 780], [390, 844], [412, 915], [430, 932]] as const) {
       await page.setViewportSize({ width, height })
       await openTimeline(page)
-      for (const [from, to] of [[80, 300], [220, 150], [220, 160]] as const) {
+      for (const [from, to] of [[60, 320], [220, 150], [220, 160]] as const) {
         const at = await middle(page)
         await pinch(page, at, from, to)
-        const { count, day } = await expectWholeDays(page, from < to ? 7 : undefined)
+        const { count, day } = await expectWholeDays(page, from < to ? 3 : undefined)
         const asked = Math.round(count)
         expect(await drawnDates(page), `${String(asked)} days at ${String(width)}`).toEqual({ seen: asked, whole: asked })
         const before = await expectWholeDays(page)
@@ -239,8 +275,8 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await twice(async () => { await pressed.tap() })
     await pinch(page, at, 220, 160)
     await twice(async () => { await pressed.tap() })
-    await pinch(page, at, 120, 260)
-    await expectWholeDays(page, 7)
+    await pinch(page, at, 60, 320)
+    await expectWholeDays(page, 3)
     await pressed.scrollIntoViewIfNeeded()
     await twice(async () => { await pressed.tap() })
   })
