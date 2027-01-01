@@ -5,7 +5,7 @@ import { iconOf } from '../../theme/icons'
 import { eventText } from './eventText'
 import { LeaveRow } from './LeaveRow'
 
-// The events of a day (D-536): plain rows under one another, each with a stripe and a sign for where it stands. Over one
+// The events of a day (D-536): plain rows under one another, each with a stripe and a sign for where it stands, a turn at home as well. Over one
 // soldier's calendar a row says what was asked for; over everyone's, who asks, and what for under the name.
 
 export interface EventRowsProps {
@@ -32,7 +32,7 @@ export function EventRows({ events, today, actionsOf, soldierOf }: EventRowsProp
               note={leaveDatesText(leave)}
               today={today}
               actions={actionsOf(leave.id)}
-              told={event.request ? 'request' : 'turn'}
+              told
             />
           </li>
         )

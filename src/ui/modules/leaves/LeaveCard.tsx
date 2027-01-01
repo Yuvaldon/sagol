@@ -48,7 +48,7 @@ function Card({ leave, types, soldiers, onAction }: CardProps) {
         {sign.Icon === null ? null : <sign.Icon aria-hidden size={ICON} strokeWidth={STROKE} className="shrink-0 text-text-muted" />}
         <span className="min-w-none flex-1 break-words">{[typeNameOf(type), ...(leave.reason === null ? [] : [leave.reason])].join(SEPARATOR)}</span>
         {leave.status === 'pending' ? (
-          <span className="shrink-0 text-text-muted">
+          <span className="shrink-0 text-status-pending-text">
             <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />
             <span className="sr-only">{t('board.waits')}</span>
           </span>
@@ -58,11 +58,13 @@ function Card({ leave, types, soldiers, onAction }: CardProps) {
         <p className="text-small text-text-muted tabular-nums">{[t('leaves.movedFrom'), leaveDatesText(moved.from), WORD, t('leaves.movedTo'), leaveDatesText(moved.to)].join('')}</p>
       )}
       <LeaveActions leaveId={leave.id} actions={actionsOf(leave.id)} onAction={onAction} />
-      <Fold label={t(written ? 'leaves.threadTitle' : 'leaves.historyOnly')} card>
-        <li className="px-lg pb-sm">
-          <LeaveThread leave={leave} types={types} nameOf={personNames(soldiers)} titled={false} />
-        </li>
-      </Fold>
+      <div className="rounded-card bg-surface">
+        <Fold label={t(written ? 'leaves.threadTitle' : 'leaves.historyOnly')}>
+          <li className="px-lg pb-sm">
+            <LeaveThread leave={leave} types={types} nameOf={personNames(soldiers)} titled={false} />
+          </li>
+        </Fold>
+      </div>
     </div>
   )
 }

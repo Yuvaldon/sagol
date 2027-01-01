@@ -100,7 +100,7 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
         className="relative min-h-none flex-1 touch-pan-y overflow-y-auto overscroll-contain px-lg"
       >
         <DayGroups groups={groups} source={source} headingClass="sticky top-none z-2 bg-canvas" />
-        <Fold label={t('board.present')} card={false}>
+        <Fold label={t('board.present')}>
           {rest.present.length === 0 ? <Nobody /> : null}
           {rest.present.map(({ soldier }) => {
             const ask = onAsk(soldier.id)
@@ -118,7 +118,7 @@ export function PhoneDay({ day, people, source, sheet, stop, onAsk }: PhoneDayPr
             )
           })}
         </Fold>
-        <Fold label={t('board.home')} card={false}>
+        <Fold label={t('board.home')}>
           {rest.home.length === 0 ? <Nobody /> : null}
           {rest.home.map((event) => (
             <li key={event.entry.leave.id}>

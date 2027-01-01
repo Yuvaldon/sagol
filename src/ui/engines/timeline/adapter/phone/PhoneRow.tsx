@@ -42,9 +42,9 @@ function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfte
 }
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
-  reason: 'bg-board-away text-text',
-  waiting: 'board-asked text-text',
-  given_back: 'board-asked',
+  reason: 'bg-board-approved text-on-board-approved',
+  waiting: 'bg-board-asked text-on-board-asked',
+  given_back: 'bg-board-asked',
   duty: 'text-canvas',
 }
 

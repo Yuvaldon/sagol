@@ -1,9 +1,9 @@
-import type { CalendarDate } from '@contracts'
+import type { CalendarDate, Leave } from '@contracts'
 import { MOTION } from '@config'
 import { t } from '@i18n'
-import { boardPeople, dayOfMonth, movementDays, movementsReach, reachWindow, useBoardDay, useOverlayLayer, useRowActions, widerReach, type MovementsOfDay, type Reach } from '@logic'
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
+import { boardPeople, dayOfMonth, movementDays, movementsReach, reachWindow, useBoardDay, useDeclined, useOverlayLayer, useRowActions, widerReach, type BoardModel, type Declined, type MovementsOfDay, type Reach } from '@logic'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { BoardEngine, Centered, type BoardFrame } from '../../../../board/BoardEngine'
 import { useComeUp } from '../../../../board/day/comeUp'
 import { DayGroups, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
@@ -13,11 +13,12 @@ import { useEscape } from '../../../../board/escape'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { YearJump } from '../../../../board/YearJump'
 import { YearTitle } from '../../../../board/YearTitle'
+import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
 import { useShellChrome } from '../../../../shell/chrome'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 
-// The movements of a phone (D-519): day after day, only the days on which someone leaves, returns or asks to, and today
-// always. The day and the group in sight stay above their rows, each in its own place. It opens on the board's day, reads
+// The movements of a phone (D-519): day after day, only the days on which someone leaves, returns or asks to, or was to leave
+// and was declined (D-537), and today always. The day and the group in sight stay above their rows, each in its own place. It opens on the board's day, reads
 // more days as an end comes near, and leaves the board on the day it stands on.
 
 const DAY = 'data-movements'
@@ -45,10 +46,28 @@ interface Jump {
   readonly count: number
 }
 
-function Movements({ frame, today, jump, onDay, onNear }: { readonly frame: BoardFrame; readonly today: CalendarDate; readonly jump: Jump; readonly onDay: (day: CalendarDate) => void; readonly onNear: (end: 'before' | 'after') => void }) {
-  const { onScroll, settle } = useShellChrome()
+/** What the list tells of, all of it over the same days. */
+interface Told {
+  readonly model: BoardModel
+  readonly stored: ReadonlyMap<string, Leave>
+  readonly declined: Declined
+}
+
+/** The board with what was declined beside it. While a wider one is read the last whole one stays, so no row comes in late over another. */
+function Whole({ frame, children }: { readonly frame: BoardFrame; readonly children: (told: Told) => ReactNode }) {
   const { model, stored } = frame
-  const people = useMemo(() => boardPeople(model), [model])
+  const declined = useDeclined(frame.window)
+  const [last, setLast] = useState<Told | null>(null)
+  if (declined.status === 'ready' && (last?.model !== model || last.stored !== stored || last.declined !== declined.value)) setLast({ model, stored, declined: declined.value })
+  if (last !== null) return children(last)
+  return <Centered>{declined.status === 'failed' ? <FailureNotice error={declined.error} /> : <LoadingNotice />}</Centered>
+}
+
+function Movements({ told, today, jump, onDay, onNear }: { readonly told: Told; readonly today: CalendarDate; readonly jump: Jump; readonly onDay: (day: CalendarDate) => void; readonly onNear: (end: 'before' | 'after') => void }) {
+  const { onScroll, settle } = useShellChrome()
+  const { model, declined } = told
+  const stored = useMemo(() => new Map([...told.stored, ...declined.stored.map((leave) => [leave.id, leave] as const)]), [told.stored, declined])
+  const people = useMemo(() => boardPeople({ ...model, declined: declined.of }), [model, declined])
   // The first and the last day read are not shown: what goes on past them is not known.
   const days = useMemo(() => movementDays(people, model.days.slice(1, -1), today), [people, model.days, today])
   const leaves = useMemo(() => [...stored.values()], [stored])
@@ -218,7 +237,7 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
       ) : (
         <RequestsScope>
           <BoardEngine window={window} today={today} keepLast>
-            {(frame) => <Movements frame={frame} today={today} jump={jump} onDay={setAt} onNear={onNear} />}
+            {(frame) => <Whole frame={frame}>{(told) => <Movements told={told} today={today} jump={jump} onDay={setAt} onNear={onNear} />}</Whole>}
           </BoardEngine>
         </RequestsScope>
       )}
