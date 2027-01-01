@@ -851,53 +851,28 @@
 }
 
 /*
- * The bar of the pilot's two screens (D-536), in the middle of the screen at every width. At rest the two destinations stand
- * at the bottom, and the capsule that adds a request in a row above them. As a page is read downward the bar shrinks to one
- * circle with the icon of the screen in sight, at the leading edge of the capsule's row, and the capsule makes room for it:
- * one row, in the one tempo of what crosses the screen.
+ * The foot of the pilot's two screens (D-541): one row, the two destinations at its start and beside them a capsule as high,
+ * which takes the rest. Neither moves nor folds as a page is read. While one types, the row stands on the keyboard.
  */
 @utility pair-dock {
-  --pair-tab: 60px;
+  --pair-tab: 52px;
   --pair-pad: 5px;
-  --pair-gap: var(--spacing-sm);
+  --pair-nav: calc(2 * (var(--pair-tab) + var(--pair-pad)));
+  bottom: max(var(--spacing-lg), calc(var(--keyboard, 0px) - var(--safe-bottom) + var(--spacing-sm)));
   height: var(--spacing-action);
 }
 
 @utility pair-nav {
   position: absolute;
   bottom: 0;
-  inset-inline-start: calc(50% - var(--pair-tab) - var(--pair-pad));
+  inset-inline-start: 0;
+  width: var(--pair-nav);
   height: var(--spacing-action);
   padding: calc(var(--pair-pad) - 1px);
-
-  [data-folded='true'] & {
-    inset-inline-start: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
-  }
 }
 
 @utility pair-tab {
   width: var(--pair-tab);
-  overflow: hidden;
-
-  [data-folded='true'] & {
-    width: calc(var(--spacing-action) - 2 * var(--pair-pad));
-  }
-
-  [data-folded='true'] &:not([aria-current='page']) {
-    width: 0;
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition-property: width, opacity, visibility;
-    transition-duration: var(--transition-duration-drawer);
-    transition-timing-function: var(--ease-standard);
-  }
 }
 
 @utility pair-place {
@@ -905,37 +880,19 @@
   inset-inline-start: calc(var(--pair-pad) - 1px + var(--pair-tab) * var(--place, 0));
   width: var(--pair-tab);
 
-  [data-folded='true'] & {
-    inset-inline-start: calc(var(--pair-pad) - 1px);
-    width: calc(var(--spacing-action) - 2 * var(--pair-pad));
-  }
-
   @media (prefers-reduced-motion: no-preference) {
-    transition-property: inset-inline-start, width;
-    transition-duration: var(--transition-duration-drawer);
-    transition-timing-function: var(--ease-standard);
+    transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
   }
 }
 
 @utility pair-capsule {
   position: absolute;
-  bottom: calc(var(--spacing-action) + var(--pair-gap));
-  inset-inline: 0;
+  bottom: 0;
+  inset-inline: calc(var(--pair-nav) + var(--spacing-sm)) 0;
   height: var(--spacing-action);
-
-  [data-folded='true'] & {
-    bottom: 0;
-    inset-inline-start: calc(var(--spacing-action) + var(--pair-gap));
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition-property: bottom, inset-inline-start;
-    transition-duration: var(--transition-duration-drawer);
-    transition-timing-function: var(--ease-standard);
-  }
 }
 
-/* With no destinations under it, the capsule alone, in the middle. */
+/* With no destinations beside it, the capsule alone, in the middle. */
 @utility lone-capsule {
   position: absolute;
   bottom: 0;
@@ -943,15 +900,20 @@
   height: var(--spacing-action);
 }
 
-/* What a page keeps under itself for them: two rows, or one. */
-@utility pair-room {
-  --spacing-above-bottom-bar: 148px;
-  --spacing-page-end: 160px;
-  --spacing-board-end: 156px;
-  --spacing-dock-clear: 148px;
+/* A search field without the browser's own cross: the capsule has one. */
+@utility plain-search {
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
 }
 
-@utility lone-room {
+/* What the keyboard hides under a list, so its last row can be read while one types. */
+@utility keyboard-room {
+  height: var(--keyboard, 0px);
+}
+
+/* What a page keeps under itself for that row. */
+@utility dock-room {
   --spacing-above-bottom-bar: 84px;
   --spacing-page-end: 104px;
   --spacing-board-end: 96px;

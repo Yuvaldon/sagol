@@ -142,7 +142,7 @@ What the two screens have in place of the rules above; where this table says not
 | Rule | |
 |---|---|
 | P1 | A soldier has one screen, their calendar. Who commands has two: the calendar and "אנשים". Nothing between them. |
-| P2 | The bar is in the middle, and the capsule that adds is over it. Read downward, or with a day raised, the bar is one circle at the start of the capsule's row (in place of S8). |
+| P2 | One row at the foot: the bar at the start and a capsule as high beside it, in the very same place on both screens. Neither moves nor folds (in place of S8). Over the calendar the capsule adds on the chosen day; over a list it is the field that searches it, and while one types the row stands on the keyboard (D-541). |
 | P3 | The head is one line in every view: the month and its options, whose calendar, today, the profile. Its controls are 44 px, so all of it fits a screen 360 px wide (in place of S9). |
 | P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red declined, with no line through it. Never by the color alone. |
 | P5 | The month, the month over a day and the day are one page moved by one swipe: no card, no grabber, no line between them. The thin lines go as the day takes the screen. |

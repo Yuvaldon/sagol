@@ -7284,3 +7284,13 @@ here. Every screen that was between them and that was one more to learn.
 - **A unit is called by its own name**, never by the chain above it. Where two units in sight go by the same name, each adds the unit above it, and goes on up only until
   they differ: "כיתה 1, מחלקה 2". The rule is the logic's (`unitNamesOf`), for the board, the table, the people and the day's report alike.
 **Why:** the lists opened gathered under long chains nobody asked for, with a dot that said something was on; and a commander opens the screen to answer.
+
+## D-541 — One row at the foot of both screens: the bar, and a capsule that adds or searches
+2027-01-01 · accepted · amends D-530, D-536 · decided by the owner
+- **The bar stands at the start and a capsule of the same height beside it**, in one row, in the same place on the calendar and on the lists. Nothing in the row folds or moves
+  as a page is read or a day is raised.
+- **Over the calendar the capsule adds**, with the chosen date, as before. **Over a list it is the search field**: "חיפוש בבקשות" or "חיפוש אנשים", by the title in
+  sight. The magnifier at the top and the round plus of the lists are gone on a phone; a soldier is added from the options, by permission.
+- **While one types** the row stands on the keyboard, the words stay as the title changes, and a cross takes them out. Today's report is a whole list and has no search.
+- On a wide screen, which has the rail in place of the row, the search stays at the top. Who has the calendar alone has the capsule alone, in the middle.
+**Why:** two rows at the foot hid the end of every page, a bar that folded had to be looked for, and a plus over a list did not say what it adds.

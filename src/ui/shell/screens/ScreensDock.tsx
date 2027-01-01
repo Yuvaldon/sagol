@@ -1,20 +1,21 @@
 import { NEW_ENTITY, PANEL_IDS, SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
 import { askedDay, useDateWindow, useNewLeaveFill, usePanel, useShellPlace, useToday, useWaiting, type NewLeaveDraft } from '@logic'
-import { Calendar, Plus, Users, type LucideIcon } from 'lucide-react'
+import { Calendar, Users, type LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
 import { useBoardView } from '../../board/views'
 import { useWrittenRequests } from '../../modules/leaves/written'
+import { useKeyboardRoom } from '../../patterns/keyboardRoom'
 import { NameTooltip } from '../../primitives/Button'
 import { useShellChrome } from '../chrome'
 import { AddCapsule, CapsuleFace } from './AddCapsule'
 import { useScreens } from './screens'
+import { SearchCapsule } from './SearchCapsule'
 
-// The foot of the pilot's two screens (D-536): the two destinations in the middle, for who has both, and over them the
-// capsule that adds a request on the day chosen in the calendar. Read downward, or with a day raised, the bar shrinks to the
-// circle of the screen in sight beside the capsule, and a press on it, or a scroll up, brings it back. Who has the calendar
-// alone has the capsule alone. Among the people there is no day, so the plain "+" stands in the capsule's place.
+// The foot of the pilot's two screens (D-536, D-541): one row that stays where it is, whatever is read or raised. The two
+// destinations, for who has both, and beside them a capsule of the same height: over the calendar it adds a request on the
+// chosen day, and over a list it searches it. Who has the calendar alone has the capsule alone.
 
 type Destination = (typeof TWO_SCREENS.tabs)[number]
 
@@ -27,12 +28,13 @@ const WORD = ' '
 const FOCUS = 'outline-focus outline-offset-2 data-focus-visible:outline-2'
 
 type Place = CSSProperties & Record<'--place', number>
+type Room = CSSProperties & Record<'--keyboard', string>
 
 function WaitingDot() {
   return <span aria-hidden className="absolute end-md top-sm size-dot rounded-full border border-surface bg-action-solid" />
 }
 
-function Pair({ current, folded }: { readonly current: Destination; readonly folded: boolean }) {
+function Pair({ current }: { readonly current: Destination }) {
   const place = useShellPlace()
   const chrome = useShellChrome()
   const { goToToday } = useDateWindow()
@@ -51,13 +53,7 @@ function Pair({ current, folded }: { readonly current: Destination; readonly fol
             <AriaButton
               aria-label={dot ? [label, String(waiting), t('navigation.waiting')].join(WORD) : label}
               aria-current={active ? 'page' : false}
-              {...(folded ? { 'aria-expanded': false } : {})}
               onPress={() => {
-                // Folded, the circle only brings the bar back; it leads nowhere.
-                if (folded) {
-                  chrome.showBar()
-                  return
-                }
                 place.openTab(tab)
                 if (!active) return
                 chrome.toTop()
@@ -80,9 +76,9 @@ function Pair({ current, folded }: { readonly current: Destination; readonly fol
 function useOpenForm() {
   const { open } = usePanel()
   const written = useWrittenRequests()
-  return (draft: NewLeaveDraft | null) => {
+  return (draft: NewLeaveDraft) => {
     written.hold(null)
-    open(PANEL_IDS.leaves, { entity: NEW_ENTITY, ...(draft === null ? {} : { draft }) })
+    open(PANEL_IDS.leaves, { entity: NEW_ENTITY, draft })
   }
 }
 
@@ -108,25 +104,6 @@ function FormCapsule({ className }: { readonly className: string }) {
   )
 }
 
-function PlainPlus() {
-  const openForm = useOpenForm()
-  const label = t('leaves.new')
-  return (
-    <TooltipTrigger delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
-      <AriaButton
-        aria-label={label}
-        onPress={() => {
-          openForm(null)
-        }}
-        className={`glass-bar-action pointer-events-auto absolute end-none bottom-none inline-flex size-action cursor-pointer items-center justify-center rounded-full ${FOCUS}`}
-      >
-        <Plus aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.action} />
-      </AriaButton>
-      <NameTooltip>{label}</NameTooltip>
-    </TooltipTrigger>
-  )
-}
-
 export interface ScreensDockProps {
   readonly current: TabId
   /** Whether the reader has both screens, and so a bar. */
@@ -136,22 +113,22 @@ export interface ScreensDockProps {
 export function ScreensDock({ current, pair }: ScreensDockProps) {
   const chrome = useShellChrome()
   const screens = useScreens()
+  const keyboard = useKeyboardRoom()
   if (chrome.covered || screens === null) return null
-  const folded = pair && chrome.barFolded
   const shown: Destination = current === 'manage' ? 'manage' : 'board'
   const capsule = pair ? 'pair-capsule' : 'lone-capsule'
+  // Over the calendar the keyboard belongs to what opens above it, and the row stays under it.
+  const room: Room = { '--keyboard': `${String(shown === 'manage' ? keyboard : 0)}px` }
   return (
-    <nav
-      aria-label={t('workspace.navigation')}
-      // The keyboard alone: a finger's press on the circle has its own answer, above.
-      onFocus={(event) => {
-        if (event.target.matches(':focus-visible')) chrome.showBar()
-      }}
-      data-folded={folded}
-      className="pair-dock pointer-events-none absolute inset-x-lg bottom-lg mx-auto max-w-drawer"
-    >
-      {pair ? <Pair current={shown} folded={folded} /> : null}
-      {!screens.requests ? null : shown === 'manage' ? <PlainPlus /> : screens.whose.who === 'me' ? <AddCapsule className={capsule} /> : <FormCapsule className={capsule} />}
+    <nav aria-label={t('workspace.navigation')} style={room} className="pair-dock pointer-events-none absolute inset-x-lg mx-auto max-w-drawer">
+      {pair ? <Pair current={shown} /> : null}
+      {shown === 'manage' ? (
+        <SearchCapsule className={capsule} />
+      ) : !screens.requests ? null : screens.whose.who === 'me' ? (
+        <AddCapsule className={capsule} />
+      ) : (
+        <FormCapsule className={capsule} />
+      )}
     </nav>
   )
 }

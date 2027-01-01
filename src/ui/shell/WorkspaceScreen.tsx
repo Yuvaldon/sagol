@@ -114,7 +114,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
       <NoticeScope>
       <div
         data-focus-mode={focusMode.on ? 'on' : undefined}
-        className={`relative flex h-dvh bg-canvas ${screens === null ? '' : tabs.length > 1 && !desktop ? 'pair-room' : 'lone-room'}`}
+        className={`relative flex h-dvh bg-canvas ${screens === null ? '' : 'dock-room'}`}
       >
         {railed && barShown ? <SideRail tabs={tabs} current={tab} action={access.requestsForSelf} /> : null}
         <div className="relative h-full min-w-none flex-1 md:panel-open:me-panel-room">

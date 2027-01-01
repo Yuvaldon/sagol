@@ -15,13 +15,16 @@ import {
   type PeopleView,
 } from '@logic'
 import { Archive, Search, SlidersHorizontal, UserPlus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import { headingLabel } from '../../board/labels'
 import { OptionsMenu, type OptionAction } from '../../kit/OptionsMenu'
 import { ReportOfDay } from '../../board/day/ReportOfDay'
+import { useKeyboardRoom } from '../../patterns/keyboardRoom'
+import { useIsDesktop } from '../../patterns/media'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { TextField } from '../../primitives/fields'
+import { useShellChrome } from '../chrome'
 import { CapsuleButton } from '../manage/CapsuleButton'
 import { PageFrame, PageHeading } from '../PageFrame'
 import { PersonRow } from './PersonRow'
@@ -29,11 +32,14 @@ import { usePeopleOptions } from './usePeopleOptions'
 import { WaitingList } from './WaitingList'
 
 // The people (D-536), for who commands: everyone by name, or what waits for an answer, two titles of one page. What waits comes first and is
-// where it opens (D-540). Above both the same search. The people are ordered, grouped and filtered as a board is, and their order by who is present is today's report.
+// where it opens (D-540). One search for both,
+// the capsule at the foot of a phone. The people are ordered, grouped and filtered as a board is, and their order by who is present is today's report.
 
 const ICON = 21
 const ROW_ICON = 18
 const NONE: readonly never[] = []
+
+type Room = CSSProperties & Record<'--keyboard', string>
 
 const TITLES = { requests: 'screens.requests', people: 'screens.people' } as const satisfies Readonly<Record<PeopleListId, I18nKey>>
 
@@ -117,14 +123,30 @@ const TITLE =
 export function PeopleScreen() {
   const { lists, shown, waiting, show } = usePeopleLists()
   const state = usePeopleView()
-  const [query, setQuery] = useState('')
+  const wide = useIsDesktop()
+  const { query, seek, offerSearch } = useShellChrome()
   const [searching, setSearching] = useState(false)
+  const keyboard = useKeyboardRoom()
   // The next days are the calendar's to show: a name and what one holds is all a row says.
   const { sort, group, inactive, tag, report } = state
   const view = useMemo((): PeopleView => ({ sort, group, inactive, tag, report, days: false }), [sort, group, inactive, tag, report])
   const list = usePeopleList(view, '')
   const rows = usePeopleOptions(state, list.status === 'ready' ? list.value : null)
   const footer = useFooter()
+  // The report is today's whole list, so nothing searches it. On a phone the field is the capsule at the foot (D-541).
+  const searched = !(shown === 'people' && view.report)
+  useEffect(() => {
+    offerSearch(searched)
+  }, [offerSearch, searched])
+  // Leaving the screen lets the words go.
+  useEffect(
+    () => () => {
+      offerSearch(false)
+      seek('')
+    },
+    [offerSearch, seek],
+  )
+  const room: Room = { '--keyboard': `${String(keyboard)}px` }
   return (
     <PageFrame wide high>
       <PageHeading className="sr-only">{t(TITLES[shown])}</PageHeading>
@@ -148,12 +170,12 @@ export function PeopleScreen() {
             ))}
           </TabList>
           <div className="flex shrink-0 items-center">
-            {shown === 'people' && view.report ? null : (
+            {!wide || !searched ? null : (
               <CapsuleButton
                 labelKey="manage.people.search"
                 pressed={searching}
                 onPress={() => {
-                  if (searching) setQuery('')
+                  if (searching) seek('')
                   setSearching(!searching)
                 }}
               >
@@ -164,11 +186,12 @@ export function PeopleScreen() {
           </div>
         </header>
         <TabPanel key={shown} id={shown} className="flex flex-col gap-lg outline-focus outline-offset-2 data-focus-visible:outline-2">
-          {searching && !(shown === 'people' && view.report) ? (
+          {wide && searching && searched ? (
             // The field takes the keyboard as it opens: the search is what the press asked for.
-            <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={setQuery} error={null} autoFocus />
+            <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={seek} error={null} autoFocus />
           ) : null}
           {shown === 'requests' ? <WaitingList query={query} /> : <People view={view} query={view.report ? '' : query} />}
+          <div aria-hidden style={room} className="keyboard-room" />
         </TabPanel>
       </Tabs>
     </PageFrame>
