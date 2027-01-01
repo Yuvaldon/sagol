@@ -47,6 +47,8 @@ export interface PhoneTimelineProps {
   readonly onSight: (sight: Sight) => void
   readonly onRest: (sight: Sight) => void
   readonly onCount: (count: number) => void
+  /** The day the reader is on, which a shorter range never drops. */
+  readonly on: CalendarDate
   /** The month, in the names' corner, while the board stands alone (focus mode); NULL where the head names it. */
   readonly corner: string | null
   /** Hands over what moves the board to a day, and NULL when it leaves. */
@@ -70,7 +72,7 @@ function useWidth(element: HTMLElement | null): number {
   return width
 }
 
-export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, on, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
   const { days, today, items, leaves } = frame.model
   const { openLeave } = frame
   const panel = usePanel()
@@ -88,7 +90,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
   )
   const soldiers = useMemo(() => items.flatMap((item) => (item.kind === 'soldier' ? [item.soldier] : [])), [items])
   const names = useRowNames(list, soldiers, screenPx, counts.most)
-  const sight = useSight(scroller, { days, namesPx: names.px, wanted, counts, opening, onSight, onRest, onCount })
+  const sight = useSight(scroller, { days, namesPx: names.px, wanted, counts, opening, on, onSight, onRest, onCount })
   useEffect(() => {
     bind(sight)
     return () => {

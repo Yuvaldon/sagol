@@ -3,7 +3,7 @@ import type { CalendarDate } from '@contracts'
 import { animate } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../../../../patterns/pointer'
-import { countAt, countThatFits, dayWidth, pinchedWidth, restIndex, settledIndex, type DayCounts } from '../../core/fit'
+import { countAt, countThatFits, dayWidth, leadFor, pinchedWidth, restIndex, settledIndex, type DayCounts } from '../../core/fit'
 
 // What a phone's timeline shows of its days (D-511, G2 and G3): `count` whole days from `lead`, always filling the room
 // between the names and the edge of the screen. The browser scrolls and stops on a whole day by itself (`board-days`);
@@ -32,6 +32,8 @@ export interface SightOptions {
   readonly namesPx: number
   /** How many days were asked for; fewer show where they do not fit. */
   readonly wanted: number
+  /** The day the reader is on: the one chosen, or today. */
+  readonly on: CalendarDate
   /** The fewest and the most days in sight, however far two fingers go. */
   readonly counts: DayCounts
   /** The first day to show when the board opens. */
@@ -118,15 +120,16 @@ export class SightController {
     this.place(this.lead ?? opening)
   }
 
-  /** Another number of days, asked for in the options: the first day in sight stays, and the others open or close after it. */
+  /** Another number of days, asked for in the options: the first day in sight stays, and the others open or close after it; the day the reader is on is never dropped. */
   show(wanted: number): void {
-    const { days, counts } = this.latest()
+    const { days, counts, on } = this.latest()
     const at = this.lead === null ? -1 : days.indexOf(this.lead)
     const count = countThatFits(wanted, this.free(), counts)
     if (at < 0 || this.pinch !== null || count === this.count) return
     this.settling?.stop()
     this.scroller.toggleAttribute('data-pinched', true)
-    this.settle(count, at, 0)
+    const kept = days.indexOf(on)
+    this.settle(count, leadFor(at, { from: this.count, to: count }, kept < 0 ? null : kept, days.length), 0)
   }
 
   /** Shows the days from `day`, or from the nearest day that leaves the last ones whole. */

@@ -31,9 +31,9 @@ import { PersonRow } from './PersonRow'
 import { usePeopleOptions } from './usePeopleOptions'
 import { WaitingList } from './WaitingList'
 
-// The people (D-536), for who commands: everyone by name, or what waits for an answer, two titles of one page. What waits comes first and is
-// where it opens (D-540). One search for both,
-// the capsule at the foot of a phone. The people are ordered, grouped and filtered as a board is, and their order by who is present is today's report.
+// The people (D-536), for who commands: everyone by name, or what waits for an answer, two titles of one page. What
+// waits comes first and is where it opens (D-540). One search for both, the capsule at the foot of a phone. The people are
+// ordered, grouped and filtered as a board is, and their order by who is present is today's report.
 
 const ICON = 21
 const ROW_ICON = 18
@@ -98,9 +98,10 @@ function People({ view, query }: { readonly view: PeopleView; readonly query: st
     <ul aria-label={t('manage.people.listLabel')} className="flex flex-col">
       {list.value.items.map((item) =>
         item.kind === 'group' ? (
-          <li key={item.key} className="flex items-baseline gap-xs px-sm pt-lg pb-2xs text-small font-bold text-text-muted">
-            <h2 className="min-w-none truncate">{headingLabel(item.label)}</h2>
-            <span className="tabular-nums">{item.size}</span>
+          <li key={item.key} className="flex items-baseline gap-sm px-sm pt-lg pb-2xs text-small">
+            {/* A unit's name often ends in a number, so how many it holds is set apart from it. */}
+            <h2 className="min-w-none truncate font-bold">{headingLabel(item.label)}</h2>
+            <span className="shrink-0 text-text-muted tabular-nums">{item.size}</span>
           </li>
         ) : (
           <PersonRow
