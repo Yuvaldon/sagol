@@ -2,8 +2,8 @@ import { BOARD, DATE_WINDOW, ROW_SIZES, type RowSize } from '@config'
 import { t, type I18nKey } from '@i18n'
 import { Radio, RadioGroup } from 'react-aria-components'
 
-// What the timeline adds to a phone's options (D-511, G3 and G7): a week or two in sight, the plain way to what two
-// fingers do, and the three heights of a row, each a drawing of the rows it gives and one word.
+// What the timeline adds to a phone's options (D-511, G3 and G7): three days, a week or two in sight, the plain way to what
+// two fingers do, and the three heights of a row, each a drawing of the rows it gives and one word.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 
@@ -49,6 +49,7 @@ export interface TimelineChoicesProps {
 }
 
 const SPANS = [
+  { days: BOARD.phone.closestDays, labelKey: 'workspace.ranges.three_days' },
   { days: DATE_WINDOW.days, labelKey: 'workspace.ranges.week' },
   { days: BOARD.phone.days, labelKey: 'workspace.ranges.two_weeks' },
 ] as const
@@ -62,7 +63,7 @@ export function TimelineChoices({ count, onCount, size, onSize }: TimelineChoice
         onChange={(key) => {
           onCount(Number(key))
         }}
-        className="mx-xs grid grid-cols-2 rounded-full bg-inner"
+        className="mx-xs grid grid-cols-3 rounded-full bg-inner"
       >
         {SPANS.map(({ days, labelKey }) => (
           <Radio

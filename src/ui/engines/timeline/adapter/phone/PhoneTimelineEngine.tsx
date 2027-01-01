@@ -18,6 +18,12 @@ import type { Sight, SightHandle } from './sight'
 // The timeline of a phone in its frame (D-511): it opens on the week of the board's day, reads more days on either side
 // before an end comes near, and leaves the board's day on what it shows, so another view opens there.
 
+/** As many days as it opens on are also the most, upright and on its side (D-539). */
+const COUNTS = {
+  upright: { fewest: BOARD.phone.closestDays, most: BOARD.phone.days },
+  sideways: { fewest: BOARD.phone.closestDays, most: BOARD.phone.sidewaysDays },
+} as const
+
 /** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515). */
 function OnDayTimeline({ frame, beside, ...timeline }: Omit<ComponentProps<typeof PhoneTimeline>, 'shown' | 'empty'> & { readonly frame: BoardFrame; readonly beside: HTMLElement | null }) {
   const { mark, show } = useBoardMark()
@@ -119,6 +125,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             beside={beside}
             size={size}
             wanted={sideways ? asked.sideways : asked.upright}
+            counts={sideways ? COUNTS.sideways : COUNTS.upright}
             opening={opening}
             corner={focusMode.on ? monthTitle(month, today) : null}
             onSight={setSight}

@@ -3,7 +3,7 @@ import type { CalendarDate } from '@contracts'
 import { animate } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../../../../patterns/pointer'
-import { countAt, countThatFits, dayWidth, pinchedWidth, restIndex, settledIndex } from '../../core/fit'
+import { countAt, countThatFits, dayWidth, pinchedWidth, restIndex, settledIndex, type DayCounts } from '../../core/fit'
 
 // What a phone's timeline shows of its days (D-511, G2 and G3): `count` whole days from `lead`, always filling the room
 // between the names and the edge of the screen. The browser scrolls and stops on a whole day by itself (`board-days`);
@@ -13,12 +13,8 @@ import { countAt, countThatFits, dayWidth, pinchedWidth, restIndex, settledIndex
 /** The CSS variables every place on the board is made of. */
 export const DAY = '--day'
 export const NAMES = '--names'
-/** How far the list is scrolled under its head, 0 to 1: the fade under the head grows with it. */
-const UNDER = '--under'
-/** The list scrolls this far before the fade under the head is whole. */
-const UNDER_PX = 44
-/** From this width of a day there is room for a line between every two. */
-const LINES_PX = 28
+/** From this width of a day there is room for the month beside the first of it. */
+const WIDE_PX = 28
 /** What ends a scroll or a pinch is no press. */
 const AFTER_SCROLL_MS = 100
 const AFTER_PINCH_MS = 400
@@ -36,6 +32,8 @@ export interface SightOptions {
   readonly namesPx: number
   /** How many days were asked for; fewer show where they do not fit. */
   readonly wanted: number
+  /** The fewest and the most days in sight, however far two fingers go. */
+  readonly counts: DayCounts
   /** The first day to show when the board opens. */
   readonly opening: CalendarDate
   /** The days in sight changed, while a finger or a scroll moves them. */
@@ -110,21 +108,21 @@ export class SightController {
 
   /** The room, the names or the days changed: as many whole days as asked for and fit, from the same first day. */
   layout(): void {
-    const { wanted, opening, namesPx } = this.latest()
+    const { wanted, counts, opening, namesPx } = this.latest()
     this.scroller.style.setProperty(NAMES, `${String(namesPx)}px`)
     if (this.pinch !== null || this.settling !== null) return
     const free = this.free()
     if (free <= 0) return
-    this.count = countThatFits(wanted, free)
+    this.count = countThatFits(wanted, free, counts)
     this.wear(dayWidth(this.count, free))
     this.place(this.lead ?? opening)
   }
 
   /** Another number of days, asked for in the options: the first day in sight stays, and the others open or close after it. */
   show(wanted: number): void {
-    const { days } = this.latest()
+    const { days, counts } = this.latest()
     const at = this.lead === null ? -1 : days.indexOf(this.lead)
-    const count = countThatFits(wanted, this.free())
+    const count = countThatFits(wanted, this.free(), counts)
     if (at < 0 || this.pinch !== null || count === this.count) return
     this.settling?.stop()
     this.scroller.toggleAttribute('data-pinched', true)
@@ -185,7 +183,7 @@ export class SightController {
   private wear(dayPx: number): void {
     this.dayPx = dayPx
     this.scroller.style.setProperty(DAY, `${String(dayPx)}px`)
-    this.scroller.toggleAttribute('data-wide', dayPx >= LINES_PX)
+    this.scroller.toggleAttribute('data-wide', dayPx >= WIDE_PX)
   }
 
   private place(day: CalendarDate): void {
@@ -214,7 +212,6 @@ export class SightController {
     // The board moves itself when more days are read or its width changes; what the browser then tells of is no scroll.
     if (Math.abs(left - this.stood.left) > NEAR_PX || Math.abs(top - this.stood.top) > NEAR_PX) this.scrolledAt = performance.now()
     this.stood = { left, top }
-    this.scroller.style.setProperty(UNDER, String(Math.min(1, Math.max(0, top / UNDER_PX))))
     if (this.pinch !== null || this.settling !== null || this.dayPx === 0) return
     this.see(restIndex(this.offset(), this.dayPx, this.latest().days.length, this.count))
     this.calm()
@@ -256,7 +253,7 @@ export class SightController {
     const at = touched(event.touches)
     if (at === null) return
     pinch.place = this.placeOf(at.x)
-    this.wear(pinchedWidth(pinch.startPx, at.span / pinch.span, this.free()))
+    this.wear(pinchedWidth(pinch.startPx, at.span / pinch.span, this.free(), this.latest().counts))
     this.move(Math.max(0, pinch.day * this.dayPx - pinch.place))
   }
 
@@ -270,7 +267,7 @@ export class SightController {
     if (event.touches.length >= 2) return
     this.pinch = null
     this.pinchedAt = performance.now()
-    this.settle(countAt(this.dayPx, this.free()), pinch.day, pinch.place)
+    this.settle(countAt(this.dayPx, this.free(), this.latest().counts), pinch.day, pinch.place)
   }
 
   /** The width settles so that `count` whole days fill the room; `day`, with its fraction, stays `place` pixels from the names. */

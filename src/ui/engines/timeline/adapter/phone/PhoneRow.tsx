@@ -11,16 +11,17 @@ import { rowOffText } from '../model'
 import { bars, lanesOf, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
 import { DAY, NAMES } from './sight'
 
-// A soldier's row on a phone's timeline (D-511): the name, and one bar for the days they are present. An ordinary turn
-// at home is empty; a leave with a reason is a pale pill with its type's icon, if it has one; what waits is dashed and
-// shows a clock in the reason's place. What shares a day with what the row already shows takes a line of its own below
+// A soldier's row on a phone's timeline (D-511, D-539): the name, and one purple bar for the days they are present. An
+// ordinary turn at home is empty; an approved leave with a reason is a green capsule as high as the bar, in its place, with its
+// type's icon, if it has one; what waits is a yellow capsule a little lower, so it stands inside the bar, with a clock. What shares a day with what the row already shows takes a line of its own below
 // it (D-111). Every leave is a button on its days; the days between them start a new one. What a press does is the
 // logic's (`boardPress`): here it is only asked.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
-/** The icon's share of its pill, and the even air it keeps on every side. */
-const ICON_SHARE = 0.7
-const AIR_SHARE = 0.15
+/** The icon's share of its pill, and the even air it keeps on every side: nearly all of it, for the pills are low. */
+const ICON_SHARE = 0.84
+const AIR_SHARE = 0.08
+const ICON_STROKE = 2.3
 /** How far an icon keeps from the names when its pill goes under them. */
 const FROM_NAMES_PX = 14
 /** How far a bar that goes on before the days in sight reaches under the names. */
@@ -55,8 +56,9 @@ function signIcon(sign: DaySign): LucideIcon | null {
 }
 
 /** The pill of a leave with a sign. Narrower than the bar's height it is a circle, and its icon goes down with it. */
-function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: Stretch; readonly barPx: number; readonly Icon: LucideIcon | null }) {
-  const height = `min(${String(barPx)}px, ${wide(at.to - at.from)})`
+function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: Stretch; /** The bar's height. */ readonly barPx: number; readonly Icon: LucideIcon | null }) {
+  const inset = sign.kind === 'waiting' || sign.kind === 'given_back' ? BOARD.phone.waitingInsetPx : 0
+  const height = `min(${String(barPx - 2 * inset)}px, ${wide(at.to - at.from)})`
   const icon = `calc(${height} * ${String(ICON_SHARE)})`
   return (
     <span
@@ -66,7 +68,7 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
       style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
     >
       {Icon === null ? null : (
-        <Icon className="sticky shrink-0" strokeWidth={2.1} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
+        <Icon className="sticky shrink-0" strokeWidth={ICON_STROKE} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
       )}
     </span>
   )
@@ -229,7 +231,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         className={`sticky start-none z-2 flex cursor-pointer items-center ps-lg text-start text-row ${awayToday ? 'text-text-muted' : 'font-semibold'} ${FOCUS}`}
         style={{ width: `var(${NAMES})`, height: rowPx }}
       >
-        {marked ? <span aria-hidden className="fade-names absolute inset-y-none start-none -end-cozy bg-board-mark" /> : null}
+        {marked ? <span aria-hidden className="absolute inset-none bg-board-mark" /> : null}
         <span aria-hidden data-row-name className="relative whitespace-nowrap">
           {name}
         </span>

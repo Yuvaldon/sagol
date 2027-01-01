@@ -7,8 +7,8 @@ import { formatDate } from '../../../../patterns/dates'
 import { DAY, NAMES } from './sight'
 
 // The days of a phone's timeline (D-511, G4 and G5): the dates that stay above the rows, and what runs behind the rows.
-// From the back: the weekend's light tint, the marked day, the lines (each week's, and between every two days from
-// close), and today's thin line; the bars stand on all of them. A press on a date only marks its column.
+// From the back: the weekend's light tint, the marked day, the lines (one between every two days, each week's a little
+// stronger, and the same ones between the dates above, D-539), and today's thin line; the bars stand on all of them. A press on a date only marks its column.
 
 const SEPARATOR = ' · '
 const FIRST_OF_MONTH = '01'
@@ -21,6 +21,11 @@ interface DaysProps {
   readonly days: readonly CalendarDate[]
   readonly today: CalendarDate
   readonly marked: CalendarDate | undefined
+}
+
+/** The thin line a day starts with, the same over the rows and between the dates. */
+function DayLine({ day }: { readonly day: CalendarDate }) {
+  return <span aria-hidden data-day-start={day} className={`pointer-events-none absolute inset-y-none start-none w-hairline bg-board-line ${startsWeek(day) ? '' : 'opacity-60'}`} />
 }
 
 /** The tints behind the rows, and the edges a scroll stops on. */
@@ -44,12 +49,9 @@ export const DayLines = memo(function DayLines({ days, today }: Pick<DaysProps, 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-none z-1">
       {days.map((day, index) => {
-        const week = startsWeek(day)
         return (
           <span key={day} className="absolute inset-y-none" style={at(index)}>
-            {index === 0 ? null : (
-              <span className={`absolute inset-y-none start-none w-hairline bg-board-line ${week ? '' : 'opacity-0 transition-opacity duration-exit group-data-wide/board:opacity-45'}`} />
-            )}
+            {index === 0 ? null : <DayLine day={day} />}
             {day === today ? <span data-today-line className="absolute inset-y-none start-1/2 w-hairline bg-action-solid" /> : null}
           </span>
         )
@@ -73,6 +75,7 @@ export const DayHead = memo(function DayHead({ days, today, marked, onMark }: Da
         className={`beside-names absolute inset-y-none flex cursor-pointer flex-col items-center justify-center text-caption leading-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 ${isMarked ? 'rounded-t-chip bg-board-mark' : ''}`}
         style={at(index)}
       >
+        {index === 0 ? null : <DayLine day={day} />}
         <span className="sr-only">{[formatDate(day, 'full'), ...(isToday ? [t('board.todayTag')] : [])].join(SEPARATOR)}</span>
         <span aria-hidden className="text-text-muted">
           {formatDate(day, 'weekdayNarrow')}
@@ -94,7 +97,6 @@ export const DayHead = memo(function DayHead({ days, today, marked, onMark }: Da
             formatDate(day, 'day')
           )}
         </span>
-        {isMarked ? <span aria-hidden className="board-under fade-down absolute inset-x-none top-full bg-board-mark" /> : null}
       </AriaButton>
     )
   })

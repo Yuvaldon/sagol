@@ -640,7 +640,7 @@
 
 /*
  * The one fade of the board (D-511, S11): eased at both of its ends, so the eye finds no edge in it. `fade-down` goes from
- * whole at the top to nothing at the bottom; `fade-names` is whole up to its last 30 pixels at the inline end.
+ * whole at the top to nothing at the bottom. The timeline has none: what passes under its edges stops there (D-539).
  */
 @utility fade-down {
   mask-image: linear-gradient(
@@ -652,21 +652,6 @@
     rgb(0 0 0 / 0.31) 62.5%,
     rgb(0 0 0 / 0.15) 75%,
     rgb(0 0 0 / 0.04) 87.5%,
-    transparent 100%
-  );
-}
-
-@utility fade-names {
-  mask-image: linear-gradient(
-    to left,
-    #000 calc(100% - 30px),
-    rgb(0 0 0 / 0.96) calc(100% - 26px),
-    rgb(0 0 0 / 0.85) calc(100% - 22px),
-    rgb(0 0 0 / 0.69) calc(100% - 19px),
-    rgb(0 0 0 / 0.5) calc(100% - 15px),
-    rgb(0 0 0 / 0.31) calc(100% - 11px),
-    rgb(0 0 0 / 0.15) calc(100% - 7px),
-    rgb(0 0 0 / 0.04) calc(100% - 4px),
     transparent 100%
   );
 }
@@ -798,11 +783,6 @@
   &[data-pinched] {
     scroll-snap-type: none;
   }
-}
-
-/* The dates pass out of sight in the last pixels before the first whole day, so no half of a date is ever read. */
-@utility fade-dates {
-  mask-image: linear-gradient(to left, #000 calc(100% - 8px), rgb(0 0 0 / 0.85) calc(100% - 6px), rgb(0 0 0 / 0.31) calc(100% - 3px), transparent 100%);
 }
 
 /*
