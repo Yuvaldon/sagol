@@ -146,6 +146,21 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     }
   })
 
+  await test.step('a shorter range from the options keeps today in sight (D-539)', async () => {
+    const span = async (name: string) => {
+      await page.getByRole('button', { name: he.board.options, exact: true }).tap()
+      await page.getByText(name, { exact: true }).tap()
+      await page.keyboard.press('Escape')
+      await waitForSettledScreen(page)
+    }
+    await span(he.workspace.ranges.week)
+    await expectWholeDays(page, 7)
+    await span(he.workspace.ranges.three_days)
+    await expectWholeDays(page, 3)
+    await expect(board(page).locator('[data-today-line]').first()).toBeInViewport()
+    await openTimeline(page)
+  })
+
   await test.step('a thin line stands between every two days in every range, over the dates too, and no edge of the board fades (D-539)', async () => {
     const at = await middle(page)
     for (const [from, to, count] of [[60, 320, 3], [320, 40, 14]] as const) {
