@@ -53,6 +53,15 @@ export function settledIndex(day: number, place: number, dayPx: number, total: n
   return inside(Math.round(day - place / dayPx), total, count)
 }
 
+/**
+ * The first day in sight once another number of days is asked for: the same one, unless `kept`, the day the reader is on, was
+ * in sight and would drop out of it. Then it is the first.
+ */
+export function leadFor(lead: number, counts: { readonly from: number; readonly to: number }, kept: number | null, total: number): number {
+  const drops = kept !== null && kept >= lead + counts.to && kept < lead + counts.from
+  return inside(drops ? kept : lead, total, counts.to)
+}
+
 /** A day's width while two fingers are down: it follows them, and past the closest or the densest days gives less and less. */
 export function pinchedWidth(startPx: number, ratio: number, free: number, counts: DayCounts): number {
   const raw = startPx * ratio

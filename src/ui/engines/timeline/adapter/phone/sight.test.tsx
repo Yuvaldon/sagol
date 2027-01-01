@@ -22,7 +22,7 @@ describe('a press beside a scroll', () => {
     scroller.style.direction = 'rtl'
     Object.defineProperty(scroller, 'clientWidth', { value: WIDTH })
     document.body.append(scroller)
-    options = { days: daysFrom(FIRST, 60), namesPx: NAMES_PX, wanted: 14, counts: { fewest: 3, most: 14 }, opening: '2026-11-08', onSight: () => undefined, onRest: () => undefined, onCount: () => undefined }
+    options = { days: daysFrom(FIRST, 60), namesPx: NAMES_PX, wanted: 14, counts: { fewest: 3, most: 14 }, opening: '2026-11-08', on: '2026-11-11', onSight: () => undefined, onRest: () => undefined, onCount: () => undefined }
     controller = new SightController(scroller, () => options)
     controller.layout()
     now += 1000

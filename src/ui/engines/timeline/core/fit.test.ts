@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countAt, countThatFits, dayWidth, mostDays, namesWidth, pinchedWidth, restIndex, settledIndex, shortName } from './fit'
+import { countAt, countThatFits, dayWidth, leadFor, mostDays, namesWidth, pinchedWidth, restIndex, settledIndex, shortName } from './fit'
 
 const WIDTHS = Array.from({ length: 71 }, (_, index) => 360 + index)
 const NAMES = 110
@@ -88,5 +88,17 @@ describe('the column of the names', () => {
   it('shortens a family name to its first letter, as a phone’s contacts do, and leaves a single name whole', () => {
     expect(shortName('אלכסנדר', 'בן שושן')).toBe('אלכסנדר ב׳')
     expect(shortName('אלכסנדר', '')).toBe('אלכסנדר')
+  })
+
+  it('keeps the first day as the range changes, unless that would drop the day the reader is on (D-539)', () => {
+    // A week from index 7, today at 10: three days from the first would end before it, so they start on it.
+    expect(leadFor(7, { from: 7, to: 3 }, 10, 60)).toBe(10)
+    expect(leadFor(7, { from: 7, to: 3 }, 9, 60)).toBe(7)
+    expect(leadFor(10, { from: 3, to: 7 }, 10, 60)).toBe(10)
+    // Scrolled away from it, there is nothing to keep.
+    expect(leadFor(21, { from: 7, to: 3 }, 10, 60)).toBe(21)
+    expect(leadFor(7, { from: 7, to: 3 }, null, 60)).toBe(7)
+    // And the last day there is stays the last in sight.
+    expect(leadFor(50, { from: 10, to: 3 }, 59, 60)).toBe(57)
   })
 })

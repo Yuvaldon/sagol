@@ -127,6 +127,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             wanted={sideways ? asked.sideways : asked.upright}
             counts={sideways ? COUNTS.sideways : COUNTS.upright}
             opening={opening}
+            on={named}
             corner={focusMode.on ? monthTitle(month, today) : null}
             onSight={setSight}
             onRest={onRest}

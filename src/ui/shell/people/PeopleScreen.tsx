@@ -31,9 +31,9 @@ import { PersonRow } from './PersonRow'
 import { usePeopleOptions } from './usePeopleOptions'
 import { WaitingList } from './WaitingList'
 
-// The people (D-536), for who commands: everyone by name, or what waits for an answer, two titles of one page. What waits comes first and is
-// where it opens (D-540). One search for both,
-// the capsule at the foot of a phone. The people are ordered, grouped and filtered as a board is, and their order by who is present is today's report.
+// The people (D-536), for who commands: everyone by name, or what waits for an answer, two titles of one page. What
+// waits comes first and is where it opens (D-540). One search for both, the capsule at the foot of a phone. The people are
+// ordered, grouped and filtered as a board is, and their order by who is present is today's report.
 
 const ICON = 21
 const ROW_ICON = 18
