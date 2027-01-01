@@ -80,7 +80,7 @@ function Calendar({ events, days, nameOf, declined, month, today, chosen, onChoo
   // One soldier's own words take two lines where there is room; the names of many take one each.
   const roomy = days !== null && inWords(weekPx, most)
   const lines = roomy ? Math.max(1, most) : eventLinesOf(weekPx, most)
-  const { chooseDay, foldBar, showBar } = useShellChrome()
+  const { chooseDay } = useShellChrome()
   /** The chosen day was raised, or chosen only to be: back in the whole month it is let go. One chosen by a press there stays. */
   const passing = useRef(opens !== 0)
   const sheet = useDaySheet(opens, {
@@ -104,11 +104,6 @@ function Calendar({ events, days, nameOf, declined, month, today, chosen, onChoo
     onWeekPx: setWeekPx,
   })
   const risen = stop !== 0
-  // The day needs the room the bar takes, and the month at rest gives it back.
-  useEffect(() => {
-    if (risen) foldBar()
-    else showBar()
-  }, [risen, foldBar, showBar])
   useEffect(() => {
     chooseDay(chosen)
     return () => {
