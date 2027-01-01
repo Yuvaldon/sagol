@@ -7252,3 +7252,13 @@ here. Every screen that was between them and that was one more to learn.
   the timeline and everyone's month never show a declined one.
 - **No line through words**, on any screen: a declined request has its red stripe and sign, and its words are a little faded.
 **Why:** the same thing looked one way in a calendar's day and another in the movements, and gray said both "waits" and "approved".
+
+## D-538 — In the whole month a press chooses a day, and nothing but presence stands behind a number
+2027-01-01 · accepted · amends D-536 · decided by the owner
+- **A press on a day of the whole month chooses it and no more**: its soft ground, and the capsule's day. A second press on it, or a swipe up,
+  raises it over half a screen (`dayPressed`). Over half a screen a press goes to another day, and on the chosen one back to the month, as before.
+  A day that was raised is let go as the month comes back; one that was only chosen stays until another is, or until "today".
+- **Behind the numbers of a soldier's own calendar there is presence alone.** The days of a request have no ground of their own: its line under the number says it.
+  A request that waits takes nobody away, so its days are in the run of presence around them (`calendarDays`).
+- Over everyone's calendar nobody's presence is drawn, the reader's own included.
+**Why:** to ask for a day one chose it and was taken away from the month; and the gray behind a number said again what the line under it says.

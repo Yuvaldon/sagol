@@ -4,6 +4,7 @@ import {
   boardPeople,
   calendarEvents,
   dayOfMonth,
+  dayPressed,
   dayTurns,
   eventLanes,
   eventsOnDay,
@@ -47,7 +48,8 @@ import { eventLinesOf, inWords, type Stop } from './place'
 
 // The calendar of the pilot's two screens (D-536): the whole month with what its requests say, the month over half a screen
 // of the chosen day, and the day under its own week, in one vertical swipe, as a phone's own calendar has it. The same for one
-// soldier, with the days they are present, and over everyone's, where the lower half also has the day's report.
+// soldier, with the days they are present, and over everyone's, where the lower half also has the day's report. In the whole
+// month a press chooses a day, and the capsule follows it; a press on the chosen day, or a swipe up, raises it (D-538).
 
 const NONE: readonly never[] = []
 
@@ -79,16 +81,25 @@ function Calendar({ events, days, nameOf, declined, month, today, chosen, onChoo
   const roomy = days !== null && inWords(weekPx, most)
   const lines = roomy ? Math.max(1, most) : eventLinesOf(weekPx, most)
   const { chooseDay, foldBar, showBar } = useShellChrome()
+  /** The chosen day was raised, or chosen only to be: back in the whole month it is let go. One chosen by a press there stays. */
+  const passing = useRef(opens !== 0)
   const sheet = useDaySheet(opens, {
     weeks: weeks.length,
     chosenWeek: chosen === null ? 0 : weeks.findIndex((week) => week.includes(chosen)),
     writes: roomy ? 'words' : 'names',
     onLift: () => {
-      if (chosen === null) onChoose(dayOfMonth(month, today))
+      if (chosen !== null) return
+      passing.current = true
+      onChoose(dayOfMonth(month, today))
     },
-    onStop: setStop,
+    onStop: (next) => {
+      if (next !== 0) passing.current = true
+      setStop(next)
+    },
     onRest: (rested) => {
-      if (rested === 0) onChoose(null)
+      if (rested !== 0 || !passing.current) return
+      passing.current = false
+      onChoose(null)
     },
     onWeekPx: setWeekPx,
   })
@@ -120,12 +131,10 @@ function Calendar({ events, days, nameOf, declined, month, today, chosen, onChoo
   const onDay = useCallback(
     (day: CalendarDate) => {
       if (consumed()) return
-      if (day === chosen) {
-        if (sheet.stop() === 1) sheet.goTo(0)
-        return
-      }
-      onChoose(day)
-      if (sheet.stop() === 0) sheet.goTo(1)
+      const at = sheet.stop()
+      const { chooses, stop: to } = dayPressed(day, chosen, at)
+      if (chooses) onChoose(day)
+      if (to !== at) sheet.goTo(to)
     },
     [consumed, chosen, onChoose, sheet],
   )

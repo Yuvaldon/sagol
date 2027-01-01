@@ -72,7 +72,7 @@ import {
   type ThreadEntry,
 } from './workflow'
 import { calendarEvents, type CalendarEvent } from './calendarEvents'
-import { myRound, type MyRound, type RoundDay } from './myRound'
+import { calendarDays, myRound, type MyRound, type RoundDay } from './myRound'
 
 // Reading and changing one leave, and the lists of the inbox (D-117 … D-120).
 
@@ -546,13 +546,6 @@ export interface SoldierCalendar {
 
 const NO_CALENDAR_DAYS: ReadonlyMap<CalendarDate, RoundDay> = new Map()
 
-/** The days of a round, by date. */
-export function roundDays(round: MyRound): ReadonlyMap<CalendarDate, RoundDay> {
-  return new Map(
-    round.months.flatMap(({ weeks }) => weeks.flatMap((week) => week.flatMap((day) => (day === null || day.kind === 'outside' ? [] : [[day.date, day] as const])))),
-  )
-}
-
 /** The calendar of one soldier the actor reads, themself included. With no round to read, its events alone. */
 export function useSoldierCalendar(soldierId: SoldierId | null): Loaded<SoldierCalendar> {
   const today = useToday()
@@ -571,7 +564,7 @@ export function useSoldierCalendar(soldierId: SoldierId | null): Loaded<SoldierC
     const days =
       soldierId === null || chosen === null
         ? NO_CALENDAR_DAYS
-        : roundDays(myRound({ soldierId, leaves: leaves.value, types: types.value, served: chosen.served, today }))
+        : calendarDays(myRound({ soldierId, leaves: leaves.value, types: types.value, served: chosen.served, today }))
     return { status: 'ready', value: { events: calendarEvents(leaves.value, types.value, groups.value), days } }
   }, [soldierId, leaves, types, groups, deployments, membership, today])
 }

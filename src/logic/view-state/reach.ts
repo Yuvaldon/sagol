@@ -90,6 +90,18 @@ export function opensRisen(day: CalendarDate, today: CalendarDate): boolean {
   return day !== dayOfMonth(day, today)
 }
 
+/** How much of the screen the calendar's day takes: none, half under the month, or all of it under its week. */
+export type DayStop = 0 | 1 | 2
+
+/**
+ * What a press on a day of the calendar does (D-538). In the whole month it chooses the day and no more, so it can be asked for
+ * from there; a press on the chosen day raises it, and over half a screen takes it back down.
+ */
+export function dayPressed(day: CalendarDate, chosen: CalendarDate | null, stop: DayStop): { readonly chooses: boolean; readonly stop: DayStop } {
+  if (day !== chosen) return { chooses: true, stop }
+  return { chooses: false, stop: stop === 0 ? 1 : stop === 1 ? 0 : stop }
+}
+
 /** A small month of the year view: its days, and how many places stand empty before the first. */
 export interface YearMonth {
   readonly first: CalendarDate

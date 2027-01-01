@@ -9,7 +9,7 @@ import { KIND_KEYS, LOOKS } from '../../../../shell/me/roundLooks'
 
 // The month of the pilot's two screens (D-536), as a phone's own calendar has it: what a request says is written in its days,
 // with a stripe for where it stands, and becomes one thin line as the day rises. The days one is present are a block at the
-// height of their numbers, over a soldier's own calendar. The chosen day has a soft ground under all of it.
+// height of their numbers, over a soldier's own calendar; a request is its own line alone, with nothing behind the number (D-538). The chosen day has a soft ground under all of it.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const SEPARATOR = ', '
@@ -91,8 +91,8 @@ const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen
         const more = eventsBeyond(held, index, lines)
         const outside = day.slice(0, 7) !== month.slice(0, 7)
         const isToday = day === today
-        const filled = about !== undefined && about.kind !== 'home'
-        const ink = isToday ? 'bg-action-solid font-bold text-on-action' : outside ? 'text-text-faint' : filled ? 'font-semibold' : day < today ? 'font-medium text-text-muted' : 'font-semibold'
+        const present = about?.kind === 'present'
+        const ink = isToday ? 'bg-action-solid font-bold text-on-action' : outside ? 'text-text-faint' : present ? 'font-semibold' : day < today ? 'font-medium text-text-muted' : 'font-semibold'
         const beyond: Line = { '--line': lines }
         return (
           <AriaButton
@@ -114,13 +114,13 @@ const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen
               )}
             </span>
             <span aria-hidden data-ground="" className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${day === chosen ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`} />
-            {about === undefined ? null : (
+            {!present ? null : (
               <span
                 aria-hidden
                 data-kind={about.kind}
                 data-starts={about.starts}
                 data-ends={about.ends}
-                className={`cal-run absolute inset-x-none ${LOOKS[about.kind]} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
+                className={`cal-run absolute inset-x-none ${LOOKS.present} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
               />
             )}
             <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
