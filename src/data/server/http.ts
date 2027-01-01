@@ -1,6 +1,6 @@
 import { SoldierId, type AuthIdentity } from '@contracts'
 import { REMOTE } from '@config'
-import { GatewayRequest, type GatewayResponse } from './gateway'
+import { GatewayReads, GatewayRequest, type GatewayResponse } from './gateway'
 import { LiveOrigin } from './live'
 import { AuthServerUnavailable } from './supabaseIdentity'
 
@@ -11,6 +11,8 @@ import { AuthServerUnavailable } from './supabaseIdentity'
 
 export interface CommandHandlerDependencies {
   readonly gateway: (identity: AuthIdentity | null, body: unknown, origin: string | null, viewAs: SoldierId | null) => Promise<GatewayResponse>
+  /** Several reads in one request (D-542). */
+  readonly reads: (identity: AuthIdentity | null, reads: GatewayReads, viewAs: SoldierId | null) => Promise<readonly GatewayResponse[]>
   readonly verify: (token: string) => Promise<AuthIdentity | null>
   /**
    * Origins of the app's deployments (environment), e.g. `https://sagol.vercel.app`. An entry may
@@ -44,7 +46,7 @@ function callLine(body: unknown, { result, rejection }: GatewayResponse): string
   return JSON.stringify(rejection === undefined ? { call, code } : { call, code, table: rejection.table, paths: rejection.paths })
 }
 
-export function createCommandHandler({ gateway, verify, origins, log }: CommandHandlerDependencies) {
+export function createCommandHandler({ gateway, reads, verify, origins, log }: CommandHandlerDependencies) {
   const matchers = origins.map(originMatcher)
   return async function serve(request: Request): Promise<Response> {
     const origin = request.headers.get('origin')
@@ -63,7 +65,8 @@ export function createCommandHandler({ gateway, verify, origins, log }: CommandH
         headers: body === undefined ? cors : { ...cors, 'content-type': 'application/json' },
       })
 
-    if (request.method === 'OPTIONS') return reply(204)
+    // The browser keeps the answer, so it asks once and not before every call (D-542).
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-max-age': String(REMOTE.preflightSeconds) } })
     if (request.method !== 'POST') return reply(405)
 
     let identity: AuthIdentity | null = null
@@ -92,6 +95,12 @@ export function createCommandHandler({ gateway, verify, origins, log }: CommandH
       body = JSON.parse(text)
     } catch {
       body = undefined
+    }
+    const gathered = GatewayReads.safeParse(body)
+    if (gathered.success) {
+      const answers = await reads(identity, gathered.data, viewAs === null ? null : viewAs.data)
+      for (const [index, answer] of answers.entries()) log(callLine(gathered.data.calls[index], answer))
+      return reply(200, { results: answers.map(({ result }) => result) })
     }
     // The adapter's origin id only labels the call's announcement (D-348); a malformed one is dropped, not refused.
     const writer = LiveOrigin.safeParse(request.headers.get(REMOTE.originHeader))

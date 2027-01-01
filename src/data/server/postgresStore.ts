@@ -81,6 +81,28 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
   const written: string[] = []
   const identities: { identity: string; table: TableName }[] = []
 
+  /**
+   * What this store already read (D-542). It serves one transaction, which sees one state from its first statement to
+   * its last, so the same question has the same answer until the store writes; every write forgets them all.
+   */
+  const known = new Map<string, Promise<readonly Record<string, unknown>[]>>()
+
+  function read(text: string, params: SqlParameter[]): Promise<readonly Record<string, unknown>[]> {
+    const question = JSON.stringify([text, params])
+    const answered = known.get(question)
+    if (answered !== undefined) return answered
+    const asked = run(text, params)
+    known.set(question, asked)
+    return asked
+  }
+
+  function write(text: string, params: SqlParameter[]): Promise<readonly Record<string, unknown>[]> {
+    known.clear()
+    return run(text, params).finally(() => {
+      known.clear()
+    })
+  }
+
   async function run(text: string, params: SqlParameter[]): Promise<readonly Record<string, unknown>[]> {
     try {
       return await client.query(text, params)
@@ -141,7 +163,7 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
       const values: SqlParameter[] = value === null ? [] : typeof value === 'object' ? [...value] : [value]
       if (values.length !== where.length || where.some((column, index) => !matchable(column, values[index]))) return null
       const condition = where.length === 0 ? '' : ` WHERE ${where.map((column, index) => `${quoted(column)} = $${index + 1}`).join(' AND ')}`
-      return run(`SELECT ${rowExpression} AS row FROM ${table} t${condition}${suffix}`, values).then((rows) => rows.map(fromRow))
+      return read(`SELECT ${rowExpression} AS row FROM ${table} t${condition}${suffix}`, values).then((rows) => rows.map(fromRow))
     }
 
     function collection(where: readonly string[], value: StoreKey | null): StoreCollection<Row> {
@@ -170,7 +192,7 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
         ? ` ON CONFLICT (${conflictKey}) DO UPDATE SET ${present.map((column) => `${quoted(column)} = EXCLUDED.${quoted(column)}`).join(', ')}`
         : ''
       wrote(
-        await run(
+        await write(
           `INSERT INTO ${table} (${list}) SELECT ${list} FROM jsonb_populate_recordset(NULL::${table}, $1::text::jsonb)${conflict}${returning}`,
           [JSON.stringify(rows)],
         ),
@@ -193,7 +215,7 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
       get: async (value) => (await select(key, value, ''))?.[0],
       where: (index) => ({ equals: (value) => collection(indexColumns(index), value) }),
       toArray: () => collection([], null).toArray(),
-      count: async () => Number((await run(`SELECT count(*) AS count FROM ${table}`, []))[0]?.count ?? 0),
+      count: async () => Number((await read(`SELECT count(*) AS count FROM ${table}`, []))[0]?.count ?? 0),
       add: (row) => insert([row], false),
       put: (row) => insert([row], true),
       bulkAdd: (rows) => insert(rows, false),
@@ -206,7 +228,7 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
         })
         const columnList = key.map(quoted).join(', ')
         wrote(
-          await run(
+          await write(
             `DELETE FROM ${table} WHERE (${columnList}) IN (SELECT ${columnList} FROM jsonb_populate_recordset(NULL::${table}, $1::text::jsonb))${returning}`,
             [JSON.stringify(rows)],
           ),
@@ -244,7 +266,7 @@ export function createPostgresStore(client: SqlClient, catalog: StoreCatalog): P
         await run('RELEASE SAVEPOINT store_write', [])
         return value
       } catch (error) {
-        if (!retry) await run('ROLLBACK TO SAVEPOINT store_write', [])
+        if (!retry) await write('ROLLBACK TO SAVEPOINT store_write', [])
         written.length = kept
         identities.length = keptIdentities
         throw error

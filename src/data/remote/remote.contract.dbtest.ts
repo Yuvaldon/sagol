@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { CONTRACT_NOW, CONTRACT_OWNER_EMAIL, bootstrapInput, describeAdapterContract, type ContractAdapter, type ContractHarness, type HarnessOptions } from '../contract-tests/suite'
 import { viewAsOver } from '../device/viewAs'
 import { createRemoteDataAdapter } from './adapter'
-import { createCommandGateway } from '../server/gateway'
+import { createCommandGateway, createReadsGateway, type GatewayDependencies, type GatewayRequest } from '../server/gateway'
 import { createCommandHandler } from '../server/http'
 import { CATALOG_QUERY, catalogOf, createPostgresStore, primaryKeyOf, type SqlClient, type StoreCatalog } from '../server/postgresStore'
 
@@ -33,14 +33,16 @@ afterAll(async () => {
 /** The fetch of a browser, answered in process by the function's own HTTP handler. */
 function handlerFetch(offersViewAs: boolean): { fetch: typeof fetch; tokenOf(identity: AuthIdentity): string } {
   const tokens = new Map<string, AuthIdentity>()
+  const settings: GatewayDependencies = {
+    transact: (work) => sql.begin('isolation level serializable', (tx) => work(clientOf(tx))) as never,
+    catalog,
+    time: { now: () => CONTRACT_NOW },
+    bootstrapOwnerEmail: CONTRACT_OWNER_EMAIL,
+    offersViewAs,
+  }
   const serve = createCommandHandler({
-    gateway: createCommandGateway({
-      transact: (work) => sql.begin('isolation level serializable', (tx) => work(clientOf(tx))) as never,
-      catalog,
-      time: { now: () => CONTRACT_NOW },
-      bootstrapOwnerEmail: CONTRACT_OWNER_EMAIL,
-      offersViewAs,
-    }),
+    gateway: createCommandGateway(settings),
+    reads: createReadsGateway(settings),
     verify: (token) => Promise.resolve(tokens.get(token) ?? null),
     origins: [],
     log: () => undefined,
@@ -101,7 +103,6 @@ async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: 
     // No Realtime server here: live changes are covered by `live.dbtest.ts` and the adapter's unit tests.
     () => () => undefined,
   )
-  const store = createPostgresStore(clientOf(sql), catalog)
   return {
     adapter,
     viewAs: viewAs.choose,
@@ -127,12 +128,74 @@ async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: 
         await tx.unsafe('SET LOCAL session_replication_role = replica')
         await target.bulkPut(rewrites)
       }) as Promise<void>,
-    rows: (table) => store.table(table).toArray() as never,
+    // A store serves one request and remembers what it read (D-542), so each look at the rows has its own.
+    rows: (table) => createPostgresStore(clientOf(sql), catalog).table(table).toArray() as never,
     async dispose() {},
   }
 }
 
 describeAdapterContract('remote adapter over the gateway', createHarness)
+
+describe('several reads in one request (D-542)', () => {
+  const owner = (): AuthIdentity => ({
+    auth_user_id: AuthUserId.parse(crypto.randomUUID()),
+    provider: 'google',
+    email: CONTRACT_OWNER_EMAIL,
+    email_verified: true,
+    display_name: null,
+  })
+  const ask = ({ session, repositories }: ContractAdapter) => [
+    () => session.current(),
+    () => session.can([{ permission: { resource: 'soldiers', action: 'view' }, target: { kind: 'organization' } }]),
+    () => repositories.organizations.current(),
+    () => repositories.soldiers.list({ include_archived: false }),
+    () => repositories.units.list({ include_archived: true }),
+    () => repositories.soldier_preferences.mine(),
+    () => repositories.roles.list({ include_archived: false }),
+  ]
+
+  it('answers together what each answers alone, for who may read, who is not linked and who is signed out', async () => {
+    const harness = await createHarness()
+    const first = owner()
+    harness.signIn(first)
+    expect((await harness.adapter.commands.organizations.bootstrapOwner(bootstrapInput())).ok).toBe(true)
+    for (const identity of [first, { ...owner(), email: 'other@example.test' }, null]) {
+      harness.signIn(identity)
+      const alone: unknown[] = []
+      for (const read of ask(harness.adapter)) alone.push(await read())
+      expect(await Promise.all(ask(harness.adapter).map((read) => read()))).toEqual(alone)
+    }
+  })
+
+  it('reads the database once for what the reads share', async () => {
+    const harness = await createHarness()
+    const identity = owner()
+    harness.signIn(identity)
+    expect((await harness.adapter.commands.organizations.bootstrapOwner(bootstrapInput())).ok).toBe(true)
+    const statements: string[] = []
+    const reads = createReadsGateway({
+      transact: (work) =>
+        sql.begin('isolation level serializable', (tx) =>
+          work({
+            query: (text, params) => {
+              statements.push(text)
+              return tx.unsafe(text, params)
+            },
+          }),
+        ) as never,
+      catalog,
+      time: { now: () => CONTRACT_NOW },
+      bootstrapOwnerEmail: CONTRACT_OWNER_EMAIL,
+    })
+    const call: GatewayRequest = { kind: 'repositories', group: 'soldiers', method: 'list', args: [{ include_archived: false }] }
+    const one = await reads(identity, { kind: 'reads', calls: [call] })
+    const alone = statements.length
+    statements.length = 0
+    const three = await reads(identity, { kind: 'reads', calls: [call, call, call] })
+    expect(three).toEqual([...one, ...one, ...one])
+    expect(statements).toHaveLength(alone)
+  })
+})
 
 describe('looking as another soldier where the server does not offer it (D-507)', () => {
   it('refuses the administrator too, and runs nothing with their own powers', async () => {

@@ -52,6 +52,8 @@ const GatewayAnswer = z.object({
   ),
 })
 
+const GatheredAnswer = z.object({ results: z.array(GatewayAnswer.shape.result) })
+
 const failed = (code: 'unavailable' | 'unauthenticated' | 'internal'): Result<never> => ({ ok: false, error: { code } })
 
 /** Every method of every group, so a group cannot exist on one adapter and be missing on the other. */
@@ -134,6 +136,31 @@ function groupsOf<T>(kind: string, table: Readonly<Record<string, Readonly<Recor
   return Object.fromEntries(groups) as T
 }
 
+interface Request {
+  readonly kind: string
+  readonly group: string
+  readonly method: string
+  readonly args: readonly unknown[]
+}
+
+/** A read that waits to travel with the others asked beside it (D-542). */
+interface WaitingRead {
+  readonly request: Request
+  readonly viewed: string | null
+  readonly answer: (result: Result<unknown>) => void
+}
+
+/** The waiting reads as requests: those of one soldier looked at as together, no more than a request holds. */
+function gatherings(waiting: readonly WaitingRead[]): WaitingRead[][] {
+  const gathered: WaitingRead[][] = []
+  for (const read of waiting) {
+    const open = gathered.findLast((reads) => reads[0]?.viewed === read.viewed)
+    if (open !== undefined && open.length < REMOTE.maxGathered) open.push(read)
+    else gathered.push([read])
+  }
+  return gathered
+}
+
 const ALL_TABLES = Object.keys(TABLE_SCHEMAS) as TableName[]
 
 export function createRemoteDataAdapter(
@@ -143,6 +170,7 @@ export function createRemoteDataAdapter(
 ): RemoteDataAdapter {
   const changes = createChangeFeed(channel)
   const endpoint = new URL(REMOTE.commandsPath, url)
+  endpoint.searchParams.set(REMOTE.functionRegionParameter, REMOTE.functionRegion)
   /** Names this adapter in the announcements of its own writes, which it has already published. */
   const origin = crypto.randomUUID()
   const publishTables = (tables: readonly TableName[]) => changes.publish(tables.map((table) => ({ table, ids: [] })))
@@ -173,9 +201,8 @@ export function createRemoteDataAdapter(
     )
   }
 
-  const call: Call = async (kind, group, method, args) => {
-    // Read with the call, before anything waits: a call belongs to whom the screen showed when it was made.
-    const viewed = viewAs?.current() ?? null
+  /** One POST; the body the server answered, or the failure every call it carried answers with. */
+  async function post(body: unknown, viewed: string | null): Promise<{ readonly body: unknown } | { readonly failure: Result<never> }> {
     let response: Response
     try {
       const token = await accessToken()
@@ -188,27 +215,66 @@ export function createRemoteDataAdapter(
           ...(token === null ? {} : { authorization: `Bearer ${token}` }),
           ...(viewed === null ? {} : { [REMOTE.viewAsHeader]: viewed }),
         },
-        body: JSON.stringify({ kind, group, method, args }),
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(REMOTE.requestTimeoutMs),
       })
     } catch {
-      return failed('unavailable')
+      return { failure: failed('unavailable') }
     }
     // The server refused the token: it names no one, so the caller acts as no one.
-    if (response.status === 401) return failed('unauthenticated')
-    if (response.status >= 500) return failed('unavailable')
-    if (!response.ok) return failed('internal')
-    let body: unknown
+    if (response.status === 401) return { failure: failed('unauthenticated') }
+    if (response.status >= 500) return { failure: failed('unavailable') }
+    if (!response.ok) return { failure: failed('internal') }
     try {
-      body = await response.json()
+      return { body: await response.json() }
     } catch {
-      return failed('unavailable')
+      return { failure: failed('unavailable') }
     }
-    const answer = GatewayAnswer.safeParse(body)
+  }
+
+  async function send(request: Request, viewed: string | null): Promise<Result<unknown>> {
+    const sent = await post(request, viewed)
+    if ('failure' in sent) return sent.failure
+    const answer = GatewayAnswer.safeParse(sent.body)
     if (!answer.success) return failed('internal')
     const changed = answer.data.changes.map((change): DataChange => ({ table: change.table as TableName, ids: change.ids }))
     if (changed.length > 0) changes.publish(changed)
     return answer.data.result
+  }
+
+  /** What a screen asks as it appears travels together (D-542); a read alone is a call like any other. */
+  async function sendReads(reads: readonly WaitingRead[]): Promise<void> {
+    const [first] = reads
+    if (first === undefined) return
+    if (reads.length === 1) {
+      first.answer(await send(first.request, first.viewed))
+      return
+    }
+    const sent = await post({ kind: 'reads', calls: reads.map(({ request }) => request) }, first.viewed)
+    const answer = 'failure' in sent ? null : GatheredAnswer.safeParse(sent.body)
+    for (const [index, read] of reads.entries()) {
+      read.answer('failure' in sent ? sent.failure : ((answer?.success === true ? answer.data.results[index] : undefined) ?? failed('internal')))
+    }
+  }
+
+  let waiting: WaitingRead[] = []
+  function gather(request: Request, viewed: string | null): Promise<Result<unknown>> {
+    return new Promise((answer) => {
+      waiting.push({ request, viewed, answer })
+      if (waiting.length > 1) return
+      setTimeout(() => {
+        const reads = waiting
+        waiting = []
+        for (const together of gatherings(reads)) void sendReads(together)
+      }, REMOTE.gatherMs)
+    })
+  }
+
+  const call: Call = (kind, group, method, args) => {
+    // Read with the call, before anything waits: a call belongs to whom the screen showed when it was made.
+    const viewed = viewAs?.current() ?? null
+    const request = { kind, group, method, args }
+    return kind === 'repositories' || kind === 'session' ? gather(request, viewed) : send(request, viewed)
   }
 
   const current = async () => {
