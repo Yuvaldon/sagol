@@ -76,30 +76,36 @@ test('the board: rows by unit, a unit and a week in the URL, and the soldier beh
     await expectNoAxeViolations(page)
   })
 
-  await test.step('units, soldiers and a rotation fill the board, grouped by sub-unit, in this week', async () => {
+  await test.step('units, soldiers and a rotation fill the board in this week, with no groups until they are asked for (D-540)', async () => {
     await buildUnits(page)
     await buildRoster(page)
     await openRotation(page, [OWNER.name], 'פלוגה')
     await page.goto('/?range=week')
     await expectWeek(page, THIS_WEEK, NEXT_WEEK)
     await expect(page.getByRole('button', { name: he.workspace.today, exact: true })).toHaveCount(0)
+    await expect(boardRows(page)).toHaveCount(3)
+    await expect(board(page).getByRole('heading', { level: 2 })).toHaveCount(0)
+    await expectNoAxeViolations(page)
+  })
+
+  await test.step('grouped by unit, a heading is the unit’s own name', async () => {
+    await chooseOption(page, he.board.group, he.workspace.groupKeys.unit)
     // Today she is in מחלקה ב, so that is her group (D-105).
     // The owner serves in the root unit from the claim, so the root is the first group (D-223).
     await expect(groupHeading(page, ORGANIZATION)).toBeVisible()
     await expect(boardRows(page).nth(1)).toContainText(OWNER.name)
-    await expect(groupHeading(page, `${ORGANIZATION} · פלוגה · מחלקה ב`)).toBeVisible()
-    await expect(boardRows(page).nth(2)).toContainText(`${ORGANIZATION} · פלוגה · מחלקה ב`)
+    await expect(groupHeading(page, 'מחלקה ב')).toBeVisible()
     await expect(boardRows(page).nth(3)).toContainText('נועם לב')
     await expect(boardRows(page).nth(4)).toContainText('יעל שחר')
     await expect(groupHeading(page, he.soldiers.noUnit)).toHaveCount(0)
     await expectNoAxeViolations(page)
+    await chooseOption(page, he.board.group, he.workspace.groupKeys.none)
+    await expect(board(page).getByRole('heading', { level: 2 })).toHaveCount(0)
   })
 
   await test.step('a unit narrows the board to who served in it this week, and mutes the other days', async () => {
     await pickUnit(page, 'מחלקה א')
     await expect(page).toHaveURL(/filter=/)
-    // One unit with no sub-units: no grouping by default, so no header (D-452).
-    await expect(groupHeading(page, 'מחלקה א')).toHaveCount(0)
     await expect(boardRows(page)).toHaveCount(1)
     await expect(boardRows(page).nth(0)).toContainText('יעל שחר')
     await expect(boardRows(page).nth(0)).toContainText(`${he.timeline.outOfScope}: 11–14 בנוב׳`)
@@ -131,8 +137,7 @@ test('the board: rows by unit, a unit and a week in the URL, and the soldier beh
     await openOptions(page)
     await expect(optionsMenu(page).getByRole('button', { name: `${he.board.unit} · פלוגה` })).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(groupHeading(page, 'מחלקה ב')).toBeVisible()
-    await expect(groupHeading(page, he.soldiers.noUnit)).toHaveCount(0)
+    await expect(boardRows(page)).toHaveCount(2)
   })
 
   await test.step('a name opens the soldier, and closing keeps the board as it was', async () => {

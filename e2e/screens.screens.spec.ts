@@ -17,6 +17,8 @@ const ASKED = '2026-11-18'
 const main = (page: Page) => page.getByRole('main')
 const day = (page: Page, date: string) => main(page).locator(`[data-day="${date}"]`)
 const panel = (page: Page) => page.getByRole('region', { name: he.board.dayPanel })
+/** One of the two lists of the people, by its title. */
+const list = (page: Page, title: string) => main(page).getByRole('tab', { name: new RegExp(`^${title}`) })
 const answered = (page: Page) => main(page).locator('[data-answered]')
 const choice = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
 
@@ -109,8 +111,15 @@ test('from a day of a soldier’s calendar to the answer they read there', async
   await test.step('declines, takes it back, and approves, from the people’s screen', async () => {
     await page.goto('/')
     await goTo(page, he.screens.people)
+    // What waits comes first, and is where the screen opens, also after the other list was in sight (D-540).
+    const [requests, people] = [list(page, he.screens.requests), list(page, he.screens.people)]
+    await expect(main(page).getByRole('tab')).toHaveText([new RegExp(`^${he.screens.requests}`), he.screens.people])
+    await expect(requests).toHaveAttribute('aria-selected', 'true')
+    await people.tap()
+    await expect(people).toHaveAttribute('aria-selected', 'true')
     await expectNoAxeViolations(page)
-    await main(page).getByRole('tab', { name: new RegExp(`^${he.screens.requests}`) }).tap()
+    await page.goto('/')
+    await goTo(page, he.screens.people)
     await expect(main(page).locator('[data-request]')).toHaveCount(4)
     await expectNoAxeViolations(page)
     await answer(page, NAME, he.leaves.reject)
@@ -126,6 +135,8 @@ test('from a day of a soldier’s calendar to the answer they read there', async
   await test.step('opens the soldier in their row, and looks at their calendar', async () => {
     await page.goto('/')
     await goTo(page, he.screens.people)
+    await list(page, he.screens.people).tap()
+    await expect(main(page).getByRole('heading', { level: 2 })).toHaveCount(0)
     await main(page).getByRole('button', { name: new RegExp(NAME) }).tap()
     await expect(main(page).getByText(REASON)).toBeVisible()
     await waitForSettledScreen(page)
