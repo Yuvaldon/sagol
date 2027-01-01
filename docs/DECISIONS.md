@@ -7272,7 +7272,7 @@ here. Every screen that was between them and that was one more to learn.
   first day. Without its room the names' column is 6 px narrower, and two weeks fit a screen 360 px wide.
 - **One thin line between every two days**, in every range and between the dates as well; each week's stays a little stronger.
 - **Three days to two weeks** (`BOARD.phone`, four weeks with the phone on its side). Two fingers rest on any whole number between them, and the options name three days,
-  a week and two weeks.
+  a week and two weeks. A range chosen there keeps the first day in sight, but never drops the day the reader is on: then it starts from it.
 **Why:** full bars made the board one field of purple, where a request was hard to find; and a press on the first day met a half hidden one.
 
 ## D-540 — What waits comes first, no groups until they are asked for, and a unit goes by its own name
