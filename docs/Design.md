@@ -146,9 +146,10 @@ What the two screens have in place of the rules above; where this table says not
 | P3 | The head is one line in every view: the month and its options, whose calendar, today, the profile. Its controls are 44 px, so all of it fits a screen 360 px wide (in place of S9). |
 | P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red declined, with no line through it. Never by the color alone. |
 | P5 | The month, the month over a day and the day are one page moved by one swipe: no card, no grabber, no line between them. The thin lines go as the day takes the screen. |
-| P6 | The chosen day is a soft ground as high as its cell, under everything in it, with no outline. Today is the filled circle. |
+| P6 | The chosen day is a soft ground as high as its cell, under everything in it, with no outline. Today is the filled circle. Nothing but presence stands behind a number. |
 | P7 | What waits is a number beside "בקשות" and a dot on "אנשים" in the bar, and nowhere else (in place of S14). |
 | P8 | A list is of plain rows on the page's own ground; headings carry the weight and stay in sight while their rows are, and names are regular. |
+| P9 | In the whole month a press on a day chooses it, and the capsule follows; a second press on it, or a swipe up, raises it. |
 
 ## The new interface (R5, D-453 … D-464)
 
