@@ -16,7 +16,8 @@ const ASKED = '2026-11-18'
 
 const main = (page: Page) => page.getByRole('main')
 const day = (page: Page, date: string) => main(page).locator(`[data-day="${date}"]`)
-const panel = (page: Page) => page.getByRole('region', { name: he.board.dayPanel })
+/** The day under the month. In the whole month it waits below it, inert, so that a swipe finds it there. */
+const panel = (page: Page) => page.locator(`section[aria-label="${he.board.dayPanel}"]:not([inert])`)
 const answered = (page: Page) => main(page).locator('[data-answered]')
 const choice = (page: Page, name: string) => page.getByRole('radio', { name, exact: true })
 
