@@ -7,6 +7,7 @@ import {
   createCommandGateway,
   createCommandHandler,
   createPushDispatch,
+  createReadsGateway,
   createWebPushSender,
   onceRetrying,
   supabaseTokenVerifier,
@@ -80,19 +81,15 @@ const afterCommit = (call: CommittedCall) => {
 // sets nothing, and a call that asks for it there is refused.
 const offersViewAs = Deno.env.get('VIEW_AS') === 'on'
 
+const settings = async () => ({ transact, catalog: await catalogOnce(), time, bootstrapOwnerEmail, offersViewAs })
+
 const serve = createCommandHandler({
   verify: supabaseTokenVerifier({ url: required('SUPABASE_URL'), apiKey: required('SUPABASE_ANON_KEY'), fetch }),
   origins,
   log,
   gateway: async (identity, body, origin, viewAs) =>
-    createCommandGateway({
-      transact,
-      catalog: await catalogOnce(),
-      time,
-      bootstrapOwnerEmail,
-      offersViewAs,
-      ...(pushEnabled ? { afterCommit } : {}),
-    })(identity, body, origin, viewAs),
+    createCommandGateway({ ...(await settings()), ...(pushEnabled ? { afterCommit } : {}) })(identity, body, origin, viewAs),
+  reads: async (identity, reads, viewAs) => createReadsGateway(await settings())(identity, reads, viewAs),
 })
 
 Deno.serve(serve)
