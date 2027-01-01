@@ -75,13 +75,17 @@
   --color-time-label: #3a3940;
   /*
    * The board of a phone (D-511), each made of the colors above, so a change of one of them reaches it: the bar that says
-   * present, the pale pill of a leave with a reason and the dashed edge of one that waits, the weekend, the lines between
+   * present, the quiet ground of a sign, a request that waits and one that was approved (D-537), the weekend, the lines between
    * days, a marked row or column (solid, so where two meet nothing darkens), and the light under a finger.
    */
   --color-board-present: color-mix(in srgb, var(--color-time-base) 62%, var(--color-canvas));
   --color-board-away: color-mix(in srgb, var(--color-text) 9%, var(--color-canvas));
   --color-on-board-present: var(--color-text);
-  --color-board-waiting: var(--color-text-muted);
+  --color-board-waiting: var(--color-status-pending-line);
+  --color-board-asked: color-mix(in srgb, var(--color-status-pending-line) 62%, var(--color-surface));
+  --color-on-board-asked: var(--color-text);
+  --color-board-approved: color-mix(in srgb, var(--color-status-approved) 36%, var(--color-surface));
+  --color-on-board-approved: var(--color-text);
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
   /* The soft ground of a day in a month (D-536): a tone and no line. */
   --color-board-cell: color-mix(in srgb, var(--color-surface) 60%, var(--color-canvas));
@@ -343,6 +347,11 @@
     /* A request on a dark ground needs more of the ink to be seen as one (D-535). */
     --color-board-away: color-mix(in srgb, var(--color-text) 17%, var(--color-canvas));
     --color-board-mark: color-mix(in srgb, var(--color-text) 11%, var(--color-canvas));
+    /* What waits and what was approved stay light on a dark ground, with the ground's ink on them (D-537). */
+    --color-board-asked: color-mix(in srgb, var(--color-status-pending-line) 84%, var(--color-canvas));
+    --color-on-board-asked: var(--color-canvas);
+    --color-board-approved: color-mix(in srgb, var(--color-status-approved) 72%, var(--color-canvas));
+    --color-on-board-approved: var(--color-canvas);
     --color-marker: #cdabe3;
     --color-scrim: rgba(0, 0, 0, 0.55);
     --color-absence: #8d897f;
@@ -662,30 +671,32 @@
   );
 }
 
-/* What waits for approval, on a board (D-511, R1): the pale tint on the ground's own color, so no bar shows through it. */
-@utility board-asked {
-  background: var(--color-board-away);
-  border: 1.5px dashed var(--color-board-waiting);
-}
-
-/* What waits, where nothing lies under it: the dashed edge alone (D-518). */
+/* What waits, where it is only an edge (D-518): yellow, as it is everywhere (D-537). */
 @utility asked-edge {
-  border: 1.5px dashed var(--color-board-waiting);
+  border: 1.5px solid var(--color-board-waiting);
 }
 
 /* The same edge drawn inside what it is on, which stays as tall as without it (D-524). */
 @utility asked-edge-inside {
-  outline: 1.5px dashed var(--color-board-waiting);
+  outline: 1.5px solid var(--color-board-waiting);
   outline-offset: -1.5px;
 }
 
-/* The line at the side of a reader's own request (D-532): whole for one that was approved. */
+/* The line at the side of a reader's own request (D-532), in the color of where it stands (D-537). */
 @utility side-line {
-  border-inline-start: 3px var(--side-style, solid) var(--side-color, var(--color-board-waiting));
+  border-inline-start: 3px solid var(--side-color);
 }
 
 @utility side-line-waiting {
-  --side-style: dashed;
+  --side-color: var(--color-status-pending);
+}
+
+@utility side-line-approved {
+  --side-color: var(--color-status-approved);
+}
+
+@utility side-line-rejected {
+  --side-color: var(--color-status-rejected);
 }
 
 @utility side-line-faint {
@@ -1043,20 +1054,19 @@
 }
 
 @utility round-edge {
-  border-block: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+  border-block: 1.5px solid var(--run-color, var(--color-board-waiting));
 
   &[data-starts='true'] {
-    border-inline-start: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+    border-inline-start: 1.5px solid var(--run-color, var(--color-board-waiting));
   }
 
   &[data-ends='true'] {
-    border-inline-end: 1.5px var(--run-style, dashed) var(--run-color, var(--color-board-waiting));
+    border-inline-end: 1.5px solid var(--run-color, var(--color-board-waiting));
   }
 }
 
 /* The days marked for a request: the main color, whole. */
 @utility round-marked {
-  --run-style: solid;
   --run-color: var(--color-action-solid);
 }
 

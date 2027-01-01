@@ -5,8 +5,8 @@ import { Button as AriaButton } from 'react-aria-components'
 import { daysSpanText, formatDate } from '../../patterns/dates'
 import { KIND_KEYS, LOOKS } from './roundLooks'
 
-// "הסבב שלי" as a calendar (D-533), in the language of the board: presence is filled, a request is a pale shape, dashed
-// while it waits, and the days at home are left empty. No grid and no cells. Two weeks, or every month of the round, one
+// "הסבב שלי" as a calendar (D-533), in the language of the board: presence is filled, a request is green once approved and
+// yellow while it waits, and the days at home are left empty. No grid and no cells. Two weeks, or every month of the round, one
 // under the other, with the page's own scroll.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'

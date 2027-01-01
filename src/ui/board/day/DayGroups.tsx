@@ -1,7 +1,7 @@
 import type { CalendarDate, Leave, LeaveId } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import { fullName, type DayEvent, type DayGroup, type DayGroupKind, type DayRow, type RowAction } from '@logic'
-import { ArrowDownRight, ArrowUpLeft, ChevronDown, Clock, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpLeft, ChevronDown, Clock, X, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { SectionTitle } from '../../kit/SectionTitle'
@@ -11,8 +11,8 @@ import { useRowList, useUnfolded } from './openRow'
 
 // A day in rows (D-517), the same in the calendar and in the movements: what waits, who leaves and who returns, each group
 // under a sign and a word together. One quiet line runs beside all of them, from the day to the end of its last row, and the
-// signs sit on it (D-528): it is what says where a day ends. The ordinary leaves of a day are one row that opens to its
-// names.
+// signs sit on it (D-528): it is what says where a day ends. The rows are the calendar's own (D-537): a stripe, the words and
+// a sign across from them. The ordinary leaves of a day are one such row, which opens to its names.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const WORD = ' '
@@ -27,9 +27,10 @@ export interface RowSource {
 }
 
 const HEADINGS: Readonly<Record<DayGroupKind, { readonly labelKey: I18nKey; readonly Icon: LucideIcon; readonly look: string }>> = {
-  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'asked-edge bg-canvas text-text' },
+  waiting: { labelKey: 'board.groups.waiting', Icon: Clock, look: 'bg-board-away text-text' },
   leaving: { labelKey: 'board.groups.leaving', Icon: ArrowUpLeft, look: 'bg-board-away text-text' },
   returning: { labelKey: 'board.groups.returning', Icon: ArrowDownRight, look: 'bg-board-present text-on-board-present' },
+  declined: { labelKey: 'board.groups.declined', Icon: X, look: 'bg-board-away text-text' },
 }
 
 export function EventRow({ event, source, inside = false }: { readonly event: DayEvent; readonly source: RowSource; readonly inside?: boolean }) {
@@ -44,21 +45,21 @@ export function EventRow({ event, source, inside = false }: { readonly event: Da
       note={event.sameDay ? t('board.sameDay') : null}
       today={source.today}
       actions={source.actionsOf(entry.leave.id)}
-      onLine
+      told={!inside}
       inside={inside}
     />
   )
 }
 
-/** A row that opens to other rows: the soldiers of one event, or whoever did not move that day. */
-export function Fold({ label, card, children }: { readonly label: string; readonly card: boolean; readonly children: ReactNode }) {
+/** A row that opens to other rows: the soldiers of one event, settled as an approved leave is, or whoever did not move that day. */
+export function Fold({ label, settled = false, children }: { readonly label: string; readonly settled?: boolean; readonly children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const { shown, folding } = useUnfolded(open)
   const panel = useId()
   const box = useRef<HTMLDivElement>(null)
   const list = useRowList()
   return (
-    <div ref={box} className={card ? 'rounded-card bg-surface' : ''}>
+    <div ref={box}>
       <AriaButton
         aria-expanded={open}
         {...(shown ? { 'aria-controls': panel } : {})}
@@ -66,15 +67,16 @@ export function Fold({ label, card, children }: { readonly label: string; readon
           setOpen(!open)
           list.unfolded(open ? null : box.current)
         }}
-        className={`flex min-h-tab w-full cursor-pointer items-center justify-between gap-md rounded-card px-lg text-start text-heading font-semibold data-pressed:bg-board-away ${FOCUS}`}
+        className={`flex ${settled ? 'min-h-action px-sm' : 'min-h-tab px-lg'} w-full cursor-pointer items-center gap-md rounded-card text-start text-heading font-semibold data-pressed:bg-board-away ${FOCUS}`}
       >
-        {label}
+        {settled ? <span aria-hidden data-stripe="approved" className="h-2xl w-xs shrink-0 rounded-full bg-status-approved" /> : null}
+        <span className="min-w-none flex-1">{label}</span>
         <ChevronDown aria-hidden size={CHEVRON} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-drawer ease-standard ${open ? 'rotate-180' : ''}`} />
       </AriaButton>
       {shown ? (
         <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>
           <div>
-            <ul className="flex flex-col pb-sm">{children}</ul>
+            <ul className={`flex flex-col pb-sm ${settled ? 'ps-sm' : ''}`}>{children}</ul>
           </div>
         </div>
       ) : null}
@@ -87,7 +89,7 @@ function Row({ row, source }: { readonly row: DayRow; readonly source: RowSource
   if (only === undefined) return null
   if (row.events.length === 1) return <EventRow event={only} source={source} />
   return (
-    <Fold label={[String(row.events.length), t('board.soldiers')].join(WORD)} card>
+    <Fold label={[String(row.events.length), t('board.soldiers')].join(WORD)} settled>
       {row.events.map((event) => (
         <li key={event.entry.leave.id}>
           <EventRow event={event} source={source} inside />

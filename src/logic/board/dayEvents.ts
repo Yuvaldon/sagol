@@ -8,10 +8,14 @@ import type { BoardEntry } from './views'
 // Who leaves, who returns and what waits on a day (D-517): one rule, read by the calendar and by the movements alike, so
 // the two never disagree. An absence is the approved leaves of a soldier that touch, taken as one: it leaves on its first
 // day and returns on its last, and where one leave ends and the next begins nobody moves. A request that waits is never
-// among who leaves: it stands apart until it is answered. Pure.
+// among who leaves: it stands apart until it is answered. One that was declined moves nobody either: where a list shows it,
+// it stands last, once, on the day it was to begin (D-537). Pure.
 
 /** What the days are read from: the board's rows and leaves. */
-export type DaySource = Pick<BoardModel, 'days' | 'items' | 'leaves' | 'approved'>
+export interface DaySource extends Pick<BoardModel, 'days' | 'items' | 'leaves' | 'approved'> {
+  /** The requests that were declined, for a list that shows them. */
+  readonly declined?: ReadonlyMap<SoldierId, readonly BoardLeave[]>
+}
 
 /** A soldier of the board, once however many groups name them, with the absences their approved leaves make. */
 export interface BoardPerson {
@@ -20,13 +24,14 @@ export interface BoardPerson {
   readonly leaves: readonly BoardLeave[]
   /** Every approved leave, whatever the leave conditions show. */
   readonly approved: readonly BoardLeave[]
+  readonly declined: readonly BoardLeave[]
   /** The first days and the last days of the absences. */
   readonly starts: ReadonlySet<CalendarDate>
   readonly ends: ReadonlySet<CalendarDate>
   readonly inView: (day: CalendarDate) => boolean
 }
 
-export type DayGroupKind = 'waiting' | 'leaving' | 'returning'
+export type DayGroupKind = 'waiting' | 'leaving' | 'returning' | 'declined'
 
 /** One soldier's leave as a day has it. */
 export interface DayEvent {
@@ -71,6 +76,7 @@ export function boardPeople(source: DaySource): BoardPerson[] {
         item,
         leaves: source.leaves.get(item.soldier.id) ?? NO_LEAVES,
         approved,
+        declined: source.declined?.get(item.soldier.id) ?? NO_LEAVES,
         starts: new Set(absences.map((absence) => absence.start_date)),
         ends: new Set(absences.map((absence) => absence.end_date)),
         inView,
@@ -105,6 +111,7 @@ function telling(leaves: readonly BoardLeave[]): BoardLeave | undefined {
 function eventsOf(people: readonly BoardPerson[], day: CalendarDate, kind: DayGroupKind, waiting: WaitingOn): DayEvent[] {
   return people.flatMap((person) => {
     if (!person.inView(day)) return []
+    if (kind === 'declined') return person.declined.filter((leave) => leave.start_date === day).map((leave) => eventOf(person, leave, false))
     const event = (leave: BoardLeave | undefined, sameDay = false) => (leave === undefined ? [] : [eventOf(person, leave, sameDay)])
     if (kind === 'waiting') {
       return event(telling(person.leaves.filter((leave) => leave.status === 'pending' && (waiting === 'first' ? leave.start_date === day : covers(leave, day)))))
@@ -118,17 +125,18 @@ function eventsOf(people: readonly BoardPerson[], day: CalendarDate, kind: DayGr
 
 /** A group's rows: a request, and a leave with a reason, each alone; the ordinary leaves of the day together, last. */
 function rowsOf(kind: DayGroupKind, events: readonly DayEvent[]): DayRow[] {
-  const alone = kind === 'waiting' ? events : events.filter((event) => !event.ordinary)
-  const together = kind === 'waiting' ? [] : events.filter((event) => event.ordinary)
+  const each = kind === 'waiting' || kind === 'declined'
+  const alone = each ? events : events.filter((event) => !event.ordinary)
+  const together = each ? [] : events.filter((event) => event.ordinary)
   return [
     ...alone.map((event) => ({ key: event.entry.leave.id, events: [event] })),
     ...(together.length === 0 ? [] : [{ key: together.length === 1 ? (together[0]?.entry.leave.id ?? kind) : kind, events: together }]),
   ]
 }
 
-const ORDER = ['waiting', 'leaving', 'returning'] as const
+const ORDER = ['waiting', 'leaving', 'returning', 'declined'] as const
 
-/** A day's groups, in their order: what waits for an answer, who leaves, who returns. A group with nothing is absent. */
+/** A day's groups, in their order: what waits for an answer, who leaves, who returns, what was declined. A group with nothing is absent. */
 export function dayEvents(people: readonly BoardPerson[], day: CalendarDate, waiting: WaitingOn): DayGroup[] {
   return ORDER.map((kind) => ({ kind, rows: rowsOf(kind, eventsOf(people, day, kind, waiting)) })).filter((group) => group.rows.length > 0)
 }

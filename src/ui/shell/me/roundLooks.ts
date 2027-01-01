@@ -2,13 +2,13 @@ import type { I18nKey } from '@i18n'
 import type { RoundDayKind } from '@logic'
 
 // How a day of a soldier's round looks and is named, the same in every calendar of theirs (D-533, D-536): presence is
-// filled, a request is a pale shape, dashed while it waits, and a day at home is empty.
+// filled, a request is green once approved and yellow while it waits, and a day at home is empty.
 
 export const LOOKS: Readonly<Record<RoundDayKind, string>> = {
   present: 'round-run bg-board-present text-on-board-present',
   home: '',
-  away: 'round-run bg-board-away',
-  waiting: 'round-run round-edge bg-board-away',
+  away: 'round-run bg-board-approved text-on-board-approved',
+  waiting: 'round-run bg-board-asked text-on-board-asked',
   outside: 'text-text-faint',
 }
 

@@ -37,8 +37,8 @@ import { useDrag, type DragGesture } from './useDrag'
 
 // The timeline (the handoff's board spec, §3 "Timeline — who won't be here"; D-480, D-491): a row per person, the day
 // strip fixed above the rows. Each row is one person bar (§1.10): on base dark, the leave round a quiet gray, an
-// approved request lighter with its type's icon, a pending one with a dashed edge. The leave round is part of the row, so a moved
-// leave shows where it went, and while its move waits, where it was, as a dashed gap (OI-398). A day's header selects it
+// approved request green with its type's icon, a pending one yellow. The leave round is part of the row, so a moved
+// leave shows where it went, and while its move waits, where it was, as a gap with an edge (OI-398). A day's header selects it
 // and opens the unit's drawer on it; a name opens the person; a bar opens its leave card. Days on base in a row are
 // picked for a new leave, and the tray then offers it, with the impact line when it would break a rule. No summary row
 // and no threshold marking (§3).
@@ -63,8 +63,8 @@ function daysWide(count: number): string {
 const LOOKS: Readonly<Record<Exclude<DayState, 'off'>, string>> = {
   base: 'bg-board-present',
   round: '',
-  approved: 'bg-board-away text-text',
-  pending: 'board-asked text-text',
+  approved: 'bg-board-approved text-on-board-approved',
+  pending: 'bg-board-asked text-on-board-asked',
 }
 
 /** The edge of a drag's ghost: what the drop would break (D-143). */
@@ -240,7 +240,7 @@ function Row({
               </AriaButton>
             )
           })}
-          {/* Where a moved leave of the round was, while its move waits: a gap with a dashed edge (OI-398). */}
+          {/* Where a moved leave of the round was, while its move waits: a gap with an edge (OI-398). */}
           {left.map((place) => (
             <span
               key={place.key}

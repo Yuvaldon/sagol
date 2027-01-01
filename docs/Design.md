@@ -58,8 +58,9 @@ change that answers it, and what it replaces goes to the table of what was repla
 
 | Rule | |
 |---|---|
-| R1 | Waiting is a small clock and a gray dashed edge, never amber. An approved one has no sign of its state. A declined one is never on the board. ✓ and ✕ stand only in the list of requests. |
-| R2 | In a bar or a cell the clock takes the place of the reason until the request is approved; then the type's icon shows, if it has one. |
+| R1 | One meaning for a color on every screen (D-537): purple is present, yellow waits, green is settled, for a leave of the round and an approved request alike. Never the color alone: a clock, a check or an ✕ stands with it. No dashes. |
+| R2 | In a bar the clock takes the place of the reason until the request is approved; then the type's icon shows, if it has one. In a row the stripe is at its start, and the sign at its far end, which gives way to the two answers. |
+| R4 | A declined request is told of in the lists: red, its words a little faded, with no line through them. In the movements it stands once, on the day it was to begin, after whoever moves, and is not counted. The timeline and the cells of everyone's month never show it. |
 | R3 | Types and tags are the people's own: no screen assumes a certain one, or that one has an icon. |
 
 ### The timeline of the board, on a phone
@@ -125,9 +126,9 @@ them.
 | The tab bar hides, closes to one tab, narrows or stays as it is | Loses height only |
 | Opens with who is present first | By name |
 | Only absences are painted; home as a gray bar or an outline | A bar is present, home is empty |
-| Amber for waiting | A clock and gray dashes |
-| ✓ beside an approved request in the movements | No sign |
-| An arrow on every row, a side stripe, a word without an arrow | The group's heading |
+| A clock and gray dashes for waiting; no sign for what was approved | Yellow and a clock; green and a check |
+| A white card for each row of a day | A plain row with a stripe |
+| An arrow on every row, a word without an arrow | The group's heading |
 
 **Not decided.** Not rules. Asked before a screen is built on them, one at a time:
 - Which color is the brand's one color. Until then no color value of it changes.
@@ -143,7 +144,7 @@ What the two screens have in place of the rules above; where this table says not
 | P1 | A soldier has one screen, their calendar. Who commands has two: the calendar and "אנשים". Nothing between them. |
 | P2 | The bar is in the middle, and the capsule that adds is over it. Read downward, or with a day raised, the bar is one circle at the start of the capsule's row (in place of S8). |
 | P3 | The head is one line in every view: the month and its options, whose calendar, today, the profile. Its controls are 44 px, so all of it fits a screen 360 px wide (in place of S9). |
-| P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red and struck through declined (in place of R1). Never by the color alone. |
+| P4 | Over a calendar a request says where it stands by a stripe and a sign: green approved, yellow waiting, red declined, with no line through it. Never by the color alone. |
 | P5 | The month, the month over a day and the day are one page moved by one swipe: no card, no grabber, no line between them. The thin lines go as the day takes the screen. |
 | P6 | The chosen day is a soft ground as high as its cell, under everything in it, with no outline. Today is the filled circle. |
 | P7 | What waits is a number beside "בקשות" and a dot on "אנשים" in the bar, and nowhere else (in place of S14). |

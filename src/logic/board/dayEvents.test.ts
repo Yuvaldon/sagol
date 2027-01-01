@@ -92,6 +92,29 @@ describe('who leaves, who returns and what waits on a day (D-517)', () => {
   })
 })
 
+describe('what was declined (D-537)', () => {
+  const NO = { layer: 'request', status: 'rejected' } as const
+  const withDeclined = (own: readonly (readonly BoardLeave[])[], refused: readonly (readonly BoardLeave[])[], items?: BoardItem[]) =>
+    boardPeople({ ...model(own, items), declined: new Map(refused.map((held, index) => [id(index + 1), held] as const)) })
+
+  it('stands once, on the day it was to begin, after whoever does move', () => {
+    const held = withDeclined([[], [leave(5, 7)], [leave(5, 5, WAITS)]], [[leave(5, 7, NO)]])
+    expect([4, 5, 6, 7].map((day) => on(held, day))).toEqual([[], ['waiting: 3', 'leaving: 2', 'declined: 1'], [], ['returning: 2']])
+  })
+
+  it('takes nobody away: its soldier is present on its days', () => {
+    const held = withDeclined([[]], [[leave(5, 7, NO)]])
+    expect(dayRest(held, nov(6)).present.map((each) => each.soldier.first_name)).toEqual(['1'])
+  })
+
+  it('is a day with something on it, each of several alone, and nothing where its soldier is out of sight', () => {
+    const held = withDeclined([[], []], [[leave(5, 7, NO)], [leave(5, 6, NO)]])
+    expect(movementDays(held, DAYS, nov(8)).map(({ day, groups }) => [day, said(groups)])).toEqual([[nov(5), ['declined: 1, 2']], [nov(8), []]])
+    const outside = withDeclined([[]], [[leave(5, 7, NO)]], [row(1, DAYS.map((day) => day !== nov(5)))])
+    expect(on(outside, 5)).toEqual([])
+  })
+})
+
 describe('the others of a day (D-517)', () => {
   it('splits who did not move into present and home; one who waits is still present', () => {
     const held = people([leave(3, 6)], [leave(1, 9, REASON)], [], [leave(3, 6, WAITS)])

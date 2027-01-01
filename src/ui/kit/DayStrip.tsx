@@ -5,7 +5,7 @@ import { formatDate } from '../patterns/dates'
 import { DAY_LOOKS, DAY_STATE_KEYS, runLengths, runWidth, type StripDay } from './dayState'
 
 // The 14-day strip (D-454): one segment a day, today first as a night-blue circle. A day on base is a full segment, a
-// day at home by the leave round none, another absence a pale one, a request that waits a dashed edge (D-524); the words are read aloud, so color never stands alone.
+// day at home by the leave round none, another absence a green one, a request that waits a yellow edge (D-524, D-537); the words are read aloud, so color never stands alone.
 // Days alike are one segment across them, as a bar of the gantt is, and a request that waits carries its type's name (OI-395).
 // Where days are chosen (the person card, D-482), each day is a toggle: a tap starts a range and a second tap ends it,
 // as on the month, and a chosen day carries a night-blue ring. Its days then wrap into weeks, each day a 44 px target.

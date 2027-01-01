@@ -38,8 +38,8 @@ function Pill({ held, Icon }: { readonly held: WeekLane; readonly Icon: LucideIc
     <span
       aria-hidden
       className={`cal-pill pointer-events-none absolute flex items-center gap-2xs overflow-hidden px-xs text-caption font-semibold whitespace-nowrap ${
-        waits ? 'asked-edge' : 'bg-board-away'
-      } ${held.before ? 'border-s-0' : 'rounded-s-full'} ${held.after ? 'border-e-0' : 'rounded-e-full'}`}
+        waits ? 'bg-board-asked text-on-board-asked' : 'bg-board-approved text-on-board-approved'
+      } ${held.before ? '' : 'rounded-s-full'} ${held.after ? '' : 'rounded-e-full'}`}
       style={{ ...lineOf(held.lane), insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
       {Icon === null ? null : <Icon size={ICON} strokeWidth={2.2} className="cal-words shrink-0" />}

@@ -61,10 +61,10 @@ function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name
       className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
       style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
-      <span className={`cal-event-ground absolute inset-none flex items-center bg-board-away ps-snug pe-2xs text-caption leading-tight font-medium ${declined ? 'text-text-muted line-through' : 'text-text'}`}>
+      <span className={`cal-event-ground absolute inset-none flex items-center bg-board-away ps-snug pe-2xs text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
         <span className={`cal-words ${inWords ? 'cal-two-lines' : 'overflow-hidden whitespace-nowrap'}`}>{name}</span>
       </span>
-      <span className={`cal-event-stripe absolute inset-y-none start-none ${STRIPES[status]} ${declined ? 'opacity-60' : ''}`} />
+      <span className={`cal-event-stripe absolute inset-y-none start-none ${STRIPES[status]}`} />
     </span>
   )
 }

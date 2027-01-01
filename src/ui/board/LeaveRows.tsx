@@ -13,7 +13,7 @@ import { typeName } from './labels'
 
 // The rows of a day on the board (the handoff's board spec, §1.15 and §3; D-480): a person's leave as their name and its
 // type, "יוצא היום" or "חוזר היום" when that is so; the leave round's leaves of the day as one quiet row that opens to its
-// names, or a plain row when it is one person. A pending request has a dashed edge and is a swipe row (D-498): ✓ and
+// names, or a plain row when it is one person. A pending request has a yellow edge and is a swipe row (D-498): ✓ and
 // ✕ for who may answer it, and the impact line while it is open when approving would break a rule. The row itself
 // opens the leave card, which holds the same answers (D-458). A leave of the round has no quick ✕: its card decides
 // between the move and the original dates (OI-394).
@@ -116,7 +116,7 @@ function PendingRow({
       whenOpen={() => <ImpactLine leave={stored} counted={counted} frame={frame} />}
       buttonProps={{ [REQUEST_ATTRIBUTE]: stored.id }}
       className={`${ROW} flex-col justify-center px-sm`}
-      // The dashed edge is drawn inside the layer, so the row is as tall as a plain one.
+      // The edge is drawn inside the layer, so the row is as tall as a plain one.
       layerClassName="rounded-control bg-surface asked-edge-inside"
       rowClassName="-mx-sm rounded-control"
     >
