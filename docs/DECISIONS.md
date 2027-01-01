@@ -7262,3 +7262,15 @@ here. Every screen that was between them and that was one more to learn.
   A request that waits takes nobody away, so its days are in the run of presence around them (`calendarDays`).
 - Over everyone's calendar nobody's presence is drawn, the reader's own included.
 **Why:** to ask for a day one chose it and was taken away from the month; and the gray behind a number said again what the line under it says.
+
+## D-539 — The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks
+2027-01-01 · accepted · amends D-511, D-512, D-527 · decided by the owner
+- **The bar of presence is about 70% of the height it had** (14, 16 and 18 px in the three rows). An approved leave with a reason is a green capsule of the same
+  height in its place, with its type's icon; what waits is a yellow capsule 2 px lower on each side, so it stands inside the bar, with a clock. One that waits on
+  a day at home stands on the empty row at the same size. A duty keeps its sign inside the bar. No dashes.
+- **No edge fades.** The names, the dates and the end of the rows stop what passes under them in a clean cut, still or moving: the fade at the names hid a part of the
+  first day. Without its room the names' column is 6 px narrower, and two weeks fit a screen 360 px wide.
+- **One thin line between every two days**, in every range and between the dates as well; each week's stays a little stronger.
+- **Three days to two weeks** (`BOARD.phone`, four weeks with the phone on its side). Two fingers rest on any whole number between them, and the options name three days,
+  a week and two weeks.
+**Why:** full bars made the board one field of purple, where a request was hard to find; and a press on the first day met a half hidden one.
