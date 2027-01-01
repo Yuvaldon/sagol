@@ -203,10 +203,10 @@ am = amends, ref = refines, ext = extends.
 | D-184 | The install offer in the user menu, and sign-in in the installed app | logic, ui, app | ref D-253, D-274; ref D-356 |
 | D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | |
 | D-200 | Backend: Supabase and Vercel, free plans | backend, app | ext D-209 |
-| D-201 | One command gateway runs the adapter's own code on Postgres | data, backend, tooling | ref D-203; ref D-204; ref D-208, D-209; ref D-188; ref D-354; ref D-410 |
+| D-201 | One command gateway runs the adapter's own code on Postgres | data, backend, tooling | ref D-203; ref D-204; ref D-208, D-209; ref D-188; ref D-354; ref D-410; ref D-542 |
 | D-202 | The database's own guarantees: triggers | backend | am D-203 |
 | D-203 | No client reaches a table: the policy stays in the domain | backend, data, tooling | ref D-188; ref D-348; ref D-351; ref D-412; ref D-437; ref D-507 |
-| D-204 | The remote adapter: one POST per call to the command gateway | data, config, app | ref D-207; ref D-348 |
+| D-204 | The remote adapter: one POST per call to the command gateway | data, config, app | ref D-207; ref D-348; ref D-542 |
 | D-205 | The inbox's closed section reads a span of dates around today | config, logic | |
 | D-206 | A local export loads into the backend once, through a SQL function | backend, data | |
 | D-207 | Google sign-in through Supabase Auth, loaded only in production modes | contracts, config, data, logic, ui, app | ref D-184 |
@@ -463,6 +463,12 @@ am = amends, ref = refines, ext = extends.
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | |
+| D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
+| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
+| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
+| D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
+| D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
+| D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7294,3 +7300,20 @@ here. Every screen that was between them and that was one more to learn.
 - **While one types** the row stands on the keyboard, the words stay as the title changes, and a cross takes them out. Today's report is a whole list and has no search.
 - On a wide screen, which has the rail in place of the row, the search stays at the top. Who has the calendar alone has the capsule alone, in the middle.
 **Why:** two rows at the foot hid the end of every page, a bar that folded had to be looked for, and a plus over a list did not say what it adds.
+
+## D-542 — What a screen asks travels in one request, and the function runs beside its database
+2027-01-02 · accepted · refines D-201, D-204
+Measured on staging (the function's log, Jan 1, 2027, 23:46 UTC): opening the app was 48 requests over 8.3 seconds, each asked
+after a permission request of the browser's own. Each request asked the auth server who calls, opened a transaction and read eleven tables to work out
+what the caller may see, about 13 statements one after the other, from Zurich to a database in Frankfurt; two ran at a time and the others waited.
+- **Reads asked together go out as one request** (`kind: 'reads'`, up to 64), gathered by the remote adapter at the end of the browser's task. Each is
+  answered by the adapter's own code, in its place, with its own refusal. Commands and imports never travel with them, and none waits for another.
+- **They share one transaction**, READ ONLY, **and what was read in it**: the store remembers its answers until it writes, since a serializable transaction
+  sees one state. So the policy is read once for all of them, and also once per state within a command.
+- **The function runs in the database's region** (`REMOTE.functionRegion`), asked for in the address. Both projects stand in `eu-central-1`.
+- **The browser keeps its permission** to call the function for two hours (`access-control-max-age`).
+
+No check is skipped: who calls, what they may see and every refusal are decided as before.
+**Measured the same way before and after**, on the real app's start over the real handler and a local Postgres with staging's distances: 48 requests, 598 statements
+and 5.4 seconds became 6 requests, 94 statements and 1.3 seconds.
+**Why:** the owner: every screen and drawer took ages, and a loading screen was a state rather than an edge case.
