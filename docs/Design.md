@@ -900,46 +900,27 @@ lands, and that slice rewrites the earlier lines.
 Built in V25: the words, the two strips, the profile, "ניהול יחידה", the requests hub, "שלי" and the home, and one path
 per action; `e2e/journeys.spec.ts` walks journeys (c), (d) and (e). The routine notice and "פתיחת סבב" wait for V26.
 
-### Words (D-250, D-251)
+### Words (D-610, in place of the map of D-250)
 
-Everyday words, the only domain words outside "ניהול יחידה": **יחידה, חייל, סבב, בקשה, היעדרות, דוח 1**. Modes of
-the screen are **מצב**: שגרה, סבב, מיקוד. Every module inside "ניהול יחידה" has one plain line under its name.
+One word for each thing and each act, on every screen. **The list is `src/i18n/he/terms.ts`:** each word, what it means, the words it
+took the place of, and the texts where another is right. `npm run check:terms`, a part of `npm run check`, stops a text that uses a
+replaced word. A new thing gets its term there first, and the owner chooses it.
 
-| Today on screen | What it is | Decision | Where it shows after V25 |
-|-----------------|------------|----------|--------------------------|
-| ארגון | the tenant (`organizations`) | hide: the root unit's name, or "היחידה" | nowhere |
-| כל הארגון (scope, rule target) | the whole tenant | rename: the root unit's name; a rule's target "כל היחידה" | scope picker, rules |
-| הקמת הארגון | the setup | rename: הקמת היחידה | from V32: הגדרות היחידה, while unfinished; its progress in ניהול יחידה (D-285) |
-| יחידה | `units` | keep | everywhere |
-| דרג / רמת יחידה | `unit_levels` | rename: סוג יחידה (פלוגה, מחלקה, כיתה) | מבנה היחידה |
-| דרגה | `command_ranks` | rename: דרג פיקודי (מ"פ, מ"מ, מ"כ, לוחם) | from V32: הגדרות היחידה › מבנה, הרשאות, the soldier's card |
-| חייל | `soldiers` | keep | everywhere |
-| תפקיד / תפקידים | `roles` | rename: רמת הרשאה / רמות הרשאה | הרשאות |
-| שיוך דרגה לתפקיד | `rank_role_bindings` | rename: הרשאות לפי דרג פיקודי | הרשאות |
-| הרשאה (a grant) | `access_grants` | rename: הרשאה אישית | הרשאות |
-| חיבורים / חיבור חשבון | `account_link_requests` | rename: בקשות הצטרפות / בקשת הצטרפות | הרשאות |
-| חשבון / זהות / גישה | the sign-in identity | merge: חשבון | profile, sign-in |
-| חופשה / חופשות | `leaves` | merge into היעדרות | board, requests |
-| יציאות (permission labels) | `leaves` | merge into היעדרויות | הרשאות |
-| בקשת חופשה חדשה | the new-leave form | rename: בקשה חדשה | requests hub |
-| בקשה | a leave asked for | keep, only that meaning | requests hub |
-| היעדרות / סוג היעדרות | `leaves`, `leave_types` | keep | board, requests, סוגי היעדרות |
-| קבוצה (of absence types) | `leave_type_groups` | keep, only there | סוגי היעדרות |
-| חופשה קבוצתית | `leave_batches` | rename: בקשה לכמה חיילים | the new request's switch |
-| קבוצה / קיבוץ (board rows, rule grouping) | grouping | hide: the unit's name heads its rows; a rule says "לפי" | board, rules |
-| כללים | `availability_rules` | rename: כללי נוכחות | נוכחות |
-| סבב / סבבים | `deployments` | keep (D-212) | top strip, סבבים |
-| יציאת סבב | a leave of a type in the built-in "סבב יציאות" group (OI-295) | new (D-345, D-347): the soldiers' ordinary rotation leave, no reason; "הוספת סבב" on the types screen adds "סבב יציאה N" with no form | board, דוח 1, סוגי היעדרות |
-| תגית / תגיות | `tags` | keep | soldier's card, filter, תגיות |
-| קטגוריה | `tag_categories` | keep, advanced only (D-285) | from V32: הגדרות היחידה › מתקדם; a tag's form |
-| מאפיינים | `property_definitions` | rename: פרטים נוספים | from V32: "שדות נוספים" in הגדרות היחידה (the definitions), "פרטים נוספים" on the soldier's card (the values) (D-285) |
-| בכירות / ותק | effective seniority | merge: ותק | sort, the soldier's card |
-| שיבוץ | `unit_memberships` | keep: שיבוץ ליחידה | the soldier's card |
-| שיוך (tagging) | `soldier_tags` | rename: תיוג | the soldier's card |
-| סטטוס / מצב (of a leave) | the leave's state | merge: סטטוס | requests, the leave's drawer |
-| חסרים היום | the presence count | merge into דוח 1 | bottom strip |
-| בבסיס / לא בבסיס / חסרים | whether a soldier is with the unit | merge: נוכח / לא נוכח, נוכחים / לא נוכחים (D-509) | lists, counts, דוח 1, rules |
-| העדפות | the approve-now default | move to the requests hub | requests hub |
+| Word | What it is |
+|---|---|
+| בקשה, יציאה | days a soldier asks for, until they are approved, and after. The kind is a סוג יציאה, and the new form is "בקשה חדשה" |
+| סבב, יציאת סבב | the period of service, and the ordinary turn at home within it (D-345) |
+| נוכח, לא נוכח | with the unit or not (D-509). "בבית" is one of the four groups of דוח 1 and stands nowhere else |
+| יומן, גאנט, לוח שנה, תנועות | the main screen, and its views |
+| יחידה, דרג, חייל | never ארגון or מסגרת; דרג alone, without פיקודי |
+| ללא, צפייה, עריכה, אישור | how far a permission goes, each with those before it |
+
+A button or a switch is a noun ("הוספה", "אישור"); a question keeps its verb ("לבטל את היציאה?"). Apart on purpose: יצירה of something new
+and הוספה to something; הסרה from a list, מחיקה for good, ביטול of a request or a permission, and העברה לארכיון; הודעה that a person
+writes, הערה on a request, and התראה of the app.
+
+Entries that say the same are left as they are: one text may serve two places only where it will always mean the same in both, and
+the words are kept alike by the list and not by sharing a key.
 
 ### Navigation (D-252 … D-256)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decides, rowActions, type RowActionsInput, whileUnsent } from './rowActions'
+import { cancelKindOf, decides, rowActions, type RowActionsInput, whileUnsent } from './rowActions'
 
 const ALL = { approve: true, approveChange: true, reject: true, takeBack: true, cancel: true, edit: true }
 const NONE = { approve: false, approveChange: false, reject: false, takeBack: false, cancel: false, edit: false }
@@ -85,5 +85,12 @@ describe('a leave that still waits on the phone to be sent (D-579)', () => {
   it('may always be taken back when it was entered here, also as approved (D-589): the server never heard of it', () => {
     expect(whileUnsent(['edit', 'cancel'], { waiting: false, made: true })).toEqual(['cancel'])
     expect(whileUnsent([], { waiting: false, made: true })).toEqual(['cancel'])
+  })
+})
+
+describe('cancelKindOf', () => {
+  it('takes back a request that waits, and cancels a leave that was approved', () => {
+    expect(cancelKindOf({ status: 'pending' })).toBe('withdraw')
+    expect(cancelKindOf({ status: 'approved' })).toBe('cancel')
   })
 })
