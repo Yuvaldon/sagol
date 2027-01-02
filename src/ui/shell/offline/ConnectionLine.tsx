@@ -11,14 +11,14 @@ const SEPARATOR = ' · '
 /** `dock` is whether the screen has a row at its foot; a board on a phone's side has none (D-565). */
 export function ConnectionLine({ dock, onBoard }: { readonly dock: boolean; readonly onBoard: boolean }) {
   const side = useSideBoard()
-  const { connected, updatedAt, fromToday } = useConnection()
+  const { connected, updatedAt, fromToday, serverDown } = useConnection()
   const timezone = useTimezone()
   if (connected) return null
   // What is from another day says its day too.
   const when = updatedAt === null || timezone === null ? [] : [[t('offline.updated'), formatInstant(updatedAt, timezone, fromToday ? 'time' : 'dayMonthTime')].join('')]
   return (
     <div role="status" className={`enter-late pointer-events-none absolute inset-x-lg flex justify-center ${dock && !(side && onBoard) ? 'over-dock' : 'bottom-sm'}`}>
-      <span className="truncate rounded-full bg-canvas px-sm text-small text-text-muted tabular-nums">{[t('offline.line'), ...when].join(SEPARATOR)}</span>
+      <span className="truncate rounded-full bg-canvas px-sm text-small text-text-muted tabular-nums">{[t(serverDown ? 'offline.serverLine' : 'offline.line'), ...when].join(SEPARATOR)}</span>
     </div>
   )
 }

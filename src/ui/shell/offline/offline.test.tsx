@@ -23,7 +23,7 @@ const leave = (n: number, status: Leave['status']): Leave => ({
 function answer(n: number, status: 'approved' | 'rejected', refused: string | null) {
   const shown = leave(n, status)
   return {
-    id: uuid(200 + n), user: 'user-1', at: `2026-11-08T10:0${String(n)}:00.000Z`, refused: refused === null ? null : { code: refused },
+    id: uuid(200 + n), user: 'user-1', at: `2026-11-08T10:0${String(n)}:00.000Z`, tried: true, refused: refused === null ? null : { code: refused },
     act: { kind: 'answer', input: { id: shown.id, expected_version: 1, transition: status === 'approved' ? 'approve' : 'reject', acknowledged_rule_ids: [], comment: null }, before: leave(n, 'pending'), shown: [shown] },
   }
 }
@@ -45,8 +45,8 @@ function portsWith(kept: unknown[], connected: boolean) {
     time: { now: () => AT },
     push: { installed: () => Promise.resolve(null), ...quiet },
     hidden: new Set(),
-    connection: { ...quiet, current: () => connected, heardAt: () => null },
-    outbox: { kept, drop, keep: () => Promise.resolve(), forget: () => Promise.resolve() },
+    connection: { ...quiet, current: () => connected, heardAt: () => null, serverDown: () => false },
+    outbox: { kept, read: () => Promise.resolve(null), drop, keep: () => Promise.resolve(), forget: () => Promise.resolve() },
   }
   return { ports: ports as unknown as LogicPorts, drop, signOut }
 }
