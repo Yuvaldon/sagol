@@ -7,11 +7,12 @@ import { OwnContext, type Own, type Written } from './ownShown'
 // A sketch, for pictures only. One's own presence on a day, in one element: open it is the whole ground of the day, as on one's own calendar, and at
 // rest it is what is left of it over everyone's. Between the two calendars it rolls, and the leaves of the one that was left fade.
 
-let last: { readonly open: boolean; readonly written: Written; readonly at: number } | null = null
+/** The calendar that was drawn last, and when it went; NULL while it is still drawn, as it is when the next one begins. */
+let last: { readonly open: boolean; readonly written: Written; readonly went: number | null } | null = null
 const SOON_MS = 1500
 
 export function OwnDays({ days, rest, open, written, children }: Omit<Own, 'left'> & { readonly written: Written; readonly children: ReactNode }) {
-  const [left, setLeft] = useState(() => (last !== null && last.open !== open && performance.now() - last.at < SOON_MS ? last.written : null))
+  const [left, setLeft] = useState(() => (last !== null && last.open !== open && (last.went === null || performance.now() - last.went < SOON_MS) ? last.written : null))
   useEffect(() => {
     const over = setTimeout(() => {
       setLeft(null)
@@ -20,12 +21,13 @@ export function OwnDays({ days, rest, open, written, children }: Omit<Own, 'left
       clearTimeout(over)
     }
   }, [])
-  useEffect(
-    () => () => {
-      last = { open, written, at: performance.now() }
-    },
-    [open, written],
-  )
+  useEffect(() => {
+    const mine = { open, written, went: null }
+    last = mine
+    return () => {
+      if (last === mine) last = { ...mine, went: performance.now() }
+    }
+  }, [open, written])
   const own = useMemo(() => ({ days, rest, open, left }), [days, rest, open, left])
   return <OwnContext value={own}>{children}</OwnContext>
 }
@@ -55,7 +57,7 @@ export function OwnRestChoice({ rest, onRest }: { readonly rest: OwnRest; readon
           aria-label={t(REST_KEYS[id])}
           className="flex cursor-pointer items-center justify-center rounded-control py-sm outline-focus -outline-offset-2 data-focus-visible:outline-2 data-pressed:bg-inner data-selected:bg-inner"
         >
-          <span aria-hidden className="own-sample relative flex justify-center overflow-hidden rounded-chip bg-canvas text-body text-text tabular-nums">
+          <span aria-hidden className="own-sample relative flex justify-center overflow-hidden rounded-chip bg-board-cell text-body shadow-rim text-text tabular-nums">
             <OwnDay rest={id} open={false} rolls={false} />
             <span className="cal-number relative inline-flex size-badge items-center justify-center">{SAMPLE}</span>
           </span>
