@@ -174,6 +174,6 @@ export interface LogicPorts {
   readonly viewAs?: ViewAsPort
   /** Absent where the data is already on the device, or the build cannot name itself: the app then keeps nothing. */
   readonly lastKnown?: LastKnownPort
-  /** The version the testing tools show (D-507); absent where they are not offered or the build could not tell. */
+  /** The version at the foot of the profile and in the testing tools (D-507, D-550); absent where the build could not tell. */
   readonly version?: string
 }

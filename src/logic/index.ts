@@ -15,7 +15,7 @@ export type {
   ShellState,
   ViewAsPort,
 } from './ports'
-export { useAppUpdate, useInstallInvitation, useInstallOffer } from './shell/hooks'
+export { useAppUpdate, useInstallInvitation, useInstallOffer, useVersion } from './shell/hooks'
 export { useDeviceNotifications, useNotificationKinds, type DeviceNotifications, type NotificationKinds } from './shell/push'
 export { useReadUpdates, useMyUpdates, type MyUpdateLine, type MyUpdates } from './leaves/updatesHooks'
 export {
