@@ -46,10 +46,10 @@ test('one’s own days rest over everyone’s calendar, and open into one’s ow
   })
 
   await test.step('on one’s own it is the whole day, and it opens by moving and not at once', async () => {
-    await page.getByRole('radiogroup', { name: he.screens.who }).evaluate((element) => {
+    await page.evaluate(() => {
       // The movement is as long as it takes; the test only asks that there was one.
       document.addEventListener('animationstart', (event) => {
-        element.setAttribute('data-saw', [element.getAttribute('data-saw') ?? '', event.animationName].join(' '))
+        document.body.setAttribute('data-saw', [document.body.getAttribute('data-saw') ?? '', event.animationName].join(' '))
       })
     })
     await whose(page, he.screens.whoMe).tap()
