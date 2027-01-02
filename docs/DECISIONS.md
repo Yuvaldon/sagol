@@ -7360,7 +7360,7 @@ and 5.4 seconds became 6 requests, 94 statements and 1.3 seconds.
 A phone opened the app on nothing each time: the screens waited for the sign-in to be renewed, then for the answers, and a drawer waited for its code.
 - **The answers the screens were last drawn from are kept on the phone** (IndexedDB, one record) and the app opens on them. Each is asked again as a screen uses it
   and replaced when it arrives. Nothing is decided by them: every act is checked by the server as before.
-- **What may be kept is a closed list** in `logic/queries/lastKnown.ts`: the lists the board and "היום" are drawn from. Private details (phone, personal number), notes,
+- (What is kept changed in D-578: everything its person may see.) **What may be kept is a closed list** in `logic/queries/lastKnown.ts`: the lists the board and "היום" are drawn from. Private details (phone, personal number), notes,
   comments, the history, requests to join, and who holds which permission are never kept. Another soldier's reason for being away and the unit's own fields are blanked.
 - **It is read only** by the same build, for the same signed-in user, for seven days. It is not read or kept while an administrator looks as another soldier, and it is
   deleted at sign-out, when the account is let go, and when another soldier is looked as.
