@@ -465,14 +465,15 @@ am = amends, ref = refines, ext = extends.
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
-| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
+| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560 |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
-| D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | |
+| D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | am D-560 |
 | D-545 | A drawer has one main action, at its foot | ui | |
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
@@ -489,6 +490,7 @@ am = amends, ref = refines, ext = extends.
 | D-568 | The quick answers come in with the finger | ui | |
 | D-558 | The options of a board as ready made choices | config, logic, ui | |
 | D-559 | The month and the day of the movements | ui | |
+| D-560 | A range marked on the calendar | logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7560,3 +7562,12 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - The capsule that adds a request follows the day the movements rest on, once the scroll rests; a day that has passed gives today, as on the calendar.
 
 **Why:** the movements are read by days, so a way to another day is more use there than a way to another month.
+
+## D-560 — A range marked on the calendar
+2027-01-02 · accepted · amends D-536, D-538, D-544
+
+- On the pilot's calendar a day that is held begins a range, with a line around it until the range has an end; the next day pressed, before it or after it and in another month too, ends it. The days between take the chosen day's ground. Another press after that, Escape or the phone's back lets go of it.
+- A range writes nothing. The capsule says its days ("הוספה ל־12 עד 15 בינו׳"), from today on, and the form opens with them.
+- On the timeline the capsule says the marked soldier and the marked day together, which the form already took.
+
+**Why:** a request of several days began with one day and a second choice inside the form, while the days are right there to be marked.
