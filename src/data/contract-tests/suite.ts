@@ -26,6 +26,7 @@ import { describeAccountContract } from './accounts'
 import { describeDeploymentContract } from './deployments'
 import { describeLeaveContract } from './leaves'
 import { describeAnnouncementContract } from './announcements'
+import { describeSheetContract } from './sheet'
 import { describeNotificationContract } from './notifications'
 import { describePermissionContract } from './permissions'
 import { describePropertyContract } from './properties'
@@ -431,6 +432,7 @@ export function describeAdapterContract(name: string, createHarness: (options?: 
     describePresenceContract(() => harness, () => claim())
     describeNotificationContract(() => harness, () => claim())
     describeAnnouncementContract(() => harness, () => claim())
+    describeSheetContract((sheetId) => createHarness({ offersViewAs: false, ...(sheetId === undefined ? {} : { sheetId }) }), identityOf(CONTRACT_OWNER_EMAIL), bootstrapInput)
     describeViewAsContract(() => createHarness({ offersViewAs: true }), identityOf(CONTRACT_OWNER_EMAIL), bootstrapInput)
   })
 }

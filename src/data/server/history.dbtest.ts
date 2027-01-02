@@ -318,6 +318,17 @@ const SEEDS: Readonly<Record<string, (sql: Sql) => Promise<void>>> = {
       INSERT INTO announcements (organization_id, author_id, soldier_ids, body)
       SELECT organization_id, id, ARRAY[id], 'To some' FROM soldiers WHERE first_name = 'Dana'`;
   },
+  "20270102010000_sheet.sql": async (sql) => {
+    await sql`
+      INSERT INTO sheet_links (organization_id, sheet_id, is_active, names, steps, differences, created_by, changed_by)
+      SELECT organization_id, 'the-sheet', false, '[]', '[]', '[]', id, id FROM soldiers WHERE first_name = 'Dana'`;
+    await sql`
+      INSERT INTO sheet_people (organization_id, soldier_id, sheet_name, is_marked, is_overruled)
+      SELECT organization_id, id, 'Dana Levi', false, false FROM soldiers WHERE first_name = 'Dana'`;
+    await sql`
+      INSERT INTO sheet_rows (leave_id, organization_id, sheet_name, start_date, end_date, status, written_at)
+      SELECT id, organization_id, 'Noa Cohen', start_date, end_date, 'approved', now() FROM leaves LIMIT 1`;
+  },
 };
 
 const fileOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);

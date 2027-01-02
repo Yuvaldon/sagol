@@ -2,12 +2,13 @@ import { REMOTE } from '@config'
 import { AuthIdentity, type DataChange, type Result, type SoldierId, type TimeSource, type Unsubscribe, type ViewAsSource } from '@contracts'
 import { z } from 'zod'
 import { createAdapterCore, type LocalDataAdapter } from '../local/core'
-import { ownerEmailClaimant } from '../local/dependencies'
+import { ownerEmailClaimant, type OfferedSheet } from '../local/dependencies'
 import { asResult, rowRejectionOf, type RowRejection } from '../local/failure'
 import type { LocalChangeFeed } from '../local/changes'
 import { resolveSession, viewedSoldier } from '../local/session'
 import { announceChanges } from './live'
 import { createPostgresStore, type SqlClient, type StoreCatalog } from './postgresStore'
+import { RetryRequest, retrying } from './retry'
 import { recordViewedAct } from './viewedActs'
 
 // The command gateway (D-201): the one server function. A request names one adapter method and
@@ -74,9 +75,9 @@ export interface GatewayDependencies {
    * on staging alone. Without it a call that names a soldier to look as is refused, so the default is the safe one.
    */
   readonly offersViewAs?: boolean
+  /** The company's sheet the deploy may write to (D-600): given only where the function holds both of its settings. */
+  readonly sheet?: OfferedSheet
 }
-
-class RetryRequest extends Error {}
 
 function collectingFeed(): LocalChangeFeed & { collected: DataChange[] } {
   const collected: DataChange[] = []
@@ -113,36 +114,15 @@ function sourceOf(identity: AuthIdentity | null, viewAs: SoldierId | null, offer
   return { identity: { current: () => identity, subscribe: silent }, ...viewing }
 }
 
-/** Half of the wait is a part of chance, so two requests that lost to each other do not meet again. */
-const pause = (ms: number) =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, ms / 2 + (ms / 2) * Math.random())
-  })
-
-/**
- * Runs `work` again while it loses serialization races; NULL when it cannot be answered. Who won may still be writing, and
- * the same race is lost to it until it is done, so each try waits longer than the one before it.
- */
-async function retrying<T>(work: () => Promise<T>): Promise<T | null> {
-  for (const wait of [0, ...REMOTE.lostRaceWaitsMs]) {
-    if (wait > 0) await pause(wait)
-    try {
-      return await work()
-    } catch (error) {
-      if (!(error instanceof RetryRequest) && !isSerializationFailure(error)) return null
-    }
-  }
-  return null
-}
-
 const refused = (code: 'internal' | 'forbidden' | 'unavailable' | 'not_found'): GatewayResponse => ({ result: { ok: false, error: { code } }, changes: [] })
 
 /**
  * The gathered reads (D-542), each answered by the adapter's own code as a request of its own would be, in the order they
  * were asked. The transaction is READ ONLY: a read that wrote would be refused by the database itself.
  */
-export function createReadsGateway({ transact, catalog, time, bootstrapOwnerEmail, offersViewAs = false }: Omit<GatewayDependencies, 'afterCommit'>) {
+export function createReadsGateway({ transact, catalog, time, bootstrapOwnerEmail, offersViewAs = false, sheet }: Omit<GatewayDependencies, 'afterCommit'>) {
   const claimant = ownerEmailClaimant(bootstrapOwnerEmail)
+  const offered = sheet === undefined ? {} : { sheet }
   return async function read(identity: AuthIdentity | null, { calls }: GatewayReads, viewAs: SoldierId | null = null): Promise<readonly GatewayResponse[]> {
     const all = (answer: GatewayResponse) => calls.map(() => answer)
     const verified = identity === null ? null : AuthIdentity.safeParse(identity)
@@ -153,7 +133,7 @@ export function createReadsGateway({ transact, catalog, time, bootstrapOwnerEmai
       transact(async (client) => {
         await client.query('SET TRANSACTION READ ONLY', [])
         const store = createPostgresStore(client, catalog)
-        const adapter = createAdapterCore({ database: store, time, changes: collectingFeed(), claimant, ...source })
+        const adapter = createAdapterCore({ database: store, time, changes: collectingFeed(), claimant, ...source, ...offered })
         const answered = await Promise.all(
           calls.map(async (call): Promise<GatewayResponse> => {
             const method = methodOf(adapter, call)
@@ -171,8 +151,9 @@ export function createReadsGateway({ transact, catalog, time, bootstrapOwnerEmai
   }
 }
 
-export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEmail, afterCommit, offersViewAs = false }: GatewayDependencies) {
+export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEmail, afterCommit, offersViewAs = false, sheet }: GatewayDependencies) {
   const claimant = ownerEmailClaimant(bootstrapOwnerEmail)
+  const offered = sheet === undefined ? {} : { sheet }
   /**
    * `identity` comes from the verified token, never from the request body. `origin` names the calling adapter
    * in the announcement of what the call changed (D-348), so that adapter can skip its own write. `viewAs` is only
@@ -197,7 +178,7 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
       transact(async (client): Promise<GatewayResponse> => {
         const store = createPostgresStore(client, catalog)
         const changes = collectingFeed()
-        const adapter = createAdapterCore({ database: store, time, changes, claimant, ...source })
+        const adapter = createAdapterCore({ database: store, time, changes, claimant, ...source, ...offered })
         const method = methodOf(adapter, request.data)
         if (method === null) return { result: { ok: false, error: { code: 'not_found' } }, changes: [] }
         // Who really acts is read before the write, which may change it (D-507); a call that cannot say it writes nothing.
@@ -240,9 +221,4 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
     }
     return response
   }
-}
-
-function isSerializationFailure(error: unknown): boolean {
-  const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
-  return code === '40001' || code === '40P01'
 }
