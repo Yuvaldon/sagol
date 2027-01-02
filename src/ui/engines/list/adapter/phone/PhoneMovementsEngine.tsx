@@ -1,7 +1,7 @@
 import type { CalendarDate, Leave } from '@contracts'
 import { MOTION } from '@config'
 import { t } from '@i18n'
-import { boardPeople, dayOfMonth, movementDays, movementsReach, reachWindow, useBoardDay, useDeclined, useOverlayLayer, useRowActions, widerReach, type BoardModel, type Declined, type MovementsOfDay, type Reach } from '@logic'
+import { boardPeople, movementDays, movementsReach, reachWindow, useBoardDay, useDeclined, useRowActions, widerReach, type BoardModel, type Declined, type MovementsOfDay, type Reach } from '@logic'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BoardEngine, Centered, type BoardFrame } from '../../../../board/BoardEngine'
 import { useComeUp } from '../../../../board/day/comeUp'
@@ -9,17 +9,16 @@ import { DayGroups, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
 import { RowListContext, useOpenRow } from '../../../../board/day/openRow'
 import { fadeDay, fadeUnder } from '../../../../board/day/reveal'
-import { useEscape } from '../../../../board/escape'
+import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
-import { YearJump } from '../../../../board/YearJump'
-import { YearTitle } from '../../../../board/YearTitle'
 import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
 import { useShellChrome } from '../../../../shell/chrome'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 
 // The movements of a phone (D-519): day after day, only the days on which someone leaves, returns or asks to, or was to leave
 // and was declined (D-537), and today always. The day and the group in sight stay above their rows, each in its own place. It opens on the board's day, reads
-// more days as an end comes near, and leaves the board on the day it stands on.
+// more days as an end comes near, and leaves the board on the day it stands on. A press on its month opens the small month of
+// the timeline, and a day there comes to the top (D-559).
 
 const DAY = 'data-movements'
 /** The day's line, under which a group's heading waits: the two heights the theme gives them. */
@@ -171,11 +170,9 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
   const [jump, setJump] = useState<Jump>({ day: named, count: 0 })
   const [sight, setSight] = useState<Reach>({ from: named, to: named })
   const at = sight.from
-  const [year, setYear] = useState(false)
   const window = useMemo(() => reachWindow(reach, today), [reach, today])
 
   const go = useCallback((to: CalendarDate) => {
-    setYear(false)
     setReach((held) => (to > held.from && to < held.to ? held : movementsReach(to)))
     setJump((held) => ({ day: to, count: held.count + 1 }))
   }, [])
@@ -201,53 +198,36 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
     }
   }, [at, left])
 
+  // A new request is written for the day the list rests on, as on the calendar for the one chosen (D-559).
+  const { chooseDay } = useShellChrome()
+  useEffect(() => {
+    chooseDay(left)
+    return () => {
+      chooseDay(null)
+    }
+  }, [chooseDay, left])
+
   const onSight = useCallback((seen: Reach) => {
     setSight((current) => (current.from === seen.from && current.to === seen.to ? current : seen))
   }, [])
   const onNear = useCallback((end: 'before' | 'after') => {
     setReach((current) => widerReach(current, end))
   }, [])
-  const closeYear = useCallback(() => {
-    setYear(false)
-  }, [])
-  useOverlayLayer(year, closeYear)
-  useEscape(year, closeYear)
   return (
     <PhoneBoardScreen
       today={today}
       month={at}
       sight={sight}
-      title={
-        <YearTitle
-          month={at}
-          today={today}
-          open={year}
-          onOpen={() => {
-            // Closed with no month chosen, the list is where it was.
-            setJump({ day: at, count: jump.count + 1 })
-            setYear(!year)
-          }}
-        />
-      }
+      title={<MonthJump month={at} today={today} onDay={go} />}
       onToday={() => {
         go(today)
       }}
     >
-      {year ? (
-        <YearJump
-          month={at}
-          today={today}
-          onMonth={(month) => {
-            go(dayOfMonth(month, today))
-          }}
-        />
-      ) : (
-        <RequestsScope>
-          <BoardEngine window={window} today={today} keepLast>
-            {(frame) => <Whole frame={frame}>{(told) => <Movements told={told} today={today} jump={jump} onSight={onSight} onNear={onNear} />}</Whole>}
-          </BoardEngine>
-        </RequestsScope>
-      )}
+      <RequestsScope>
+        <BoardEngine window={window} today={today} keepLast>
+          {(frame) => <Whole frame={frame}>{(told) => <Movements told={told} today={today} jump={jump} onSight={onSight} onNear={onNear} />}</Whole>}
+        </BoardEngine>
+      </RequestsScope>
     </PhoneBoardScreen>
   )
 }

@@ -1,7 +1,7 @@
 import { BOARD } from '@config'
 import type { CalendarDate, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { eventsBeyond, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
+import { eventsBeyond, standsAs, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
 import { memo, type CSSProperties } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { numberInk } from '../../../../board/dayInk'
@@ -52,7 +52,7 @@ export interface EventMonthProps {
 }
 
 function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean }) {
-  const { status } = held.event.leave
+  const status = standsAs(held.event.leave)
   const declined = status === 'rejected'
   const start = held.before ? 0 : EDGE_PX
   const end = held.after ? 0 : EDGE_PX
@@ -77,7 +77,7 @@ function cellName(day: CalendarDate, today: CalendarDate, about: RoundDay | unde
     formatDate(day, 'full'),
     ...(day === today ? [t('board.todayTag')] : []),
     ...(about === undefined ? [] : [t(KIND_KEYS[about.kind])]),
-    ...held.map(({ event }) => [nameOf(event), t(STATUS_KEYS[event.leave.status])].join(WORD)),
+    ...held.map(({ event }) => [nameOf(event), t(STATUS_KEYS[standsAs(event.leave)])].join(WORD)),
   ].join(SEPARATOR)
 }
 
