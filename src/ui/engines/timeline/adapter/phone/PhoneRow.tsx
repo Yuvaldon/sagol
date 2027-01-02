@@ -8,12 +8,12 @@ import { Button as AriaButton } from 'react-aria-components'
 import { leaveLabel } from '../../../../board/labels'
 import { iconOf } from '../../../../theme/icons'
 import { rowOffText } from '../model'
-import { bars, lanesOf, linesInSight, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
+import { bars, joined, lanesOf, linesInSight, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
 import { DAY, NAMES } from './sight'
 
-// A soldier's row on a phone's timeline (D-511, D-539): the name, and one purple bar for the days they are present. An
-// ordinary turn at home is empty; an approved leave with a reason is a green capsule as high as the bar, in its place, with its
-// type's icon, if it has one; what waits is a yellow capsule a little lower, so it stands inside the bar, with a clock. What shares a day with what the row already shows takes a line of its own below
+// A soldier's row on a phone's timeline (D-511, D-539, D-592): the name, and one purple bar for the days they are present. An
+// ordinary turn at home is empty; an approved leave with a reason is a quiet ground as high as the bar, in its place, with a green line at its start and its
+// type's icon, if it has one; what waits is the bar at half its strength, with a yellow line and a clock. What shares a day with what the row already shows takes a line of its own below
 // it (D-111), and the row is as high as the days at rest in sight ask for: a line that is theirs alone opens and closes
 // with them (D-562). Every leave is a button on its days; the days between them start a new one. What a press does is the
 // logic's (`boardPress`): here it is only asked.
@@ -23,6 +23,8 @@ const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const ICON_SHARE = 0.84
 const AIR_SHARE = 0.08
 const ICON_STROKE = 2.3
+/** The days a leave needs for an icon beside its line. */
+const ICON_DAYS = 2
 /** How far an icon keeps from the names when its pill goes under them. */
 const FROM_NAMES_PX = 14
 /** How far a bar that goes on before the days in sight reaches under the names. */
@@ -40,14 +42,14 @@ function across(from: number, to: number, before = 0): CSSProperties {
 }
 
 function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfter'>): string {
-  return `${goesBefore ? '' : 'rounded-s-full'} ${goesAfter ? '' : 'rounded-e-full'}`
+  return `${goesBefore ? '' : 'rounded-s-small'} ${goesAfter ? '' : 'rounded-e-small'}`
 }
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
-  reason: 'bg-board-approved text-on-board-approved',
-  waiting: 'bg-board-asked text-on-board-asked',
-  given_back: 'bg-board-asked',
-  duty: 'text-canvas',
+  reason: 'bg-leave-solid text-text-muted',
+  waiting: 'bg-board-half text-text-muted',
+  given_back: 'bg-leave-solid',
+  duty: 'text-text-muted',
 }
 
 /** What stands in a pill: a clock until the leave is approved, then its type's icon, if it has one (R2). */
@@ -56,10 +58,9 @@ function signIcon(sign: DaySign): LucideIcon | null {
   return sign.kind === 'given_back' ? null : iconOf(sign.leave.type?.icon_key ?? null)
 }
 
-/** The pill of a leave with a sign. Narrower than the bar's height it is a circle, and its icon goes down with it. */
+/** The pill of a leave with a sign: as high as the bar, with a short line of where it stands. One of a day or two is its line alone. */
 function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: Stretch; /** The bar's height. */ readonly barPx: number; readonly Icon: LucideIcon | null }) {
-  const inset = sign.kind === 'waiting' || sign.kind === 'given_back' ? BOARD.phone.waitingInsetPx : 0
-  const height = `min(${String(barPx - 2 * inset)}px, ${wide(at.to - at.from)})`
+  const height = sign.kind === 'duty' ? `min(${String(barPx)}px, ${wide(at.to - at.from)})` : `${String(barPx)}px`
   const icon = `calc(${height} * ${String(ICON_SHARE)})`
   return (
     <span
@@ -68,7 +69,8 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
       className={`pointer-events-none absolute top-1/2 z-1 flex -translate-y-1/2 items-center justify-center ${edges(at)} ${PILLS[sign.kind]}`}
       style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
     >
-      {Icon === null ? null : (
+      {sign.kind === 'duty' ? null : <span className={`leave-line ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
+      {Icon === null || (at.to - at.from < ICON_DAYS && sign.kind !== 'duty') ? null : (
         <Icon className="sticky shrink-0" strokeWidth={ICON_STROKE} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
       )}
     </span>
@@ -139,8 +141,10 @@ function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<Phon
       (index) => signs[index] !== undefined && signs[index].sign.kind === 'duty' && away(signs[index].span),
     )
     const below = new Set(signs.flatMap(({ sign }, index) => ((lanes[index] ?? 0) > 0 ? [sign.leave.id] : [])))
+    // What waits, or was given back, on the row itself opens the bar: its days are drawn in the opening.
+    const opens = signs.filter(({ sign }, index) => lanes[index] === 0 && (sign.kind === 'waiting' || sign.kind === 'given_back')).map(({ span }) => span)
     return {
-      present: bars(absences, item.inScope),
+      present: bars(joined([...absences, ...opens]), item.inScope),
       pills: signs.map(({ sign, span }, index) => ({ sign, span, lane: lanes[index] ?? 0, at: signEdges(span, absences, days.length) })),
       // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
       onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))

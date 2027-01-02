@@ -1,3 +1,4 @@
+import type { OwnRest } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -15,6 +16,8 @@ import {
   useBoardJump,
   useOverlayLayer,
   useRowActions,
+  useOwnRest,
+  useSession,
   useSoldierCalendar,
   type DateWindow,
   type MarkedDays,
@@ -43,6 +46,8 @@ import { useMonthTurn } from './monthTurn'
 import { WeekdayLetters } from './PhoneMonth'
 import { useSideTrack } from '../../../../patterns/sideTrack'
 import type { Stop } from './place'
+import { OwnDays, OwnRestChoice } from './OwnDays'
+import type { Written } from './ownShown'
 import { SideCalendar } from './SideCalendar'
 
 // The calendar of the pilot's two screens (D-536): the whole month with what its requests say, the month over half a screen
@@ -164,14 +169,18 @@ function Calendar(calendar: CalendarProps) {
   return useSideBoard() ? <SideCalendar {...calendar} /> : <UprightCalendar {...calendar} />
 }
 
-type MonthState = Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'onDayBeside' | 'range' | 'onRange' | 'onMonth'>
+interface MonthState extends Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'onDayBeside' | 'range' | 'onRange' | 'onMonth'> {
+  /** Where the reader's own presence rests over everyone's calendar (D-592). */
+  readonly rest: OwnRest
+}
 
 /** One soldier's calendar: the reader's own, or one they look at. */
-function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId: SoldierId | null }) {
+function SoldierMonth({ soldierId, own, rest, ...state }: MonthState & { readonly soldierId: SoldierId | null; /** It is the reader's own. */ readonly own: boolean }) {
   const calendar = useSoldierCalendar(soldierId)
   const events = calendar.status === 'ready' ? calendar.value.events : NONE
   const leaves = useMemo(() => events.map((event) => event.leave), [events])
   const actionsOf = useRowActions(leaves)
+  const written = useMemo((): Written => ({ events, nameOf: eventText, declined: true, roomy: true }), [events])
   if (calendar.status === 'loading') {
     return (
       <Centered>
@@ -187,24 +196,44 @@ function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId
     )
   }
   return (
-    <Calendar
-      {...state}
-      events={events}
-      days={calendar.value.days}
-      nameOf={eventText}
-      declined
-      dayOf={(day) => {
-        const told = eventsOnDay(events, day)
-        return told.length === 0 ? <NoEvents /> : <EventRows events={told} today={state.today} actionsOf={actionsOf} soldierOf={null} />
-      }}
-    />
+    <OwnDays days={null} rest={rest} open written={written} turns={own}>
+      <Calendar
+        {...state}
+        events={events}
+        days={calendar.value.days}
+        nameOf={eventText}
+        declined
+        dayOf={(day) => {
+          const told = eventsOnDay(events, day)
+          return told.length === 0 ? <NoEvents /> : <EventRows events={told} today={state.today} actionsOf={actionsOf} soldierOf={null} />
+        }}
+      />
+    </OwnDays>
   )
 }
 
+/** The days of the reader's own round, as their own calendar has them; NULL with none. */
+function useOwnPresence() {
+  const session = useSession()
+  const calendar = useSoldierCalendar(session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null)
+  return calendar.status === 'ready' && calendar.value.days.size > 0 ? calendar.value.days : null
+}
+
+/** The choice of where it rests, for whoever has any. */
+function OwnChoice({ rest, onRest }: { readonly rest: OwnRest; readonly onRest: (rest: OwnRest) => void }) {
+  return useOwnPresence() === null ? null : <OwnRestChoice rest={rest} onRest={onRest} />
+}
+
 /** Everyone's calendar: whom the board's own conditions leave in sight. */
-function PeopleMonth({ frame, ...state }: MonthState & { readonly frame: BoardFrame }) {
+function PeopleMonth({ frame, rest, ...state }: MonthState & { readonly frame: BoardFrame }) {
   const { events, nameOf, aside, full, dayOf } = usePeopleDay(frame, state.month, state.today)
-  return <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} full={full} dayOf={dayOf} />
+  const own = useOwnPresence()
+  const written = useMemo((): Written => ({ events, nameOf, declined: false, roomy: false }), [events, nameOf])
+  return (
+    <OwnDays days={own} rest={rest} open={false} written={written} turns>
+      <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} full={full} dayOf={dayOf} />
+    </OwnDays>
+  )
 }
 
 export interface EventCalendarProps {
@@ -276,7 +305,9 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
     setChosen(to)
     setMonth((held) => monthHolding(held, to))
   }, [])
+  const own = useOwnRest()
   const state: MonthState = {
+    rest: own.rest,
     month,
     today,
     chosen,
@@ -294,6 +325,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       today={today}
       month={month}
       plain={plain}
+      options={soldierId === undefined ? <OwnChoice rest={own.rest} onRest={own.set} /> : undefined}
       sight={monthSight(month)}
       title={
         <YearTitle
@@ -316,7 +348,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       ) : (
         <RequestsScope>
           {soldierId !== undefined ? (
-            <SoldierMonth soldierId={soldierId} {...state} />
+            <SoldierMonth soldierId={soldierId} own={plain} {...state} />
           ) : (
             <BoardEngine window={window} today={today} keepLast>
               {(frame) => <PeopleMonth frame={frame} {...state} />}
