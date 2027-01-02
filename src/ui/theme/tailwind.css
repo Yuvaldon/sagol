@@ -1181,6 +1181,13 @@
 }
 
 /* The divider between a board and its day, and the fine handle it is dragged by. */
+@utility side-title {
+  & > * {
+    padding-inline: var(--spacing-xs);
+    font-size: var(--text-heading);
+  }
+}
+
 @utility split-handle {
   position: absolute;
   z-index: 3;

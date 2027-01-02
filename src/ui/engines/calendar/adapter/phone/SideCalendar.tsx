@@ -32,7 +32,7 @@ function MonthInRoom({ room, ...calendar }: CalendarProps & { readonly room: Sid
   )
   const place = placedBeside({ ...frameOf(weeks.length), writes: roomy ? 'words' : 'names' })
   return (
-    <div className="absolute inset-none" style={placeVars(place) as CSSProperties}>
+    <div className="absolute inset-none" style={{ ...placeVars(place), ...(place.words === 0 ? {} : { '--pill-top': '33px', '--pill-step': '19px' }) } as CSSProperties}>
       <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen ?? dayOfMonth(month, today)} range={range} lines={place.words === 0 ? BOARD.calendar.events.low : lines} inWords={roomy} onDay={onDay} onHold={marking.hold} />
     </div>
   )

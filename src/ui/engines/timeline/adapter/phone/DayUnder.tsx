@@ -102,7 +102,7 @@ export function DayUnder({ frame, day, today, beside, onDay, onClose, bindClose 
   useEscape(true, close)
   return (
     // Its own ground to move on: what the sheet fades and copies as it leaves is this, and never the board.
-    <div className={beside ? 'relative h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'} style={beside ? { width: '30%' } : undefined}>
+    <div className={beside ? 'relative z-4 h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'} style={beside ? { width: '30%' } : undefined}>
       {beside ? <span aria-hidden className="split-handle split-handle-beside" /> : null}
       {/* How high it can be. Measured, never seen. */}
       {beside ? null : <span ref={tallest} aria-hidden className="invisible absolute h-under-dates" />}

@@ -84,9 +84,9 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
     return (
       <div className="relative flex h-full flex-col">
         {words}
-        {corner ? null : <div className="flex h-bar shrink-0 items-center ps-above-bottom-bar">{shownTitle}</div>}
+        {corner ? null : <div className="side-title absolute start-none top-none z-3 flex w-above-bottom-bar justify-center">{shownTitle}</div>}
         {scope.ready && scope.none ? <RoutineBand /> : null}
-        <div className="below-bars relative min-h-none flex-1">{children}</div>
+        <div className={`below-bars relative min-h-none flex-1 ${corner ? '' : 'ps-above-bottom-bar'}`}>{children}</div>
         <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} />
       </div>
     )
