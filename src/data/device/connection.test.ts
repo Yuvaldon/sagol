@@ -32,7 +32,7 @@ function setUp(answers: { call?: () => Promise<Response>; ask?: () => Promise<Re
 
 const refused = (): Promise<Response> => Promise.reject(new TypeError('failed to fetch'))
 
-describe('whether the server is reached (D-577)', () => {
+describe('whether the server is reached (D-578)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })

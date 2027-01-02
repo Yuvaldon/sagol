@@ -1,6 +1,6 @@
 import type { TimeSource, Timestamp, Unsubscribe } from '@contracts'
 
-// Whether this device reaches the server (D-577). The browser's own word is not enough: a phone can hold a signal that
+// Whether this device reaches the server (D-578). The browser's own word is not enough: a phone can hold a signal that
 // carries nothing. So the calls themselves tell: one that came back says there is a connection, one that never did says
 // there is none, and until one comes back the app asks again on its own.
 

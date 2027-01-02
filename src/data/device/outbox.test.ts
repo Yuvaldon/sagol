@@ -4,7 +4,7 @@ import { keptActsOver } from './outbox'
 
 // Test data only (iron rule 4).
 
-describe('what waits on a device to be sent (D-578)', () => {
+describe('what waits on a device to be sent (D-579)', () => {
   it('keeps each act by itself over a reload, until it is dropped or all are forgotten', async () => {
     const acts = keptActsOver(() => indexedDB)
     expect(await acts.read()).toEqual([])

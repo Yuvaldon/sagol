@@ -1,7 +1,7 @@
 import { OUTBOX } from '@config'
 import { browserStore } from './browserStore'
 
-// What was done on this device with no connection and waits to be sent (D-578): each act a record of its own, so that two
+// What was done on this device with no connection and waits to be sent (D-579): each act a record of its own, so that two
 // windows of the app never write over each other. What an act is, and when it goes, is decided by who keeps it (`logic`).
 
 export interface KeptActs {
