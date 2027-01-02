@@ -6,7 +6,7 @@ import { ToggleButton, ToggleButtonGroup, type Key } from 'react-aria-components
 // A few states of one thing as icons in one small capsule (D-536), one always pressed: the lighter place under the chosen
 // one slides to the next. For what an icon alone says; a choice that needs its words is a `Segmented`.
 
-const ICON = 20
+const ICON = 18
 const STROKE = 2
 
 export interface IconSwitchOption<Id extends string> {
@@ -46,7 +46,7 @@ export function IconSwitch<Id extends string>({ labelKey, options, value, onChan
           key={id}
           id={id}
           aria-label={t(name)}
-          className="icon-switch-side relative inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid"
+          className="icon-switch-side press-room inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid"
         >
           <Icon aria-hidden size={ICON} strokeWidth={STROKE} />
         </ToggleButton>

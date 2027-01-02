@@ -17,10 +17,12 @@ import {
   useTags,
   useUnits,
   type CardTags,
+  type ShownTag,
 } from '@logic'
 import { Check, Copy, Pencil, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { TagChip } from '../../kit/TagChip'
 import { rankOptions } from '../../modules/soldiers/rankOptions'
 import { FailureNotice } from '../../patterns/Notices'
 import { formatDate } from '../../patterns/dates'
@@ -31,6 +33,7 @@ import { IconButton } from '../../primitives/Button'
 import { SelectField } from '../../primitives/SelectField'
 import { TextField } from '../../primitives/fields'
 import { useScreens } from '../screens/screens'
+import { heldOf } from './heldTags'
 import { TagPicker } from './TagPicker'
 import type { ProfileEdit } from './useProfileEdit'
 
@@ -40,7 +43,6 @@ import type { ProfileEdit } from './useProfileEdit'
 // (OI-401). The unit is never edited here: a transfer is the card's "⋯" (D-483).
 
 const SEPARATOR = ', '
-const WORD = ' '
 const NO_ROWS: readonly never[] = []
 
 /**
@@ -132,45 +134,43 @@ export function EditControls({ edit, after = null }: { readonly edit: ProfileEdi
   )
 }
 
+export function TagList({ tags }: { readonly tags: readonly ShownTag[] }) {
+  if (tags.length === 0) return null
+  return (
+    <ul aria-label={t('soldiers.tagsTitle')} className="flex flex-wrap gap-sm">
+      {tags.map((tag) => (
+        <li key={tag.id} className="min-w-none">
+          <TagChip tag={tag} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** The tags held now, as chips; in the edit, each with ✕ and "+" at the end (the handoff's Notion-like multi-select). */
-function Tags({ edit, names }: { readonly edit: ProfileEdit; readonly names: readonly string[] }) {
+function Tags({ edit, held: now }: { readonly edit: ProfileEdit; readonly held: readonly ShownTag[] }) {
   const categories = useTagCategories()
   const tags = useTags()
   const card = edit.opened?.tags ?? null
   if (!edit.editing || !edit.editable.tags || card === null || categories.status !== 'ready' || tags.status !== 'ready') {
-    if (names.length === 0) return null
-    return (
-      <ul aria-label={t('soldiers.tagsTitle')} className="flex flex-wrap gap-xs">
-        {names.map((name) => (
-          <li key={name} className="rounded-full bg-action-soft px-cozy py-xs text-small font-semibold text-on-action-soft">
-            {name}
-          </li>
-        ))}
-      </ul>
-    )
+    return <TagList tags={now} />
   }
   const selectedOf = (group: CardTags['groups'][number]) => edit.chosen.get(group.category.id) ?? cardTagsSelected(card, group)
   const held = new Set(card.groups.flatMap(selectedOf))
-  const byId = new Map(tags.value.map((tag) => [tag.id, tag]))
   const toggle = (group: CardTags['groups'][number], tagId: TagId, on: boolean) => {
     edit.setChosen(chosenAfter(edit.chosen, card, group, tagId, on))
   }
   return (
     <ul aria-label={t('soldiers.tagsTitle')} className="flex flex-wrap items-center gap-xs">
       {card.groups.flatMap((group) =>
-        selectedOf(group).map((tagId) => (
-          <li key={tagId} className="inline-flex min-h-touch items-center gap-2xs rounded-full bg-action-soft ps-cozy text-small font-semibold text-on-action-soft">
-            {byId.get(tagId)?.name ?? ''}
-            {/* Each ✕ names its tag: a list of "הסרת התגית" alone says nothing to a reader (D-490). */}
-            <AriaButton
-              aria-label={[t('profile.tagRemove'), byId.get(tagId)?.name ?? ''].join(WORD)}
-              onPress={() => {
-                toggle(group, tagId, false)
+        heldOf(group, selectedOf(group)).map((tag) => (
+          <li key={tag.id}>
+            <TagChip
+              tag={tag}
+              onRemove={() => {
+                toggle(group, tag.id, false)
               }}
-              className="inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2 data-hovered:bg-inner"
-            >
-              <X aria-hidden size={14} />
-            </AriaButton>
+            />
           </li>
         )),
       )}
@@ -254,7 +254,7 @@ function propertyText(definition: PropertyDefinition, value: JsonValue | undefin
 }
 
 /** "שדות נוספים": the organization's custom fields, in its order (D-016); inputs in the edit, for who may change them. */
-function MoreFields({ edit, known }: { readonly edit: ProfileEdit; readonly known: boolean }) {
+export function MoreFields({ edit, known }: { readonly edit: ProfileEdit; readonly known: boolean }) {
   const definitions = usePropertyDefinitions()
   const soldiers = useSoldiers()
   const units = useUnits()
@@ -336,7 +336,7 @@ function Details({ edit, known }: { readonly edit: ProfileEdit; readonly known: 
  */
 export interface ProfileBodyProps {
   readonly edit: ProfileEdit
-  readonly tags: readonly string[]
+  readonly tags: readonly ShownTag[]
   readonly expanded: boolean
   /** Only what was filled in, as a soldier reads their own (D-533): a row with nothing in it is absent, and so are the titles over the rows. */
   readonly known?: boolean
@@ -346,7 +346,7 @@ export function ProfileBody({ edit, tags, expanded, known = false }: ProfileBody
   const plain = known && !edit.editing
   return (
     <div className={`flex flex-col ${plain ? 'gap-md empty:hidden' : 'gap-lg'}`}>
-      <Tags edit={edit} names={tags} />
+      <Tags edit={edit} held={tags} />
       <Contact edit={edit} />
       {expanded || edit.editing ? (
         <>

@@ -22,9 +22,9 @@ import { NotificationSettings } from './NotificationSettings'
 const ICON = 16
 
 const APPEARANCES = [
-  { id: Appearance.enum.light, labelKey: 'account.appearanceLight', icon: <Sun aria-hidden size={ICON} /> },
-  { id: Appearance.enum.dark, labelKey: 'account.appearanceDark', icon: <Moon aria-hidden size={ICON} /> },
-  { id: Appearance.enum.system, labelKey: 'account.appearanceSystem', icon: <Monitor aria-hidden size={ICON} /> },
+  { id: Appearance.enum.light, label: 'account.appearanceLight', icon: <Sun aria-hidden size={ICON} /> },
+  { id: Appearance.enum.dark, label: 'account.appearanceDark', icon: <Moon aria-hidden size={ICON} /> },
+  { id: Appearance.enum.system, label: 'account.appearanceSystem', icon: <Monitor aria-hidden size={ICON} /> },
 ] as const
 
 const ROW =

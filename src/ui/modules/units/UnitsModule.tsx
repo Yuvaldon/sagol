@@ -112,8 +112,8 @@ function UnitsContent({
       <Segmented<UnitsView>
         labelKey="units.viewLabel"
         options={[
-          { id: 'list', labelKey: 'units.viewList', icon: <List aria-hidden size={14} /> },
-          { id: 'chart', labelKey: 'units.viewChart', icon: <Network aria-hidden size={14} /> },
+          { id: 'list', label: 'units.viewList', icon: <List aria-hidden size={14} /> },
+          { id: 'chart', label: 'units.viewChart', icon: <Network aria-hidden size={14} /> },
         ]}
         value={view}
         onChange={(next) => {

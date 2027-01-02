@@ -42,6 +42,11 @@ function said({ move, when }: Move, short: boolean): string {
   return [t(MOVES[move]), whenText(when, short)].join(WORD)
 }
 
+/** The move and its day, in the fewest words: "חוזר ביום ראשון". */
+export function moveShortText(next: NextMove): string {
+  return said(next, true)
+}
+
 /** The sentence: the move, and on its own day the one after it. */
 export function moveText(next: NextMove): string {
   return [said(next, false), ...(next.then === null ? [] : [said(next.then, true)])].join(COMMA)

@@ -200,8 +200,8 @@ function SoldierMonth({ soldierId, visit, ...state }: MonthState & { readonly so
 
 type Shows = 'events' | 'report'
 const SHOWS = [
-  { id: 'events', labelKey: 'screens.events', icon: null },
-  { id: 'report', labelKey: 'screens.report', icon: null },
+  { id: 'events', label: 'screens.events' },
+  { id: 'report', label: 'screens.report' },
 ] as const
 
 interface DayOfAllProps {

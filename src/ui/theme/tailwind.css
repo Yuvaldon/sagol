@@ -49,6 +49,11 @@
   --color-on-action: #ffffff;
   --color-action-soft: #ebe0f1;
   --color-on-action-soft: #431b59;
+  /* A tag's two quiet grounds (D-546), by its category: a cool one and a warm one. */
+  --color-tag-steel: #dfe5ec;
+  --color-on-tag-steel: #34465c;
+  --color-tag-sand: #e2dfda;
+  --color-on-tag-sand: #4a4750;
   --color-focus: #5f2b7b;
   /*
    * Status (D-454): amber is "waiting" or "below the threshold", green and red are a closed status. Each has a fill,
@@ -191,6 +196,9 @@
   --spacing-bar: 40px;
   /* Controls are at least this tall on mobile (OI-033). */
   --spacing-touch: 44px;
+  /* Drawn lower than a finger needs, which `press-room` gives back: a switch between two or three things, and a tag (D-546). */
+  --spacing-switch: 36px;
+  --spacing-chip: 32px;
   --spacing-list: 240px;
   --spacing-dot: 10px;
   /* The list people are chosen from (D-544): a name's row, and its tick. */
@@ -327,6 +335,10 @@
     --color-toggle-off: #55555e;
     --color-action-solid: #cdabe3;
     --color-on-action: #17131c;
+    --color-tag-steel: #2b3542;
+    --color-on-tag-steel: #c3d1e2;
+    --color-tag-sand: #3a3733;
+    --color-on-tag-sand: #d9d4cb;
     --color-action-soft: #372b41;
     --color-on-action-soft: #ecdff5;
     --color-focus: #cdabe3;
@@ -563,9 +575,10 @@
   display: grid;
   grid-template-rows: 1fr;
 
+  /* Clipped and not hidden: a line inside it can still stay at the top of the page. */
   & > * {
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -579,6 +592,11 @@
   &[data-folding] {
     grid-template-rows: 0fr;
   }
+}
+
+/* What a row opens has the room of a page (D-547), so the last row comes up to the top as the first does. */
+@utility opened-room {
+  min-height: calc(100dvh - var(--spacing-action) - var(--spacing-page-end));
 }
 
 /* The board's fan (D-480): the other views open out of the one in sight, each a beat after the one before. */
@@ -924,10 +942,22 @@
   --spacing-dock-clear: 84px;
 }
 
+/* What is drawn lower than 44 is still pressed over 44 (D-546). */
+@utility press-room {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc((100% - var(--spacing-touch)) / 2);
+  }
+}
+
 /* A few icons in one small capsule (D-536): the lighter place slides under the chosen one. */
 @utility icon-switch {
-  --side: 42px;
-  height: var(--spacing-touch);
+  --side: 40px;
+  height: var(--spacing-switch);
 }
 
 @utility icon-switch-side {
