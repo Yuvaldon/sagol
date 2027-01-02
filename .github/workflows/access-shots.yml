@@ -32,5 +32,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --orphan access-shots-out
-          rm -rf test-results; git add -f shots && git commit -qm "chore: pilot screens, invented people"
+          rm -rf test-results; git checkout -q "$GITHUB_SHA" -- vercel.json; git add -f shots vercel.json && git commit -qm "chore: pilot screens, invented people"
           git push -f origin "HEAD:access-shots-out"
