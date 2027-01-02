@@ -519,6 +519,7 @@ am = amends, ref = refines, ext = extends.
 | D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | ext D-591 |
 | D-591 | The month goes with the day over its end | logic, ui, e2e | |
 | D-592 | A lighter look, and one's own days on both calendars | config, logic, i18n, ui, docs, e2e | |
+| D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
@@ -7946,6 +7947,14 @@ for others.
 **Alternatives rejected:** capsules of a tinted glass (they spoke another language than the lines of the other views, and looked like balloons); a purple run behind the numbers (D-536), which was the one
 thing in the month that looked drawn on.
 **Why:** the owner: the structure was right and the colors dated it.
+
+## D-593 — The last old parts leave the two screens
+2027-01-02 · accepted · refines D-586, D-547
+- **What may be done with a person** is the options menu of every other screen (`OptionsMenu`), with its actions alone, and archiving last in the color of an error.
+- **A search** is one field everywhere, `SearchLine`: the capsule at a phone's foot, the one a wide screen opens over its list, and in "צפייה כמשתמש".
+- **A person's edit** is written in the lines their card has: the name's two fields stand where the name was, and the phone, the number and the rank have their name inside the capsule
+  and what is written across from it (`LineField`, `ChoiceRow` with its name inside). No label stands above a field.
+**Why:** the owner: what is new among old parts makes both look wrong.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted

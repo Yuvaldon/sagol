@@ -814,6 +814,8 @@ A new screen, or anything new inside an old one, is made of these. The old part 
 | Choose people, one or many or everyone | `WhomLine` and `PeoplePicker`; for one alone, `PersonPicker`; for one of other names, `OnePicker` | `SelectField`, a field with a label |
 | Choose days | `RequestMonth` in the form's own place | `DateField` |
 | Choose one of a few | `Segmented`, `IconSwitch`, `TypeLine` | `ChoiceList`, `ChipsField`, `SelectField` |
+| Search a list | `SearchLine` (`kit/SearchLine.tsx`) | `TextField` |
+| Write a short thing in a card being edited | `LineField`, and `ChoiceRow` with `inside` | `TextField`, `SelectField` |
 | Show a list | plain rows with a divider; a row opens in its place (`useOpenRow`) | cards, a button on every row |
 | Offer what may be done on a screen | `OptionsMenu`, or the words inside an opened row | `ActionMenu` |
 | Something that stands over the screen | `StopDrawer` | `Drawer`, `CreateInPlace` |
