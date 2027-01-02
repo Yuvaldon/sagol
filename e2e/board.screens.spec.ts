@@ -297,7 +297,7 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
 
     // Lifted where it was held, they stay for a press; a press elsewhere closes them and does nothing else.
     await touch('touchStart')
-    await expect(views).toBeVisible()
+    await expect(views.getByRole('button').first()).toBeVisible()
     await touch('touchEnd')
     await expect(views.getByRole('button', { name: he.workspace.views.timeline })).toHaveAttribute('aria-pressed', 'true')
     await waitForSettledScreen(page)
@@ -307,7 +307,7 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
 
     // Lifted to the side: nothing.
     await touch('touchStart')
-    await expect(views).toBeVisible()
+    await expect(views.getByRole('button').first()).toBeVisible()
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 20, y: 300 }] })
     await touch('touchEnd')
     await expect(views).toHaveCount(0)
@@ -316,7 +316,7 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await bar.getByRole('button', { name: new RegExp(`^${he.screens.people}`) }).tap()
     await waitForSettledScreen(page)
     await touch('touchStart')
-    await expect(views).toBeVisible()
+    await expect(views.getByRole('button').first()).toBeVisible()
     await touch('touchEnd')
     await views.getByRole('button', { name: he.workspace.views.calendar }).tap()
     await expect(page.getByRole('main').locator('[data-day="2026-11-11"]').first()).toBeVisible()

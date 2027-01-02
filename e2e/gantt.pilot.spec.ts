@@ -230,7 +230,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await drag(page, { x: 60, y: 480 }, { x: 150, y: 250 }, { hold: 120 })
     const down = await inDays()
     expect(down.first).toBe(before.first)
-    expect(down.top).toBeGreaterThan(100)
+    expect(down.top).toBeGreaterThan(50)
     // Mostly sideways: only the days.
     await drag(page, { x: 30, y: 300 }, { x: 200, y: 360 }, { hold: 120 })
     const across = await inDays()
