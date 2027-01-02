@@ -38,6 +38,8 @@ const TURNS: readonly Turn[] = [
 
 const pairs = (text: string) => text.split(', ').map((pair) => ({ resource: pair.split(':')[0], action: pair.split(':')[1] }))
 const SOLDIER_PAIRS = pairs('leave_comments:create, leave_comments:view, leave_types:view, leaves:create, leaves:delete, leaves:update, leaves:view, presence:view, soldiers:view')
+/** A soldier who asks and changes nothing themself, as the pilot's own are (D-557). */
+const ASKING_PAIRS = SOLDIER_PAIRS.filter(({ resource, action }) => resource !== 'leaves' || (action !== 'update' && action !== 'delete'))
 const COMMANDER_PAIRS = pairs(
   'deployments:view, internal_comments:create, internal_comments:view, leave_comments:create, leave_comments:view, leave_types:view, leaves:approve, leaves:create, leaves:update, leaves:view, memberships:view, presence:view, soldiers:view, tags:view',
 )
@@ -95,7 +97,7 @@ async function enterTurn(page: Page, { name, half, from, to }: Turn) {
 }
 
 /** The platoon in a rotation of November 2026, around NOW, as its owner left it. The owner is still signed in. */
-export async function setUpPlatoon(page: Page) {
+export async function setUpPlatoon(page: Page, { asksOnly = false }: { readonly asksOnly?: boolean } = {}) {
   await page.clock.setFixedTime(NOW)
   await enterAsOwner(page)
   await openModule(page, he.units.open)
@@ -123,7 +125,7 @@ export async function setUpPlatoon(page: Page) {
         { command: 'create_command_rank', input: { id: rank.commander, title: 'מפקד מחלקה', short_title: 'מ״מ', seniority: 40, color_key: 'amber' } },
         { command: 'create_command_rank', input: { id: rank.fighter, title: 'לוחם', short_title: 'לוחם', seniority: 10, color_key: 'gray' } },
         { command: 'create_role', input: { id: role.commander, name: 'מפקד', description: null, color_key: 'amber', permissions: COMMANDER_PAIRS } },
-        { command: 'create_role', input: { id: role.soldier, name: 'חייל', description: null, color_key: 'gray', permissions: SOLDIER_PAIRS } },
+        { command: 'create_role', input: { id: role.soldier, name: 'חייל', description: null, color_key: 'gray', permissions: asksOnly ? ASKING_PAIRS : SOLDIER_PAIRS } },
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.commander, role_id: role.commander, anchor_type: 'home_unit', ...scope, include_descendants: true, subject_rank_constraint: 'junior' } },
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.commander, role_id: role.soldier, anchor_type: 'self', ...scope, include_descendants: false, subject_rank_constraint: 'any' } },
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.fighter, role_id: role.soldier, anchor_type: 'self', ...scope, include_descendants: false, subject_rank_constraint: 'any' } },

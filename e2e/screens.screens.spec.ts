@@ -52,7 +52,7 @@ test.use({ actionTimeout: 8_000 })
 test('from a day of a soldier’s calendar to the answer they read there', async ({ page, context }) => {
   test.setTimeout(SETUP_MS + 240_000)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await setUpPlatoon(page)
+  await setUpPlatoon(page, { asksOnly: true })
   await signOut(page)
   await enterAsSoldier(page)
 
