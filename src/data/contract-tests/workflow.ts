@@ -275,6 +275,21 @@ export function describeLeaveWorkflowContract(
         expect(valueOf(await step(approved, 'reopen'))).toMatchObject({ status: 'pending', updated_by: soldierId })
       })
 
+      it('takes back one’s own request while it waits by the right to ask alone, and not once it is approved (D-555)', async () => {
+        const type = await createType()
+        const { soldierId, identity } = await actorWith([VIEW_LEAVES, VIEW_TYPES, CREATE_LEAVES])
+        harnessOf().signIn(owner)
+        await seedServing(harnessOf(), organization, rotation, [soldierId])
+        const mine = { soldier_id: soldierId, leave_type_id: type.id }
+        const waits = await leaveOf(mine)
+        const granted = await leaveOf({ ...mine, start_date: NEXT_WEEK, end_date: NEXT_WEEK, as_approved: true })
+        const another = await leaveOf()
+        harnessOf().signIn(identity)
+        expect(errorOf(await step(another, 'cancel')).code).toBe('forbidden')
+        expect(errorOf(await step(granted, 'cancel')).code).toBe('forbidden')
+        expect(valueOf(await step(waits, 'cancel'))).toMatchObject({ status: 'cancelled', updated_by: soldierId })
+      })
+
       it('answers not_found for a leave the actor cannot see, and the state for a step that cannot be', async () => {
         const approved = await leaveOf({ as_approved: true })
         await actorWith([APPROVE_LEAVES])
