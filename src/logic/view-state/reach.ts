@@ -118,6 +118,15 @@ export function dayPressed(day: CalendarDate, chosen: CalendarDate | null, stop:
   return { chooses: false, stop: stop === 0 ? 1 : stop === 1 ? 0 : stop }
 }
 
+/**
+ * What a press on a date of the timeline does (D-564): it marks the day; a press on the marked day opens what is on it, and one
+ * more lets go of both.
+ */
+export function datePressed(day: CalendarDate, marked: CalendarDate | undefined, open: boolean): { readonly toggles: boolean; readonly open: boolean } {
+  if (day !== marked) return { toggles: true, open }
+  return open ? { toggles: true, open: false } : { toggles: false, open: true }
+}
+
 /** A small month of the year view: its days, and how many places stand empty before the first. */
 export interface YearMonth {
   readonly first: CalendarDate

@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { datePressed, dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -152,5 +152,18 @@ describe('what a press on a day of the calendar does (D-538)', () => {
   it('in the strip above a whole day goes to another day, and on the chosen one does nothing', () => {
     expect(dayPressed(DAY, OTHER, 2)).toEqual({ chooses: true, stop: 2 })
     expect(dayPressed(DAY, DAY, 2)).toEqual({ chooses: false, stop: 2 })
+  })
+})
+
+describe('a press on a date of the timeline (D-564)', () => {
+  it('marks it, opens it once it is marked, and then lets go of both', () => {
+    expect(datePressed('2026-11-15', undefined, false)).toEqual({ toggles: true, open: false })
+    expect(datePressed('2026-11-15', '2026-11-15', false)).toEqual({ toggles: false, open: true })
+    expect(datePressed('2026-11-15', '2026-11-15', true)).toEqual({ toggles: true, open: false })
+  })
+
+  it('takes the open day to another date', () => {
+    expect(datePressed('2026-11-16', '2026-11-15', true)).toEqual({ toggles: true, open: true })
+    expect(datePressed('2026-11-16', '2026-11-15', false)).toEqual({ toggles: true, open: false })
   })
 })
