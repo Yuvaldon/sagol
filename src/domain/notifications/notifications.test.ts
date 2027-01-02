@@ -402,6 +402,12 @@ describe('pushPayloadOf', () => {
     })
   })
 
+  it('tells an approver the days that were asked for, and whoever asked the days of their leave', () => {
+    const changed = { ...leave, asked_change: { start_date: '2026-11-09', end_date: '2026-11-12' } } as typeof leave
+    expect(pushPayloadOf({ soldier_id: S.cc, kind: 'awaiting_me', leave_ids: [L1] }, changed, 'דנה כהן')).toMatchObject({ start_date: '2026-11-09', end_date: '2026-11-12' })
+    expect(pushPayloadOf({ soldier_id: S.f11, kind: 'my_request', outcome: 'approved', leave_ids: [L1] }, changed, 'f11')).toMatchObject({ start_date: '2026-11-08' })
+  })
+
   it('carries the name and the count for an approver, nothing else', () => {
     const payload = pushPayloadOf({ soldier_id: S.cc, kind: 'awaiting_me', leave_ids: [L1, L2] }, leave, 'דנה כהן')
     expect(PushPayload.parse(payload)).toEqual({ ...payload })
