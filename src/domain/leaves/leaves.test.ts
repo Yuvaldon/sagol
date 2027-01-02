@@ -24,6 +24,7 @@ import {
   isMaterialLeaveUpdate,
   leaveEditKind,
   leaveReasonIssues,
+  entersApproved,
   planLeaveCreation,
   planLeaveEdit,
   planLeaveTransition,
@@ -135,6 +136,19 @@ describe('planLeaveTransition', () => {
 })
 
 // ===================================================================== creation (D-013)
+
+describe('what is entered as approved (D-589)', () => {
+  it('is what one may approve, where there is no choice of it', () => {
+    expect(entersApproved(true, null)).toBe(true)
+    expect(entersApproved(false, null)).toBe(false)
+  })
+
+  it('follows the choice where one is offered, and never goes past the permission (D-121)', () => {
+    expect(entersApproved(true, false)).toBe(false)
+    expect(entersApproved(true, true)).toBe(true)
+    expect(entersApproved(false, true)).toBe(false)
+  })
+})
 
 describe('planLeaveCreation', () => {
   it('creates pending with leaves:create, unreviewed', () => {

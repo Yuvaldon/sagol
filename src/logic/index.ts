@@ -173,6 +173,7 @@ export { defaultViewOf, useActiveView, type ActiveViewState, type ViewDevice } f
 export { useTimezone, useToday } from './session/today'
 export {
   useAppearance,
+  useApproveChoice,
   useDeviceAppearance,
   useKnownAppearance,
   useMyPreferences,

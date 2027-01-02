@@ -13,7 +13,8 @@ import { dynamicWords } from './pace'
 
 // "התראות" on "אני" (D-356): this device's switch, then the kinds the soldier wants on all of their devices. The card
 // exists only where the browser can push and the app has its key (D-076); iOS offers push to the installed app only,
-// so there the card points at installing it.
+// so there the card points at installing it. One switch for the phone, and under it, for who answers others, how what waits is told;
+// the switch of each kind shows where the kinds are chosen apart (D-589).
 
 const PACES: readonly SegmentedOption<AwaitingChoice>[] = [
   { id: 'each', label: 'notifications.awaitingEach' },
@@ -23,22 +24,22 @@ const PACES: readonly SegmentedOption<AwaitingChoice>[] = [
 
 /** When a request that awaits the soldier's approval is told (D-571): one choice of three. */
 function Awaiting() {
-  const { awaiting, setAwaiting } = useNotificationKinds()
+  const { awaiting, setAwaiting, perKind } = useNotificationKinds()
   const reportSave = useReportPreferenceSave()
   if (awaiting === null) return null
   return (
     <div className="flex flex-col gap-xs">
-      <p className="text-control font-semibold">{t('notifications.kindAwaitingMe')}</p>
+      {perKind ? <p className="text-control font-semibold">{t('notifications.kindAwaitingMe')}</p> : null}
       <Segmented
         labelKey="notifications.kindAwaitingMe"
-        options={PACES}
+        options={perKind ? PACES : PACES.filter(({ id }) => id !== 'off')}
         value={awaiting}
         wide
         onChange={(choice) => {
           reportSave(setAwaiting(choice))
         }}
       />
-      {awaiting === 'dynamic' ? <p className="text-small text-text-muted">{dynamicWords()}</p> : null}
+      {awaiting === 'dynamic' ? <p className="text-small text-text-muted">{dynamicWords()}</p> : perKind ? null : <p className="text-small text-text-muted">{t('notifications.eachWords')}</p>}
     </div>
   )
 }
@@ -50,7 +51,7 @@ function Ground({ plain, children }: { readonly plain: boolean; readonly childre
 
 export function NotificationSettings({ onIosInstall, plain = false }: { readonly onIosInstall: () => void; readonly plain?: boolean }) {
   const device = useDeviceNotifications()
-  const { kinds, setKind } = useNotificationKinds()
+  const { kinds, setKind, perKind } = useNotificationKinds()
   const approves = useInboxAccess()
   const reportSave = useReportPreferenceSave()
   const { availability } = device
@@ -75,7 +76,7 @@ export function NotificationSettings({ onIosInstall, plain = false }: { readonly
   return (
     <Ground plain={plain}>
       <SwitchField
-        labelKey="notifications.device"
+        labelKey={perKind ? 'notifications.device' : 'notifications.group'}
         name="notifications_device"
         value={on}
         isDisabled={denied || device.isPending}
@@ -85,7 +86,7 @@ export function NotificationSettings({ onIosInstall, plain = false }: { readonly
         }}
       />
       {denied ? <p className="text-small text-text-muted">{t('notifications.denied')}</p> : null}
-      {on ? (
+      {on && perKind ? (
         <SwitchField
           labelKey="notifications.kindMyRequest"
           name={`notifications_${NotificationKind.enum.my_request}`}

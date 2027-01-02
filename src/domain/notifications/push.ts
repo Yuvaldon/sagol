@@ -24,6 +24,14 @@ import { addDays, compareDates, hourIn, todayIn } from '../time'
 /** What a push is decided by, of a leave. */
 export type WaitingLeave = Pick<Leave, 'id' | 'soldier_id' | 'start_date' | 'end_date' | 'status' | 'asked_change'>
 
+/**
+ * Which kinds a soldier hears of, by what they saved (D-358). Where the kinds are not chosen apart (D-589), whoever has
+ * notifications on hears of both, whatever was saved before.
+ */
+export function heardKinds(saved: Readonly<Record<NotificationKind, boolean>>, perKind: boolean): Readonly<Record<NotificationKind, boolean>> {
+  return perKind ? saved : { my_request: true, awaiting_me: true }
+}
+
 /** What one command wrote that may be news: its new events and comments, and the leaves they are on. */
 export interface PushCommandEffect {
   readonly actorId: SoldierId

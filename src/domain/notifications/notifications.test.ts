@@ -16,7 +16,7 @@ import {
 import { createPolicyContext, holdersOf, soldierTarget } from '../policy'
 import { CLOCK, S, uuid, world } from '../testing'
 import { addDays } from '../time'
-import { isUnread, pushPayloadOf, pushRecipients, summaryDue, summaryRecipients, toldEvents, unreadCount, updatesFor, type PushAudience, type WaitingLeave } from '.'
+import { heardKinds, isUnread, pushPayloadOf, pushRecipients, summaryDue, summaryRecipients, toldEvents, unreadCount, updatesFor, type PushAudience, type WaitingLeave } from '.'
 
 const ORG_ID = OrganizationId.parse(uuid(900))
 const L1 = LeaveId.parse(uuid(901))
@@ -296,6 +296,18 @@ describe('pushRecipients', () => {
     const stray = { ...event(L1, S.cc, 'approved') }
     const unknown = event(LeaveId.parse(uuid(999)), S.pc1, 'approved')
     expect(pushRecipients(effect(S.pc1, [stray, unknown]), audience())).toEqual([])
+  })
+})
+
+describe('the kinds one hears of (D-589)', () => {
+  const saved = { my_request: false, awaiting_me: true }
+
+  it('are both, whatever was saved of one, where they are not chosen apart', () => {
+    expect(heardKinds(saved, false)).toEqual({ my_request: true, awaiting_me: true })
+  })
+
+  it('are those that were chosen, where they are (D-358)', () => {
+    expect(heardKinds(saved, true)).toEqual(saved)
   })
 })
 

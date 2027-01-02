@@ -1,12 +1,15 @@
-import { SoldierPreferences, type PermissionCheck, type Result } from '@contracts'
+import { type PermissionCheck, type Result } from '@contracts'
 import { dictionary as he } from '@i18n'
 import { LogicProvider, type LogicPorts, type PushAvailability } from '@logic'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { NotificationSettings } from './NotificationSettings'
 
 // The notifications card of "אני" (D-356): hidden where the browser cannot push, the device switch with the
-// browser's answer, and the kinds only while this device is on. Test data only.
+// browser's answer, and how what waits is told only while this device is on. Test data only.
+
+const inbox = vi.hoisted(() => ({ approves: false }))
+vi.mock('../inboxAccess', () => ({ useInboxAccess: () => inbox.approves }))
 
 const NO_STORE = { read: () => null, write: () => undefined }
 
@@ -32,7 +35,8 @@ function portsWith(availability: PushAvailability) {
   } as unknown as LogicPorts
 }
 
-function renderMenu(availability: PushAvailability, onIosInstall = vi.fn()) {
+function renderMenu(availability: PushAvailability, onIosInstall = vi.fn(), approves = false) {
+  inbox.approves = approves
   render(
     <LogicProvider ports={portsWith(availability)}>
       <NotificationSettings onIosInstall={onIosInstall} />
@@ -46,29 +50,31 @@ describe('the notifications group (D-356)', () => {
     expect(screen.queryByText(he.notifications.group)).toBeNull()
   })
 
-  it('offers the kinds only while this device is on', async () => {
+  it('is one switch for the phone, with no choice of kinds (D-589)', () => {
     renderMenu('on')
-    const device = screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.device })
-    expect(device.checked).toBe(true)
-    const mine = await screen.findByRole<HTMLInputElement>('switch', { name: he.notifications.kindMyRequest })
-    // The kinds wait, disabled, until the preferences are read.
-    await waitFor(() => {
-      expect(mine.disabled).toBe(false)
-    })
-    expect(mine.checked).toBe(SoldierPreferences.parse({}).notifications.my_request)
-    // Only an approver is offered what waits for them.
-    expect(screen.queryByText(he.notifications.kindAwaitingMe)).toBeNull()
+    expect(screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.group }).checked).toBe(true)
+    expect(screen.getAllByRole('switch')).toHaveLength(1)
+    // Only an approver is offered how what waits for them is told.
+    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
-  it('shows no kinds while the device is off', () => {
-    renderMenu('off')
-    expect(screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.device }).checked).toBe(false)
-    expect(screen.queryByText(he.notifications.kindMyRequest)).toBeNull()
+  it('offers an approver every one or dynamic, in the words of each, and no "off"', async () => {
+    renderMenu('on', vi.fn(), true)
+    const pace = await screen.findByRole('radiogroup', { name: he.notifications.kindAwaitingMe })
+    expect(within(pace).getAllByRole('radio')).toHaveLength(2)
+    expect(within(pace).getByRole('radio', { name: he.notifications.awaitingDynamic }).getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText(new RegExp(he.notifications.dynamicSoon))).toBeTruthy()
+  })
+
+  it('offers nothing more while the device is off', () => {
+    renderMenu('off', vi.fn(), true)
+    expect(screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.group }).checked).toBe(false)
+    expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
   it('turns the switch off with a hint when the browser refused', () => {
     renderMenu('denied')
-    const device = screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.device })
+    const device = screen.getByRole<HTMLInputElement>('switch', { name: he.notifications.group })
     expect(device.disabled).toBe(true)
     expect(screen.getByText(he.notifications.denied)).toBeTruthy()
   })

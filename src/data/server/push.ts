@@ -25,6 +25,7 @@ import {
   readersOf,
   summaryDue,
   summaryRecipients,
+  heardKinds,
   toldEvents,
   waitsForAnswer,
   type PolicyContext,
@@ -155,7 +156,7 @@ async function chosen(store: Store, { context, devicesOf }: Installs, decide: (a
   const defaults = SoldierPreferences.parse({}).notifications
   return decide({
     ...open,
-    wants: (soldierId, kind) => (choices.get(soldierId) ?? defaults)[kind],
+    wants: (soldierId, kind) => heardKinds(choices.get(soldierId) ?? defaults, NOTIFICATIONS.perKind)[kind],
     paceOf: (soldierId) => (choices.get(soldierId) ?? defaults).awaiting_pace,
   })
 }
