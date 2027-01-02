@@ -1265,13 +1265,14 @@
 }
 
 /*
- * The views over the board's tab (D-566), measured from the tab's middle: `--up` is how far over it a row's own middle is. The
+ * What a held tab holds, over it (D-566, D-597), measured from the middle of the tab, the `--tab`-th of the bar: `--up` is how far over it a row's own middle is. The
  * signs stand over the tab's, and the names run from them into the screen.
  */
 @utility view-column {
   position: absolute;
   inset-block-end: calc(var(--spacing-action) / 2);
-  inset-inline-start: calc(var(--pair-pad) + var(--pair-tab) / 2);
+  --from: calc(var(--pair-pad) + var(--pair-tab) * (0.5 + var(--tab, 0)));
+  inset-inline-start: var(--from);
 
   @media (prefers-reduced-motion: no-preference) {
     animation: scrim-in var(--transition-duration-ui) var(--ease-standard);
@@ -1300,7 +1301,7 @@
 @utility view-veil {
   position: absolute;
   inset-block-end: 24px;
-  inset-inline: calc(-1 * (var(--spacing-lg) + var(--pair-pad) + var(--pair-tab) / 2)) -128px;
+  inset-inline: calc(-1 * (var(--spacing-lg) + var(--from))) -128px;
   pointer-events: none;
   background: color-mix(in srgb, var(--color-canvas) 50%, transparent);
   backdrop-filter: blur(7px);

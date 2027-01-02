@@ -4,9 +4,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Button } from 'react-aria-components'
 import { describe, expect, it, vi } from 'vitest'
 import { useHeldTab } from './heldTab'
-import { ViewColumn } from './ViewColumn'
+import { CalendarDays } from 'lucide-react'
+import { TabColumn } from './TabColumn'
 
 const TAB = 'tab'
+const ROWS = [
+  { id: 'calendar', Icon: CalendarDays, labelKey: 'workspace.views.calendar' },
+  { id: 'timeline', Icon: CalendarDays, labelKey: 'workspace.views.timeline' },
+] as const
 const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)))
 
 async function bar(onPress: () => void) {
@@ -14,7 +19,7 @@ async function bar(onPress: () => void) {
     const held = useHeldTab(['calendar', 'timeline'], () => undefined)
     return (
       <>
-        {held.open ? <ViewColumn views={['calendar', 'timeline']} current="calendar" pointed={held.pointed} onPick={held.close} onClose={held.close} onOutside={held.pressedOutside} /> : null}
+        {held.open ? <TabColumn labelKey="workspace.view" tab={0} rows={ROWS} current="calendar" pointed={held.pointed} onPick={held.close} onClose={held.close} onOutside={held.pressedOutside} /> : null}
         <Button
           ref={held.bindTab}
           onPointerDownCapture={held.hold.onPointerDown}

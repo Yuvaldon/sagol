@@ -492,7 +492,7 @@ am = amends, ref = refines, ext = extends.
 | D-563 | How many days the timeline shows, in a word | ui | am D-596 |
 | D-564 | The day under the timeline | logic, ui | am D-570; am D-590; am D-596 |
 | D-565 | A phone on its side is all board | ui | am D-594; am D-595 |
-| D-566 | The views over a held board tab | logic, ui | |
+| D-566 | The views over a held board tab | logic, ui | am D-597 |
 | D-567 | A request is called a request | i18n | ref D-610 |
 | D-568 | The quick answers come in with the finger | ui | |
 | D-569 | A row with room opens where it stands | ui | |
@@ -523,6 +523,7 @@ am = amends, ref = refines, ext = extends.
 | D-594 | A phone on its side keeps one rail in every view | config, ui, e2e | |
 | D-595 | Focus on every screen of the two, and on a phone's side from the start | logic, ui, e2e | |
 | D-596 | The timeline and its day share the screen by an edge a finger moves | config, i18n, ui, e2e | |
+| D-597 | The people's tab, held, opens its two lists | ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -8003,6 +8004,13 @@ rail (a finger does it).
 - **How many days are in sight** is said over the names, level with the dates, and not under the month: the month is as high as in every other view.
 **Alternatives rejected:** two or three fixed places for the edge (the owner asked for one he drags); fitting the days under the finger (measured: no phone keeps up).
 **Why:** the owner: half a screen each left too few days, and the month of the timeline stood higher than the others.
+
+## D-597 — The people's tab, held, opens its two lists
+2027-01-02 · accepted · amends D-566 · decided by the owner
+
+- A finger held on the people's tab opens "אנשים" and over it "בקשות", as the board's tab opens its views: the same column, the same slide and lift, from any screen. Who
+  has one list alone has nothing to hold, and a press does what it did.
+**Why:** the owner: from the calendar to what waits for an answer were two presses, the second at the far end of the screen.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted

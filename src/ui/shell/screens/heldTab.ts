@@ -1,23 +1,23 @@
-import { MOTION, SHELL, type ViewId } from '@config'
+import { MOTION, SHELL } from '@config'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLongPress, type LongPress } from '../../board/gestures'
 import { rowUnder } from './viewUnder'
 
-// A finger held on the board's tab (D-566): the views open over it, and the same finger picks one by sliding to it and lifting.
+// A finger held on a tab of the bar (D-566, D-597): what the tab holds opens over it, and the same finger picks one by sliding to it and lifting.
 // Lifted where it was held, it leaves them open for a press; lifted anywhere else, it closes them.
 
-export interface HeldTab {
+export interface HeldTab<Id extends string> {
   readonly open: boolean
-  readonly pointed: ViewId | null
+  readonly pointed: Id | null
   readonly hold: LongPress
   readonly close: () => void
   readonly pressedOutside: (event: PointerEvent) => void
   readonly bindTab: (element: HTMLElement | null) => void
 }
 
-export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => void): HeldTab {
+export function useHeldTab<Id extends string>(rows: readonly Id[], onPick: (picked: Id) => void): HeldTab<Id> {
   const [held, setHeld] = useState<'finger' | 'open' | null>(null)
-  const [pointed, setPointed] = useState<ViewId | null>(null)
+  const [pointed, setPointed] = useState<Id | null>(null)
   const tab = useRef<HTMLElement | null>(null)
   const hold = useLongPress(() => {
     setHeld('finger')
@@ -27,9 +27,9 @@ export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => v
     setHeld(null)
     setPointed(null)
   }, [])
-  const latest = useRef({ views, onPick })
+  const latest = useRef({ rows, onPick })
   useEffect(() => {
-    latest.current = { views, onPick }
+    latest.current = { rows, onPick }
   })
   const sliding = held === 'finger'
   useEffect(() => {
@@ -38,20 +38,20 @@ export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => v
       const box = tab.current?.getBoundingClientRect()
       return box === undefined ? null : { x: event.clientX - box.left - box.width / 2, y: box.top + box.height / 2 - event.clientY }
     }
-    const viewAt = (event: PointerEvent): ViewId | null => {
+    const pickedAt = (event: PointerEvent): Id | null => {
       const at = from(event)
-      const row = at === null ? null : rowUnder(at.x, at.y, latest.current.views.length)
-      return row === null ? null : (latest.current.views[row] ?? null)
+      const row = at === null ? null : rowUnder(at.x, at.y, latest.current.rows.length)
+      return row === null ? null : (latest.current.rows[row] ?? null)
     }
     const onMove = (event: PointerEvent) => {
-      setPointed(viewAt(event))
+      setPointed(pickedAt(event))
     }
     const onUp = (event: PointerEvent) => {
       const at = from(event)
-      const view = viewAt(event)
-      if (view !== null) {
+      const picked = pickedAt(event)
+      if (picked !== null) {
         close()
-        latest.current.onPick(view)
+        latest.current.onPick(picked)
       } else if (at !== null && Math.hypot(at.x, at.y) <= (tab.current?.offsetWidth ?? 0) / 2 + SHELL.views.stillPx) setHeld('open')
       else close()
     }
@@ -67,7 +67,7 @@ export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => v
   const bindTab = useCallback((element: HTMLElement | null) => {
     tab.current = element
   }, [])
-  /** When a press outside the views closed them. */
+  /** When a press outside them closed them. */
   const closedAt = useRef<number | null>(null)
   const pressedOutside = useCallback(
     (event: PointerEvent) => {
