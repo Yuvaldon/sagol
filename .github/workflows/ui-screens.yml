@@ -1,0 +1,38 @@
+name: UI screens (temporary)
+
+# Photographs the pilot's screens with invented people, on this throwaway branch only. Never merged.
+on:
+  push:
+    branches: [ui-screens]
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [try]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        env:
+          LEFTHOOK: '0'
+      - run: npx playwright install chromium
+      - run: mkdir -p shots && npx playwright test --project=screens side.screens.spec.ts railp.screens.spec.ts --reporter=list 2>&1 | tee shots/notes.txt; cp -r test-results shots/ 2>/dev/null || true
+        continue-on-error: true
+      - name: Keep the pictures on their own branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan "ui-screens-${{ matrix.part }}"
+          # Vercel counts every push of a branch that has no vercel.json as a deployment.
+          git checkout "$GITHUB_SHA" -- vercel.json
+          git add -f shots vercel.json && git commit -qm "chore: pilot screens, invented people"
+          git push -f origin "HEAD:ui-screens-${{ matrix.part }}"
