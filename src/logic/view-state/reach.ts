@@ -13,6 +13,22 @@ export interface Reach {
   readonly to: CalendarDate
 }
 
+/** Whether a day is among those in sight; what is always there when it is, as the way back to today, rests on it (D-552). */
+export function isInSight(sight: Reach, day: CalendarDate): boolean {
+  return day >= sight.from && day <= sight.to
+}
+
+/** The days a timeline shows: `count` of them from the first. */
+export function daysInSight(lead: CalendarDate, count: number): Reach {
+  return { from: lead, to: addDays(lead, count - 1) }
+}
+
+/** The days a month is about. The days of its neighbours that fill its weeks are not its own. */
+export function monthSight(month: CalendarDate): Reach {
+  const from = startOfMonth(month)
+  return { from, to: addDays(addMonths(from, 1), -1) }
+}
+
 /** The first day in sight when the timeline opens on a day: the first of its week. */
 export function openingDay(day: CalendarDate): CalendarDate {
   return startOfWeek(day, FIRST_DAY_OF_WEEK)
@@ -47,8 +63,8 @@ export function middleDay(lead: CalendarDate, count: number): CalendarDate {
 
 /** The day another view opens on: the marked one, else today, each while it is in sight; else the first day in sight. */
 export function dayInSight(lead: CalendarDate, count: number, today: CalendarDate, marked: CalendarDate | undefined): CalendarDate {
-  const last = addDays(lead, count - 1)
-  return [marked, today].find((day) => day !== undefined && day >= lead && day <= last) ?? lead
+  const sight = daysInSight(lead, count)
+  return [marked, today].find((day) => day !== undefined && isInSight(sight, day)) ?? lead
 }
 
 export function startsWeek(day: CalendarDate): boolean {
