@@ -95,6 +95,8 @@ export interface ShellState {
   /** A new version is installed and waits for the soldier (D-183). */
   readonly updateReady: boolean
   readonly install: InstallOffer
+  /** The app runs from the home screen. */
+  readonly installed: boolean
 }
 
 /**

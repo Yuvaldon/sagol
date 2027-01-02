@@ -1,7 +1,7 @@
 import { AnnouncementId, AuthUserId, DEVELOPMENT_ONLY_AUTH_MODES, OrganizationId, SoldierId, type UnreadAnnouncement } from '@contracts'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { PushAvailability } from '../ports'
+import type { PushAvailability, ShellState } from '../ports'
 import { fakePorts, wrapperOf } from '../testing/ports'
 import { useUnreadMessage } from './announcements'
 import { invitationWay, useNotificationInvitation } from './invitation'
@@ -28,7 +28,7 @@ describe('the invitation to notifications (D-575)', () => {
     expect(invitationWay('off', true)).toBeNull()
   })
 
-  const setup = (granted: boolean) => {
+  const setup = (granted: boolean, shellState: ShellState = SHELL) => {
     const steps: string[] = []
     let state: PushAvailability = 'off'
     const install = vi.fn(() => {
@@ -47,12 +47,12 @@ describe('the invitation to notifications (D-575)', () => {
     const ports = fakePorts({
       session,
       push,
-      shell: { install, current: () => SHELL },
+      shell: { install, current: () => shellState },
       commands: { notifications: { subscribe: () => Promise.resolve({ ok: true, value: { subscribed: true } }) } },
     })
     return { steps, wrapper: wrapperOf(ports) }
   }
-  const SHELL = { updateReady: false, install: 'prompt' } as const
+  const SHELL = { updateReady: false, install: 'prompt', installed: false } as const
 
   it.each([
     [true, 'on'],
@@ -69,6 +69,17 @@ describe('the invitation to notifications (D-575)', () => {
     expect(answer).toEqual({ ok: true, value: outcome })
     expect(steps).toEqual(['install', 'ask'])
     expect(result.current.way).toBeNull()
+  })
+
+  it('speaks of the home screen to everyone but who opened it from there', async () => {
+    const closed = setup(true, { updateReady: false, install: 'none', installed: false })
+    const { result } = renderHook(() => useNotificationInvitation(), { wrapper: closed.wrapper })
+    await waitFor(() => expect(result.current.way).toBe('phone'))
+    expect(result.current.adds).toBe(true)
+    const home = setup(true, { updateReady: false, install: 'none', installed: true })
+    const opened = renderHook(() => useNotificationInvitation(), { wrapper: home.wrapper })
+    await waitFor(() => expect(opened.result.current.way).toBe('phone'))
+    expect(opened.result.current.adds).toBe(false)
   })
 
   it('is put away by "not now", with nothing asked of the phone', async () => {

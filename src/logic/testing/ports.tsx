@@ -52,7 +52,7 @@ export function memoryDeviceStore() {
 }
 
 const NO_SUBSCRIPTION = { subscribe: () => () => undefined }
-const QUIET_SHELL_STATE = { updateReady: false, install: 'none' } as const
+const QUIET_SHELL_STATE = { updateReady: false, install: 'none', installed: false } as const
 
 export function fakePorts(parts: FakePortParts = {}): LogicPorts {
   const now = parts.now ?? (() => TEST_NOW)

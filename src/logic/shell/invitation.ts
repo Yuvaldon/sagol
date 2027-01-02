@@ -25,7 +25,7 @@ export type InvitationOutcome = 'on' | 'refused'
 
 export interface NotificationInvitation {
   readonly way: InvitationWay | null
-  /** Whether a yes also adds the app to the home screen: not where it is there already. */
+  /** Whether it speaks of the home screen too: to everyone, offered by the browser or not, but who opened the app from there. */
   readonly adds: boolean
   /** Adds the app to the home screen where the browser offers it, then has the phone ask. */
   readonly accept: () => Promise<Result<InvitationOutcome>>
@@ -37,7 +37,7 @@ export interface NotificationInvitation {
 export function useNotificationInvitation(): NotificationInvitation {
   const session = useSession()
   const device = useDeviceNotifications()
-  const { offer, install } = useInstallOffer()
+  const { offer, installed, install } = useInstallOffer()
   const answered = useDeviceFlag(DEVICE_KEYS.notificationsAnswered)
   const [isPending, setPending] = useState(false)
   const linked = session.status === 'ready' && session.value.status === 'linked'
@@ -58,5 +58,5 @@ export function useNotificationInvitation(): NotificationInvitation {
       answer()
     }
   }
-  return { way: linked ? invitationWay(device.availability, answered.value || isPending) : null, adds: offer !== 'none', accept, answer, isPending }
+  return { way: linked ? invitationWay(device.availability, answered.value || isPending) : null, adds: !installed, accept, answer, isPending }
 }

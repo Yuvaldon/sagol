@@ -11,12 +11,13 @@ import { Button as AriaButton } from 'react-aria-components'
 
 /**
  * Where toasts show: a live region that is always in the page, inside the safe area and above the tab bar, so a
- * reader hears each toast as it arrives and a phone's home indicator never covers one.
+ * reader hears each toast as it arrives and a phone's home indicator never covers one. Over a phone's drawer it stands at the top
+ * of the screen, so it never covers what the drawer holds (D-580).
  */
 export function ToastRegion({ children }: { readonly children: ReactNode }) {
   return (
     <div className="pointer-events-none absolute inset-safe z-10">
-      <div role="status" className="absolute inset-x-lg bottom-above-bottom-bar flex justify-center pb-lg">
+      <div role="status" className="toast-place absolute inset-x-lg flex justify-center">
         {children}
       </div>
     </div>

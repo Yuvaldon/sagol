@@ -165,7 +165,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
         <DayReportDialog />
         <PreferenceFailureNotice />
         <RefusalNotice />
-        {screens === null ? <InstallInvitation /> : <AtEntry />}
+        {screens === null ? <InstallInvitation /> : <AtEntry invites={!over} />}
       </div>
       </WritingScope>
       </NoticeScope>

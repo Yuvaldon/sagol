@@ -21,7 +21,7 @@ export function createBrowserShell({ registerWorker }: { readonly registerWorker
   const listeners = new Set<() => void>()
   let deferred: InstallPromptEvent | null = null
   let workbox: Workbox | null = null
-  let state: ShellState = { updateReady: false, install: !isStandalone() && isIos() ? 'ios_hint' : 'none' }
+  let state: ShellState = { updateReady: false, install: !isStandalone() && isIos() ? 'ios_hint' : 'none', installed: isStandalone() }
 
   function change(next: Partial<ShellState>): void {
     state = { ...state, ...next }

@@ -39,7 +39,7 @@ function Invitation() {
   return (
     <div className="pointer-events-none fixed inset-x-lg bottom-above-bottom-bar z-10 flex justify-center">
       <section aria-label={t('notifications.invitation.label')} className="glass-card pointer-events-auto flex w-full max-w-sheet flex-col gap-md rounded-card p-lg">
-        <p className="text-body font-semibold">{t(way === 'steps' || adds ? 'notifications.invitation.add' : 'notifications.invitation.allow')}</p>
+        <p className="text-body font-semibold">{t(adds ? 'notifications.invitation.add' : 'notifications.invitation.allow')}</p>
         <div className="grid grid-cols-2 gap-sm">
           <Button
             onPress={() => {
@@ -65,7 +65,8 @@ function Invitation() {
   )
 }
 
-export function AtEntry() {
+/** `invites` is off over a tool's page: the invitation waits for the two screens, and covers nothing that is being worked on. */
+export function AtEntry({ invites }: { readonly invites: boolean }) {
   const { message, read } = useUnreadMessage()
   const { panel } = usePanel()
   const clear = useNothingOpen()
@@ -78,5 +79,5 @@ export function AtEntry() {
     if (waits) return null
     return <ReadDialog key={message.id} title={[t('messages.from'), message.author_name].join('')} body={message.body} confirmKey="messages.understood" onConfirm={read} />
   }
-  return <Invitation />
+  return invites ? <Invitation /> : null
 }
