@@ -189,6 +189,62 @@ test('the board of a commander, in every view', async ({ page }) => {
     await expect(day).toHaveCount(0)
   })
 
+  await test.step('the board tab, held, opens the views over the finger: slide and lift, or lift and press, from the people too (D-566)', async () => {
+    await page.goto('/')
+    await waitForSettledScreen(page)
+    const bar = page.getByRole('navigation', { name: he.workspace.navigation })
+    const tab = bar.getByRole('button', { name: he.workspace.board, exact: true })
+    const views = bar.getByRole('group', { name: he.workspace.view })
+    const box = await tab.boundingBox()
+    if (box === null) throw new Error('no tab')
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const session = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = at.y) => session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: at.x, y }] })
+    const middle = async (view: string) => {
+      const row = await views.getByRole('button', { name: view }).boundingBox()
+      if (row === null) throw new Error(`no ${view}`)
+      return row.y + row.height / 2
+    }
+    await touch('touchStart')
+    await expect(views.getByRole('button')).toHaveText([he.workspace.views.calendar, he.workspace.views.timeline, he.workspace.views.list])
+    // From the thumb up, and each in its place whichever is in sight.
+    const places = [await middle(he.workspace.views.calendar), await middle(he.workspace.views.timeline), await middle(he.workspace.views.list)]
+    expect(places.toSorted((a, b) => b - a)).toEqual(places)
+    await touch('touchMove', at.y - 30)
+    await touch('touchMove', (places[1] ?? 0) + 32)
+    await expect(views.locator('[data-pointed]')).toHaveCount(1)
+    await touch('touchEnd')
+    await expect(views).toHaveCount(0)
+    await expect(page.getByRole('region', { name: he.timeline.label })).toBeVisible()
+
+    // Lifted where it was held, they stay for a press; a press elsewhere closes them and does nothing else.
+    await touch('touchStart')
+    await expect(views).toBeVisible()
+    await touch('touchEnd')
+    await expect(views.getByRole('button', { name: he.workspace.views.timeline })).toHaveAttribute('aria-pressed', 'true')
+    await waitForSettledScreen(page)
+    await expectNoAxeViolations(page)
+    await page.keyboard.press('Escape')
+    await expect(views).toHaveCount(0)
+
+    // Lifted to the side: nothing.
+    await touch('touchStart')
+    await expect(views).toBeVisible()
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 20, y: 300 }] })
+    await touch('touchEnd')
+    await expect(views).toHaveCount(0)
+    await expect(page.getByRole('region', { name: he.timeline.label })).toBeVisible()
+
+    await bar.getByRole('button', { name: new RegExp(`^${he.screens.people}`) }).tap()
+    await waitForSettledScreen(page)
+    await touch('touchStart')
+    await expect(views).toBeVisible()
+    await touch('touchEnd')
+    await views.getByRole('button', { name: he.workspace.views.calendar }).tap()
+    await expect(page.getByRole('main').locator('[data-day="2026-11-11"]').first()).toBeVisible()
+    await session.detach()
+  })
+
   await test.step('on its side the board is the whole screen, with one circle, and the day stands beside it (D-565)', async () => {
     const upright = page.viewportSize()
     if (upright === null) throw new Error('no screen')
