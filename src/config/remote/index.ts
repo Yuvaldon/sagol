@@ -7,6 +7,12 @@ export const REMOTE = {
   authPath: '/auth/v1',
   /** A call that has not answered by then fails as `unavailable`. */
   requestTimeoutMs: 20_000,
+  /**
+   * Two requests that write at the same moment: the database lets one through, and the other is run again after each of
+   * these in turn, in milliseconds. Each is longer than the last, so the first has time to finish; after the last one the
+   * request answers `unavailable`.
+   */
+  lostRaceWaitsMs: [20, 60, 180, 540],
   /** Path of Supabase Realtime under the backend URL: the socket that carries live changes (D-348). */
   realtimePath: '/realtime/v1',
   /** The broadcast event a committed write is announced under, on its organization's private topic. */
