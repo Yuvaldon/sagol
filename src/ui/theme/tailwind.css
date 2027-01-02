@@ -1014,6 +1014,50 @@
   }
 }
 
+/*
+ * The views over the board's tab (D-566), measured from the tab's middle: `--up` is how far over it a row's own middle is. The
+ * signs stand over the tab's, and the names run from them into the screen.
+ */
+@utility view-column {
+  position: absolute;
+  inset-block-end: calc(var(--spacing-action) / 2);
+  inset-inline-start: calc(var(--pair-pad) + var(--pair-tab) / 2);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scrim-in var(--transition-duration-ui) var(--ease-standard);
+  }
+}
+
+@utility view-row {
+  position: absolute;
+  inset-block-end: calc(var(--up) - 25px);
+  inset-inline-start: -11px;
+  display: flex;
+  height: 50px;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Small and light under the finger: as high as a switch, and close around the sign and the name. */
+@utility view-under {
+  position: absolute;
+  inset-block: calc((100% - var(--spacing-switch)) / 2);
+  inset-inline: -9px -14px;
+  border-radius: 9999px;
+}
+
+/* As little as keeps the names readable: a light blur with half of the page's own color, out to the screen's edge, and no edge of its own. */
+@utility view-veil {
+  position: absolute;
+  inset-block-end: 24px;
+  inset-inline: calc(-1 * (var(--spacing-lg) + var(--pair-pad) + var(--pair-tab) / 2)) -128px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-canvas) 50%, transparent);
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to top, transparent, black 20px, black calc(100% - 36px), transparent), linear-gradient(to right, transparent, black 44px);
+  mask-composite: intersect;
+}
+
 @utility pair-capsule {
   position: absolute;
   bottom: 0;

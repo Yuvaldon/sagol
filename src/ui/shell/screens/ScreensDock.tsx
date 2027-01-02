@@ -1,17 +1,20 @@
 import { SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { useDateWindow, useShellPlace, useWaiting } from '@logic'
+import { useDateWindow, useOpenView, useShellPlace, useWaiting } from '@logic'
 import { Calendar, Users, type LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
 import { useKeyboardRoom } from '../../patterns/keyboardRoom'
 import { NameTooltip } from '../../primitives/Button'
+import { useBoardView } from '../../board/views'
 import { useShellChrome } from '../chrome'
 import { AddCapsule } from './AddCapsule'
 import { useAskedHere } from './askedHere'
+import { useHeldTab } from './heldTab'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
 import { useSideBoard } from './sideBoard'
+import { ViewColumn } from './ViewColumn'
 
 // The foot of the pilot's two screens (D-536, D-541): one row that stays where it is, whatever is read or raised. The two
 // destinations, for who has both, and beside them a capsule of the same height: over the calendar it adds a request on the
@@ -40,7 +43,26 @@ function Pair({ current }: { readonly current: Destination }) {
   const { goToToday } = useDateWindow()
   const { count: waiting } = useWaiting()
   const where: Place = { '--place': TWO_SCREENS.tabs.indexOf(current) }
+  const { view, views } = useBoardView()
+  const screens = useScreens()
+  const openView = useOpenView()
+  const held = useHeldTab(views, openView)
+  const { hold } = held
   return (
+    <>
+    {held.open ? (
+      <ViewColumn
+        views={views}
+        // One's own calendar is the calendar, whatever view the others were left on.
+        current={current !== TWO_SCREENS.home ? null : screens?.whose.who === 'me' ? 'calendar' : view}
+        pointed={held.pointed}
+        onPick={(picked) => {
+          held.close()
+          openView(picked)
+        }}
+        onClose={held.close}
+      />
+    ) : null}
     <div className="pair-nav glass-bar pointer-events-auto flex items-center rounded-full">
       <span aria-hidden className="pair-place absolute rounded-full bg-tab-active shadow-rim" style={where} />
       {TWO_SCREENS.tabs.map((tab) => {
@@ -51,15 +73,20 @@ function Pair({ current }: { readonly current: Destination }) {
         return (
           <TooltipTrigger key={tab} delay={TOOLTIP.delayMs} closeDelay={TOOLTIP.closeDelayMs}>
             <AriaButton
+              {...(tab === TWO_SCREENS.home
+                ? { ref: held.bindTab, onPointerDownCapture: hold.onPointerDown, onPointerMove: hold.onPointerMove, onPointerUpCapture: hold.onPointerUp, onPointerCancel: hold.onPointerCancel }
+                : {})}
               aria-label={dot ? [label, String(waiting), t('navigation.waiting')].join(WORD) : label}
               aria-current={active ? 'page' : false}
               onPress={() => {
+                // A press that was held opened the views.
+                if (tab === TWO_SCREENS.home && hold.consumed()) return
                 place.openTab(tab)
                 if (!active) return
                 chrome.toTop()
                 if (tab === TWO_SCREENS.home) goToToday()
               }}
-              className={`pair-tab relative inline-flex h-full cursor-pointer items-center justify-center rounded-full ${FOCUS} ${active ? 'text-action-solid' : 'text-text-muted'}`}
+              className={`pair-tab relative inline-flex h-full touch-none select-none cursor-pointer items-center justify-center rounded-full ${FOCUS} ${active ? 'text-action-solid' : 'text-text-muted'}`}
             >
               <Icon aria-hidden size={SHELL.tabIconPx} strokeWidth={active ? SHELL.tabStroke.active : SHELL.tabStroke.idle} />
               {dot ? <WaitingDot /> : null}
@@ -69,6 +96,7 @@ function Pair({ current }: { readonly current: Destination }) {
         )
       })}
     </div>
+    </>
   )
 }
 

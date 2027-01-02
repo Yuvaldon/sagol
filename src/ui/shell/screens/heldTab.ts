@@ -1,0 +1,70 @@
+import { MOTION, SHELL, type ViewId } from '@config'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLongPress, type LongPress } from '../../board/gestures'
+import { rowUnder } from './viewUnder'
+
+// A finger held on the board's tab (D-566): the views open over it, and the same finger picks one by sliding to it and lifting.
+// Lifted where it was held, it leaves them open for a press; lifted anywhere else, it closes them.
+
+export interface HeldTab {
+  readonly open: boolean
+  readonly pointed: ViewId | null
+  readonly hold: LongPress
+  readonly close: () => void
+  readonly bindTab: (element: HTMLElement | null) => void
+}
+
+export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => void): HeldTab {
+  const [held, setHeld] = useState<'finger' | 'open' | null>(null)
+  const [pointed, setPointed] = useState<ViewId | null>(null)
+  const tab = useRef<HTMLElement | null>(null)
+  const hold = useLongPress(() => {
+    setHeld('finger')
+    if ('vibrate' in navigator) navigator.vibrate(MOTION.touchMs)
+  })
+  const close = useCallback(() => {
+    setHeld(null)
+    setPointed(null)
+  }, [])
+  const latest = useRef({ views, onPick })
+  useEffect(() => {
+    latest.current = { views, onPick }
+  })
+  const sliding = held === 'finger'
+  useEffect(() => {
+    if (!sliding) return undefined
+    const from = (event: PointerEvent) => {
+      const box = tab.current?.getBoundingClientRect()
+      return box === undefined ? null : { x: event.clientX - box.left - box.width / 2, y: box.top + box.height / 2 - event.clientY }
+    }
+    const viewAt = (event: PointerEvent): ViewId | null => {
+      const at = from(event)
+      const row = at === null ? null : rowUnder(at.x, at.y, latest.current.views.length)
+      return row === null ? null : (latest.current.views[row] ?? null)
+    }
+    const onMove = (event: PointerEvent) => {
+      setPointed(viewAt(event))
+    }
+    const onUp = (event: PointerEvent) => {
+      const at = from(event)
+      const view = viewAt(event)
+      if (view !== null) {
+        close()
+        latest.current.onPick(view)
+      } else if (at !== null && Math.hypot(at.x, at.y) <= (tab.current?.offsetWidth ?? 0) / 2 + SHELL.views.stillPx) setHeld('open')
+      else close()
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', close)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', close)
+    }
+  }, [sliding, close])
+  const bindTab = useCallback((element: HTMLElement | null) => {
+    tab.current = element
+  }, [])
+  return { open: held !== null, pointed, hold, close, bindTab }
+}
