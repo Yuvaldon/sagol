@@ -525,6 +525,7 @@ am = amends, ref = refines, ext = extends.
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
+| D-612 | One centre of permissions: the people, and the templates | config, logic, i18n, ui, docs, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -8065,3 +8066,24 @@ was written and nothing held the texts to it.
 change of the template would leave behind whoever already holds it); ending the rank bindings (a change of stored data that nothing needs).
 **Why:** the owner: one place where he sees and changes what each kind of person may do, gives it to several at once, for good or for a weekend, and can switch it off
 for a moment without losing it.
+
+## D-612 — One centre of permissions: the people, and the templates
+2027-01-02 · accepted · extends D-611 · refines D-540, D-544, D-547; in place of the screens of D-165 in the two screens · decided by the owner
+- **One row of "ניהול", two lists with their names on top**: "הרשאות", who holds what, and "תבניות", what each one is. What a template is has no people in it but
+  their number, which leads to the list of them.
+- **People are one list**, of whoever was given something; the search finds everyone. A name, what they hold, and at the end of the line until when, or "לא פעיל". Nothing is grouped by
+  for good and until a day: an end is a small date.
+- **A person opens in place**, as a request does (D-517): each thing they hold with its switch, what it includes, and its two acts, "שינוי" and "ביטול ההרשאה". What comes by rank
+  or by default has no switch, and only a change.
+- **Off is a switch, and ending asks first.** Off keeps it, quiet, in the list.
+- **One scale of words** for every area: ללא, צפייה, עריכה, אישור, an area showing only the steps that it has. "על מי" goes by the unit's own names for its levels. There is no
+  explanation on the screen: a word that needs one is the wrong word.
+- **A change of a template is saved by one capsule**, which says how many people it changes.
+- **Giving is the small form of a request** (D-544): for whom, which template, for good or until a day. Before it is pressed one line says what it takes the place of, or what it is
+  added to, and by name where that is not so for everyone chosen. People may be picked by their rank.
+- **The same from a soldier's card**: what they hold, and a press that opens the form with them in it.
+- **Roles, rank bindings and personal grants pair by pair** stay in the full app and in the pilot of before (`rawAccess`), hidden where the centre is.
+
+**Alternatives rejected:** people inside each template's page (the two subjects made one crowded screen); sections for good and for a while (the same person in two places); a screen for
+each person (a change of screens for three lines).
+**Why:** the owner: whoever runs a platoon, with no technical knowledge, sees at a glance who may do what, and changes it in a few presses.

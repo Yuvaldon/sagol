@@ -699,6 +699,25 @@ export {
   useAnyLinkedAccount,
   useSoldierAccounts,
 } from './access/hooks'
+export {
+  NEW_GIVE,
+  givable,
+  holdsMore,
+  isOn,
+  reachOf,
+  replacedBy,
+  sameDraft,
+  saidOf,
+  stepChoices,
+  untilOf,
+  type AccessTemplate,
+  type GiveDraft,
+  type PersonAccess,
+  type ReachChoice,
+  type Replaced,
+  type TemplateDraft,
+} from './access/templates'
+export { useAccessCentre, useAccessView, useGivers, useGiving, useTemplateCommands, useTemplateHints, type AccessView } from './access/templateHooks'
 export { exportFileOf, readImportFile, type ImportFile, type ImportFileProblem } from './transfer/file'
 export { readPickedFile, useExport, useImport, useTransferAccess } from './transfer/hooks'
 export {

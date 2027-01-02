@@ -1,6 +1,7 @@
 import { FEATURE_IDS, FULL_SCREEN_PAGES, PAGE_TABS, PANEL_IDS, ROUND_ENTITY, type PageId } from '@config'
 import { t, type I18nKey } from '@i18n'
 import {
+  useAccessCentre,
   liveRules,
   nextSetupStep,
   useAvailabilityRules,
@@ -33,6 +34,7 @@ import { useOpener, useOpenerFallback } from '../chrome'
 import { LoadingNotice } from '../../patterns/Notices'
 import { useIsDesktop } from '../../patterns/media'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
+import { AccessPage } from './access/AccessPage'
 import { AddSoldiersPage } from './AddSoldiersPage'
 import { CompanySheetPage } from './CompanySheetPage'
 import { useScreens } from '../screens/screens'
@@ -206,6 +208,7 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
         }}
       />
     ) : null
+  const centre = useAccessCentre()
   const opener = useOpener(SETTINGS_OPENER)
   // Only the index takes the keyboard back on its row: the column beside an open page must not take it while it opens.
   const settingsRef = current === null ? opener.ref : undefined
@@ -219,6 +222,16 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
       {designed.length > 0 ? <ul className="flex flex-col">{designed}</ul> : null}
       <ul className="flex flex-col">
         {messages}
+        {centre.allowed ? (
+          <Row
+            labelKey="access.title"
+            value={null}
+            onPress={() => {
+              place.openPage('access')
+            }}
+            current={current === 'access'}
+          />
+        ) : null}
         <SheetRow current={current === 'sheet'} />
         {kept}
         {sections.length > 0 ? (
@@ -304,6 +317,7 @@ function usePages(): Readonly<Record<ManagePageId, PageAccess>> {
   const roster = useRosterPermissions(NO_SOLDIERS, units.status === 'ready' ? units.value : NO_SOLDIERS)
   // A tool's own page waits for the answer of its module, so an address opened in a new tab is not put right too early.
   const sheet = useCompanySheet().page
+  const centre = useAccessCentre()
   const module = (allowed: boolean): PageAccess => ({ allowed, known: allowed || access.known })
   return {
     settings: { allowed: true, known: true },
@@ -311,6 +325,7 @@ function usePages(): Readonly<Record<ManagePageId, PageAccess>> {
     joins: { allowed: links.allowed, known: links.known },
     rules: module(access.rules),
     tools: { allowed: true, known: true },
+    access: centre,
     sheet: { allowed: sheet.status === 'ready' && sheet.value !== null, known: sheet.status !== 'loading' },
     add_soldiers: {
       allowed: access.soldiers && roster.create,
@@ -362,6 +377,8 @@ function openPageOf(page: PageId | null, name: string): ReactNode {
       return <RulesPage name={name} />
     case 'add_soldiers':
       return <AddSoldiersPage />
+    case 'access':
+      return <AccessPage />
     case 'sheet':
       return <CompanySheetPage />
     default:

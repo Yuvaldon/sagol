@@ -1,6 +1,6 @@
-import { PANEL_IDS, SETUP_SECTIONS, WORK_SECTIONS, type SetupPanel, type WorkModule } from '@config'
+import { FEATURE_IDS, PANEL_IDS, SETUP_SECTIONS, WORK_SECTIONS, type SetupPanel, type WorkModule } from '@config'
 import type { I18nKey } from '@i18n'
-import { useLinkReviewAccess, useModuleAccess, usePanel, useShellPlace, useTransferAccess } from '@logic'
+import { useFeature, useLinkReviewAccess, useModuleAccess, usePanel, useShellPlace, useTransferAccess } from '@logic'
 import { useGrantsAccess } from './inboxAccess'
 
 // The modules of the workspace (D-116, D-167, D-173): each one only for who may open it. They are the rows of "ניהול"
@@ -21,6 +21,8 @@ export function useNavigationEntries(): ReadonlyMap<WorkModule, ModuleEntry> {
   const place = useShellPlace()
   const links = useLinkReviewAccess()
   const grants = useGrantsAccess()
+  // Where the centre of permissions stands, the screens it stands in place of have no door (D-612).
+  const raw = useFeature(FEATURE_IDS.rawAccess)
   const opener = (target: Parameters<typeof panel.open>[0]) => () => {
     panel.open(target)
   }
@@ -54,7 +56,7 @@ export function useNavigationEntries(): ReadonlyMap<WorkModule, ModuleEntry> {
       onPress: opener(PANEL_IDS.deployments),
       count: null,
     },
-    access_grants: grants && { id: 'grants', labelKey: 'grants.open', onPress: opener(PANEL_IDS.accessGrants), count: null },
+    access_grants: grants && raw && { id: 'grants', labelKey: 'grants.open', onPress: opener(PANEL_IDS.accessGrants), count: null },
     account_links: links.allowed && {
       id: 'accountLinks',
       labelKey: 'accountLinks.open',
@@ -83,6 +85,7 @@ export function useSetupEntries(): ReadonlyMap<SetupPanel, ModuleEntry> {
   const access = useModuleAccess()
   const panel = usePanel()
   const transfer = useTransferAccess()
+  const raw = useFeature(FEATURE_IDS.rawAccess)
   const opener = (target: Parameters<typeof panel.open>[0]) => () => {
     panel.open(target)
   }
@@ -99,7 +102,7 @@ export function useSetupEntries(): ReadonlyMap<SetupPanel, ModuleEntry> {
       onPress: opener(PANEL_IDS.commandRanks),
       count: null,
     },
-    roles: access.roles && { id: 'roles', labelKey: 'roles.open', onPress: opener(PANEL_IDS.roles), count: null },
+    roles: access.roles && raw && { id: 'roles', labelKey: 'roles.open', onPress: opener(PANEL_IDS.roles), count: null },
     leave_types: access.leaveTypes && {
       id: 'leaveTypes',
       labelKey: 'leaveTypes.open',

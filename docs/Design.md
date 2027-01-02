@@ -768,6 +768,16 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
   optional, with hints) and a reason.
 - A soldier who may not view the organization and reads no soldier still sees the "no access yet" notice (D-160).
 
+### The centre of permissions (D-612)
+
+In place of the modules above in the two screens (`ui/shell/manage/access`).
+
+- **`AccessPage`**: two titles, "הרשאות" and "תבניות", as "בקשות" and "אנשים" stand (D-540); search and a filter by template on glass; the capsule at the foot adds to the list in sight.
+- **`PeopleAccess`**: a row per person, `OpeningRow`; inside, each thing held: name, until when, a `SwitchTrack` with "פעיל" or "לא פעיל", what it includes, two tiles.
+- **`TemplatePage`**: "על מי" and the five areas, each row opening to a `Segmented`; a change shows in the color of action until it is saved by the tray, "שמירה · 5 חיילים".
+- **`GiveSheet`**: `FormSheet` with `WhomLine`, the templates as capsules, the line of what stands now, "קבוע" and "זמני" with a `Month`, and the round button.
+- **`AccessFact`**: the line of a soldier's card.
+
 ## Deployments, collective leave and seniority (V15, D-179)
 
 - **`DeploymentsModule`** (`ui/modules/deployments`): the deployments list (name, "active" chip, unit · days · members),
