@@ -467,11 +467,12 @@ am = amends, ref = refines, ext = extends.
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559 |
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560 |
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564 |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
-| D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
+| D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | am D-566 |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
 | D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | am D-560 |
@@ -497,6 +498,8 @@ am = amends, ref = refines, ext = extends.
 | D-563 | How many days the timeline shows, in a word | ui | |
 | D-564 | The day under the timeline | logic, ui | |
 | D-565 | A phone on its side is all board | ui | |
+| D-566 | The views over a held board tab | logic, ui | |
+| D-567 | A request is called a request | i18n | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7617,3 +7620,19 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - The calendar stands beside its chosen day, always; the timeline beside the day that was opened on it (D-564). It opens there on two weeks, as upright, and two fingers bring up to four.
 
 **Why:** the head and the bar took half of a low screen, and once focus mode was left there was no way back to it.
+
+## D-566 — The views over a held board tab
+2027-01-02 · accepted · amends D-536, D-541
+
+- A finger held on the board's tab opens the three views in a column just above it, from the thumb up: the calendar, the timeline, the movements, always in these places. Slid to one and lifted, it opens that one; lifted where it was held, it leaves them for a press. Lifted to a side, a press elsewhere, Escape and the phone's back close them.
+- A sign and a name each, and nothing around them; the one in sight is bold in the main color, and under the finger there is one small light capsule. Behind them alone the board blurs a little, with no edge.
+- It works over the people too. The timeline and the movements open on everyone; the calendar stays whose it was. The options of the board still hold the views, for who never holds a finger.
+
+**Why:** going from one view to another took a menu at the far end of the screen from the thumb.
+
+## D-567 — A request is called a request
+2027-01-02 · accepted · amends D-536
+
+- The capsule that adds on a day says "בקשה ל־" and the day, in place of "הוספה ל־", for a soldier and a commander alike and in every view. Nothing else that adds changes its word.
+
+**Why:** on the page the soldiers used before, they did not know that they could ask for anything until they were told.
