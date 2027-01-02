@@ -127,7 +127,7 @@ am = amends, ref = refines, ext = extends.
 | D-108 | The workspace bars and the timeline surface | config, ui | ref D-116; ref D-120; ref D-131; ref D-154; ref D-165; ref D-173; ref D-174; ref D-189; ref D-252; ref D-268 |
 | D-109 | The reference day of a timeline row | logic | |
 | D-110 | A branch and a pull request per session | docs, tooling | ref D-126; ref D-154 |
-| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144; am D-501 |
+| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144; am D-501; am D-562 |
 | D-112 | Uniform color mode of the timeline (`colors` in the URL) | config, logic, ui | ref D-174; sup D-454; sup D-491 |
 | D-113 | The leave types drawer: fields, icons, order, archive | config, domain, data, logic, ui, backend | ref D-347 |
 | D-114 | Creating a leave: permissions, order of checks, rules, reads | data, logic, backend | ref D-117; ref D-125; ref D-138 |
@@ -437,7 +437,7 @@ am = amends, ref = refines, ext = extends.
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
-| D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558 |
+| D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558; am D-561; am D-562; am D-563 |
 | D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
@@ -468,7 +468,7 @@ am = amends, ref = refines, ext = extends.
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560 |
-| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
+| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
@@ -491,6 +491,9 @@ am = amends, ref = refines, ext = extends.
 | D-558 | The options of a board as ready made choices | config, logic, ui | |
 | D-559 | The month and the day of the movements | ui | |
 | D-560 | A range marked on the calendar | logic, ui | |
+| D-561 | One finger moves the timeline one way, and no farther than what is in sight | ui | |
+| D-562 | A row is as high as the days in sight ask for | ui | |
+| D-563 | How many days the timeline shows, in a word | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7571,3 +7574,26 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - On the timeline the capsule says the marked soldier and the marked day together, which the form already took.
 
 **Why:** a request of several days began with one day and a second choice inside the form, while the days are right there to be marked.
+
+## D-561 — One finger moves the timeline one way, and no farther than what is in sight
+2027-01-02 · accepted · amends D-511
+
+- One finger moves a phone's timeline one way: along the days or along the names, by how it began, until the board rests. From the names' column it moves the list alone.
+- The days follow the finger and, let go, glide on by the browser's own movement, farther for a stronger swipe, to a whole day; never past as many days as are in sight, counted from where the swipe began.
+- No setting and no paging: two fences stand on the two farthest days while a finger is down, where the browser's glide has to stop (`scroll-snap-stop`).
+
+**Why:** the board felt loose: a swipe down also slid the days, one over the names moved them unasked, and a strong one went weeks away.
+
+## D-562 — A row is as high as the days in sight ask for
+2027-01-02 · accepted · amends D-111, D-511
+
+- On a phone's timeline a row is as high as the days in sight ask for. A leave with a line of its own opens that line once the board rests with its days in sight, and closes it again when they are gone.
+
+**Why:** the height was counted over every day that is read, so rows had an empty line for a day weeks away.
+
+## D-563 — How many days the timeline shows, in a word
+2027-01-02 · accepted · amends D-511, D-539
+
+- Under the month of a phone's timeline a quiet word says how many days are in sight: a week, two weeks, or the number itself, also while two fingers change it.
+
+**Why:** after a pinch nothing said whether the week in sight was a whole one.
