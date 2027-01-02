@@ -808,7 +808,7 @@ A new screen, or anything new inside an old one, is made of these. The old part 
 | To | Build from | Not from |
 |---|---|---|
 | Ask for something in a few words | `FormSheet`, one line of text above the words, `RoundSend` at the foot (`patterns/FormSheet.tsx`) | `EntityForm`, `Drawer`, a wide button |
-| Choose people, one or many or everyone | `WhomLine` and `PeoplePicker`; for one alone, `PersonPicker` | `SelectField`, a field with a label |
+| Choose people, one or many or everyone | `WhomLine` and `PeoplePicker`; for one alone, `PersonPicker`; for one of other names, `OnePicker` | `SelectField`, a field with a label |
 | Choose days | `RequestMonth` in the form's own place | `DateField` |
 | Choose one of a few | `Segmented`, `IconSwitch`, `TypeLine` | `ChoiceList`, `ChipsField`, `SelectField` |
 | Show a list | plain rows with a divider; a row opens in its place (`useOpenRow`) | cards, a button on every row |
