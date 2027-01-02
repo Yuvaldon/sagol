@@ -22,11 +22,13 @@ export interface IconSwitchProps<Id extends string> {
   readonly options: readonly IconSwitchOption<Id>[]
   readonly value: Id
   readonly onChange: (value: Id) => void
+  /** One under the other, where the room is narrow and tall (D-594). */
+  readonly upright?: boolean
 }
 
 type Place = CSSProperties & Record<'--place', number>
 
-export function IconSwitch<Id extends string>({ labelKey, options, value, onChange }: IconSwitchProps<Id>) {
+export function IconSwitch<Id extends string>({ labelKey, options, value, onChange, upright = false }: IconSwitchProps<Id>) {
   const choose = (keys: Set<Key>) => {
     const chosen = options.find((option) => keys.has(option.id))
     if (chosen !== undefined) onChange(chosen.id)
@@ -41,15 +43,15 @@ export function IconSwitch<Id extends string>({ labelKey, options, value, onChan
       onSelectionChange={choose}
       data-side-drag="off"
       style={place}
-      className="icon-switch relative flex w-fit shrink-0 rounded-full bg-inner p-2xs"
+      className={`${upright ? 'icon-switch-upright flex-col' : 'icon-switch w-fit'} relative flex shrink-0 rounded-full bg-inner p-2xs`}
     >
-      <span aria-hidden className="icon-switch-place absolute rounded-full bg-tab-active shadow-rim" />
+      <span aria-hidden className={`${upright ? 'icon-switch-place-upright' : 'icon-switch-place'} absolute rounded-full bg-tab-active shadow-rim`} />
       {options.map(({ id, labelKey: name, Icon }) => (
         <ToggleButton
           key={id}
           id={id}
           aria-label={t(name)}
-          className="icon-switch-side press-room inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid"
+          className={`${upright ? 'icon-switch-side-upright relative' : 'icon-switch-side press-room'} inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid`}
         >
           <Icon aria-hidden size={ICON} strokeWidth={STROKE} />
         </ToggleButton>

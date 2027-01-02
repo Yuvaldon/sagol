@@ -166,6 +166,18 @@ export function monthHolding(month: CalendarDate, day: CalendarDate): CalendarDa
   return startOfMonth(month) === startOfMonth(day) ? month : day
 }
 
+/**
+ * The step from a chosen day that turns what stands above it (D-591): over half a screen the month, once the day beside is out of it; over
+ * the whole day its own week. NULL when both days beside stand in what is in sight already.
+ */
+export function turnBeside(month: CalendarDate, day: CalendarDate, stop: DayStop): -1 | 1 | null {
+  const turns = (step: -1 | 1) => {
+    const to = dayBeside(day, step)
+    return stop === 2 ? openingDay(to) !== openingDay(day) : monthHolding(month, to) !== month
+  }
+  return turns(1) ? 1 : turns(-1) ? -1 : null
+}
+
 /** The first day in sight once a step led to `day`: the same while it is in sight, else as near as brings it there. */
 export function leadHolding(lead: CalendarDate, count: number, day: CalendarDate): CalendarDate {
   const sight = daysInSight(lead, count)

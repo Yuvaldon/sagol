@@ -61,8 +61,8 @@ const SIDE_LINES: Readonly<Record<LeaveStatus, string>> = {
 
 /** Where a leave stands: yellow, green, red, each with its sign, so the color is never alone (D-537). */
 const STANDS: Readonly<Record<LeaveStatus, { readonly Icon: LucideIcon; readonly labelKey: I18nKey; readonly stripe: string; readonly sign: string }>> = {
-  pending: { Icon: Clock, labelKey: 'board.waits', stripe: 'bg-status-pending', sign: 'text-status-pending-text' },
-  approved: { Icon: Check, labelKey: 'leaves.badgeApproved', stripe: 'bg-status-approved', sign: 'text-status-approved' },
+  pending: { Icon: Clock, labelKey: 'board.waits', stripe: 'bg-state-waiting', sign: 'text-status-pending-text' },
+  approved: { Icon: Check, labelKey: 'leaves.badgeApproved', stripe: 'bg-state-settled', sign: 'text-status-approved' },
   rejected: { Icon: X, labelKey: 'leaves.badgeRejected', stripe: 'bg-status-rejected', sign: 'text-status-rejected' },
   cancelled: { Icon: X, labelKey: 'leaves.badgeCancelled', stripe: 'bg-divider-strong', sign: 'text-text-muted' },
 }

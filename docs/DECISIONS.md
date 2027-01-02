@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565; am D-595 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549; am D-551; am D-577 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
@@ -438,7 +438,7 @@ am = amends, ref = refines, ext = extends.
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | am D-610 |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558; am D-561; am D-562; am D-563; am D-564; am D-565 |
-| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565 |
+| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565; am D-595 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
@@ -462,10 +462,10 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570; am D-590 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570; am D-590; am D-592 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
-| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569 |
-| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
+| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569; am D-592 |
+| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563; am D-592 |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | am D-566 |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
@@ -491,7 +491,7 @@ am = amends, ref = refines, ext = extends.
 | D-562 | A row is as high as the days in sight ask for | ui | |
 | D-563 | How many days the timeline shows, in a word | ui | |
 | D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
-| D-565 | A phone on its side is all board | ui | |
+| D-565 | A phone on its side is all board | ui | am D-594; am D-595 |
 | D-566 | The views over a held board tab | logic, ui | |
 | D-567 | A request is called a request | i18n | ref D-610 |
 | D-568 | The quick answers come in with the finger | ui | |
@@ -509,14 +509,19 @@ am = amends, ref = refines, ext = extends.
 | D-580 | A toast never covers a drawer | ui, docs, e2e | |
 | D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
-| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | am D-592 |
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 | D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
-| D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | |
+| D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | ext D-591 |
+| D-591 | The month goes with the day over its end | logic, ui, e2e | |
+| D-592 | A lighter look, and one's own days on both calendars | config, logic, i18n, ui, docs, e2e | |
+| D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
+| D-594 | A phone on its side keeps one rail in every view | config, ui, e2e | |
+| D-595 | Focus on every screen of the two, and on a phone's side from the start | logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -7919,6 +7924,74 @@ for others.
 - The requests of the days beside are in the board already; their reports are read ahead once the one in sight is here.
 - On the board itself a swipe does what it did: months, or days.
 **Why:** the owner: half a screen has to go between days with a swipe, as his phone's own calendar does.
+
+## D-591 — The month goes with the day over its end
+2027-01-02 · accepted · extends D-590, D-556 · decided by the owner
+- A finger that brings in a day of another month brings that month in above it, from the same side and by the same share, under the finger and after it. Before, the
+  day slid and the month changed at once when it landed.
+- Where the one has six weeks and the other five, the day goes a row down or up by that share too, so its name never jumps.
+- Over the whole day only its week is in sight, and there the week is what turns, whatever the month (`turnBeside` in `logic`).
+- On its side, where the month stands beside the day, it is the same. A month that comes in there by its own swipe is drawn as it will stand, its chosen day included.
+- Who asked for less motion has the next day and its month in their place at once, as before.
+**Why:** the owner saw the jump on his phone, and asked for the same smoothness as between days.
+
+## D-592 — A lighter look, and one's own days on both calendars
+2027-01-02 · accepted · amends D-536, D-538, D-539, D-583 · decided by the owner
+- **Colors.** The page is nearly white and neutral, not warm; a day of the month is a step off it, and what is behind it all is one gray scale. Green and amber are fresher, as
+  lines and as signs. On its white bar the tab in sight has a light gray place. Dark keeps its own set, with the same roles.
+- **A request in the month** is a flat neutral ground with a short line of where it stands at its start, and only the line has a color. Over half a screen it is that line alone, which
+  keeps clear of the rounded ends of its days.
+- **The chosen day** has a thin line around it in every calendar of the two screens, and no ground: the ground is for presence.
+- **One's own presence.** On one's own calendar a day one is present has a quiet purple ground over the whole of it, 7% in light and 18% in dark, about 1.12 and 1.27 to 1 against a day beside it:
+  enough to scan, and still a ground. On everyone's calendar the same days keep what is left of it: a strip at their top. Going from the one to the other, it opens down or
+  closes up, and what the calendar that was left wrote goes as the other's comes. Only transforms, cuts and opacity move, so a phone draws it with no layout. With less motion asked for it is there at once.
+- **Where it rests is the reader's choice** of three: a strip at the top, a line under the number, or a head that fades. In the options of the board, as three small days with no words, only for who has
+  days of their own. It is kept on the device.
+- **On the timeline** presence is a light purple bar with small corners, an approved leave a neutral ground as high as it with a green line, and what waits is the bar at half its strength with an amber
+  line: the soldier is still there. A leave of a day or two is its line alone, with no icon.
+- **The bar of the phone while the app opens** is a step darker than the light page (`opening-bar`) and takes the page's color once the browser has loaded it: on a
+  bar as light as the page Chrome draws its own loading line blue (D-583).
+**Alternatives rejected:** capsules of a tinted glass (they spoke another language than the lines of the other views, and looked like balloons); a purple run behind the numbers (D-536), which was the one
+thing in the month that looked drawn on.
+**Why:** the owner: the structure was right and the colors dated it.
+
+## D-593 — The last old parts leave the two screens
+2027-01-02 · accepted · refines D-586, D-547
+- **What may be done with a person** is the options menu of every other screen (`OptionsMenu`), with its actions alone, and archiving last in the color of an error.
+- **A search** is one field everywhere, `SearchLine`: the capsule at a phone's foot, the one a wide screen opens over its list, and in "צפייה כמשתמש".
+- **A person's edit** is written in the lines their card has: the name's two fields stand where the name was, and the phone, the number and the rank have their name inside the capsule
+  and what is written across from it (`LineField`, `ChoiceRow` with its name inside). No label stands above a field.
+**Why:** the owner: what is new among old parts makes both look wrong.
+
+## D-594 — A phone on its side keeps one rail in every view
+2027-01-02 · accepted · amends D-565 · decided by the owner
+
+- **In every view.** The movements too are the whole screen on a phone's side, with the same circle in place of the bar.
+- **The rail** at the board's start holds what the head and the bar did: the month at its top, whose calendar it is in its middle, standing up, and the
+  circle at its foot. The calendar begins at the top of the screen and takes about six tenths of it; its day stands beside it.
+- **The circle opens up the rail**, in the two capsules the bar has upright: the calendar and the people, and over them what one does: a request,
+  today, the options. In the timeline too, where it covers a few names while it is open.
+- **Whose calendar it is never moves and is never covered.** Its room ends where the longest menu does. Only on a screen lower than 340 px does it step aside
+  while that menu is open. The timeline has names there, and no switch.
+- **A range brings a plus.** Once days were marked a filled plus stands over the circle, over no day. The open menu has the plain one instead, so there are never
+  two. One chosen day brings none.
+- **A name in a low week** stands a little closer to its number there, so it and the count of the rest fit.
+**Alternatives rejected:** a menu that opens over the days; the switch inside the menu (a press more, and it is out of sight); a switch for the month in the
+rail (a finger does it).
+**Why:** the owner, on his own phone: half of a low screen was a strip with one button, and the movements still had a bar.
+
+## D-595 — Focus on every screen of the two, and on a phone's side from the start
+2027-01-02 · accepted · amends D-480, D-512, D-565 · decided by the owner
+
+- **The mode there was** (D-301, D-480), as it looked and as it was left: "מיקוד" at the end of the view's options, and an X in see-through glass at the foot, on the
+  side no thumb rests on. It may lie over days. It is in the calendar, the timeline and the movements, upright and on a phone's side.
+- **Upright it is off** until it is asked for, and then only the X is left beside the board. This device keeps it.
+- **On its side it is on** from the start, with the rail (D-594) and the same X in the same place. Left there, the head and the bar come back around the same board, and the
+  options bring it on again. So does the next turn of the phone: nobody is left on a low screen with no way back to it.
+- **One's own calendar** has no options (D-536), so it is asked for from everyone's.
+**Alternatives rejected:** keeping what was left on its side (one's own calendar has no way back to it there); no X on its side (the same mode would end another way).
+**Why:** the owner: on a small screen the board is what one came for, and D-565 took the way to it upright.
+
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted
 - **One way.** The company plans in a spreadsheet of its own, and the app writes its approved leaves there; nothing is read from it

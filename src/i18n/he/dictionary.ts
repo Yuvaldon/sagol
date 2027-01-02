@@ -189,6 +189,12 @@ export const dictionary = {
     movements: 'תנועות לפי יום',
     days: 'ימי הטווח',
     jump: 'מעבר לתאריך',
+    ownRest: 'הנוכחות שלי',
+    ownRests: {
+      strip: 'פס בראש היום',
+      under: 'פס מתחת למספר',
+      head: 'ראש שנמוג',
+    },
     rowSize: 'גובה השורות',
     rowSizes: {
       dense: 'צפוף',

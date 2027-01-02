@@ -20,15 +20,16 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import { headingLabel } from '../../board/labels'
 import { ChosenRow } from '../../kit/ChosenRow'
 import { OptionsMenu, type OptionAction } from '../../kit/OptionsMenu'
+import { SearchLine } from '../../kit/SearchLine'
 import { ReportOfDay } from '../../board/day/ReportOfDay'
 import { useKeyboardRoom } from '../../patterns/keyboardRoom'
 import { useIsDesktop } from '../../patterns/media'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
-import { TextField } from '../../primitives/fields'
 import { useShellChrome } from '../chrome'
 import { CapsuleButton } from '../manage/CapsuleButton'
 import { PageFrame, PageHeading } from '../PageFrame'
 import { usePageScroll } from '../pageScroll'
+import { searchLabel } from '../screens/searchLabel'
 import { useInPlace } from './inPlace'
 import { PersonRow } from './PersonRow'
 import { usePeopleOptions } from './usePeopleOptions'
@@ -196,7 +197,7 @@ export function PeopleScreen() {
           {shown === 'people' ? <ChosenRow rows={rows} onClear={state.startOver} className="px-xs" /> : null}
           {wide && searching && searched ? (
             // The field takes the keyboard as it opens: the search is what the press asked for.
-            <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={seek} error={null} autoFocus />
+            <SearchLine label={searchLabel(shown)} value={query} onChange={seek} autoFocus />
           ) : null}
           {shown === 'requests' ? <WaitingList query={query} /> : <People view={view} query={view.report ? '' : query} />}
           <div aria-hidden style={room} className="keyboard-room" />

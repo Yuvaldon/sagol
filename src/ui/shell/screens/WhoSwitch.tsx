@@ -17,23 +17,24 @@ const SIDES: readonly IconSwitchOption<BoardWho>[] = [
 const CLOSE = 17
 const COMMA = ', '
 
-function PersonCapsule({ soldierId, onLeave }: { readonly soldierId: SoldierId; readonly onLeave: () => void }) {
+function PersonCapsule({ soldierId, upright, onLeave }: { readonly soldierId: SoldierId; readonly upright: boolean; readonly onLeave: () => void }) {
   const person = usePerson(soldierId)
   const name = person.status === 'ready' && person.value !== null ? fullName(person.value.soldier) : ''
   return (
     <AriaButton
       aria-label={[name, t('screens.everyone')].join(COMMA)}
       onPress={onLeave}
-      className="inline-flex h-bar min-w-none cursor-pointer items-center gap-xs rounded-full bg-action-soft ps-md pe-sm text-body font-bold text-on-action-soft outline-focus outline-offset-2 data-focus-visible:outline-2"
+      className={`inline-flex min-w-none cursor-pointer items-center bg-action-soft font-bold text-on-action-soft outline-focus outline-offset-2 data-focus-visible:outline-2 ${upright ? 'max-w-full flex-col gap-2xs rounded-card p-sm text-small' : 'h-bar gap-xs rounded-full ps-md pe-sm text-body'}`}
     >
-      <span className="truncate">{name}</span>
+      <span className={upright ? 'line-clamp-2 max-w-full text-center leading-tight' : 'truncate'}>{name}</span>
       <X aria-hidden size={CLOSE} strokeWidth={2.4} className="shrink-0" />
     </AriaButton>
   )
 }
 
-export function WhoSwitch({ whose }: { readonly whose: BoardWhoState }) {
-  if (whose.person !== null) return <PersonCapsule soldierId={whose.person} onLeave={whose.leavePerson} />
+/** `upright` in the rail of a phone on its side (D-594). */
+export function WhoSwitch({ whose, upright = false }: { readonly whose: BoardWhoState; readonly upright?: boolean }) {
+  if (whose.person !== null) return <PersonCapsule soldierId={whose.person} upright={upright} onLeave={whose.leavePerson} />
   if (!whose.both) return null
-  return <IconSwitch labelKey="screens.who" options={SIDES} value={whose.who} onChange={whose.choose} />
+  return <IconSwitch labelKey="screens.who" options={SIDES} value={whose.who} onChange={whose.choose} upright={upright} />
 }

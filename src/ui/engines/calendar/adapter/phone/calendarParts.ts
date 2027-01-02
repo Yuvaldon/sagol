@@ -1,8 +1,9 @@
-import { MOTION } from '@config'
+import { BOARD, MOTION } from '@config'
 import type { CalendarDate } from '@contracts'
 import { eventLanes, heldRange, monthWeeks, pressedRange, type CalendarEvent, type MarkedDays, type RoundDay } from '@logic'
 import { useMemo, type ReactNode } from 'react'
-import { eventLinesOf, inWords } from './place'
+import type { SideRoom } from '../../../../patterns/sideTrack'
+import { eventLinesOf, inWords, monthWeekPx, placeVars, standing, type MonthStand } from './place'
 
 // What the calendar of the pilot's two screens is made of upright and on its side: what a month writes, and the
 // days marked on it.
@@ -46,6 +47,19 @@ export function useMonthLines({ events, days, declined, month }: Pick<CalendarPr
   // One soldier's own words take two lines where there is room; the names of many take one each.
   const roomy = days !== null && inWords(weekPx, most)
   return { weeks, lanes, roomy, lines: roomy ? Math.max(1, most) : eventLinesOf(weekPx, most) }
+}
+
+type Written = Pick<CalendarProps, 'events' | 'days' | 'declined' | 'month' | 'chosen'>
+
+/** A month that stands in a room as it is, with no finger on it: what it writes there, and where its parts are. */
+export function useStandingMonth(shown: Written, room: SideRoom, stand: MonthStand) {
+  const frameOf = (weeks: number) => ({ ...room, weeks })
+  const { weeks, lanes, roomy, lines } = useMonthLines(shown, (count) => monthWeekPx({ ...frameOf(count), writes: 'names' }))
+  const { chosen } = shown
+  const week = chosen === null ? 0 : weeks.findIndex((held) => held.includes(chosen))
+  const place = standing(stand, { ...frameOf(weeks.length), writes: roomy ? 'words' : 'names' }, week)
+  // Beside its day and too low for a name, it has the lines of a month over half a screen.
+  return { weeks, lanes, inWords: roomy, lines: stand === 'beside' && place.words === 0 ? BOARD.calendar.events.low : lines, place: placeVars(place) }
 }
 
 export interface Marking {

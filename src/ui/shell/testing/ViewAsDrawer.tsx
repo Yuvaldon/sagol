@@ -4,9 +4,9 @@ import { fullName, useViewAsChoices } from '@logic'
 import { useState } from 'react'
 import { groupLabel } from '../../board/labels'
 import { PersonRow } from '../../kit/PersonRow'
+import { SearchLine } from '../../kit/SearchLine'
 import { StopDrawer } from '../../kit/StopDrawer'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../../patterns/Notices'
-import { TextField } from '../../primitives/fields'
 
 // Whom to look at the app as (D-507): the soldiers `logic` offers, each with their rank and unit.
 
@@ -25,7 +25,7 @@ export function ViewAsDrawer({ self, onChoose, onClose }: ViewAsDrawerProps) {
   return (
     <StopDrawer opensAt="full" title={t('testingTools.viewAs')} detail={t('testingTools.viewAsDetail')} onClose={onClose}>
       <div className="flex flex-col gap-md">
-        <TextField labelKey="testingTools.search" name="view_as" value={query} onChange={setQuery} error={null} />
+        <SearchLine label={t('testingTools.search')} value={query} onChange={setQuery} />
         {list.status === 'failed' ? (
           <FailureNotice error={list.error} />
         ) : list.status === 'loading' ? (

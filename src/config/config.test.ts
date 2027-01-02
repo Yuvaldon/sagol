@@ -299,7 +299,7 @@ describe('views, url, storage, breakpoints, dates', () => {
   })
 
   it('times motion by the artboard, and a surface gives less than the finger goes (D-500)', () => {
-    expect([MOTION.tapMs, MOTION.uiMs, MOTION.drawerMs]).toEqual([120, 200, 320])
+    expect([MOTION.tapMs, MOTION.uiMs, MOTION.drawerMs, MOTION.rollMs]).toEqual([120, 200, 320, 500])
     expect(MOTION.reducedMs).toBeLessThan(MOTION.uiMs)
     expect(MOTION.exitMs).toBeLessThan(MOTION.uiMs)
     expect(GESTURE.rubberBand).toBeGreaterThan(0)

@@ -1,10 +1,11 @@
-import { DEVICE_KEYS, FOCUS_MODE } from '@config'
-import { useDeviceFlag } from '@logic'
+import { FOCUS_MODE } from '@config'
+import { useStandsAlone } from '@logic'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 // Focus mode (D-301, the handoff's board spec §2): "מיקוד" in the board's options and one key hide the tab bar and the
 // board's head; the capsule left in their place, the same key and Escape bring them back. It is kept on this device.
-// Focus moves with the change, so the control pressed never vanishes under the keyboard.
+// A phone of the pilot's two screens on its side is in it from the start, and one that was left there comes back to it with the
+// next turn (D-595). Focus moves with the change, so the control pressed never vanishes under the keyboard.
 
 type Target = 'control' | 'restore'
 
@@ -50,12 +51,11 @@ function inTextField(event: KeyboardEvent): boolean {
   return event.target instanceof Element && event.target.closest(FOCUS_MODE.editable) !== null
 }
 
-/** The workspace's focus mode: kept on this device (D-480), live only while the board shows (D-218). */
-export function useFocusModeScope(boardShown: boolean): FocusMode {
-  const flag = useDeviceFlag(DEVICE_KEYS.focusMode)
-  const on = boardShown && flag.value
+/** The workspace's focus mode, live only while the board shows (D-218). `side`: a phone of the two screens lies on its side. */
+export function useFocusModeScope(boardShown: boolean, side: boolean): FocusMode {
+  const { value, set } = useStandsAlone(side)
+  const on = boardShown && value
   const pending = useRef<Target | null>(null)
-  const { set } = flag
   const enter = useCallback(() => {
     pending.current = 'restore'
     set(true)

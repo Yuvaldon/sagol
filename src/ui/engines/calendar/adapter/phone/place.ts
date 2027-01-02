@@ -108,8 +108,22 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
 export function placedBeside(frame: CalendarFrame): Placed {
   const rest = placed(0, frame, 0)
   const { topPx, heightPx } = events.name
-  return rest.weekPx >= topPx + heightPx + morePx ? rest : { ...placed(1, frame, 0), weekPx: rest.weekPx, monthPx: rest.monthPx }
+  const close = { pillTopPx: events.beside.topPx, pillStepPx: events.beside.stepPx }
+  return rest.weekPx >= topPx + heightPx + morePx ? { ...rest, ...(frame.writes === 'words' ? {} : close) } : { ...placed(1, frame, 0), weekPx: rest.weekPx, monthPx: rest.monthPx }
 }
+
+/**
+ * The day while the month above it turns to one of another height (D-591): its top goes from the one to the other as the month comes in, so
+ * its name never jumps. Its height is the taller of the two all the way, and changes once.
+ */
+export function turned(here: Placed, there: Placed, share: number): Placed {
+  return { ...here, dayTopPx: here.dayTopPx + (there.dayTopPx - here.dayTopPx) * share, dayPx: Math.max(here.dayPx, there.dayPx) }
+}
+
+/** How a month stands: at a stop of its day, or beside it for good. */
+export type MonthStand = Stop | 'beside'
+
+export const standing = (stand: MonthStand, frame: CalendarFrame, chosenWeek: number): Placed => (stand === 'beside' ? placedBeside(frame) : placed(stand, frame, chosenWeek))
 
 /** What the page writes of a place, each as a custom property its parts are drawn by. */
 export function placeVars(at: Placed): Readonly<Record<`--${string}`, string>> {

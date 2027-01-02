@@ -129,7 +129,7 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNoAxeViolations(page)
   })
 
-  await test.step('a bar is seventy hundredths of what it was, an approved leave is as high and green, and what waits is lower and yellow inside it (D-539)', async () => {
+  await test.step('a bar is seventy hundredths of what it was, and an approved leave and what waits are as high, each with its own ground and its line (D-539, D-592)', async () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openTimeline(page)
     const look = (sign: string) => board(page).locator(sign).first().evaluate((element) => ({ height: Math.round(element.getBoundingClientRect().height), fill: getComputedStyle(element).backgroundColor, edge: getComputedStyle(element).borderStyle, ink: getComputedStyle(element).color }))
@@ -139,10 +139,11 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
       await page.keyboard.press('Escape')
       await waitForSettledScreen(page)
       const [present, approved, waits] = [await look('[data-present]'), await look('[data-sign="reason"]'), await look('[data-sign="waiting"]')]
-      expect([present.height, approved.height, waits.height], size).toEqual([bar, bar, bar - 4])
+      expect([present.height, approved.height, waits.height], size).toEqual([bar, bar, bar])
       expect(new Set([present.fill, approved.fill, waits.fill]).size).toBe(3)
       expect([approved.edge, waits.edge]).not.toContain('dashed')
       expect(approved.ink).toBe(waits.ink)
+      expect([(await look('[data-sign="reason"] > :first-child')).fill, (await look('[data-sign="waiting"] > :first-child')).fill]).toEqual(['rgb(15, 157, 111)', 'rgb(232, 142, 18)'])
     }
   })
 

@@ -1,3 +1,4 @@
+import type { OwnRest } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -15,6 +16,8 @@ import {
   useBoardJump,
   useOverlayLayer,
   useRowActions,
+  useOwnRest,
+  useSession,
   useSoldierCalendar,
   type DateWindow,
   type MarkedDays,
@@ -32,15 +35,19 @@ import { YearJump } from '../../../../board/YearJump'
 import { YearTitle } from '../../../../board/YearTitle'
 import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
 import { useShellChrome } from '../../../../shell/chrome'
-import { useSideBoard } from '../../../../shell/screens/sideBoard'
+import { useSideBoard, useSideRail } from '../../../../shell/screens/sideBoard'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 import { NONE, RESERVE, useMarking, useMonthLines, type CalendarProps } from './calendarParts'
 import { useDaySheet } from './daySheet'
 import { EventMonth } from './EventMonth'
+import { MonthAbove } from './MonthAbove'
 import { MonthBeside } from './MonthBeside'
+import { useMonthTurn } from './monthTurn'
 import { WeekdayLetters } from './PhoneMonth'
 import { useSideTrack } from '../../../../patterns/sideTrack'
 import type { Stop } from './place'
+import { OwnDays, OwnRestChoice } from './OwnDays'
+import type { Written } from './ownShown'
 import { SideCalendar } from './SideCalendar'
 
 // The calendar of the pilot's two screens (D-536): the whole month with what its requests say, the month over half a screen
@@ -116,12 +123,15 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
     [chosen, onChoose, marking, sheet],
   )
   const { bindRoot, bindReserve } = sheet
+  const turn = useMonthTurn({ month, day: chosen, stop, onTurn: sheet.turn })
   return (
     <div ref={bindRoot} className="absolute inset-none overflow-hidden">
-      <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
+      <MonthAbove turn={turn} room={sheet.room} stand={stop} events={events} days={days} nameOf={nameOf} declined={declined} today={today}>
+        <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
+      </MonthAbove>
       <section aria-label={t('board.dayPanel')} inert={stop === 0} className="cal-day absolute inset-x-none top-none z-2 flex flex-col bg-canvas">
         {chosen === null ? null : (
-          <DayTrack day={chosen} sheet={sheet} stop={stop} aside={aside} full={full} dayOf={dayOf} onDay={onDayBeside} />
+          <DayTrack day={chosen} sheet={sheet} stop={stop} aside={aside} full={full} dayOf={dayOf} onDay={onDayBeside} above={turn.above} />
         )}
       </section>
       <div ref={bindReserve} aria-hidden className={RESERVE} />
@@ -138,15 +148,16 @@ function UprightCalendar(calendar: CalendarProps) {
   }, [])
   const track = useSideTrack({ rests: () => still.current, onStep: onMonth })
   const { bindTrack, bindReserve, room } = track
+  const beside = (step: -1 | 1) => (room === null ? null : <MonthBeside {...calendar} step={step} month={steppedMonthDay(month, step, calendar.today)} chosen={null} room={room} stand={0} />)
   const week = useMemo(() => monthWeeks(month)[0], [month])
   return (
     <div className="flex h-full flex-col">
       <WeekdayLetters week={week ?? NONE} />
       <div ref={bindTrack} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
         <div className="side-track absolute inset-none">
-          {room === null ? null : <MonthBeside {...calendar} step={-1} room={room} />}
+          {beside(-1)}
           <MonthAndDay key={visit} {...inSight} month={month} onStill={onStill} />
-          {room === null ? null : <MonthBeside {...calendar} step={1} room={room} />}
+          {beside(1)}
         </div>
         <div ref={bindReserve} aria-hidden className={RESERVE} />
       </div>
@@ -158,14 +169,18 @@ function Calendar(calendar: CalendarProps) {
   return useSideBoard() ? <SideCalendar {...calendar} /> : <UprightCalendar {...calendar} />
 }
 
-type MonthState = Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'onDayBeside' | 'range' | 'onRange' | 'onMonth'>
+interface MonthState extends Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'onDayBeside' | 'range' | 'onRange' | 'onMonth'> {
+  /** Where the reader's own presence rests over everyone's calendar (D-592). */
+  readonly rest: OwnRest
+}
 
 /** One soldier's calendar: the reader's own, or one they look at. */
-function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId: SoldierId | null }) {
+function SoldierMonth({ soldierId, own, rest, ...state }: MonthState & { readonly soldierId: SoldierId | null; /** It is the reader's own. */ readonly own: boolean }) {
   const calendar = useSoldierCalendar(soldierId)
   const events = calendar.status === 'ready' ? calendar.value.events : NONE
   const leaves = useMemo(() => events.map((event) => event.leave), [events])
   const actionsOf = useRowActions(leaves)
+  const written = useMemo((): Written => ({ events, nameOf: eventText, declined: true, roomy: true }), [events])
   if (calendar.status === 'loading') {
     return (
       <Centered>
@@ -181,24 +196,44 @@ function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId
     )
   }
   return (
-    <Calendar
-      {...state}
-      events={events}
-      days={calendar.value.days}
-      nameOf={eventText}
-      declined
-      dayOf={(day) => {
-        const told = eventsOnDay(events, day)
-        return told.length === 0 ? <NoEvents /> : <EventRows events={told} today={state.today} actionsOf={actionsOf} soldierOf={null} />
-      }}
-    />
+    <OwnDays days={null} rest={rest} open written={written} turns={own}>
+      <Calendar
+        {...state}
+        events={events}
+        days={calendar.value.days}
+        nameOf={eventText}
+        declined
+        dayOf={(day) => {
+          const told = eventsOnDay(events, day)
+          return told.length === 0 ? <NoEvents /> : <EventRows events={told} today={state.today} actionsOf={actionsOf} soldierOf={null} />
+        }}
+      />
+    </OwnDays>
   )
 }
 
+/** The days of the reader's own round, as their own calendar has them; NULL with none. */
+function useOwnPresence() {
+  const session = useSession()
+  const calendar = useSoldierCalendar(session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null)
+  return calendar.status === 'ready' && calendar.value.days.size > 0 ? calendar.value.days : null
+}
+
+/** The choice of where it rests, for whoever has any. */
+function OwnChoice({ rest, onRest }: { readonly rest: OwnRest; readonly onRest: (rest: OwnRest) => void }) {
+  return useOwnPresence() === null ? null : <OwnRestChoice rest={rest} onRest={onRest} />
+}
+
 /** Everyone's calendar: whom the board's own conditions leave in sight. */
-function PeopleMonth({ frame, ...state }: MonthState & { readonly frame: BoardFrame }) {
+function PeopleMonth({ frame, rest, ...state }: MonthState & { readonly frame: BoardFrame }) {
   const { events, nameOf, aside, full, dayOf } = usePeopleDay(frame, state.month, state.today)
-  return <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} full={full} dayOf={dayOf} />
+  const own = useOwnPresence()
+  const written = useMemo((): Written => ({ events, nameOf, declined: false, roomy: false }), [events, nameOf])
+  return (
+    <OwnDays days={own} rest={rest} open={false} written={written} turns>
+      <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} full={full} dayOf={dayOf} />
+    </OwnDays>
+  )
 }
 
 export interface EventCalendarProps {
@@ -270,7 +305,10 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
     setChosen(to)
     setMonth((held) => monthHolding(held, to))
   }, [])
+  const own = useOwnRest()
+  const rail = useSideRail()
   const state: MonthState = {
+    rest: own.rest,
     month,
     today,
     chosen,
@@ -288,12 +326,14 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       today={today}
       month={month}
       plain={plain}
+      options={soldierId === undefined ? <OwnChoice rest={own.rest} onRest={own.set} /> : undefined}
       sight={monthSight(month)}
       title={
         <YearTitle
           month={month}
           today={today}
           open={year}
+          small={rail}
           onOpen={() => {
             setYear(!year)
           }}
@@ -310,7 +350,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       ) : (
         <RequestsScope>
           {soldierId !== undefined ? (
-            <SoldierMonth soldierId={soldierId} {...state} />
+            <SoldierMonth soldierId={soldierId} own={plain} {...state} />
           ) : (
             <BoardEngine window={window} today={today} keepLast>
               {(frame) => <PeopleMonth frame={frame} {...state} />}

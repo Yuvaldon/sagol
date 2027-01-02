@@ -11,6 +11,8 @@ export const MOTION = {
   uiMs: 200,
   /** A drawer, a change of day. */
   drawerMs: 320,
+  /** One's own days as they open from everyone's calendar into one's own, and close back (D-592). */
+  rollMs: 500,
   /** What leaves quickly: a toast, a menu on its way out. */
   exitMs: 160,
   /** Reduced motion: a short crossfade only. */

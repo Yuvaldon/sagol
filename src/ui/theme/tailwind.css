@@ -29,17 +29,18 @@
   --ease-*: initial;
   --container-*: initial;
 
-  /* A step lighter and Chrome finds it too bright for its own loading line, which is then blue (D-583). */
-  --color-canvas: #f1f0ed;
+  --color-canvas: #fdfdfe;
+  /* The phone's bar while the app opens: on a lighter one Chrome draws its own loading line blue (D-583, D-592). */
+  --color-opening-bar: #efeff0;
   --color-surface: #ffffff;
   /* A quiet block inside a card: a nested row, a read-only field. */
-  --color-surface-subtle: #f7f6f3;
-  --color-line: #d9d6cf;
-  --color-line-dashed: #d3d0c9;
-  --color-divider: #f0eeea;
-  --color-divider-strong: #e4e2dd;
+  --color-surface-subtle: #f8f8f9;
+  --color-line: #dadadf;
+  --color-line-dashed: #d4d4da;
+  --color-divider: #efeff1;
+  --color-divider-strong: #e3e3e7;
   --color-text: #1b1a1f;
-  --color-text-muted: #5c5a63;
+  --color-text-muted: #5b5a63;
   /* The third ink: a fraction's denominator, a caption beside a value. Not for text that stands alone (3.4:1). */
   --color-text-faint: #8e8a97;
   /* Days that have passed, on the strip and the month. */
@@ -47,12 +48,12 @@
   /* The letter and the number of a Friday and a Saturday (D-554), and of one that has passed: told apart by color alone, as quiet as the text beside them. */
   --color-weekend: #7a5392;
   --color-weekend-past: #815e97;
-  --color-inner: #eceae5;
-  --color-toggle-off: #c9c6bf;
+  --color-inner: #f0f1f3;
+  --color-toggle-off: #c8c8cf;
   /* Deep purple, the one action color (D-535), and its soft form: a chosen row, a chip that is on, the ground of a chosen day. */
   --color-action-solid: #5f2b7b;
   --color-on-action: #ffffff;
-  --color-action-soft: #ebe0f1;
+  --color-action-soft: #f0eaf5;
   --color-on-action-soft: #431b59;
   /* A tag's two quiet grounds (D-546), by its category: a cool one and a warm one. */
   --color-tag-steel: #dfe5ec;
@@ -64,23 +65,23 @@
    * Status (D-454): amber is "waiting" or "below the threshold", green and red are a closed status. Each has a fill,
    * the text that reads on it, and amber has a line and a fainter cell for a day on the month.
    */
-  --color-status-pending-bg: #f8edd5;
-  --color-status-pending-text: #7a4f0b;
-  --color-status-pending-line: #d39a2c;
-  --color-status-pending-cell: #fbf4e4;
-  --color-status-ok-bg: #e1f0ea;
-  --color-status-ok-text: #1e6b52;
+  --color-status-pending-bg: #fff0dc;
+  --color-status-pending-text: #9a5a00;
+  --color-status-pending-line: #e88e12;
+  --color-status-pending-cell: #fff7ec;
+  --color-status-ok-bg: #dcf5ea;
+  --color-status-ok-text: #0a7a56;
   --color-status-rejected-bg: #f7e3e0;
   --color-status-rejected-text: #9b2c24;
   --color-status-error: #8e2c22;
   /* The screens not yet rebuilt name a status by one color (D-464); these go with them. */
-  --color-status-approved: #1e6b52;
-  --color-status-pending: #d39a2c;
+  --color-status-approved: #0a7a56;
+  --color-status-pending: #e88e12;
   --color-status-rejected: #9b2c24;
   /* Time components: a day on base, a leave round, an approved and a pending request, and a bar's label. */
   --color-time-base: #867c9e;
   --color-time-round: rgba(139, 136, 146, 0.28);
-  --color-time-approved: #c9c5bc;
+  --color-time-approved: #c7c7cd;
   --color-time-pending: #f6e4c2;
   --color-time-label: #3a3940;
   /*
@@ -88,7 +89,7 @@
    * present, the quiet ground of a sign, a request that waits and one that was approved (D-537), the weekend, the lines between
    * days, a marked row or column (solid, so where two meet nothing darkens), and the light under a finger.
    */
-  --color-board-present: color-mix(in srgb, var(--color-time-base) 62%, var(--color-canvas));
+  --color-board-present: color-mix(in srgb, #7d68b0 24%, var(--color-canvas));
   --color-board-away: color-mix(in srgb, var(--color-text) 9%, var(--color-canvas));
   --color-on-board-present: var(--color-text);
   --color-board-waiting: var(--color-status-pending-line);
@@ -96,11 +97,26 @@
   --color-on-board-asked: var(--color-text);
   --color-board-approved: color-mix(in srgb, var(--color-status-approved) 36%, var(--color-surface));
   --color-on-board-approved: var(--color-text);
+  /*
+   * The pilot's two screens (D-592): the line that says where a request stands, settled or waiting; the ground of a leave, over a day and, where
+   * bars pass under it, solid; and the tab in sight on its white bar.
+   */
+  --color-state-settled: #0f9d6f;
+  --color-state-waiting: #e88e12;
+  --color-leave: rgba(38, 36, 52, 0.065);
+  --color-leave-solid: color-mix(in srgb, #262434 7.5%, var(--color-canvas));
+  --color-dock-active: #f0f1f3;
+  /* One's own presence on a day, and how strong it is over the whole of it and where it rests: a strip, a line under the number, a head. */
+  --color-own: #682896;
+  --own-full: 0.07;
+  --own-strip: 0.3;
+  --own-under: 0.42;
+  --own-head: 0.115;
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
   /* The soft ground of a day in a month (D-536): a tone and no line. */
-  --color-board-cell: color-mix(in srgb, var(--color-surface) 60%, var(--color-canvas));
+  --color-board-cell: #f9f9fa;
   --color-board-line: color-mix(in srgb, var(--color-text) 16%, transparent);
-  --color-board-mark: color-mix(in srgb, var(--color-surface) 72%, var(--color-canvas));
+  --color-board-mark: color-mix(in srgb, var(--color-text) 5%, var(--color-canvas));
   --color-board-touch: color-mix(in srgb, var(--color-text) 16%, transparent);
   /* A drop target in the unit tree: the action color (D-454). */
   --color-marker: #5f2b7b;
@@ -109,10 +125,10 @@
   --color-brand: #5f2b7b;
   --color-brand-deep: #290e3b;
   /* The first entry (D-548): its ground from top to foot, the light behind the emblem, a digit's place, and how much of its grain shows. */
-  --color-entry-top: #f6f5f2;
-  --color-entry-foot: #eeece8;
+  --color-entry-top: #fdfdfe;
+  --color-entry-foot: #f5f5f7;
   --color-entry-light: #ffffff;
-  --color-entry-slot: #e3e0da;
+  --color-entry-slot: #e8e8ec;
   /* Google's own button, in the two looks its rules allow. */
   --color-google: #ffffff;
   --color-google-edge: #747775;
@@ -121,7 +137,7 @@
   --color-stage: #000000;
   --color-scrim: rgba(27, 26, 31, 0.28);
   /* The glass surfaces (D-077): their fills, their edge, and the solid color under prefers-reduced-transparency. */
-  --color-glass-bar: rgba(255, 255, 255, 0.55);
+  --color-glass-bar: rgba(255, 255, 255, 0.86);
   /* The capsule behind the tab in sight (D-455): lighter than the bar's glass in both sets. */
   --color-tab-active: #ffffff;
   --color-glass-card: rgba(255, 255, 255, 0.5);
@@ -133,9 +149,9 @@
   --color-glass-action-edge: rgba(255, 255, 255, 0.1);
   /* The new interface's glass (D-454): clear for what floats over content, regular for menus and trays. */
   --color-glass-clear: rgba(255, 255, 255, 0.14);
-  --color-glass-regular: rgba(255, 255, 255, 0.6);
+  --color-glass-regular: rgba(255, 255, 255, 0.86);
   /* One color for every absence in the uniform mode of the timeline (D-112): a fill text reads on, and its edge. */
-  --color-absence: #dcd9d1;
+  --color-absence: #dadadf;
   --color-absence-edge: #7a776f;
   /* The closed palette users choose from (D-074). Each passes 3:1 on the surface, in both sets. */
   --color-palette-red: #c8372d;
@@ -301,6 +317,7 @@
   --transition-duration-tap: 120ms;
   --transition-duration-ui: 200ms;
   --transition-duration-drawer: 320ms;
+  --transition-duration-roll: 500ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* What leaves accelerates out (D-500), and a short crossfade stands for all motion under reduced motion. */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -402,6 +419,18 @@
     --color-absence-edge: #cfcbc2;
     --color-glass-bar: rgba(40, 40, 46, 0.62);
     --color-tab-active: #4f4f57;
+    --color-dock-active: #4f4f57;
+    --color-state-settled: #2fbf8c;
+    --color-state-waiting: #f0a53a;
+    --color-leave: rgba(237, 237, 240, 0.11);
+    --color-leave-solid: color-mix(in srgb, #ededf0 15%, var(--color-canvas));
+    --color-own: #a878d0;
+    --own-full: 0.18;
+    --own-strip: 0.62;
+    --own-under: 0.75;
+    --own-head: 0.3;
+    --color-board-cell: #151518;
+    --color-board-present: color-mix(in srgb, #9d8cc9 32%, var(--color-canvas));
     --color-glass-card: rgba(40, 40, 46, 0.55);
     --color-glass-menu: rgba(40, 40, 46, 0.95);
     --color-glass-drawer: rgba(28, 28, 32, 0.95);
@@ -787,11 +816,11 @@
 }
 
 @utility side-line-waiting {
-  --side-color: var(--color-status-pending);
+  --side-color: var(--color-state-waiting);
 }
 
 @utility side-line-approved {
-  --side-color: var(--color-status-approved);
+  --side-color: var(--color-state-settled);
 }
 
 @utility side-line-rejected {
@@ -874,7 +903,132 @@
 }
 
 @utility cal-event-stripe {
-  width: calc(3px + (100% - 3px) * var(--thin, 0));
+  --fold: calc(1 - var(--thin, 0));
+  width: calc(2.7px + (100% - 2.7px - var(--in-start, 0px) - var(--in-end, 0px)) * var(--thin, 0));
+  inset-inline-start: calc(3.8px * var(--fold) + var(--in-start, 0px) * var(--thin, 0));
+  height: calc(100% - 8px * var(--fold));
+  top: calc(4px * var(--fold));
+  border-radius: 2px;
+}
+
+/* The chosen day of a month: a thin line around the whole cell, over whatever its ground is (D-592). */
+@utility cal-picked {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+/* A leave's short line of where it stands, inside its body, on the timeline. */
+@utility leave-line {
+  position: absolute;
+  inset-inline-start: 4px;
+  top: calc(50% - 5px);
+  width: 2.7px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* The days a request waits for, on the timeline: still present, at half the strength. */
+@utility bg-board-half {
+  background-color: color-mix(in srgb, var(--color-board-present) 50%, var(--color-canvas));
+}
+
+/*
+ * One's own presence on a day (D-592), one ground as large as the day: over the whole of it on one's own calendar, and at rest, on everyone's, what is left
+ * of it in sight. Between the two it slides or is cut, so a phone moves it with no layout.
+ */
+@utility own-day {
+  --own-in: translateY(0);
+  --own-cut: none;
+  inset-block-start: 0;
+  height: 100%;
+  background-color: var(--color-own);
+  opacity: var(--own-full);
+
+  &[data-own-day='strip'] {
+    --own-out: translateY(calc(-100% + 4.3px));
+    --own-rests: var(--own-strip);
+  }
+
+  &[data-own-day='head'] {
+    --own-out: translateY(calc(-100% + 32px));
+    --own-rests: var(--own-head);
+    height: calc(100% + 32px);
+    background: linear-gradient(to bottom, var(--color-own) calc(100% - 32px), transparent);
+  }
+
+  &[data-own-day='under'] {
+    --own-out: translateY(0);
+    --own-cut: inset(0);
+    --own-out-cut: inset(calc(var(--air) + var(--spacing-badge)) 0 calc(100% - var(--air) - var(--spacing-badge) - 2.4px));
+    --own-rests: var(--own-under);
+    clip-path: var(--own-cut);
+  }
+
+  &[data-open='false'] {
+    transform: var(--own-out);
+    opacity: var(--own-rests);
+  }
+
+  &[data-open='false'][data-own-day='under'] {
+    clip-path: var(--own-out-cut);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-rolls][data-open='true'] {
+      animation: own-opens var(--transition-duration-roll) var(--ease-standard);
+    }
+
+    &[data-rolls][data-open='false'] {
+      animation: own-closes var(--transition-duration-roll) var(--ease-standard);
+    }
+  }
+}
+
+@keyframes own-opens {
+  from {
+    transform: var(--own-out);
+    clip-path: var(--own-out-cut, none);
+    opacity: var(--own-rests);
+  }
+}
+
+@keyframes own-closes {
+  from {
+    transform: var(--own-in);
+    clip-path: var(--own-cut);
+    opacity: var(--own-full);
+  }
+}
+
+/* A small day in the options, for where one's own presence rests. */
+@utility own-sample {
+  --air: 5px;
+  width: 44px;
+  height: 52px;
+}
+
+/* What a calendar writes as it comes, and what the one before it wrote as it goes. */
+@utility cal-moves {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-moves='in'] {
+      animation: written-in var(--transition-duration-drawer) ease-out;
+    }
+  }
+
+  &[data-moves='out'] {
+    animation: written-out var(--transition-duration-drawer) ease-out both;
+  }
+}
+
+@keyframes written-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes written-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* What a request says in two lines of a narrow cell, broken where it must be. */
@@ -884,12 +1038,6 @@
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-/* The days one is present, at the height of their numbers. */
-@utility cal-run {
-  top: var(--air);
-  height: var(--spacing-badge);
 }
 
 /* The chosen day: a thin outline, never a fill (D-518). */
@@ -1159,6 +1307,81 @@
   }
 }
 
+/* The same capsule standing up, in the rail. */
+@utility icon-switch-upright {
+  --side: var(--rail-side, var(--spacing-switch));
+  width: 38px;
+}
+
+@utility icon-switch-side-upright {
+  width: 100%;
+  height: var(--side);
+}
+
+@utility icon-switch-place-upright {
+  inset-inline: var(--spacing-2xs);
+  inset-block-start: calc(var(--spacing-2xs) + var(--side) * var(--place, 0));
+  height: var(--side);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-block-start var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+/*
+ * The rail of a phone on its side (D-594), as wide as the circle at its foot with its air. Its menu takes one height, whoever's calendar
+ * it is, so what stands over it never moves from under a finger; on a low screen each step is as low as a finger allows.
+ */
+@utility side-rail {
+  --rail-step: var(--spacing-tab);
+  --rail-menu: calc(var(--spacing-lg) + 5 * var(--spacing-touch) + var(--spacing-sm));
+
+  &[data-longest='true'] {
+    --rail-step: var(--spacing-touch);
+  }
+
+  @media (max-height: 380px) {
+    --rail-step: var(--spacing-touch);
+    --rail-side: 32px;
+  }
+
+  /* Lower than that the longest menu needs all of it. */
+  @media (max-height: 340px) {
+    --rail-menu: calc(var(--spacing-lg) + 4 * var(--spacing-touch) + var(--spacing-sm));
+
+    &[data-open='true'][data-longest='true'] .rail-who {
+      visibility: hidden;
+    }
+  }
+}
+
+@utility rail-step {
+  flex-shrink: 0;
+  width: var(--spacing-tab);
+  height: var(--rail-step);
+}
+
+@utility rail-title {
+  width: var(--spacing-above-bottom-bar);
+  padding-block-start: var(--spacing-md);
+}
+
+@utility rail-who {
+  inset-block: 46px var(--rail-menu);
+  inset-inline-start: 0;
+  width: var(--spacing-above-bottom-bar);
+  padding-inline: var(--spacing-2xs);
+}
+
+@utility beside-rail {
+  padding-inline-start: var(--spacing-above-bottom-bar);
+}
+
+/* The day beside a month, on a phone's side: never so narrow that a row loses its words. */
+@utility w-day-beside {
+  width: max(36%, 312px);
+}
+
 /* The head of the calendar (D-536): its middle stays in the middle, whatever stands at its sides. */
 @utility screen-head {
   display: grid;
@@ -1235,13 +1458,13 @@
    and it goes on straight over the end of a week. */
 @utility round-run {
   &[data-starts='true'] {
-    border-start-start-radius: var(--radius-full);
-    border-end-start-radius: var(--radius-full);
+    border-start-start-radius: var(--radius-bar);
+    border-end-start-radius: var(--radius-bar);
   }
 
   &[data-ends='true'] {
-    border-start-end-radius: var(--radius-full);
-    border-end-end-radius: var(--radius-full);
+    border-start-end-radius: var(--radius-bar);
+    border-end-end-radius: var(--radius-bar);
   }
 }
 

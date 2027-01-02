@@ -3,7 +3,8 @@ import { animate } from 'motion/react'
 import { useLayoutEffect, useMemo } from 'react'
 import { claimOf, createVelocityTracker } from '../../../../patterns/gesture'
 import { keepsFinger, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from '../../../../patterns/pointer'
-import { dayTop, landing, monthWeekPx, placed, placeOf, placeVars, type CalendarFrame, type Stop, type Writes } from './place'
+import type { SideRoom } from '../../../../patterns/sideTrack'
+import { dayTop, landing, monthWeekPx, placed, placeOf, placeVars, turned, type CalendarFrame, type Stop, type Writes } from './place'
 
 // The day of a phone's calendar under a finger, a press and a row that opens (D-518): it writes the one number of
 // `place` to the page on every frame, with no render. A drag anywhere on the month or the day's title moves it one to
@@ -39,6 +40,10 @@ export interface DaySheet {
   /** Where the reader was in half a screen when something raised the day for them; NULL once they moved it. */
   readonly remember: (top: number | null) => void
   readonly remembered: () => number | null
+  /** The month above is on its way to one of `weeks`, and `share` of it is in; NULL once it is still (D-591). */
+  /** The room it is drawn in. */
+  readonly room: () => SideRoom
+  readonly turn: (to: { readonly weeks: number; readonly share: number } | null) => void
 }
 
 const EASE = [0.2, 0.8, 0.2, 1] as const
@@ -64,6 +69,8 @@ class Controller implements DaySheet {
   private list: HTMLElement | null = null
   private reserve: HTMLElement | null = null
   private held: CalendarFrame | null = null
+  /** The month that comes in above, and the room as it was when it began to. */
+  private turning: { readonly weeks: number; readonly share: number; readonly frame: CalendarFrame } | null = null
   private motion: { readonly stop: () => void } | null = null
   private press: Press | null = null
   private readonly tracker = createVelocityTracker(GESTURE.velocityWindowMs)
@@ -117,6 +124,17 @@ class Controller implements DaySheet {
     this.latest = events
   }
 
+  room = (): SideRoom => {
+    const { height, reserve } = this.frame()
+    return { height, reserve }
+  }
+
+  turn = (to: { readonly weeks: number; readonly share: number } | null) => {
+    if (to === null && this.turning === null) return
+    this.turning = to === null ? null : { ...to, frame: this.turning?.frame ?? this.frame() }
+    this.apply(this.at)
+  }
+
   listPx = (stop: Stop) => {
     const frame = this.frame()
     const title = this.list === null ? 0 : this.list.offsetTop
@@ -166,14 +184,18 @@ class Controller implements DaySheet {
   }
 
   private frame(): CalendarFrame {
-    return this.held ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks, ...(this.latest.writes === undefined ? {} : { writes: this.latest.writes }) }
+    return this.held ?? this.turning?.frame ?? { height: this.root?.clientHeight ?? 0, reserve: this.reserve?.offsetHeight ?? 0, weeks: this.latest.weeks, ...(this.latest.writes === undefined ? {} : { writes: this.latest.writes }) }
   }
 
   private apply(at: number) {
     this.at = at
     if (this.root === null) return
     const { style } = this.root
-    for (const [name, value] of Object.entries(placeVars(placed(at, this.frame(), this.latest.chosenWeek)))) style.setProperty(name, value)
+    const frame = this.frame()
+    const here = placed(at, frame, this.latest.chosenWeek)
+    const { turning } = this
+    const place = turning === null ? here : turned(here, placed(at, { ...frame, weeks: turning.weeks }, 0), turning.share)
+    for (const [name, value] of Object.entries(placeVars(place))) style.setProperty(name, value)
   }
 
   private onDown = (event: PointerEvent) => {

@@ -69,7 +69,7 @@ export function Fold({ label, settled = false, opens = false, children }: { read
         }}
         className={`flex ${settled ? 'min-h-action px-sm' : 'min-h-tab px-lg'} w-full cursor-pointer items-center gap-md rounded-card text-start text-heading font-semibold data-pressed:bg-board-away ${FOCUS}`}
       >
-        {settled ? <span aria-hidden data-stripe="approved" className="h-2xl w-xs shrink-0 rounded-full bg-status-approved" /> : null}
+        {settled ? <span aria-hidden data-stripe="approved" className="h-2xl w-xs shrink-0 rounded-full bg-state-settled" /> : null}
         <span className="min-w-none flex-1">{label}</span>
         <ChevronDown aria-hidden size={CHEVRON} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-drawer ease-standard ${open ? 'rotate-180' : ''}`} />
       </AriaButton>

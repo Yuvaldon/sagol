@@ -16,12 +16,12 @@ import {
   type PeopleRow,
   type Person,
 } from '@logic'
-import { ArrowLeftRight, CalendarSearch, Check, ChevronDown, Copy, Pencil, Phone } from 'lucide-react'
+import { ArrowLeftRight, CalendarSearch, Check, ChevronDown, Copy, MoreHorizontal, Pencil, Phone } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { RowListContext, useOpenRow, useUnfolded } from '../../board/day/openRow'
 import { EventRows } from '../../board/day/EventRows'
-import { ActionMenu, type RowAction } from '../../patterns/ActionMenu'
+import { OptionsMenu, type OptionAction } from '../../kit/OptionsMenu'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { unitStateLabel } from '../../patterns/units'
 import { Button } from '../../primitives/Button'
@@ -43,7 +43,7 @@ const SEPARATOR = ' · '
 const COMMA = ', '
 const CHEVRON = 20
 const ICON = 18
-const MENU_ICON = 16
+const MENU_ICON = 18
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const NONE: readonly never[] = []
 const VALUE = 'flex min-h-touch min-w-none cursor-pointer items-center gap-md rounded-control text-body font-bold tabular-nums outline-focus'
@@ -185,27 +185,27 @@ function Requests({ soldier }: { readonly soldier: Soldier }) {
 }
 
 /** What may be done with them, in order: an edit, another unit, and the archive last (D-461). */
-function usePersonActions(soldier: Soldier, edit: ProfileEdit): { readonly actions: readonly RowAction[]; readonly dialog: ReactNode } {
+function usePersonActions(soldier: Soldier, edit: ProfileEdit): { readonly actions: readonly OptionAction[]; readonly dialog: ReactNode } {
   const units = useUnits()
   const { moves } = useMovePermissions(useMemo(() => [soldier], [soldier]), units.status === 'ready' ? units.value : NONE)
   const card = useCardActions(soldier, () => undefined)
   const [moving, setMoving] = useState(false)
   return {
     actions: [
-      ...(edit.can ? [{ id: 'edit', labelKey: 'common.edit' as const, icon: <Pencil aria-hidden size={MENU_ICON} />, onAction: edit.start }] : []),
+      ...(edit.can ? [{ key: 'edit', label: t('common.edit'), icon: <Pencil aria-hidden size={MENU_ICON} className="shrink-0 text-text-muted" />, onPress: edit.start }] : []),
       ...(moves(soldier.id)
         ? [
             {
-              id: 'move',
-              labelKey: 'manage.move.one' as const,
-              icon: <ArrowLeftRight aria-hidden size={MENU_ICON} />,
-              onAction: () => {
+              key: 'move',
+              label: t('manage.move.one'),
+              icon: <ArrowLeftRight aria-hidden size={MENU_ICON} className="shrink-0 text-text-muted" />,
+              onPress: () => {
                 setMoving(true)
               },
             },
           ]
         : []),
-      ...card.actions,
+      ...card.actions.map(({ id, labelKey, icon, tone, onAction }): OptionAction => ({ key: id, label: t(labelKey), icon, onPress: onAction, ...(tone === undefined ? {} : { tone }) })),
     ],
     dialog: (
       <>
@@ -246,7 +246,7 @@ function Card({ person, onEditing }: { readonly person: Person; readonly onEditi
           <div className="flex min-h-touch items-center justify-between gap-sm ps-sm">
             {whereabouts}
             <span className="flex flex-1 justify-end">
-              <ActionMenu labelKey="common.actions" actions={actions} />
+              {actions.length === 0 ? null : <OptionsMenu labelKey="common.actions" icon={<MoreHorizontal aria-hidden size={CHEVRON} />} rows={NONE} footer={actions} />}
             </span>
           </div>
           {person.tags.length === 0 ? null : (

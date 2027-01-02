@@ -20,6 +20,17 @@ export interface Stretch {
 const BAR = { edge: 0.5, oneDay: 0.04 } as const
 const PILL = { edge: 0.58, oneDay: 0.06, touching: 0.1 } as const
 
+/** Spans by their first day, those that touch as one. */
+export function joined(spans: readonly DaySpan[]): DaySpan[] {
+  const whole: DaySpan[] = []
+  for (const span of spans.toSorted((one, other) => one.start - other.start)) {
+    const before = whole.at(-1)
+    if (before !== undefined && span.start <= before.end + 1) whole[whole.length - 1] = { start: before.start, end: Math.max(before.end, span.end) }
+    else whole.push(span)
+  }
+  return whole
+}
+
 /** The stretches a soldier is present, over `inScope`, a flag for each day held; the absences by first day, none touching. */
 export function bars(absences: readonly DaySpan[], inScope: readonly boolean[]): Stretch[] {
   const total = inScope.length
