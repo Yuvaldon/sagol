@@ -31,7 +31,7 @@ function DayName({ day }: { readonly day: CalendarDate }) {
 }
 
 const HEAD = 'flex min-h-head shrink-0 items-center justify-between gap-sm ps-md pe-lg'
-const NAME = 'flex min-h-touch items-baseline gap-sm px-sm'
+const NAME = 'flex min-h-touch items-baseline gap-sm px-sm whitespace-nowrap'
 
 /** A day as it comes in beside the one in sight (D-590): the same, at its first row. Seen only on its way. */
 export function DayAround({ day, aside = null, children }: Pick<EventDayProps, 'day' | 'aside' | 'children'>) {

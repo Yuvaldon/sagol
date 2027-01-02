@@ -16,7 +16,7 @@ const SHIFT = '--day-shift'
 /** A finger that moved less than this only touched it. */
 const STILL_PX = 3
 
-const LIMITS = BOARD.phone.split
+const { upright: UPRIGHT, sideways: SIDEWAYS, step: STEP } = BOARD.phone.split
 
 export interface SplitHandleProps {
   /** What wears the number. */
@@ -39,6 +39,7 @@ interface Held {
 }
 
 export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: SplitHandleProps) {
+  const limits = beside ? SIDEWAYS : UPRIGHT
   const held = useRef<Held | null>(null)
   const settling = useRef<{ readonly stop: () => void } | null>(null)
   useEffect(
@@ -95,7 +96,7 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     const moved = (along(event) - current.at) * way()
     if (!current.moves && Math.abs(moved) < STILL_PX) return
     current.moves = true
-    current.share = dragged(share + moved / current.unit, LIMITS, !beside)
+    current.share = dragged(share + moved / current.unit, limits, !beside)
     shift((current.share - share) * current.unit)
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -103,7 +104,7 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     if (current?.pointerId !== event.pointerId) return
     held.current = null
     if (!current.moves) return
-    const to = landed(current.share, LIMITS, !beside)
+    const to = landed(current.share, limits, !beside)
     if (to === 'closes') {
       settle(current.unit, current.share, 0, () => {
         onClose()
@@ -122,7 +123,7 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     const shrinks = beside ? (way() === 1 ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'
     if (event.key !== grows && event.key !== shrinks) return
     event.preventDefault()
-    const to = Math.min(LIMITS.most, Math.max(LIMITS.least, share + (event.key === grows ? LIMITS.step : -LIMITS.step)))
+    const to = Math.min(limits.most, Math.max(limits.least, share + (event.key === grows ? STEP : -STEP)))
     stands(to)()
   }
   return (
@@ -131,8 +132,8 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
       aria-label={t('board.split')}
       aria-orientation={beside ? 'vertical' : 'horizontal'}
       aria-valuenow={Math.round(share)}
-      aria-valuemin={LIMITS.least}
-      aria-valuemax={LIMITS.most}
+      aria-valuemin={limits.least}
+      aria-valuemax={limits.most}
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

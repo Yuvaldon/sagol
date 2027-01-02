@@ -91,7 +91,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     [sideways],
   )
   const turned = side ? 'sideways' : 'upright'
-  const [shares, setShares] = useState<Readonly<Record<'upright' | 'sideways', number>>>({ upright: BOARD.phone.split.upright, sideways: BOARD.phone.split.sideways })
+  const [shares, setShares] = useState<Readonly<Record<'upright' | 'sideways', number>>>({ upright: BOARD.phone.split.upright.opens, sideways: BOARD.phone.split.sideways.opens })
   const onShare = useCallback(
     (share: number) => {
       setShares((held) => ({ ...held, [turned]: share }))
