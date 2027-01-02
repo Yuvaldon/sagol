@@ -10,7 +10,7 @@ import {
   createRouter,
   useLocation,
 } from '@tanstack/react-router'
-import { FailureScreen, LoadingScreen, OnboardingScreen, SignInScreen, TestingTools, WorkspaceScreen } from '@ui'
+import { EntryVeil, FailureScreen, LoadingScreen, OnboardingScreen, SignInScreen, TestingTools, WorkspaceScreen } from '@ui'
 
 // One workspace route, plus sign-in and onboarding outside it (D-023). The session decides which
 // one applies: a URL never gets anyone past the adapter, it only decides what to show.
@@ -32,6 +32,7 @@ function SessionGate() {
   return (
     <>
       <Outlet />
+      <EntryVeil place={destination} />
       <TestingTools />
     </>
   )
