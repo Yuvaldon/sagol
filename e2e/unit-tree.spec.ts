@@ -152,7 +152,8 @@ test('the tree: create, rename, color, level, reorder, move and archive', async 
     await page.getByRole('button', { name: he.common.create }).click()
     await expect(page.getByText(he.issues.required)).toBeVisible()
     await expectNoAxeViolations(page)
-    await page.getByRole('button', { name: he.common.cancel }).click()
+    // Its one action stands at the drawer's foot, and the way back to the list is the phone's own (D-545).
+    await page.goBack()
   })
 
   await test.step('a tree is built', async () => {
@@ -339,7 +340,8 @@ test('on a phone: 44 px targets, real touch drag, and the sheet closes by its gr
     await rowAction(page, ORGANIZATION, he.units.addChild)
     await expect(page.getByLabel(he.units.name)).toBeVisible()
     await expectTouchTargets()
-    await page.getByRole('button', { name: he.common.cancel }).click()
+    // Its one action stands at the drawer's foot, and the way back to the list is the phone's own (D-545).
+    await page.goBack()
   })
 
   await test.step('a finger moves a unit by its handle', async () => {
