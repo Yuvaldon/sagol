@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { PWA } from '../src/config/pwa/index.ts'
+import { DEVICE_KEYS, WHOLE_DEVICE } from '../src/config/storage/index.ts'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 
 // V18's demo, against a production build (D-182, D-183): the manifest in Hebrew and RTL, colored from the light theme,
@@ -114,5 +115,44 @@ test('the production build is an installable app', async ({ page, request, brows
     } finally {
       writeFileSync(BUILT_WORKER, built)
     }
+  })
+})
+
+test.describe('before the app runs (D-581)', () => {
+  // The page alone: its scripts never arrive, so what is seen is what it opens in.
+  test.use({ serviceWorkers: 'block' })
+
+  const KEPT = `${DEVICE_KEYS.appearance}.${WHOLE_DEVICE}`
+  for (const { kept, device, dark } of [
+    { kept: null, device: 'dark', dark: true },
+    { kept: null, device: 'light', dark: false },
+    { kept: 'light', device: 'dark', dark: false },
+    { kept: 'dark', device: 'light', dark: true },
+  ] as const) {
+    test(`a ${device} device that kept ${kept ?? 'nothing'} opens ${dark ? 'dark' : 'light'} at once`, async ({ page }) => {
+      await page.route('**/assets/*.js', (route) => route.abort())
+      await page.emulateMedia({ colorScheme: device })
+      await page.addInitScript(([key, value]) => {
+        if (value !== null) localStorage.setItem(key, value)
+      }, [KEPT, kept] as const)
+      await page.goto('/')
+      await expect(page.locator('#root')).toBeEmpty()
+      await expect(page.locator('html')).toHaveCSS('color-scheme', dark ? 'dark' : 'light')
+      const seen = await page.evaluate(() => {
+        const probe = document.createElement('i')
+        probe.style.color = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? ''
+        document.body.append(probe)
+        return { ground: getComputedStyle(document.documentElement).backgroundColor, bar: getComputedStyle(probe).color }
+      })
+      expect(seen.bar).toBe(seen.ground)
+    })
+  }
+
+  test('the bar’s color is not too bright for Chrome’s own loading line to follow it (D-583)', async ({ page, request }) => {
+    await page.route('**/assets/*.js', (route) => route.abort())
+    await page.goto('/')
+    const { theme_color: color }: { readonly theme_color: string } = await (await request.get('/manifest.webmanifest')).json()
+    const parts = [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16))
+    expect(Math.floor((Math.max(...parts) + Math.min(...parts)) / 2) / 255).toBeLessThanOrEqual(0.94)
   })
 })
