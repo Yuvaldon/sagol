@@ -31,7 +31,7 @@ afterAll(async () => {
 })
 
 /** The fetch of a browser, answered in process by the function's own HTTP handler. */
-function handlerFetch(offersViewAs: boolean): { fetch: typeof fetch; tokenOf(identity: AuthIdentity): string } {
+function handlerFetch({ offersViewAs, sheetId }: HarnessOptions): { fetch: typeof fetch; tokenOf(identity: AuthIdentity): string } {
   const tokens = new Map<string, AuthIdentity>()
   const settings: GatewayDependencies = {
     transact: (work) => sql.begin('isolation level serializable', (tx) => work(clientOf(tx))) as never,
@@ -39,6 +39,7 @@ function handlerFetch(offersViewAs: boolean): { fetch: typeof fetch; tokenOf(ide
     time: { now: () => CONTRACT_NOW },
     bootstrapOwnerEmail: CONTRACT_OWNER_EMAIL,
     offersViewAs,
+    ...(sheetId === undefined ? {} : { sheet: { sheet_id: sheetId } }),
   }
   const serve = createCommandHandler({
     gateway: createCommandGateway(settings),
@@ -75,11 +76,11 @@ const noStorage = (): Storage => {
   throw new Error('no web storage')
 }
 
-async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
+async function createHarness(options: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
   await sql.unsafe(`TRUNCATE ${Object.keys(TABLE_SCHEMAS).map((table) => `"${table}"`).join(', ')}, unit_closure CASCADE`)
   let identity: AuthIdentity | null = null
   const listeners = new Set<(identity: AuthIdentity | null) => void>()
-  const transport = handlerFetch(offersViewAs)
+  const transport = handlerFetch(options)
   const viewAs = viewAsOver(noStorage)
   harnesses += 1
   const adapter: ContractAdapter = createRemoteDataAdapter(

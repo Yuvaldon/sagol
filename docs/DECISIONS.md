@@ -516,6 +516,7 @@ am = amends, ref = refines, ext = extends.
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 | D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
+| D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7899,3 +7900,28 @@ alone (whoever chose the other look would see the wrong one first).
   see none of it until then. It is what the switch was meant to give.
 **Why:** the owner: two switches that both turn notifications off say nothing, and approving at once is the better default for who enters
 for others.
+
+## D-600 — The approved leaves are written to the company's sheet
+2027-01-02 · accepted
+- **One way.** The company plans in a spreadsheet of its own, and the app writes its approved leaves there; nothing is read from it
+  into the app. The app's leaves are the truth, so there is no queue: each run works out what the sheet should say and writes only
+  the difference, and a run that was lost is made up for by the next. It runs after a commit that matters, once an answer can no
+  longer be taken back (D-529), and every five minutes (`scripts/sheet-knock.sql`). One run at a time holds the link.
+- **The translation.** An approved leave that makes its soldier unavailable is one row: name, from, to, "יציאה" as its kind and as all
+  that is told of why, "אושרה", and the leave's id in a last column of the app's own. Moved, its row moves; no longer counting, its row
+  is refused and never deleted; counting again, the same row is approved. A soldier who was matched is set as there on every day no
+  row says otherwise. A request that waits is not written.
+- **Found by words, not by place.** Columns are found by their headers and rows by the leave's id, so what was sorted, or moved by a
+  row put in above, is found. A header that is gone, or stands twice, stops everything.
+- **Written by hand.** A row of the same person with the same days is taken over by its id alone, and one that lies inside a leave also
+  gets its days; only approved ones: a refused row and one that waits are never touched. A row of the app's that someone changed or
+  deleted is left and told, until it is the same again or an administrator presses to write the app's over it.
+- **First it only reads.** A link starts paused, and lists every row it would add, take over or change; only then can it be started.
+- **Equal** is said only after the sheet's own board was read and each day of each soldier is the same, within a quarter of an hour.
+- **Off unless set.** It needs the function's `SHEET_ID` and `SHEET_KEY`. Staging's id is the trial copy, in its workflow; production's
+  workflow sets neither. A link never writes into another file than the one it was started on.
+- What the service cannot give is a write only if nothing changed since the reading. Everything is one request that is carried out whole
+  or not at all, and the sheet is read again right after it: a row of someone else's that is gone is told.
+**Alternatives rejected:** a queue of changes (a lost or doubled item leaves the two apart for good, and nobody knows); deleting rows
+(people look for them); writing over what was changed by hand (it is someone else's sheet).
+**Why:** the owner: the company commander goes on working in the sheet he knows, and sees there what the platoon decided here.

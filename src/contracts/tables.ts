@@ -16,6 +16,7 @@ import {
   SoldierPrivate,
   UnitMembership,
 } from './entities/soldiers'
+import { SheetLink, SheetPerson, SheetRow } from './entities/sheet'
 import { SoldierTag, Tag, TagCategory } from './entities/tags'
 
 /**
@@ -59,6 +60,9 @@ export const TABLE_SCHEMAS = {
   push_summaries: PushSummary,
   announcements: Announcement,
   announcement_reads: AnnouncementRead,
+  sheet_links: SheetLink,
+  sheet_people: SheetPerson,
+  sheet_rows: SheetRow,
 } as const satisfies Record<string, z.ZodObject>
 
 export type TableName = keyof typeof TABLE_SCHEMAS

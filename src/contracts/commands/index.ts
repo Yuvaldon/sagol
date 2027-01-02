@@ -4,6 +4,7 @@ import type { AccountLinkRequest, SoldierAccount, SoldierPreferencesRecord } fro
 import type { Announcement } from '../entities/announcements'
 import type { Deployment, DeploymentMember } from '../entities/deployments'
 import type { Unit, UnitLevel } from '../entities/hierarchy'
+import type { SheetLink, SheetPerson } from '../entities/sheet'
 import type { Leave, LeaveBatch, LeaveComment, LeaveNote, LeaveType, LeaveTypeGroup } from '../entities/leaves'
 import type { Organization } from '../entities/organization'
 import type { AccessGrant, RankRoleBinding, Role } from '../entities/permissions'
@@ -29,6 +30,7 @@ import type {
   UpdateMyPreferencesInput,
 } from '../inputs/accounts'
 import type { AnnouncementRef, SendAnnouncementInput } from '../inputs/announcements'
+import type { LinkSheetInput, MatchSheetPersonInput, OverruleSheetInput, SetSheetActiveInput } from '../inputs/sheet'
 import type {
   ArchiveDeploymentInput,
   CloseDeploymentInput,
@@ -266,6 +268,14 @@ export interface DataCommands {
     read: Command<AnnouncementRef, null>
     /** It comes to nobody who did not read it yet. */
     takeBack: Command<AnnouncementRef, Announcement>
+  }
+  /** The sync to the company's sheet, of an administrator alone (D-600). Each only says what is wanted; a run writes. */
+  sheet: {
+    /** `not_found` where the deploy offers no sheet. */
+    link: Command<LinkSheetInput, SheetLink>
+    match: Command<MatchSheetPersonInput, SheetPerson>
+    setActive: Command<SetSheetActiveInput, SheetLink>
+    overrule: Command<OverruleSheetInput, SheetPerson>
   }
   leave_notes: {
     /** By who declined the request, for themself (D-534); NULL once it is emptied. */
