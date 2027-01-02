@@ -1,6 +1,7 @@
 // Public entry point of the CONFIG layer.
 // Every non-entity constant lives here: env schema, storage keys, view ids, URL parameter
 // names, breakpoints, palette and icon keys, date formats. Nothing is hardcoded elsewhere.
+export { ACCESS } from './access'
 export { DEFERRED, DOM } from './dom'
 export { ENTRY, GESTURE, MOTION, REDUCED_MOTION_MEDIA_QUERY } from './motion'
 export { TOOLTIP } from './tooltip'

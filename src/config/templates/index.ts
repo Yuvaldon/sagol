@@ -36,6 +36,8 @@ export interface TemplateRole {
   readonly key: string
   readonly color: PaletteKey
   readonly permissions: TemplatePermissions
+  /** Over whom it is given as a template (D-610): the holder, their unit at one of the template's levels, or everyone. */
+  readonly reach: { readonly kind: 'self' | 'organization' } | { readonly kind: 'level'; readonly level: string }
 }
 
 /** A rank's role, with the scope its holders get (D-029). Only the anchors a template can resolve on its own. */
@@ -174,7 +176,8 @@ const SQUAD_COMMAND = {
 /** A soldier: their own days and requests, and who of their unit is on base with them (D-478). */
 const SOLDIER = {
   ...SETUP_READ,
-  leaves: ['view', 'create', 'update', 'delete'],
+  // Their own waiting request they take back, and on an approved leave they ask for other days: it changes by who approves (D-610).
+  leaves: ['view', 'create'],
   presence: PRESENCE,
   leave_comments: TALK,
 } as const satisfies TemplatePermissions
@@ -197,10 +200,10 @@ export const COMPANY_TEMPLATE = {
     { key: 'fighter', seniority: 10, color: 'gray' },
   ],
   roles: [
-    { key: 'company_command', color: 'red', permissions: COMPANY_COMMAND },
-    { key: 'platoon_command', color: 'blue', permissions: PLATOON_COMMAND },
-    { key: 'squad_command', color: 'teal', permissions: SQUAD_COMMAND },
-    { key: 'soldier', color: 'gray', permissions: SOLDIER },
+    { key: 'company_command', color: 'red', permissions: COMPANY_COMMAND, reach: { kind: 'organization' } },
+    { key: 'platoon_command', color: 'blue', permissions: PLATOON_COMMAND, reach: { kind: 'level', level: 'platoon' } },
+    { key: 'squad_command', color: 'teal', permissions: SQUAD_COMMAND, reach: { kind: 'level', level: 'squad' } },
+    { key: 'soldier', color: 'gray', permissions: SOLDIER, reach: { kind: 'self' } },
   ],
   bindings: [
     { rank: 'company_commander', role: 'company_command', anchor: 'organization' },
