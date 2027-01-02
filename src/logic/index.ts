@@ -15,7 +15,7 @@ export type {
   ShellState,
   ViewAsPort,
 } from './ports'
-export { useAppUpdate, useInstallInvitation, useInstallOffer } from './shell/hooks'
+export { useAppUpdate, useInstallInvitation, useInstallOffer, useVersion } from './shell/hooks'
 export { useDeviceNotifications, useNotificationKinds, type DeviceNotifications, type NotificationKinds } from './shell/push'
 export { useReadUpdates, useMyUpdates, type MyUpdateLine, type MyUpdates } from './leaves/updatesHooks'
 export {
@@ -610,6 +610,7 @@ export {
   type FirstEntryField,
   type FirstEntryValues,
 } from './accounts/firstEntry'
+export { differingParts, useJoinQuestion, type JoinDifference, type JoinQuestion } from './accounts/joinCase'
 export { candidateRows, type CandidateRow } from './accounts/review'
 export {
   joinGroups,

@@ -34,6 +34,23 @@ export function useJoinAnswers() {
       done(result.value)
     })
   }
+  /** An approval, with its toast and "פתח כרטיס". */
+  const review = (request: AccountLinkRequest, given: LinkReview) => {
+    answer(request, given, (answered) => {
+      const soldierId = answered.resolved_soldier_id
+      notices.say(
+        [fullName(request), t('manage.joins.linked')].join(WORD),
+        soldierId === null
+          ? undefined
+          : {
+              labelKey: 'manage.joins.openCard',
+              run: () => {
+                panel.open(PANEL_IDS.soldiers, { entity: soldierId })
+              },
+            },
+      )
+    })
+  }
   const answersOf = (entry: JoinEntry): JoinAnswers => {
     const { request, assessment } = entry
     // A new soldier's row waits for its unit chip, and is answered by "אישור N" or its drawer.
@@ -43,20 +60,7 @@ export function useJoinAnswers() {
       link:
         assessment.readiness === LinkReadiness.enum.ready && only !== undefined && assessment.candidates.length === 1
           ? () => {
-              answer(request, { kind: 'link', soldierId: only.soldier_id }, (answered) => {
-                const soldierId = answered.resolved_soldier_id
-                notices.say(
-                  [fullName(request), t('manage.joins.linked')].join(WORD),
-                  soldierId === null
-                    ? undefined
-                    : {
-                        labelKey: 'manage.joins.openCard',
-                        run: () => {
-                          panel.open(PANEL_IDS.soldiers, { entity: soldierId })
-                        },
-                      },
-                )
-              })
+              review(request, { kind: 'link', soldierId: only.soldier_id })
             }
           : null,
       reject: () => {
@@ -85,5 +89,5 @@ export function useJoinAnswers() {
         <p className="text-body font-semibold">{fullName(rejecting)}</p>
       </SmallDialog>
     )
-  return { answersOf, dialog }
+  return { answersOf, review, askReject: setRejecting, isPending: commands.isPending, dialog }
 }

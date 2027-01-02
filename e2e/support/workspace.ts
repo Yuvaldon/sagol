@@ -9,14 +9,14 @@ export const OWNER = { email: 'owner@example.test', name: 'דנה לוי' }
 export const ORGANIZATION = 'פלוגה ב׳'
 
 /**
- * Waits until what is on screen rests: no animation runs, and no overlay is still hidden while it prepares to enter.
+ * Waits until what is on screen rests: no animation that ends still runs (the emblem of who waits breathes for as long as they do, D-548), and no overlay is still hidden while it prepares to enter.
  * react-aria hides an overlay with `opacity: 0` and a clip until its enter animation is ready, and Playwright counts
  * that as visible, so a check of what covers what made during that moment fails on a slow runner only.
  */
 export async function waitForSettledScreen(page: Page) {
   await page.waitForFunction(
     () =>
-      document.getAnimations().every((animation) => animation.playState !== 'running') &&
+      document.getAnimations().every((animation) => animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity) &&
       // A tooltip never covers anything (it takes no press), and a tab's tooltip can stay in its exiting state under a
       // modal drawer when an emulated phone hovers (OI-406): it is not waited for.
       [...document.querySelectorAll<HTMLElement>('[data-rac]')].every((element) => element.style.clipPath !== 'inset(50%)' || element.getAttribute('role') === 'tooltip'),

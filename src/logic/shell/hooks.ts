@@ -16,6 +16,11 @@ export function useAppUpdate(): { readonly ready: boolean; readonly reload: () =
   return { ready: useShellState().updateReady, reload: shell.applyUpdate }
 }
 
+/** The version this phone runs, for whoever reports what they saw (D-550). NULL where the build cannot name itself. */
+export function useVersion(): string | null {
+  return usePorts().version ?? null
+}
+
 /** What the user menu can offer for installing the app (D-184). */
 export function useInstallOffer(): { readonly offer: InstallOffer; readonly install: () => Promise<void> } {
   const { shell } = usePorts()

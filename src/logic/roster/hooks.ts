@@ -98,14 +98,14 @@ export function useUnitsWithArchived(): Loaded<readonly Unit[]> {
 }
 
 /** NULL until the first private field is saved. Asks only when the actor may read it (D-018). */
-export function useSoldierPrivate(soldierId: SoldierId, enabled: boolean): Loaded<SoldierPrivate | null> {
+export function useSoldierPrivate(soldierId: SoldierId | null, enabled: boolean): Loaded<SoldierPrivate | null> {
   const { data } = usePorts()
-  const query = { soldier_ids: [soldierId] }
+  const query = { soldier_ids: soldierId === null ? [] : [soldierId] }
   return loaded(
     useQuery({
       queryKey: [...QUERY_KEYS.soldierPrivate, query],
       queryFn: async () => (await unwrap(data.repositories.soldier_private.list(query)))[0] ?? null,
-      enabled,
+      enabled: enabled && soldierId !== null,
     }),
   )
 }
