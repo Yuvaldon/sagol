@@ -3,7 +3,7 @@ import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { useOverlayLayer, useShellPlace } from '@logic'
 import { Calendar, Plus, Users } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { useEscape } from '../../board/escape'
 import { TodayIcon } from '../../board/TodayIcon'
@@ -21,8 +21,6 @@ const WORD = ' '
 const CAPSULE = 'pointer-events-auto flex flex-col-reverse items-center rounded-full bg-surface shadow-float'
 const BUTTON = 'rail-step inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2'
 
-type Steps = CSSProperties & Record<'--steps', number>
-
 export interface SideDockProps {
   readonly screens: Screens
   readonly today: CalendarDate
@@ -39,7 +37,6 @@ export function SideDock({ screens, today, onToday, options, names }: SideDockPr
   const [open, setOpen] = useState(false)
   const ranged = asked !== null && asked.days.start_date !== asked.days.end_date
   const bar = useRef<HTMLElement>(null)
-  const steps: Steps = { '--steps': (screens.whose.both ? 2 : 1) + (asked === null || !screens.requests ? 0 : 1) + (onToday === null ? 0 : 1) + (options === null ? 0 : 1) }
   const fold = useCallback(() => {
     setOpen(false)
   }, [])
@@ -60,7 +57,7 @@ export function SideDock({ screens, today, onToday, options, names }: SideDockPr
     }
   }, [open])
   return (
-    <div className="side-rail pointer-events-none absolute inset-safe z-5" style={steps} data-five={onToday !== null && options !== null}>
+    <div className="side-rail pointer-events-none absolute inset-safe z-5" data-five={onToday !== null && options !== null}>
       {names ? null : (
         <span className="rail-who pointer-events-none absolute flex items-center justify-center">
           <span className="icon-switch-upright pointer-events-auto inline-flex">

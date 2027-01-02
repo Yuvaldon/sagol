@@ -1200,7 +1200,7 @@
 
   @media (max-height: 380px) {
     --rail-step: var(--spacing-touch);
-    --rail-side: 33px;
+    --rail-side: 32px;
   }
 }
 
@@ -1211,7 +1211,12 @@
 
 @utility rail-who {
   top: 46px;
-  bottom: calc(var(--rail-foot) + var(--rail-step) * var(--steps) + var(--spacing-sm));
+  /* The longest the menu gets, whether it is open and whoever's calendar it is: a switch never moves from under a finger. */
+  bottom: calc(var(--rail-foot) + 5 * var(--spacing-touch) + var(--spacing-sm));
+
+  @media (max-height: 340px) {
+    bottom: calc(var(--rail-foot) + 4 * var(--spacing-touch) + var(--spacing-sm));
+  }
   inset-inline-start: 0;
   width: var(--spacing-above-bottom-bar);
 }
