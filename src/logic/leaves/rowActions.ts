@@ -48,6 +48,15 @@ function answersOf({ round, move, may }: RowActionsInput): RowAction[] {
   return [...(may.approve ? (['approve'] as const) : []), ...(may.reject && (!round || move === 'still') ? [may.takeBack ? ('decline' as const) : ('declineAsked' as const)] : [])]
 }
 
+/** What ends here: a request while it waits, and a leave once it was approved (D-610). */
+export type CancelKind = 'withdraw' | 'cancel'
+
+const cancelKind = (waiting: boolean): CancelKind => (waiting ? 'withdraw' : 'cancel')
+
+export function cancelKindOf(leave: Pick<Leave, 'status'>): CancelKind {
+  return cancelKind(leave.status === 'pending')
+}
+
 export function rowActions(input: RowActionsInput): readonly RowAction[] {
   const { waiting, own, round, change, note, may } = input
   const answers = waiting ? answersOf(input) : change.asked && may.approveChange ? (['approveChange', 'declineChange'] as const) : []
@@ -59,7 +68,7 @@ export function rowActions(input: RowActionsInput): readonly RowAction[] {
     ...(change.may && !may.edit ? (['askChange'] as const) : []),
     ...(change.may && change.asked ? (['withdrawChange'] as const) : []),
     ...(may.edit ? [round ? ('askMove' as const) : ('edit' as const)] : []),
-    ...(may.cancel ? [waiting ? ('withdraw' as const) : ('cancel' as const)] : []),
+    ...(may.cancel ? [cancelKind(waiting)] : []),
     ...(note ? (['note'] as const) : []),
   ]
 }

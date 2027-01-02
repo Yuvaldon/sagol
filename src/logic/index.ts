@@ -231,7 +231,7 @@ export {
 export { useDeclined, type Declined } from './board/declined'
 export { standsAs, useLeaveChange } from './leaves/change'
 export { useKeepRoundDates } from './leaves/keepDates'
-export { decides, useRowActions, type RowAction, type RowStep } from './leaves/rowActions'
+export { cancelKindOf, decides, useRowActions, type CancelKind, type RowAction, type RowStep } from './leaves/rowActions'
 export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
 export { askedHere, useNewLeaveFill, type AskedHere } from './leaves/fill'
