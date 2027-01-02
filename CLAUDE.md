@@ -36,6 +36,8 @@ The owner writes in Hebrew: answer in Hebrew. Code, identifiers and docs are in 
 9. A decision is not written in the interface (D-510). Who may, which day counts, when a state holds, what is counted,
    which sentence fits: it lives in `domain` or `logic`, with a test there, and `ui` asks and draws. `check:layers` sees
    imports only, so before every merge read the diff of `src/ui` for such a condition, move it, and say it was checked.
+   **New work is built of the current parts, also inside an old screen** (D-586): `docs/Design.md`, "The parts to build from".
+   `check:layers` refuses an old part to a file that did not stand on one.
 10. A change to a screen is checked against the owner's rules (`docs/Design.md`, "The owner's rules for a screen", D-511)
    before he sees it. The pull request holds the result for each rule it touches, and how it was checked. What is not kept
    goes back to the work. What a screen shows is decided with him first: rule 8 does not cover it, and a thing he did not
