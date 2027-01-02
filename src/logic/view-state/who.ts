@@ -68,15 +68,15 @@ export interface AskedOfBoard {
 
 /** What the board is asked to show: its conditions, or one soldier alone, whom no condition hides. */
 export function useAskedOfBoard(): AskedOfBoard {
-  const { person, group: grouping } = useWorkspaceSearch()
+  const { person, group: grouping, presence } = useWorkspaceSearch()
   const { filter, rules } = useViewFilter()
   const { conditions: leaves } = useLeaveConditions()
   const { rules: sorts } = useSortRules()
   return useMemo(
     () =>
       person === undefined
-        ? { filter, rules, conditions: { leaves, sorts, grouping } }
+        ? { filter, rules, conditions: { leaves, sorts, grouping, presence } }
         : { filter: { where: { kind: 'soldier', soldier_ids: [person] } }, rules: { kind: 'other' }, conditions: ALONE },
-    [person, filter, rules, leaves, sorts, grouping],
+    [person, filter, rules, leaves, sorts, grouping, presence],
   )
 }

@@ -186,6 +186,7 @@ export {
   type BoardItem,
   type BoardSoldierItem,
 } from './board/rows'
+export { useBoardChoices, type BoardChoices } from './board/choices'
 export { useBoard, useBoardGrouping, type BoardConditions, type BoardGroupingState, type BoardModel } from './board/hooks'
 export { isGrouped, NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
 export {
