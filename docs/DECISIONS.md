@@ -2763,7 +2763,8 @@ built in), and the owner's instruction to use these two providers at no cost.
   `{kind, group, method, args}` and runs the local adapter's command core (`src/data/local/core.ts`) over a `Store` backed
   by Postgres (`src/data/server/postgresStore.ts`), in one SERIALIZABLE transaction per request. Validation, visibility,
   policy, state and integrity checks (D-090) are the same code on both sides, so they cannot drift; a lost serialization
-  race runs the request again, up to four tries, then answers `unavailable`. The answer carries the result and the
+  race runs the request again, each time after a longer wait (`REMOTE.lostRaceWaitsMs`), since who won may still be
+  writing; after the last one it answers `unavailable`. The answer carries the result and the
   changes, for the caller's change feed. The kinds are `session`, `transfer`, `repositories` and `commands`; `session`
   and `transfer` are single services, so their group is the kind itself. An import (`transfer.importBatch`) runs inside
   the request's transaction, a dry run and a refusal roll back through a savepoint, and the body cap bounds its size.
