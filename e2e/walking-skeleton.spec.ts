@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
+import { touchHeights } from './support/touch.ts'
 import { ORGANIZATION, OWNER, claimOrganization, closeSetup, expectNoAxeViolations, navigation, openMePage, openTab, organizationHeading, signIn, tab, openSetup, waitForSettledScreen } from './support/workspace.ts'
 
 // V0's demo: sign in, claim the organization, see the empty workspace, keep the session across a
@@ -172,16 +173,7 @@ test('every control is a 44 px touch target on mobile', async ({ page }, testInf
   async function expectTouchTargets() {
     // A page that is still sliding in is measured between two pixels, a hair under its size (43.99994 on a slow runner).
     await waitForSettledScreen(page)
-    const heights = await page
-      .locator('button:visible, input:visible')
-      // A switch or a box hides its input inside its label, and the label is what a finger presses. A control whose
-      // parent is clipped out of sight (`sr-only`: react-aria's dismiss button of a dialog) is for a screen reader
-      // only, and no finger reaches it.
-      .evaluateAll((elements) =>
-        elements
-          .filter((element) => element.parentElement === null || getComputedStyle(element.parentElement).clipPath !== 'inset(50%)')
-          .map((element) => (element.closest('label') ?? element).getBoundingClientRect().height),
-      )
+    const heights = await touchHeights(page.locator('button:visible, input:visible'))
     expect(heights.length).toBeGreaterThan(0)
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)
   }
