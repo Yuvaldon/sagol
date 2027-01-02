@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { drawer } from './support/leaves.ts'
 import { setUpPlatoon } from './support/platoon.ts'
-import { ORGANIZATION, OWNER, capsule, expectNoAxeViolations, navigation, signIn, signOut, waitForSettledScreen } from './support/workspace.ts'
+import { ORGANIZATION, OWNER, capsule, expectNoAxeViolations, navigation, openModule, openProfile, signIn, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // Who wants to join, answered in the row (D-549), from the entry that asked (D-548).
 
@@ -66,6 +66,19 @@ test('one who asks to join is answered where the request stands, by what does no
     await expect(main(page).getByText(he.screens.join.nobody, { exact: true })).toBeVisible()
     await main(page).getByRole('button', { name: `${he.screens.join.addTo}${ORGANIZATION}`, exact: true }).tap()
     await expect(row(page, NEW.name)).toHaveCount(0)
+  })
+
+  await test.step('the tools have no second door to what waits, and the linked accounts are among the settings', async () => {
+    await (await openProfile(page)).getByRole('button', { name: he.navigation.tab, exact: true }).tap()
+    const tool = (name: string) => main(page).getByRole('button', { name, exact: true })
+    await expect(tool(he.soldiers.open)).toBeVisible()
+    await expect(tool(he.inbox.open)).toHaveCount(0)
+    await expect(tool(he.accountLinks.open)).toHaveCount(0)
+    await openModule(page, new RegExp(`^${he.accountLinks.linkedTitle}`))
+    await expect(drawer(page).getByText(KNOWN.email)).toBeVisible()
+    await expect(drawer(page).getByRole('button', { name: new RegExp(`^${he.accountLinks.unlink}`) }).first()).toBeVisible()
+    await expectNoAxeViolations(page)
+    await page.keyboard.press('Escape')
   })
 
   await signOut(page)
