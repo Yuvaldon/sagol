@@ -251,7 +251,10 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await expect(form).toHaveCount(0)
     // Twice each, 16 to 17 and 23 to 24: a third time would end after the round.
     await openDay(page, '2026-11-23')
-    await expect(panel(page).getByText('סדרת טיפולים')).toHaveCount(2)
+    const entered = panel(page).locator('[data-request]').filter({ hasText: 'סדרת טיפולים' })
+    await expect(entered).toHaveCount(2)
+    // Entered by who may approve both, so nothing of it waits (D-589).
+    await expect(entered.filter({ hasText: he.leaves.badgeApproved })).toHaveCount(2)
     await expect(panel(page)).toContainText(NAME)
     await expect(panel(page)).toContainText(OTHER)
   })

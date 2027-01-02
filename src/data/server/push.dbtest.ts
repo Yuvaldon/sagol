@@ -267,12 +267,12 @@ describe('push dispatch (D-354, D-355)', () => {
     expect(logs).toEqual([])
   })
 
-  it('respects the soldier own choice of kinds (D-358)', async () => {
+  it('tells whoever has notifications on of both kinds, whatever was saved of one before (D-589)', async () => {
     const preferences = SoldierPreferences.parse({ notifications: { awaiting_me: false } })
     valueOf((await command(ari.identity, 'accounts', 'updateMyPreferences', { expected_version: null, preferences })).result)
     await pendingLeave()
     await dispatchCommitted()
-    expect(sender.sent).toEqual([])
+    expect(sender.sent).toHaveLength(1)
     const stored = await sql.unsafe('SELECT version FROM soldier_preferences WHERE soldier_id = $1', [ari.soldierId])
     const restored = SoldierPreferences.parse({})
     valueOf(

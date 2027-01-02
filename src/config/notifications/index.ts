@@ -10,6 +10,11 @@ export const NOTIFICATIONS = {
   answerHoldMs: 8_000,
   /** A request that starts within this many days from today is told at once; a later one waits for the summary (D-571). */
   soonDays: 1,
+  /**
+   * Whether each kind of notification is chosen on its own (D-358). Off, there is one switch for the phone, and whoever has it on
+   * hears of both kinds (D-589): the screens show no choice of a kind, and one that was saved as off reads as on.
+   */
+  perKind: false,
   /** The hour of the day, in the organization's time, of the summary of what still waits for an answer (D-572). */
   summaryHour: 20,
   /** A summary that did not go out on its hour still goes within this many hours; the job knocks every hour (D-572). */

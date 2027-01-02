@@ -72,9 +72,8 @@ export function MessagesSheet({ onClose }: { readonly onClose: () => void }) {
   const rows = useOpenRow()
   const people = able.status === 'ready' ? able.value : NO_SOLDIERS
   const ids = people.map((person) => person.id)
-  /** Everyone until somebody is pressed: most messages are to the whole unit. */
-  const [picked, setPicked] = useState<readonly SoldierId[] | null>(null)
-  const chosen = picked ?? ids
+  /** Nobody until somebody is pressed, as in a request: a message that went to everyone by itself can't be taken back from a phone. */
+  const [chosen, setChosen] = useState<readonly SoldierId[]>(NO_SOLDIERS)
   const [picking, setPicking] = useState(false)
   const [body, setBody] = useState('')
   const [taking, setTaking] = useState<SentAnnouncement | null>(null)
@@ -104,7 +103,7 @@ export function MessagesSheet({ onClose }: { readonly onClose: () => void }) {
   return (
     <FormSheet label={t('messages.title')} onClose={picking ? stopPicking : onClose}>
       {picking ? (
-        <PeoplePicker ask={t('messages.whom')} people={people} chosen={chosen} onChange={setPicked} onDone={stopPicking} />
+        <PeoplePicker ask={t('messages.whom')} people={people} chosen={chosen} onChange={setChosen} onDone={stopPicking} />
       ) : (
         <>
           <form

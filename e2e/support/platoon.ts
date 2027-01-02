@@ -90,7 +90,9 @@ async function enterTurn(page: Page, { name, half, from, to }: Turn) {
   await choose(page, he.leaves.type, ROUND_TYPE)
   await typeDate(page, he.leaves.from, ...from)
   await typeDate(page, he.leaves.to, ...to)
-  await press(page, 'switch', he.leaves.approveNow)
+  // On already where there is no default of one's own to choose (D-589).
+  if (!inScreens(page)) await press(page, 'switch', he.leaves.approveNow)
+  await expect(page.getByRole('switch', { name: he.leaves.approveNow })).toBeChecked()
   await drawer(page).getByRole('button', { name: he.leaves.batchSubmit }).click()
   await expect(drawer(page)).toHaveCount(0)
   await backToBoard(page)
