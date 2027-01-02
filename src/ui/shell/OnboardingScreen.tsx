@@ -1,7 +1,7 @@
-import { PANEL_IDS } from '@config'
+import { FEATURE_IDS, PANEL_IDS } from '@config'
 import type { AppError, AuthIdentity, Issue } from '@contracts'
 import { t } from '@i18n'
-import { claimIssues, timeZoneChoices, useClaimOrganization, useOnboarding, usePanel, useSignOut } from '@logic'
+import { claimIssues, timeZoneChoices, useClaimOrganization, useFeature, useOnboarding, usePanel, useSignOut } from '@logic'
 import { useForm } from '@tanstack/react-form'
 import { useMemo, useState } from 'react'
 import { errorKey } from '../errors/messages'
@@ -9,6 +9,7 @@ import { CenteredSheet } from '../patterns/Sheet'
 import { fieldError, validatorResult } from '../patterns/forms'
 import { Button } from '../primitives/Button'
 import { SearchSelectField, TextField } from '../primitives/fields'
+import { FirstEntry } from './entry/FirstEntry'
 import { IdentityList } from './IdentityList'
 import { LinkRequestForm, LinkRequestWaiting } from './LinkRequest'
 import { FailureScreen, LoadingScreen } from './states'
@@ -140,6 +141,10 @@ function SignOutButton() {
 /** An `unlinked` identity: it claims an empty organization, or it sees that it has no access. */
 export function OnboardingScreen({ identity }: { readonly identity: AuthIdentity }) {
   const onboarding = useOnboarding()
+  const small = useFeature(FEATURE_IDS.twoScreens)
+  if (small && (onboarding.status === 'loading' || (onboarding.status === 'ready' && !onboarding.value.bootstrap_available))) {
+    return <FirstEntry identity={identity} state={onboarding.status === 'ready' ? onboarding.value : null} />
+  }
   if (onboarding.status === 'loading') return <LoadingScreen />
   if (onboarding.status === 'failed') return <FailureScreen error={onboarding.error} />
   if (onboarding.value.bootstrap_available) {

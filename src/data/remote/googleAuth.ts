@@ -19,7 +19,7 @@ export interface SupabaseAuthClient {
   onAuthStateChange(callback: (event: string, session: AuthSession | null) => void): {
     data: { subscription: { unsubscribe(): void } }
   }
-  signInWithOAuth(credentials: { provider: 'google'; options: { redirectTo: string } }): Promise<{ error: unknown }>
+  signInWithOAuth(credentials: { provider: 'google'; options: { redirectTo: string; queryParams: { prompt: 'select_account' } } }): Promise<{ error: unknown }>
   signOut(options: { scope: 'local' }): Promise<{ error: unknown }>
 }
 
@@ -101,7 +101,8 @@ export async function createGoogleAuthProvider(client: SupabaseAuthClient, { red
         listeners.delete(listener)
       }
     },
-    signIn: () => attempt(() => client.signInWithOAuth({ provider: 'google', options: { redirectTo } })),
+    // Google asks which account: whoever leaves one for another never goes back into the first by itself (D-548).
+    signIn: () => attempt(() => client.signInWithOAuth({ provider: 'google', options: { redirectTo, queryParams: { prompt: 'select_account' } } })),
     async signOut() {
       const result = await attempt(() => client.signOut({ scope: 'local' }))
       if (result.ok) accept(null)

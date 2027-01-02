@@ -1,6 +1,7 @@
+import { FEATURE_IDS } from '@config'
 import { LocalIdentityRequest, type AppError, type Issue } from '@contracts'
 import { t } from '@i18n'
-import { formIssues, useAuthMode, useGoogleSignIn, useSignIn } from '@logic'
+import { formIssues, useAuthMode, useFeature, useGoogleSignIn, useSignIn } from '@logic'
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 import { errorKey } from '../errors/messages'
@@ -8,6 +9,7 @@ import { CenteredSheet } from '../patterns/Sheet'
 import { fieldError, validatorResult } from '../patterns/forms'
 import { Button } from '../primitives/Button'
 import { TextField } from '../primitives/fields'
+import { GoogleEntry } from './entry/GoogleEntry'
 import { IdentityList } from './IdentityList'
 
 function toRequest(value: { email: string; display_name: string }) {
@@ -17,7 +19,9 @@ function toRequest(value: { email: string; display_name: string }) {
 
 /** Sign-in by the build's provider (D-207). The router leaves this screen when the session changes. */
 export function SignInScreen() {
-  return useAuthMode() === 'local' ? <LocalSignIn /> : <GoogleSignIn />
+  const small = useFeature(FEATURE_IDS.twoScreens)
+  if (useAuthMode() === 'local') return <LocalSignIn />
+  return small ? <GoogleEntry /> : <GoogleSignIn />
 }
 
 /** Google through Supabase Auth: the browser leaves for Google and returns signed in (D-207). */

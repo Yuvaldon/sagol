@@ -2,13 +2,18 @@ import type { EnvIssue } from '@config'
 import type { AppError } from '@contracts'
 import { t } from '@i18n'
 import { envIssueKey, errorKey } from '../errors/messages'
+import { Bison } from '../kit/Bison'
 import { CenteredSheet } from '../patterns/Sheet'
 import { Button } from '../primitives/Button'
 
+/** The app on its way (D-548): the emblem, with a light that passes through it, once the wait is a real one and never for a moment. */
 export function LoadingScreen() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-canvas frame-safe-lg">
-      <p role="status" className="text-name text-text-muted">
+      <div className="late-in w-chart-node">
+        <Bison look="loading" />
+      </div>
+      <p role="status" className="sr-only">
         {t('app.loading')}
       </p>
     </main>

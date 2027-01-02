@@ -600,6 +600,16 @@ export {
   type LinkReview,
   type NewSoldierFromRequestValues,
 } from './accounts/forms'
+export {
+  entryClaim,
+  entryIssues,
+  invitedClaim,
+  nameToGreet,
+  personalIdTyped,
+  proposedFullName,
+  type FirstEntryField,
+  type FirstEntryValues,
+} from './accounts/firstEntry'
 export { candidateRows, type CandidateRow } from './accounts/review'
 export {
   joinGroups,

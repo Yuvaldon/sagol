@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/heebo";
+@import "./entry.css";
 
 /*
  * The desktop layout needs width and height (D-190): a phone on its side keeps the phone's bars and sheets. Same pair
@@ -100,9 +101,18 @@
   /* A drop target in the unit tree: the action color (D-454). */
   --color-marker: #5f2b7b;
   /* The company emblem's gradient (D-182): the app icon is drawn in it, and the build checks the icon against it. */
-  --color-brand-light: #9b6bff;
-  --color-brand: #5b2bd6;
-  --color-brand-deep: #1a0b4a;
+  --color-brand-light: #7f48a6;
+  --color-brand: #5f2b7b;
+  --color-brand-deep: #290e3b;
+  /* The first entry (D-548): its ground from top to foot, the light behind the emblem, a digit's place, and how much of its grain shows. */
+  --color-entry-top: #f6f5f2;
+  --color-entry-foot: #eeece8;
+  --color-entry-light: #ffffff;
+  --color-entry-slot: #e3e0da;
+  /* Google's own button, in the two looks its rules allow. */
+  --color-google: #ffffff;
+  --color-google-edge: #747775;
+  --color-on-google: #1f1f1f;
   /* The staging deploy's installed icon (D-300): black. */
   --color-stage: #000000;
   --color-scrim: rgba(27, 26, 31, 0.28);
@@ -369,6 +379,16 @@
     --color-board-approved: color-mix(in srgb, var(--color-status-approved) 72%, var(--color-canvas));
     --color-on-board-approved: var(--color-canvas);
     --color-marker: #cdabe3;
+    --color-brand-light: #8f55b8;
+    --color-brand: #682f87;
+    --color-brand-deep: #3a1752;
+    --color-entry-top: #161618;
+    --color-entry-foot: #101012;
+    --color-entry-light: #2f2837;
+    --color-entry-slot: #232327;
+    --color-google: #131314;
+    --color-google-edge: #8e918f;
+    --color-on-google: #e3e3e3;
     --color-scrim: rgba(0, 0, 0, 0.55);
     --color-absence: #8d897f;
     --color-absence-edge: #cfcbc2;

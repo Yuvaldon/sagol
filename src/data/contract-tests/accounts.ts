@@ -526,6 +526,24 @@ export function describeAccountContract(
         })
       })
 
+      describe('invited ahead (D-548)', () => {
+        const invitedOf = async (identity: AuthIdentity) => {
+          harness().signIn(identity)
+          return valueOf(await adapter().session.onboardingState()).invited
+        }
+
+        it('is told of its own verified address, and then links with no personal id', async () => {
+          const soldier = await addSoldier('Dana', 'Levi', { personal_id: '12345', invite_email: 'Dana@Example.test' })
+          const dana = stranger('dana@example.test')
+          expect(await invitedOf(dana)).toBe(true)
+          expect(await invitedOf(stranger('other@example.test'))).toBe(false)
+          expect(await invitedOf(stranger('dana@example.test', { email_verified: false }))).toBe(false)
+          expect(valueOf((await ask(dana, { first_name: 'Google', last_name: 'Name' })).result)).toEqual({ outcome: 'linked' })
+          harness().signIn(dana)
+          expect(valueOf(await adapter().session.current())).toMatchObject({ status: 'linked', soldier_id: soldier })
+        })
+      })
+
       describe('reviewing: reject', () => {
         it('closes the request without an account, and the asker is told when (D-168)', async () => {
           const asker = stranger('asker@example.test')

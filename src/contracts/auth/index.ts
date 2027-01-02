@@ -124,6 +124,11 @@ export const OnboardingState = z.object({
    * identity's own request: it says nothing about matches.
    */
   last_rejected_at: Timestamp.nullable(),
+  /**
+   * The unit entered this identity's own verified email ahead, for one soldier, so a request links with nothing typed
+   * (D-445, D-548). It is told of the asker's own address only, never of a personal id.
+   */
+  invited: z.boolean(),
 })
 export type OnboardingState = z.infer<typeof OnboardingState>
 

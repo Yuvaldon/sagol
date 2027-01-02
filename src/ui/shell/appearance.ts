@@ -4,7 +4,8 @@ import { useEffect } from 'react'
 import { useDeviceIsDark } from '../patterns/media'
 
 // The soldier's appearance on the root element, where the theme reads it (D-181). Only the workspace knows the soldier,
-// so the screens before it stay light; leaving the workspace (sign-out) takes the dark set off again.
+// so the screens before it stay light, but the first entry, which follows the device (D-548); leaving either takes the dark set
+// off again.
 
 const THEME_COLOR_META = 'meta[name="theme-color"]'
 const CANVAS_PROPERTY = '--color-canvas'
@@ -12,7 +13,15 @@ const CANVAS_PROPERTY = '--color-canvas'
 export function useAppliedAppearance(): void {
   const { appearance } = useAppearance()
   const deviceIsDark = useDeviceIsDark()
-  const dark = appearance === Appearance.enum.dark || (appearance === Appearance.enum.system && deviceIsDark)
+  useDarkRoot(appearance === Appearance.enum.dark || (appearance === Appearance.enum.system && deviceIsDark))
+}
+
+/** For a screen with no soldier yet: day or night as the device asks. */
+export function useDeviceAppearance(): void {
+  useDarkRoot(useDeviceIsDark())
+}
+
+function useDarkRoot(dark: boolean): void {
   useEffect(() => {
     const root = document.documentElement
     if (dark) root.dataset.appearance = Appearance.enum.dark
