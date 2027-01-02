@@ -202,7 +202,7 @@ am = amends, ref = refines, ext = extends.
 | D-183 | The service worker caches the app shell only, and a new version waits for the soldier | config, logic, ui, app, tooling | ref D-353; ext D-359; ref D-444 |
 | D-184 | The install offer in the user menu, and sign-in in the installed app | logic, ui, app | ref D-253, D-274; ref D-356 |
 | D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | |
-| D-200 | Backend: Supabase and Vercel, free plans | backend, app | ext D-209 |
+| D-200 | Backend: Supabase and Vercel, free plans | backend, app | ext D-209; ref D-543 |
 | D-201 | One command gateway runs the adapter's own code on Postgres | data, backend, tooling | ref D-203; ref D-204; ref D-208, D-209; ref D-188; ref D-354; ref D-410; ref D-542 |
 | D-202 | The database's own guarantees: triggers | backend | am D-203 |
 | D-203 | No client reaches a table: the policy stays in the domain | backend, data, tooling | ref D-188; ref D-348; ref D-351; ref D-412; ref D-437; ref D-507 |
@@ -212,7 +212,7 @@ am = amends, ref = refines, ext = extends.
 | D-207 | Google sign-in through Supabase Auth, loaded only in production modes | contracts, config, data, logic, ui, app | ref D-184 |
 | D-208 | The bootstrap claimant is a data dependency: the owner email on the server | data, backend | |
 | D-209 | Environments, the Vercel deploy and the function bundle | app, config, data, backend, tooling | ext D-280; ext D-295 |
-| D-210 | Code splitting: the env's adapter pair and libraries in chunks of their own | data, app, tooling | ref D-183 |
+| D-210 | Code splitting: the env's adapter pair and libraries in chunks of their own | data, app, tooling | ref D-183; ref D-543 |
 | D-186 | Who creates or changes an entity reads its property definitions | data, logic, ui | |
 | D-187 | A preference save that fails says so, and the menu shows the stored row | logic, ui | ref D-388 |
 | D-188 | Postgres extensions live in the `extensions` schema | backend, docs | |
@@ -468,7 +468,8 @@ am = amends, ref = refines, ext = extends.
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
-| D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | |
+| D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
+| D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7316,4 +7317,21 @@ what the caller may see, about 13 statements one after the other, from Zurich to
 No check is skipped: who calls, what they may see and every refusal are decided as before.
 **Measured the same way before and after**, on the real app's start over the real handler and a local Postgres with staging's distances: 48 requests, 598 statements
 and 5.4 seconds became 6 requests, 94 statements and 1.3 seconds.
+**Why:** the owner: every screen and drawer took ages, and a loading screen was a state rather than an edge case.
+
+## D-543 — The app opens on what the phone last knew
+2027-01-02 · accepted · refines D-200, D-210, D-542
+A phone opened the app on nothing each time: the screens waited for the sign-in to be renewed, then for the answers, and a drawer waited for its code.
+- **The answers the screens were last drawn from are kept on the phone** (IndexedDB, one record) and the app opens on them. Each is asked again as a screen uses it
+  and replaced when it arrives. Nothing is decided by them: every act is checked by the server as before.
+- **What may be kept is a closed list** in `logic/queries/lastKnown.ts`: the lists the board and "היום" are drawn from. Private details (phone, personal number), notes,
+  comments, the history, requests to join, and who holds which permission are never kept. Another soldier's reason for being away and the unit's own fields are blanked.
+- **It is read only** by the same build, for the same signed-in user, for seven days. It is not read or kept while an administrator looks as another soldier, and it is
+  deleted at sign-out, when the account is let go, and when another soldier is looked as.
+- **The app knows whom it opens for from the session the device already keeps**; the token is renewed beside it. A call whose token cannot be renewed fails as
+  `unavailable`, and never goes out as made by no one.
+- **The code of the drawers is fetched while the app rests** after its first screen (`ui/patterns/deferred.tsx`), so a drawer opens with no loading word.
+
+**Measured as in D-542:** opened again, the board is drawn after 0.15 seconds and everything is up to date after 0.3; the record is about 600 KB for 61 soldiers.
+**Alternatives rejected:** keeping every answer (private details on the phone); a library for it (the list and the blanking are ours either way).
 **Why:** the owner: every screen and drawer took ages, and a loading screen was a state rather than an edge case.

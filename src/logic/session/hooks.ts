@@ -110,13 +110,16 @@ export function useGoogleSignIn() {
 
 /** Unsubscribes this device first, best effort, then signs out (D-358). */
 export function useSignOut() {
-  const { auth, push, data, viewAs } = usePorts()
+  const { auth, push, data, viewAs, lastKnown } = usePorts()
   const mutation = useMutation({
     mutationFn: async (): Promise<Result<null>> => {
       // Who leaves is who signed in: whoever signs in next in this tab starts as themself (D-507).
       viewAs?.choose(null)
       await forgetThisDevice(push, data)
-      return auth.signOut()
+      const result = await auth.signOut()
+      // What this phone kept of the last time goes with the one it was kept for (D-543).
+      await lastKnown?.forget()
+      return result
     },
   })
   return { signOut: mutation.mutateAsync, isPending: mutation.isPending }

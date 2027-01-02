@@ -1,5 +1,5 @@
 import { HIDDEN_FEATURES, type Env } from '@config'
-import { browserDeviceStores, browserViewAs, loadLocalData, loadRemoteData } from '@data'
+import { browserDeviceStores, browserKeptRecord, browserViewAs, loadLocalData, loadRemoteData } from '@data'
 import { t } from '@i18n'
 import type { LogicPorts, ShellPort } from '@logic'
 import { createBrowserPush } from '../shell/push'
@@ -30,7 +30,10 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     return { auth, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden, ...testing }
   }
   const { url, anonKey } = env.remote
-  const { createRemoteDataAdapter, loadGoogleAuth } = await loadRemoteData()
+  // What the phone kept of the last time is read beside the code that replaces it (D-543).
+  const record = browserKeptRecord()
+  const [{ createRemoteDataAdapter, loadGoogleAuth }, kept] = await Promise.all([loadRemoteData(), record.read()])
+  const lastKnown = env.version === null ? {} : { lastKnown: { kept, build: env.version, keep: record.keep, forget: record.forget } }
   const google = await loadGoogleAuth({ url, apiKey: anonKey }, { redirectTo: origin })
   const data = createRemoteDataAdapter({
     url,
@@ -40,5 +43,5 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     fetch: (input, init) => fetch(input, init),
     ...viewing,
   })
-  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden, ...testing }
+  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden, ...lastKnown, ...testing }
 }

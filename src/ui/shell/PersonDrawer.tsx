@@ -15,7 +15,7 @@ import {
   type DaySelection,
   type Person,
 } from '@logic'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { CardDoor } from '../kit/Card'
 import { DayStrip } from '../kit/DayStrip'
@@ -23,6 +23,7 @@ import { useFullStop } from '../kit/drawerStop'
 import { StopDrawer } from '../kit/StopDrawer'
 import { leaveDaysText } from '../modules/leaves/leaveText'
 import { ActionMenu } from '../patterns/ActionMenu'
+import { deferred } from '../patterns/deferred'
 import { LoadingNotice } from '../patterns/Notices'
 import { UNIT_STATE_KEYS } from '../patterns/units'
 import { moveText } from './today/moveText'
@@ -38,7 +39,7 @@ import { useProfileEdit, type ProfileEdit } from './person/useProfileEdit'
 // history, each section by its own permission (D-096). The rare actions are behind "⋯": unlinking the account and,
 // last, archiving (D-461). Opened from any name, `panel=soldiers&entity=<id>`.
 
-const SoldierPage = lazy(() => import('../modules/soldiers/SoldierPage').then((module) => ({ default: module.FullCard })))
+const SoldierPage = deferred(() => import('../modules/soldiers/SoldierPage').then((module) => module.FullCard))
 
 const SEPARATOR = ' · '
 const WORD = ' '

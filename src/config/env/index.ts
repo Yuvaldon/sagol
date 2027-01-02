@@ -66,7 +66,7 @@ export type Env = (
   readonly productScope: ProductScopeName
   /** The testing tools, "view as" among them: on a deploy marked staging, and nowhere else (D-507). */
   readonly testingTools: boolean
-  /** The version the testing tools show; NULL where the build could not tell. */
+  /** The commit this was built from (D-507, D-543); NULL where the build could not tell. */
   readonly version: string | null
 }
 

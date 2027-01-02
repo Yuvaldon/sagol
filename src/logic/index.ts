@@ -7,6 +7,7 @@ export type {
   DevicePort,
   DeviceStore,
   InstallOffer,
+  LastKnownPort,
   LogicPorts,
   PushAvailability,
   PushPort,

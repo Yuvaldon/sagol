@@ -166,7 +166,7 @@ const ALL_TABLES = Object.keys(TABLE_SCHEMAS) as TableName[]
 export function createRemoteDataAdapter(
   { url, apiKey, identity, accessToken, fetch, viewAs }: RemoteAdapterDependencies,
   channel: string = CHANGE_FEED_CHANNEL,
-  listen: LiveListener = realtimeListener({ url, apiKey, accessToken }),
+  listen: LiveListener = realtimeListener({ url, apiKey, accessToken: () => accessToken().catch(() => null) }),
 ): RemoteDataAdapter {
   const changes = createChangeFeed(channel)
   const endpoint = new URL(REMOTE.commandsPath, url)

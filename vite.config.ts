@@ -55,10 +55,11 @@ interface AppIdentity {
 }
 
 /**
- * The commit a deploy marked staging was built from, for the testing tools to show (D-507): what Vercel says it builds,
- * or git's own answer on a computer. Undefined where neither knows; the app then shows no version.
+ * The commit this was built from: what Vercel says it builds, or git's own answer on a computer. The testing tools show it
+ * (D-507), and what a phone keeps is read only by the build that kept it (D-543). Undefined where neither knows; the app
+ * then shows no version and keeps nothing.
  */
-function stageVersion(): string | undefined {
+function builtVersion(): string | undefined {
   const built = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
   if (built !== undefined && built !== '') return built
   try {
@@ -183,7 +184,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const scope = env[ENV_VARIABLES.productScope] ?? DEFAULT_PRODUCT_SCOPE
   // Vite hands the app every `VITE_` variable of the process, so the version travels the way the others do.
-  const version = env[ENV_VARIABLES.appStage] === APP_STAGES.staging ? stageVersion() : undefined
+  const version = builtVersion()
   if (version !== undefined) process.env[ENV_VARIABLES.appVersion] ??= version
   return {
     // The browser tests run a dev server per scope (D-502): two servers never write one cache of dependencies.

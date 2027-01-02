@@ -1,9 +1,10 @@
 import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS, ROUND_ENTITY } from '@config'
 import { t } from '@i18n'
 import { useFeature, useLeave, useLeaveTypes, usePanel } from '@logic'
-import { Suspense, lazy } from 'react'
+import { Suspense } from 'react'
 import { StopDrawer } from '../kit/StopDrawer'
 import { typeNameOf } from '../modules/leaves/leaveText'
+import { deferred } from '../patterns/deferred'
 import { useFloats } from '../patterns/floats'
 import { LoadingNotice } from '../patterns/Notices'
 import { RequestsScope } from './today/RequestsScope'
@@ -11,8 +12,8 @@ import { RequestsScope } from './today/RequestsScope'
 // The `leaves` panel in the drawer of the new interface (D-454): "יציאה חדשה", and the leave card, which the drawer
 // names by the leave's type. Both live in the URL, as every module panel does (D-092).
 
-const ActCard = lazy(() => import('../modules/leaves/LeaveCard').then((module) => ({ default: module.LeaveCard })))
-const LeavesModule = lazy(() => import('../modules/leaves/LeavesModule').then((module) => ({ default: module.LeavesModule })))
+const ActCard = deferred(() => import('../modules/leaves/LeaveCard').then((module) => module.LeaveCard))
+const LeavesModule = deferred(() => import('../modules/leaves/LeavesModule').then((module) => module.LeavesModule))
 
 function Body() {
   return (
