@@ -65,7 +65,8 @@ function Invitation() {
   )
 }
 
-export function AtEntry() {
+/** `invites` is off over a tool's page: the invitation waits for the two screens, and covers nothing that is being worked on. */
+export function AtEntry({ invites }: { readonly invites: boolean }) {
   const { message, read } = useUnreadMessage()
   const { panel } = usePanel()
   const clear = useNothingOpen()
@@ -78,5 +79,5 @@ export function AtEntry() {
     if (waits) return null
     return <ReadDialog key={message.id} title={[t('messages.from'), message.author_name].join('')} body={message.body} confirmKey="messages.understood" onConfirm={read} />
   }
-  return <Invitation />
+  return invites ? <Invitation /> : null
 }
