@@ -6,6 +6,7 @@ import {
   requestTimes,
   requestUntil,
   useOverlayLayer,
+  useWaitsNow,
   type NewLeaveDraft,
   type RequestForm,
   type RequestPlan,
@@ -47,11 +48,13 @@ export interface NewRequestProps {
   /** The days it starts with, and whom it is for. */
   readonly draft: NewLeaveDraft | null
   readonly onClose: () => void
-  readonly onSent: () => void
+  /** Told what was asked for; where it waits on this phone to be sent, that it does (D-579). */
+  readonly onSent: (words: string) => void
 }
 
 export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
   const gate = useRuleGate()
+  const waitsNow = useWaitsNow()
   const [values, setValues] = useState<RequestValues>(() => {
     const start = draft?.start_date ?? form.today
     return newRequest(draftSoldiers(draft, form), form.types[0]?.id ?? null, { start, end: draft?.end_date ?? null })
@@ -80,7 +83,7 @@ export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
     void gate.run(
       (acknowledged) => form.run(values, plan, acknowledged),
       (result) => {
-        if (result.ok) onSent()
+        if (result.ok) onSent(t(waitsNow(result.value.map(({ id }) => id)) ? 'offline.requestLater' : 'request.sent'))
         else setRefused(result.error)
       },
     )

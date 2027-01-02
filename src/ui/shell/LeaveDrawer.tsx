@@ -37,8 +37,8 @@ function NewRequestPanel({ onClose }: { readonly onClose: () => void }) {
       form={form}
       draft={panel.draft}
       onClose={onClose}
-      onSent={() => {
-        notices.say(t('request.sent'))
+      onSent={(words) => {
+        notices.say(words)
         onClose()
       }}
     />

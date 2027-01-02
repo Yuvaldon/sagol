@@ -1,7 +1,7 @@
 import { FEATURE_IDS, SHELL } from '@config'
 import type { AppError, ChangeAnswer, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveChange, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
+import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveChange, useLeaveTransition, useWaitsToBeSent, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
@@ -24,6 +24,8 @@ interface Done {
   readonly leave: Leave
   readonly step: 'approve' | 'reject' | 'cancel' | `change_${ChangeAnswer}`
 }
+
+const SEPARATOR = ' · '
 
 const DONE_KEYS = {
   approve: 'today.approved',
@@ -63,6 +65,7 @@ function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly
   const actions = useLeaveActions(done.leave)
   const transition = useLeaveTransition()
   const gate = useRuleGate()
+  const unsent = useWaitsToBeSent()(done.leave.id)
   const clear = useCallback(() => {
     onClear(done)
   }, [onClear, done])
@@ -79,7 +82,7 @@ function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly
   return (
     <>
       <Toast
-        message={t(DONE_KEYS[done.step])}
+        message={[t(DONE_KEYS[done.step]), ...(unsent ? [t('offline.later')] : [])].join(SEPARATOR)}
         {...(actions.reopen && REOPENED.has(done.step)
           ? {
               actionKey: 'common.cancel' as const,

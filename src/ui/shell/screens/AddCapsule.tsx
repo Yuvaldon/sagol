@@ -74,8 +74,8 @@ export function AddCapsule({ marked, days, draft, className, plain = false }: Ad
           form={form}
           draft={draft}
           onClose={close}
-          onSent={() => {
-            notices.say(t('request.sent'))
+          onSent={(words) => {
+            notices.say(words)
             close()
           }}
         />

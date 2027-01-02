@@ -29,6 +29,8 @@ import { PreferenceFailureContext, usePreferenceFailureScope } from './preferenc
 import { PreferenceFailureNotice } from './PreferenceFailureNotice'
 import { SavedViewNoticeContext, useSavedViewNoticeScope } from './savedViewNotice'
 import { PeopleScreen } from './people/PeopleScreen'
+import { ConnectionLine } from './offline/ConnectionLine'
+import { RefusalNotice } from './offline/RefusalNotice'
 import { ScreensContext, type Screens } from './screens/screens'
 import { ScreensDock } from './screens/ScreensDock'
 import { FailureScreen, LoadingScreen } from './states'
@@ -148,6 +150,9 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
               <TabBar tabs={tabs} current={tab} action={access.requestsForSelf} />
             </div>
           ) : null}
+          <div className="pointer-events-none absolute inset-safe">
+            <ConnectionLine dock={!desktop && barShown} onBoard={onBoard} />
+          </div>
         </div>
         <ModuleDrawer />
         <LeaveDrawer />
@@ -157,6 +162,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
         <NotificationsDrawer />
         <DayReportDialog />
         <PreferenceFailureNotice />
+        <RefusalNotice />
         {screens === null ? <InstallInvitation /> : <AtEntry />}
       </div>
       </NoticeScope>

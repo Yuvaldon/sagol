@@ -1,7 +1,7 @@
 import type { Leave, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { standsAs, useGivenAnswers, type RowAction, type RowStep } from '@logic'
-import { Check, Clock, X, type LucideIcon } from 'lucide-react'
+import { standsAs, useGivenAnswers, useWaitsToBeSent, type RowAction, type RowStep } from '@logic'
+import { Check, Clock, CloudOff, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
 import { useScreens } from '../../shell/screens/screens'
@@ -20,6 +20,7 @@ import { useRowList, useUnfolded } from './openRow'
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const WORD = ' '
+const SEPARATOR = ', '
 const SUB_ICON = 15
 const SIGN = 20
 const STROKE = 2.1
@@ -62,8 +63,19 @@ const STANDS: Readonly<Record<LeaveStatus, { readonly Icon: LucideIcon; readonly
   cancelled: { Icon: X, labelKey: 'leaves.badgeCancelled', stripe: 'bg-divider-strong', sign: 'text-text-muted' },
 }
 
-/** The end of a row: its sign. Where the list is not about answers, a leave that was approved needs none. */
-function End({ status, shown }: { readonly status: LeaveStatus; readonly shown: boolean }): ReactNode {
+/**
+ * The end of a row: its sign. Where the list is not about answers, a leave that was approved needs none. What was done with no
+ * connection and waits to be sent has a quiet sign of its own (D-579).
+ */
+function End({ status, shown, unsent }: { readonly status: LeaveStatus; readonly shown: boolean; readonly unsent: boolean }): ReactNode {
+  if (unsent) {
+    return (
+      <span data-unsent className="swipe-end shrink-0 text-text-muted">
+        <CloudOff aria-hidden size={SIGN} strokeWidth={STROKE} />
+        <span className="sr-only">{[t(STANDS[status].labelKey), t('offline.waits')].join(SEPARATOR)}</span>
+      </span>
+    )
+  }
   if (status !== 'pending' && !shown) return null
   const { Icon, labelKey, sign } = STANDS[status]
   return (
@@ -74,9 +86,9 @@ function End({ status, shown }: { readonly status: LeaveStatus; readonly shown: 
   )
 }
 
-type WordsProps = Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'told'>
+type WordsProps = Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'told'> & { readonly unsent: boolean }
 
-function Words({ leave, name, reason, note, inside, answered, told }: WordsProps): ReactNode {
+function Words({ leave, name, reason, note, inside, answered, told, unsent }: WordsProps): ReactNode {
   // In the pilot's two screens the headings carry the weight, and the names are plain (D-536).
   const weight = useScreens() === null ? 'font-semibold' : 'font-normal'
   // What was declined is there to be read and not to stand out.
@@ -103,7 +115,7 @@ function Words({ leave, name, reason, note, inside, answered, told }: WordsProps
         ) : null}
         {asked === null || inside === true ? null : <span className="truncate text-small text-status-pending-text tabular-nums">{asked}</span>}
       </span>
-      <End status={stands} shown={told === true || answered === true} />
+      <End status={stands} shown={told === true || answered === true} unsent={unsent} />
     </>
   )
 }
@@ -114,6 +126,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const list = useRowList()
   const { run } = useRequestActions()
   const given = useGivenAnswers().get(leave.id)
+  const unsent = useWaitsToBeSent()(leave.id)
   const box = useRef<HTMLDivElement>(null)
   const open = list.open === id && actions.length > 0
   const { shown, folding } = useUnfolded(open)
@@ -140,7 +153,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     onLed?.()
   }, [named, offers, open, toggle, unfolded, onLed, id])
   const row = `flex w-full min-w-none items-center gap-md ${told ? 'px-sm' : 'px-lg'} py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
-  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} />
+  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} unsent={unsent} />
   const ground = beside || inside || told ? '' : 'rounded-card bg-surface'
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   const line = beside ? `side-line ${SIDE_LINES[standsAs(leave)]}` : ''
@@ -176,6 +189,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
             <div className={`flex flex-col gap-md pt-xs pb-lg ${told ? 'px-sm' : 'px-lg'}`}>
               {/* A row with no card has its days right above, by weekday and date. */}
               {beside ? null : <LeaveFacts leave={leave} today={today} />}
+              {unsent ? <p className="text-small text-text-muted">{t('offline.later')}</p> : null}
               <LeaveActions
                 leaveId={leave.id}
                 actions={actions}
