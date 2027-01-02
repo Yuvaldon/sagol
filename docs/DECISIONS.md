@@ -491,7 +491,7 @@ am = amends, ref = refines, ext = extends.
 | D-562 | A row is as high as the days in sight ask for | ui | |
 | D-563 | How many days the timeline shows, in a word | ui | |
 | D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
-| D-565 | A phone on its side is all board | ui | |
+| D-565 | A phone on its side is all board | ui | am D-594 |
 | D-566 | The views over a held board tab | logic, ui | |
 | D-567 | A request is called a request | i18n | ref D-610 |
 | D-568 | The quick answers come in with the finger | ui | |
@@ -520,6 +520,7 @@ am = amends, ref = refines, ext = extends.
 | D-591 | The month goes with the day over its end | logic, ui, e2e | |
 | D-592 | A lighter look, and one's own days on both calendars | config, logic, i18n, ui, docs, e2e | |
 | D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
+| D-594 | A phone on its side keeps one rail in every view | config, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 
@@ -7956,6 +7957,23 @@ thing in the month that looked drawn on.
 - **A person's edit** is written in the lines their card has: the name's two fields stand where the name was, and the phone, the number and the rank have their name inside the capsule
   and what is written across from it (`LineField`, `ChoiceRow` with its name inside). No label stands above a field.
 **Why:** the owner: what is new among old parts makes both look wrong.
+
+## D-594 — A phone on its side keeps one rail in every view
+2027-01-02 · accepted · amends D-565 · decided by the owner
+
+- **In every view.** The movements too are the whole screen on a phone's side, with the same circle in place of the bar.
+- **The rail** at the board's start holds what the head and the bar did: the month at its top, whose calendar it is in its middle, standing up, and the
+  circle at its foot. The calendar begins at the top of the screen and takes about six tenths of it; its day stands beside it.
+- **The circle opens up the rail**, in the two capsules the bar has upright: the calendar and the people, and over them what one does: a request,
+  today, the options. In the timeline too, where it covers a few names while it is open.
+- **Whose calendar it is never moves and is never covered.** Its room ends where the longest menu does. Only on a screen lower than 340 px does it step aside
+  while that menu is open. The timeline has names there, and no switch.
+- **A range brings a plus.** Once days were marked a filled plus stands over the circle, over no day. The open menu has the plain one instead, so there are never
+  two. One chosen day brings none.
+- **A name in a low week** stands a little closer to its number there, so it and the count of the rest fit.
+**Alternatives rejected:** a menu that opens over the days; the switch inside the menu (a press more, and it is out of sight); a switch for the month in the
+rail (a finger does it).
+**Why:** the owner, on his own phone: half of a low screen was a strip with one button, and the movements still had a bar.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted
