@@ -28,7 +28,7 @@ export {
   type RawEnv,
 } from './env'
 export { FEATURE_IDS, HIDDEN_FEATURES, type FeatureId } from './features'
-export { CHANGE_FEED_CHANNEL, DEVICE_KEYS, INDEXED_DB_NAME, STORAGE_KEYS, type DeviceKey, type StorageKey } from './storage'
+export { CHANGE_FEED_CHANNEL, DEVICE_KEYS, INDEXED_DB_NAME, LAST_KNOWN, STORAGE_KEYS, type DeviceKey, type StorageKey } from './storage'
 export { INBOX, MINE } from './inbox'
 export { BOARD_WHO, BoardWho, DEFAULT_TAB, FULL_SCREEN_PAGES, MANAGE, PAGE_IDS, PAGE_PARENTS, PAGE_TABS, PageId, SHELL, TAB_IDS, TODAY, TWO_SCREENS, TabId, type PeopleListId } from './shell'
 export { DASHBOARD, DASHBOARD_TEMPLATES } from './dashboard'

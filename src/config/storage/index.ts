@@ -45,3 +45,16 @@ export const DEVICE_KEYS = {
 export type DeviceKey = (typeof DEVICE_KEYS)[keyof typeof DEVICE_KEYS]
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]
+
+/**
+ * What a phone keeps of the last time the app was open (D-543), so it opens on what was there and not on a loading screen.
+ * One record, in a database of its own, gone at sign-out.
+ */
+export const LAST_KNOWN = {
+  database: `${STORAGE_PREFIX}.last-known`,
+  store: 'last-known',
+  /** How long after an answer arrives it is kept, so a screen's answers are kept together. */
+  keepAfterMs: 1_500,
+  /** Older than this it is not shown: what it says of who is where would mislead. */
+  maxAgeMs: 7 * 24 * 60 * 60 * 1_000,
+} as const
