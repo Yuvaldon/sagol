@@ -1,5 +1,5 @@
-import { HIDDEN_FEATURES, type Env } from '@config'
-import { askPushKey, browserDeviceStores, browserKeptRecord, browserViewAs, loadLocalData, loadRemoteData } from '@data'
+import { HIDDEN_FEATURES, REMOTE, type Env } from '@config'
+import { askPushKey, browserDeviceStores, browserKeptActs, browserKeptRecord, browserOnline, browserViewAs, loadLocalData, loadRemoteData, watchConnection } from '@data'
 import { t } from '@i18n'
 import type { LogicPorts, ShellPort } from '@logic'
 import { createBrowserPush } from '../shell/push'
@@ -30,19 +30,34 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     return { auth, data, time: systemTime, shell, push: createBrowserPush(() => Promise.resolve(env.pushPublicKey)), device: browserDeviceStores(), hidden, ...testing }
   }
   const { url, anonKey } = env.remote
-  // What the phone kept of the last time is read beside the code that replaces it (D-543).
+  // Every call to the server tells whether it is reached (D-578).
+  const connection = watchConnection({
+    fetch: (input, init) => fetch(input, init),
+    time: systemTime,
+    ask: (call) => call(new URL(REMOTE.healthPath, url), { headers: { apikey: anonKey }, signal: AbortSignal.timeout(REMOTE.requestTimeoutMs) }),
+    askAgainMs: REMOTE.askAgainMs,
+    browser: browserOnline(),
+  })
+  // What the phone kept of the last time, and what waits on it to be sent, are read beside the code that replaces them (D-543, D-579).
   const record = browserKeptRecord()
-  const [{ createRemoteDataAdapter, loadGoogleAuth }, kept] = await Promise.all([loadRemoteData(), record.read()])
+  const acts = browserKeptActs()
+  const [{ createRemoteDataAdapter, loadGoogleAuth }, kept, waiting] = await Promise.all([loadRemoteData(), record.read(), acts.read()])
   const lastKnown = env.version === null ? {} : { lastKnown: { kept, build: env.version, keep: record.keep, forget: record.forget } }
-  const google = await loadGoogleAuth({ url, apiKey: anonKey }, { redirectTo: origin })
+  const outbox = { kept: waiting, keep: acts.keep, drop: acts.drop, forget: acts.forget }
+  const google = await loadGoogleAuth({ url, apiKey: anonKey, fetch: connection.fetch }, { redirectTo: origin })
   const data = createRemoteDataAdapter({
     url,
     apiKey: anonKey,
     identity: google.provider,
-    accessToken: google.accessToken,
-    fetch: (input, init) => fetch(input, init),
+    accessToken: () =>
+      google.accessToken().catch((error: unknown) => {
+        // Nobody vouched for who calls, so no call left: to the screens that is no connection (D-578).
+        connection.lost()
+        throw error
+      }),
+    fetch: connection.fetch,
     ...viewing,
   })
-  const askKey = () => (env.pushPublicKey === null ? askPushKey({ url, apiKey: anonKey, fetch: (input, init) => fetch(input, init) }) : Promise.resolve(env.pushPublicKey))
-  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(askKey), device: browserDeviceStores(), hidden, ...lastKnown, ...testing }
+  const askKey = () => (env.pushPublicKey === null ? askPushKey({ url, apiKey: anonKey, fetch: connection.fetch }) : Promise.resolve(env.pushPublicKey))
+  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(askKey), device: browserDeviceStores(), hidden, connection, outbox, ...lastKnown, ...testing }
 }
