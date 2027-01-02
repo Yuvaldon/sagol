@@ -980,7 +980,7 @@
     top: 0;
     height: 100%;
     opacity: calc(var(--own-head) + (var(--own-full) - var(--own-head)) * var(--strength));
-    mask-image: linear-gradient(to bottom, #000 calc(100% * var(--own-open)), transparent calc(100% * var(--own-open) + 32px));
+    background: linear-gradient(to bottom, var(--color-own) calc(100% * var(--own-open)), transparent calc(100% * var(--own-open) + 32px));
   }
 
   @media (prefers-reduced-motion: no-preference) {
