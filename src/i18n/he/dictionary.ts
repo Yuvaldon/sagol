@@ -984,6 +984,7 @@ export const dictionary = {
     rejectTitle: 'לדחות את הבקשה?',
     cancelTitle: 'לבטל את הבקשה?',
     closeHint: 'הבקשה תיסגר ותרד מהלוח. אפשר יהיה לפתוח אותה מחדש מתוך "בקשות".',
+    closeHintScreens: 'הבקשה תרד מהיומן.',
     note: 'הערה (לא חובה)',
     ownNote: 'הערה',
     ownNoteLabel: 'הערה לעצמי',
