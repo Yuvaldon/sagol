@@ -84,6 +84,7 @@ export class SightController {
   /** The days in sight last told of while two fingers are down. */
   private told = 0
   private restTimer: ReturnType<typeof setTimeout> | undefined
+  private restFrame = 0
   private scrolledAt = Number.NEGATIVE_INFINITY
   private pinchedAt = Number.NEGATIVE_INFINITY
   /** Where the board last stood: by its own move, or as a scroll left it. */
@@ -104,6 +105,7 @@ export class SightController {
 
   dispose(): void {
     clearTimeout(this.restTimer)
+    cancelAnimationFrame(this.restFrame)
     this.settling?.stop()
     this.scroller.removeEventListener('scroll', this.onScroll)
     this.scroller.removeEventListener('touchstart', this.onTouchStart)
@@ -233,21 +235,29 @@ export class SightController {
   /** The browser stops on a whole day by itself; if it ever rests between two, the board goes to the nearer one. */
   private calm(): void {
     clearTimeout(this.restTimer)
+    cancelAnimationFrame(this.restFrame)
     const from = this.scroller.scrollLeft
+    // A busy page hears late of a glide: only the next frame says where the board is. While it still moves it is not at rest,
+    // and where the swipe stops stands (D-561).
     this.restTimer = setTimeout(() => {
-      if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
-      // A busy page hears late of a glide: while the board still moves it is not at rest, and where it stops stands (D-561).
-      if (Math.abs(this.scroller.scrollLeft - from) > NEAR_PX) {
-        this.calm()
-        return
-      }
-      this.keepTo(null)
-      this.fence(null)
-      const offset = this.offset()
-      const to = restIndex(offset, this.dayPx, this.latest().days.length, this.count) * this.dayPx
-      if (Math.abs(offset - to) > NEAR_PX) this.scroller.scrollTo({ left: this.signed(to), behavior: 'smooth' })
-      this.rested()
+      this.restFrame = requestAnimationFrame(() => {
+        this.rest(from)
+      })
     }, BOARD.phone.restMs)
+  }
+
+  private rest(from: number): void {
+    if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
+    if (Math.abs(this.scroller.scrollLeft - from) > NEAR_PX) {
+      this.calm()
+      return
+    }
+    this.keepTo(null)
+    this.fence(null)
+    const offset = this.offset()
+    const to = restIndex(offset, this.dayPx, this.latest().days.length, this.count) * this.dayPx
+    if (Math.abs(offset - to) > NEAR_PX) this.scroller.scrollTo({ left: this.signed(to), behavior: 'smooth' })
+    this.rested()
   }
 
   private placeOf(x: number): number {
