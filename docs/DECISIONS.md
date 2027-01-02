@@ -489,8 +489,8 @@ am = amends, ref = refines, ext = extends.
 | D-560 | A range marked on the calendar | logic, ui | |
 | D-561 | One finger moves the timeline one way, and no farther than what is in sight | ui | |
 | D-562 | A row is as high as the days in sight ask for | ui | |
-| D-563 | How many days the timeline shows, in a word | ui | |
-| D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
+| D-563 | How many days the timeline shows, in a word | ui | am D-596 |
+| D-564 | The day under the timeline | logic, ui | am D-570; am D-590; am D-596 |
 | D-565 | A phone on its side is all board | ui | am D-594; am D-595 |
 | D-566 | The views over a held board tab | logic, ui | |
 | D-567 | A request is called a request | i18n | ref D-610 |
@@ -522,6 +522,7 @@ am = amends, ref = refines, ext = extends.
 | D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
 | D-594 | A phone on its side keeps one rail in every view | config, ui, e2e | |
 | D-595 | Focus on every screen of the two, and on a phone's side from the start | logic, ui, e2e | |
+| D-596 | The timeline and its day share the screen by an edge a finger moves | config, i18n, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -7990,6 +7991,18 @@ rail (a finger does it).
 - **One's own calendar** has no options (D-536), so it is asked for from everyone's.
 **Alternatives rejected:** keeping what was left on its side (one's own calendar has no way back to it there); no X on its side (the same mode would end another way).
 **Why:** the owner: on a small screen the board is what one came for, and D-565 took the way to it upright.
+
+## D-596 — The timeline and its day share the screen by an edge a finger moves
+2027-01-02 · accepted · amends D-563, D-564 · decided by the owner
+
+- **Who gets the room.** A day opened on the timeline takes four tenths of an upright screen and about a third of one on its side: the days are what one came for.
+- **The edge between them has a fine handle.** A finger on it gives the day from a fifth of the screen (upright; on its side a little more, as its rows need) to half of it, and there it stays, upright and on a side each its own. Let go
+  near the end, the day closes; raised far, upright, it goes up to the dates as before (D-570). The arrows move it too.
+- **Nothing is laid out again under the finger.** The day slides over the board, which goes on under it with its days as wide as they were; once let go, both take
+  their places and the days fit what is left.
+- **How many days are in sight** is said over the names, level with the dates, and not under the month: the month is as high as in every other view.
+**Alternatives rejected:** two or three fixed places for the edge (the owner asked for one he drags); fitting the days under the finger (measured: no phone keeps up).
+**Why:** the owner: half a screen each left too few days, and the month of the timeline stood higher than the others.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted

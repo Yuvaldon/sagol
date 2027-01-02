@@ -153,6 +153,11 @@ class SheetController {
     else element.animate([{ height: `${before}px`, maxHeight: 'none' }, { height: `${now}px`, maxHeight: 'none' }], options)
   }
 
+  /** Something else gave the sheet its height at this stop: the next change of the stop goes on from here. */
+  resized(): void {
+    this.lastHeight = this.element.getBoundingClientRect().height
+  }
+
   /** Sets the stop from the gesture itself, which already shows it where it is. */
   private setStop(stop: number): void {
     this.selfChange = true
@@ -328,7 +333,7 @@ class SheetController {
   }
 }
 
-export function useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfterPx }: SheetGestureOptions): { readonly close: () => void } {
+export function useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfterPx }: SheetGestureOptions): { readonly close: () => void; readonly resized: () => void } {
   const latest = useRef({ stops, stop, onStop, onClose, closeAfterPx })
   useLayoutEffect(() => {
     latest.current = { stops, stop, onStop, onClose, closeAfterPx }
@@ -351,5 +356,8 @@ export function useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfte
     if (controller.current === null) onClose()
     else controller.current.close()
   }, [onClose])
-  return { close }
+  const resized = useCallback(() => {
+    controller.current?.resized()
+  }, [])
+  return { close, resized }
 }

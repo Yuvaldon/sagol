@@ -24,7 +24,7 @@ import { PhoneRow } from './PhoneRow'
 import type { DayCounts } from '../../core/fit'
 import { useLift } from './lift'
 import { useRowNames } from './names'
-import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
+import { DAY, NAMES, splits, useSight, type Sight, type SightHandle } from './sight'
 
 // The timeline of a phone (D-511): a row for each soldier, the names and the dates always in sight, whole days at every
 // zoom. The names' column and the dates are the ground's own color, and what passes under them stops at their edge in a clean
@@ -58,7 +58,7 @@ export interface PhoneTimelineProps {
   readonly corner: ReactNode
   /** A press on a date; absent where it only marks. */
   readonly onDate?: ((day: CalendarDate) => void) | undefined
-  /** A day stands over the lower half: the last rows scroll clear of it. */
+  /** A day stands over the foot of the board: the last rows scroll clear of it. */
   readonly under: boolean
   /** Hands over what moves the board to a day, and NULL when it leaves. */
   readonly bind: (handle: SightHandle | null) => void
@@ -69,6 +69,8 @@ function useWidth(element: HTMLElement | null): number {
   useLayoutEffect(() => {
     if (element === null) return undefined
     const measure = () => {
+      // While the edge of a day beside it moves, the board is as it was (D-596).
+      if (splits(element)) return
       setWidth(element.clientWidth)
     }
     measure()
@@ -228,7 +230,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
             )}
           </ul>
           {/* The last row scrolls clear of the tab bar (S12). */}
-          <div aria-hidden className={under ? 'h-stop-half' : 'h-board-end'} />
+          <div aria-hidden className={under ? 'h-day-share' : 'h-board-end'} />
           {/* The room that lets a last row come up above its drawer (D-521). */}
           {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
         </div>

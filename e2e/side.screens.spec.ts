@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { setUpPlatoon } from './support/platoon.ts'
-import { fingers } from './support/touch.ts'
+import { drag, fingers } from './support/touch.ts'
 import { expectNoAxeViolations, waitForSettledScreen } from './support/workspace.ts'
 
 // A phone on its side in the pilot's two screens (D-594), as its commander uses it. Sample data, tests only.
@@ -150,5 +150,65 @@ test('a phone on its side, in every view', async ({ page }) => {
       await exit.tap()
       await expect(bar(page)).toBeVisible()
     }
+  })
+
+  await test.step('the day opened on the timeline shares the screen with it, by an edge a finger moves (D-596)', async () => {
+    const sheet = page.getByRole('region', { name: he.board.dayPanel })
+    const edge = page.getByRole('separator', { name: he.board.split })
+    const board = page.getByRole('region', { name: he.timeline.label })
+    const date = page.getByRole('group', { name: he.board.days }).getByRole('button', { name: /12 בנובמבר/ })
+    const middle = async (part: Locator) => {
+      const box = await boxOf(part)
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    }
+    const shown = async () => {
+      await open(page, 'timeline')
+      await date.tap()
+      await date.tap()
+      await expect(sheet).toBeVisible()
+      await waitForSettledScreen(page)
+    }
+    const share = async () => Number(await edge.getAttribute('aria-valuenow'))
+
+    // Upright: four tenths at the foot, then as much as a finger leaves it; its end closes it.
+    await shown()
+    expect(await share()).toBe(40)
+    await expectNoAxeViolations(page)
+    const from = await middle(edge)
+    await drag(page, from, { x: from.x, y: from.y + 90 }, { hold: 150 })
+    await expect.poll(share).toBeLessThan(32)
+    const low = await share()
+    expect(Math.abs((await middle(edge)).y - from.y - 90)).toBeLessThan(4)
+    await board.evaluate((element) => { element.scrollTo({ top: element.scrollHeight }) })
+    const last = await boxOf(board.getByRole('listitem').last())
+    expect(last.y + last.height).toBeLessThanOrEqual((await boxOf(sheet)).y + 1)
+    const at = await middle(edge)
+    await drag(page, at, { x: at.x, y: 120 }, { hold: 150 })
+    await expect(edge).toHaveCount(0)
+    await expect(date).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await shown()
+    const closing = await middle(edge)
+    await drag(page, closing, { x: closing.x, y: SIDE.width - 20 }, { hold: 150 })
+    await expect(sheet).toHaveCount(0)
+    expect(low).toBeGreaterThanOrEqual(20)
+
+    // On its side: about a third beside the days, which fill what is left of the screen.
+    await page.setViewportSize(SIDE)
+    await shown()
+    expect(await share()).toBe(35)
+    expect((await boxOf(sheet)).width / SIDE.width).toBeCloseTo(0.35, 1)
+    const side = await middle(edge)
+    await drag(page, side, { x: side.x + 100, y: side.y }, { hold: 150 })
+    await expect.poll(share).toBeGreaterThan(44)
+    const [rows, beside] = [await boxOf(board), await boxOf(sheet)]
+    expect(Math.abs(rows.x - beside.x - beside.width)).toBeLessThanOrEqual(1)
+    await edge.focus()
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(share).toBeLessThan(44)
+    await expectNoAxeViolations(page)
+    const end = await middle(edge)
+    await drag(page, end, { x: 20, y: end.y }, { hold: 150 })
+    await expect(sheet).toHaveCount(0)
   })
 })

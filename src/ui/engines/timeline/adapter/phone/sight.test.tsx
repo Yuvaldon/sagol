@@ -2,7 +2,7 @@ import { DOM } from '@config'
 import type { CalendarDate } from '@contracts'
 import { daysFrom } from '@logic'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { SightController, type SightOptions } from './sight'
+import { DAY, SPLITTING, SightController, type SightOptions } from './sight'
 
 // When a press on the board of a phone counts (D-511, G5): what ends a finger's scroll is no press, and a move the board
 // makes by itself, as when more days are read, takes no press away. Sample days, tests only.
@@ -134,5 +134,36 @@ describe('one finger on the board (D-561)', () => {
     finger('touchend', 0, 0)
     vi.runAllTimers()
     expect(posts().map((post) => post.hidden)).toEqual([true, true])
+  })
+})
+
+describe('the edge of a day beside the board (D-596)', () => {
+  it('leaves the days as wide as they are while it moves, and fits them to what it left once it rests', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    const held = document.createElement('div')
+    const scroller = document.createElement('div')
+    scroller.style.direction = 'rtl'
+    held.append(scroller)
+    document.body.append(held)
+    let width = WIDTH
+    Object.defineProperty(scroller, 'clientWidth', { get: () => width })
+    const onCount = vi.fn()
+    const options: SightOptions = { days: daysFrom(FIRST, 60), namesPx: NAMES_PX, wanted: 14, counts: { fewest: 3, most: 14 }, opening: '2026-11-08', on: '2026-11-11', onSight: () => undefined, onRest: () => undefined, onCount }
+    const controller = new SightController(scroller, () => options)
+    controller.layout()
+    const before = scroller.style.getPropertyValue(DAY)
+    held.toggleAttribute(SPLITTING, true)
+    width = 800
+    controller.layout()
+    expect(scroller.style.getPropertyValue(DAY)).toBe(before)
+    held.toggleAttribute(SPLITTING, false)
+    width = 530
+    controller.layout()
+    expect(scroller.style.getPropertyValue(DAY)).toBe(`${String((530 - NAMES_PX) / 14)}px`)
+    // How many days there are is still what the reader asked for.
+    expect(onCount).not.toHaveBeenCalled()
+    controller.dispose()
+    held.remove()
+    vi.unstubAllGlobals()
   })
 })

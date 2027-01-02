@@ -1160,6 +1160,82 @@
   height: calc(var(--safe-bottom) + var(--spacing-lg) + var(--spacing-action));
 }
 
+/* The timeline and the day opened on it share the screen (D-596), by one number the day takes of it. */
+@utility h-day-share {
+  height: calc((100dvh - var(--spacing-head)) * var(--day-share) / 100);
+  max-height: calc(100% - var(--spacing-bar));
+}
+
+@utility w-day-share {
+  width: calc(1% * var(--day-share));
+}
+
+/* Under a finger the day only slides, with its own ground after it, and the board goes on under it. */
+@utility day-slides {
+  [data-splitting] & {
+    will-change: transform;
+  }
+
+  [data-splitting] &::after {
+    content: '';
+    position: absolute;
+    background: var(--color-canvas);
+  }
+
+  [data-splitting] &.w-day-share {
+    margin-inline-start: auto;
+    transform: translateX(var(--day-shift, 0));
+
+    &::after {
+      inset-block: 0;
+      inset-inline-start: 100%;
+      width: 50vw;
+    }
+  }
+
+  [data-splitting] &.h-day-share {
+    transform: translateY(var(--day-shift, 0));
+
+    &::after {
+      inset-inline: 0;
+      top: 100%;
+      height: 100dvh;
+    }
+  }
+}
+
+@utility board-beside {
+  [data-splitting] > &:has(+ .w-day-share) {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+/* The edge between them: a fine handle, and as much around it as a finger finds. */
+@utility split-beside {
+  inset-block: 0;
+  inset-inline-start: -12px;
+  width: 24px;
+  cursor: col-resize;
+}
+
+@utility split-under {
+  top: -16px;
+  inset-inline: 0;
+  height: 30px;
+  cursor: row-resize;
+}
+
+@utility split-handle {
+  width: 5px;
+  height: 36px;
+
+  .split-under > & {
+    width: 36px;
+    height: 4px;
+  }
+}
+
 /* The timeline's day at its tallest (D-564): the dates stay above it, and with them the way to another day. */
 @utility h-under-dates {
   height: calc(100% - var(--spacing-bar));

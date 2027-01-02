@@ -11,6 +11,10 @@ import { countAt, countThatFits, dayWidth, leadFor, pinchedWidth, restIndex, set
 // this keeps the day in sight when anything else moves: the names' column, the screen turned, more days read on either
 // side, two fingers. A day's width is one CSS variable, so none of it renders.
 
+/** Worn by what holds the board and its day, while a finger moves the edge between them (D-596). */
+export const SPLITTING = 'data-splitting'
+export const splits = (element: HTMLElement): boolean => element.closest(`[${SPLITTING}]`) !== null
+
 /** The CSS variables every place on the board is made of. */
 export const DAY = '--day'
 export const NAMES = '--names'
@@ -83,6 +87,8 @@ export class SightController {
   private down: { readonly x: number; readonly y: number } | null = null
   /** The days in sight last told of while two fingers are down. */
   private told = 0
+  /** The room is only lent, until the edge of the day beside it rests. */
+  private lent = false
   private restTimer: ReturnType<typeof setTimeout> | undefined
   private restFrame = 0
   private scrolledAt = Number.NEGATIVE_INFINITY
@@ -125,8 +131,20 @@ export class SightController {
     const { wanted, counts, opening, namesPx } = this.latest()
     this.scroller.style.setProperty(NAMES, `${String(namesPx)}px`)
     if (this.pinch !== null || this.settling !== null) return
+    if (splits(this.scroller)) {
+      this.lent = true
+      return
+    }
     const free = this.free()
     if (free <= 0) return
+    const index = this.lent && this.lead !== null ? this.indexOf(this.lead) : null
+    this.lent = false
+    if (index !== null) {
+      // The days it has go on to the width their new room gives them.
+      this.scroller.toggleAttribute('data-pinched', true)
+      this.settle(countThatFits(wanted, free, counts), index, 0, false)
+      return
+    }
     this.count = countThatFits(wanted, free, counts)
     this.wear(dayWidth(this.count, free))
     this.place(this.lead ?? opening)
@@ -339,8 +357,8 @@ export class SightController {
     this.settle(countAt(this.dayPx, this.free(), this.latest().counts), pinch.day, pinch.place)
   }
 
-  /** The width settles so that `count` whole days fill the room; `day`, with its fraction, stays `place` pixels from the names. */
-  private settle(count: number, day: number, place: number): void {
+  /** The width settles so that `count` whole days fill the room; `day`, with its fraction, stays `place` pixels from the names. `asked`: the number is the reader's. */
+  private settle(count: number, day: number, place: number, asked = true): void {
     const from = this.dayPx
     this.count = count
     const to = dayWidth(count, this.free())
@@ -358,7 +376,7 @@ export class SightController {
       this.move(index * settled)
       this.scroller.toggleAttribute('data-pinched', false)
       this.see(index)
-      this.latest().onCount(this.count)
+      if (asked) this.latest().onCount(this.count)
       this.rested()
     }
     if (reducedMotion()) {
