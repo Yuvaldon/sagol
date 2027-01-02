@@ -1,10 +1,11 @@
 import { TWO_SCREENS } from '@config'
 import { Appearance, type AuthIdentity, type SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useAppearance, useInstallOffer, usePerson, useSession, useShellPlace, useSignOut } from '@logic'
+import { fullName, useAppearance, useInstallOffer, usePerson, useSession, useShellPlace, useSignOut, useVersion } from '@logic'
 import { CircleUserRound, Download, LogOut, Monitor, Moon, SlidersHorizontal, Sun, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Button as AriaButton, Dialog, DialogTrigger } from 'react-aria-components'
+import { Bison } from '../../kit/Bison'
 import { IconSwitch, type IconSwitchOption } from '../../kit/IconSwitch'
 import { InfoDialog } from '../../patterns/Dialogs'
 import { Popover } from '../../primitives/overlays'
@@ -46,6 +47,22 @@ function Who({ identity }: { readonly identity: AuthIdentity }) {
       <p dir="ltr" className="truncate text-end text-small text-text-muted">
         {identity.email}
       </p>
+    </div>
+  )
+}
+
+/** The foot of the profile: the emblem, quiet, and the version under it (D-550). */
+function Foot() {
+  const version = useVersion()
+  return (
+    <div className="flex flex-col items-center gap-xs pt-md pb-sm text-text-faint">
+      <Bison className="w-touch" />
+      {version === null ? null : (
+        <p className="text-caption text-text-muted select-text">
+          <span className="sr-only">{t('testingTools.version')} </span>
+          <bdi className="tabular-nums">{version}</bdi>
+        </p>
+      )}
     </div>
   )
 }
@@ -132,6 +149,7 @@ export function ProfileMenu({ identity }: { readonly identity: AuthIdentity }) {
                 }}
               />
             </div>
+            <Foot />
             <IdentityList exclude={identity.auth_user_id} />
           </Dialog>
         </Popover>
