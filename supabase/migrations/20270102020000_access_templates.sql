@@ -35,6 +35,7 @@ WITH used AS (
 ), one AS (
   SELECT "role_id", min("anchor_type") AS "anchor_type" FROM used GROUP BY "role_id" HAVING count(DISTINCT "anchor_type") = 1
 )
-UPDATE "roles" SET "reach" = one."anchor_type"
+-- A changed row raises its version (D-012), so a form that was open on it is told.
+UPDATE "roles" SET "reach" = one."anchor_type", "version" = "version" + 1, "updated_at" = now()
 FROM one
 WHERE "roles"."id" = one."role_id" AND "roles"."reach" IS NULL AND one."anchor_type" IN ('self', 'organization');

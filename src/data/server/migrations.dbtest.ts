@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import ROOT_UNITS from '../../../supabase/migrations/20261112000400_root_units.sql?raw'
 import SINGLE_ROOT from '../../../supabase/migrations/20261113000000_single_root.sql?raw'
 import CHANGE_SEQ from '../../../supabase/migrations/20261114001500_change_seq.sql?raw'
+import ACCESS_TEMPLATES from '../../../supabase/migrations/20270102020000_access_templates.sql?raw'
 
 // Data migrations replayed on sample rows (D-315): each must be additive and idempotent, since a hosted
 // database already holds rows when it runs. Sample rows live here only (test file).
@@ -270,5 +271,42 @@ describe('change numbers for the rows from before (D-373)', () => {
     expect(await sql`SELECT id, change_seq FROM leave_events ORDER BY id`).toEqual(events)
     expect(await sql`SELECT id, seen_seq FROM report_confirmations ORDER BY id`).toEqual(confirmations)
     expect(await counterOf(org)).toBe(7)
+  })
+})
+
+describe('over whom the roles of before are given (D-611)', () => {
+  async function role(organizationId: string, name: string): Promise<string> {
+    const [row] = await sql`INSERT INTO roles (organization_id, name) VALUES (${organizationId}, ${name}) RETURNING id`
+    return String(row?.id)
+  }
+  async function bind(organizationId: string, roleId: string, anchor: string) {
+    const [rank] = await sql`INSERT INTO command_ranks (organization_id, title, seniority) VALUES (${organizationId}, ${crypto.randomUUID()}, 1) RETURNING id`
+    await sql`
+      INSERT INTO rank_role_bindings (organization_id, command_rank_id, role_id, anchor_type, include_descendants, subject_rank_constraint)
+      VALUES (${organizationId}, ${String(rank?.id)}, ${roleId}, ${anchor}, ${anchor !== 'self'}, 'any')`
+  }
+
+  it('says it where every use of a role says the same, raises the version of no other, and a second run changes nothing', async () => {
+    const org = await organization('Company')
+    const holder = await soldier(org)
+    const own = await role(org, 'Own')
+    const all = await role(org, 'All')
+    const unitOnly = await role(org, 'Unit')
+    const both = await role(org, 'Both')
+    const unused = await role(org, 'Unused')
+    await bind(org, own, 'self')
+    await bind(org, unitOnly, 'home_unit')
+    await bind(org, both, 'self')
+    await sql`INSERT INTO access_grants (organization_id, grantee_soldier_id, role_id, anchor_type) VALUES (${org}, ${holder}, ${all}, 'organization'), (${org}, ${holder}, ${both}, 'organization')`
+
+    await sql.unsafe(ACCESS_TEMPLATES)
+    await sql.unsafe(ACCESS_TEMPLATES)
+
+    const rows = await sql`SELECT id, reach, reach_level_id, version FROM roles`
+    const said = new Map(rows.map((row) => [String(row.id), [row.reach, row.reach_level_id, row.version]]))
+    expect(said.get(own)).toEqual(['self', null, 2])
+    expect(said.get(all)).toEqual(['organization', null, 2])
+    for (const other of [unitOnly, both, unused]) expect(said.get(other)).toEqual([null, null, 1])
+    expect(await sql`SELECT 1 FROM access_grants WHERE paused_at IS NOT NULL`).toHaveLength(0)
   })
 })
