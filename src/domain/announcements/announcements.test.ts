@@ -9,6 +9,7 @@ const message = (n: number, overrides: Partial<Announcement> = {}): Announcement
   organization_id: OrganizationId.parse(uuid(900)),
   author_id: S.cc,
   soldier_id: null,
+  soldier_ids: null,
   body: 'x',
   created_at: `2026-11-0${String(n)}T08:00:00Z`,
   archived_at: null,
@@ -27,6 +28,14 @@ describe('a message to the people (D-576)', () => {
     expect(isAddressedTo(message(1, { soldier_id: S.f11 }), S.f11)).toBe(true)
     expect(isAddressedTo(message(1, { soldier_id: S.f12 }), S.f11)).toBe(false)
     expect(isAddressedTo(message(1), S.cc)).toBe(false)
+  })
+
+  it('comes to several it names, and to nobody else, also who joined after it (D-585)', () => {
+    const several = message(1, { soldier_ids: [S.f11, S.f12] })
+    expect(isAddressedTo(several, S.f11)).toBe(true)
+    expect(isAddressedTo(several, S.f21)).toBe(false)
+    expect(isAddressedTo(message(1, { soldier_ids: [S.cc, S.f11] }), S.cc)).toBe(false)
+    expect(waiting([several], [], '2026-11-02T00:00:00Z')).toEqual([id(1)])
   })
 
   it('waits until it was read or taken back, the oldest first', () => {
