@@ -1,4 +1,4 @@
-import { BOARD, GESTURE } from '@config'
+import { BOARD } from '@config'
 
 // Where everything on a phone's calendar stands (D-518). One number places it all: 0 is the month, 1 the month above
 // half a screen of the day, 2 the whole day under its own week. A finger moves that number and nothing else, so no two
@@ -128,22 +128,6 @@ export function placeVars(at: Placed): Readonly<Record<`--${string}`, string>> {
     '--thin': at.thin.toFixed(3),
     '--lines': at.lines.toFixed(3),
   }
-}
-
-/** The month a finger that moved `dx` sideways leaves in sight: the next one, the one before, or the same. */
-export type MonthStep = -1 | 0 | 1
-
-/** How much of a month has to come in before a finger that rests leaves it there. */
-const COMES_IN = 1 / 3
-
-/**
- * Where a month let go sideways lands (D-556). The months run right to left, so a finger moving right brings the next one in. A
- * quick finger goes its way however little it moved, and stays when it turned back; a slow one goes once a third is in.
- */
-export function sideLanding(dx: number, width: number, velocity: number): MonthStep {
-  const way: MonthStep = dx > 0 ? 1 : dx < 0 ? -1 : 0
-  if (Math.abs(velocity) >= GESTURE.flingPxPerMs) return Math.sign(velocity) === way ? way : 0
-  return Math.abs(dx) >= width * COMES_IN ? way : 0
 }
 
 /** How many leaves a cell names, when some day of the week has `most`: never one cut in half, with room for the count. */

@@ -1,7 +1,7 @@
 import { DAY_REPORT_GROUPS, DEVICE_KEYS, type DayReportGroup } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
-import { fullName, reportGroups, reportText, useDeviceFlag, useReportOfDay } from '@logic'
+import { fullName, reportGroups, reportText, useDeviceFlag, useReportOfDay, useReportsBeside } from '@logic'
 import { ArrowDownRight, ArrowUpLeft, House, User, type LucideIcon } from 'lucide-react'
 import { SectionTitle } from '../../kit/SectionTitle'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
@@ -22,6 +22,7 @@ const SIGNS: Readonly<Record<DayReportGroup, { readonly Icon: LucideIcon; readon
 
 export function ReportOfDay({ day }: { readonly day: CalendarDate }) {
   const loaded = useReportOfDay(day)
+  useReportsBeside(day, loaded.status === 'ready')
   const withoutReasons = useDeviceFlag(DEVICE_KEYS.dayReportWithoutReasons)
   if (loaded.status === 'failed') return <FailureNotice error={loaded.error} />
   if (loaded.status === 'loading') return <LoadingNotice />

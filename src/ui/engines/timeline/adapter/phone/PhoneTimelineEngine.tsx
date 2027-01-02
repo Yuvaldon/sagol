@@ -1,6 +1,6 @@
 import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
-import { datePressed, dayInSight, daysInSight, jumpLead, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardJump, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
+import { datePressed, dayInSight, daysInSight, jumpLead, leadHolding, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardJump, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
 import { t } from '@i18n'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
@@ -34,12 +34,13 @@ interface OnDayTimelineProps extends Omit<ComponentProps<typeof PhoneTimeline>, 
   /** The marked day is open with the board (D-564). */
   readonly opened: boolean
   readonly side: boolean
+  readonly onDayBeside: (day: CalendarDate) => void
   readonly onClose: () => void
   readonly bindClose: (close: (() => void) | null) => void
 }
 
 /** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515), and the day itself once it is asked for. */
-function OnDayTimeline({ frame, beside, today, opened, side, onClose, bindClose, ...timeline }: OnDayTimelineProps) {
+function OnDayTimeline({ frame, beside, today, opened, side, onDayBeside, onClose, bindClose, ...timeline }: OnDayTimelineProps) {
   const { mark, show } = useBoardMark()
   const onDay = useOnDay(frame.model, mark?.day, mark?.only)
   return (
@@ -58,7 +59,7 @@ function OnDayTimeline({ frame, beside, today, opened, side, onClose, bindClose,
         />
       </div>
       {onDay === null || beside === null ? null : createPortal(<DayPills counts={onDay.counts} only={mark?.only} onShow={show} />, beside)}
-      {opened && mark?.day !== undefined ? <DayUnder frame={frame} day={mark.day} today={today} beside={side} onClose={onClose} bindClose={bindClose} /> : null}
+      {opened && mark?.day !== undefined ? <DayUnder frame={frame} day={mark.day} today={today} beside={side} onDay={onDayBeside} onClose={onClose} bindClose={bindClose} /> : null}
     </div>
   )
 }
@@ -124,11 +125,16 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     },
     [select, marked, day, today],
   )
-  const go = useCallback((to: CalendarDate, smoothly: boolean) => {
-    const lead = openingDay(to)
-    setReach((held) => (lead >= held.from && to <= held.to ? held : reachFor(null, lead, BOARD.phone.days)))
+  const leadWith = useCallback((lead: CalendarDate, smoothly: boolean) => {
+    setReach((held) => (lead >= held.from && lead <= held.to ? held : reachFor(null, lead, BOARD.phone.days)))
     handle.current?.go(lead, smoothly)
   }, [])
+  const go = useCallback(
+    (to: CalendarDate, smoothly: boolean) => {
+      leadWith(openingDay(to), smoothly)
+    },
+    [leadWith],
+  )
   const bind = useCallback((bound: SightHandle | null) => {
     handle.current = bound
   }, [])
@@ -143,6 +149,17 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     const { lead, count } = seen.current
     if (dayInSight(lead, count, named, named) !== named) go(named, true)
   }, [named, go])
+
+  // The mark goes with the day, and the board only as far as brings it into sight.
+  const onDayBeside = useCallback(
+    (to: CalendarDate) => {
+      toggle({ day: to })
+      const { lead, count } = seen.current
+      const next = leadHolding(lead, count, to)
+      if (next !== lead) leadWith(next, true)
+    },
+    [toggle, leadWith],
+  )
 
   const jump = (small: boolean) => (
     <MonthJump
@@ -184,6 +201,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             today={today}
             opened={opened}
             side={side}
+            onDayBeside={onDayBeside}
             onClose={onClose}
             bindClose={bindClose}
             onDate={paired ? onDate : undefined}
