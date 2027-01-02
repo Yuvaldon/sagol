@@ -15,6 +15,7 @@ import {
   toCreateDeploymentInput,
   toSetDeploymentMembersInput,
   toUpdateDeploymentInput,
+  turnDraft,
 } from './deployments'
 
 // Sample rows, test data only.
@@ -166,6 +167,13 @@ describe('a new rotation from the previous one (D-222)', () => {
     expect(isRotationClosable(next, today)).toBe(false)
     expect(isRotationClosable(next, CalendarDate.parse('2026-12-01'))).toBe(true)
     expect(isRotationClosable(deployment({ ...earlier, closed_at: AT }), today)).toBe(false)
+  })
+
+  it('a turn at home is entered on the days of the rotation it was asked from, and in none that is closed', () => {
+    const today = CalendarDate.parse('2026-09-15')
+    expect(turnDraft(next, today)).toEqual({ start_date: next.start_date, end_date: next.start_date })
+    expect(turnDraft(latest, today)).toEqual({ start_date: today, end_date: today })
+    expect(turnDraft(deployment({ ...earlier, closed_at: AT }), today)).toBeNull()
   })
 
   it("starts with the previous list's soldiers for all the new days, else with those placed", () => {

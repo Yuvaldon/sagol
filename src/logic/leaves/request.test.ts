@@ -11,6 +11,7 @@ import {
   requestTimes,
   requestTypes,
   requestUntil,
+  startedRequest,
   steppedEvery,
   toRequestInput,
   weekFits,
@@ -68,6 +69,13 @@ describe('its days on the month', () => {
   it('starts over from a day before it, and after a new first day asks for the last', () => {
     expect(pressedDay(asked(), 'end', '2026-11-16')).toMatchObject({ values: { start: '2026-11-16', end: null }, part: 'end' })
     expect(pressedDay(asked(), 'start', '2026-11-25')).toMatchObject({ values: { start: '2026-11-25', end: null }, part: 'end' })
+  })
+
+  it('lets go of the day it comes back until, once its days pass that day', () => {
+    const until = asked({ repeats: true, until: '2026-11-30' })
+    expect(pressedDay(until, 'start', '2026-11-25').values.until).toBe('2026-11-30')
+    expect(pressedDay(until, 'end', '2026-12-02').values.until).toBeNull()
+    expect(pressedDay(until, 'start', '2026-12-02').values.until).toBeNull()
   })
 
   it('offers no day that has passed, and no end to the repetition before the first time is over', () => {
@@ -146,5 +154,19 @@ describe('the leaves it becomes', () => {
   it('is sent as leaves of their own, with the words as they were written', () => {
     const input = toRequestInput(asked({ reason: ' טיול ' }), requestPlan(asked(), inRound, ENDS), true)
     expect(input).toMatchObject({ as_approved: true, leaves: [{ soldier_id: YAEL, deployment_id: ROUND, leave_type_id: TYPE.id, start_date: '2026-11-18', end_date: '2026-11-21', reason: ' טיול ' }] })
+  })
+})
+
+describe('what the form opens with', () => {
+  const offer = { today: '2026-11-11', soldiers: [{ id: YAEL }, { id: IDO }], selfOnly: false, self: YAEL, types: [TYPE] }
+
+  it('takes the days and the soldiers of the draft, of those who may be asked for', () => {
+    expect(startedRequest(offer, { soldier_id: IDO, start_date: '2026-11-18', end_date: '2026-11-21' })).toMatchObject({ soldier_ids: [IDO], leave_type_id: TYPE.id, start: '2026-11-18', end: '2026-11-21' })
+    expect(startedRequest({ ...offer, soldiers: [{ id: YAEL }] }, { soldier_ids: [IDO, YAEL] }).soldier_ids).toEqual([YAEL])
+  })
+
+  it('begins today, for nobody, and for the reader who asks for themself alone', () => {
+    expect(startedRequest(offer, null)).toMatchObject({ soldier_ids: [], start: '2026-11-11', end: null })
+    expect(startedRequest({ ...offer, selfOnly: true }, null).soldier_ids).toEqual([YAEL])
   })
 })
