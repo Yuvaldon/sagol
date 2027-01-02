@@ -68,8 +68,8 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
       className={`pointer-events-none absolute top-1/2 z-1 flex -translate-y-1/2 items-center justify-center ${edges(at)} ${PILLS[sign.kind]}`}
       style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
     >
-      {sign.kind === 'duty' ? null : <span className={`leave-line ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
-      {Icon === null ? null : (
+      {sign.kind === 'duty' ? null : <span className={`leave-line ${at.to - at.from < 2 ? 'leave-line-alone' : ''} ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
+      {Icon === null || (at.to - at.from < 2 && sign.kind !== 'duty') ? null : (
         <Icon className="sticky shrink-0" strokeWidth={ICON_STROKE} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
       )}
     </span>

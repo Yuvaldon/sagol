@@ -908,6 +908,11 @@
   border-radius: 2px;
 }
 
+/* In a capsule of one day it stands alone, in the middle. */
+@utility leave-line-alone {
+  inset-inline-start: calc(50% - 1.35px);
+}
+
 /* What a request says in two lines of a narrow cell, broken where it must be. */
 @utility cal-two-lines {
   display: -webkit-box;
