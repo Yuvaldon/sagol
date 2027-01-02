@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -482,6 +482,7 @@ am = amends, ref = refines, ext = extends.
 | D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
 | D-555 | One takes back their own request while it waits | domain, data | |
+| D-556 | The month follows a finger sideways | logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7501,3 +7502,16 @@ cancel what was approved.
 
 **Alternatives rejected:** `leaves:delete` for soldiers (an approved leave would go without its commander); a rule in the row alone (the command would not hold it).
 **Why:** the owner, looking as a soldier: a request that was sent and still waits could not be taken back.
+
+## D-556 — The month follows a finger sideways
+2027-01-02 · accepted · refines D-536, D-518
+A swipe over the month only changed it once the finger had left, so nothing said where one was going.
+- **The month follows the finger**, one to one, with the month that comes next beside it, already written. Let go, it goes on once a third of the next one is in, or with a quick
+  finger however little it moved, and otherwise goes back (`sideLanding`). A finger that lands while a month is still on its way finds it there, so quick swipes each bring one.
+- **One way at a time.** Whichever way the finger goes first, sideways over the months or up to the day, it goes until it lifts.
+- **The months beside are drawn only under a finger.** Their leaves are read ahead, each month by itself and only once the one in sight is here (`useMonthsLeaves`), so going on finds
+  them written and the month in sight never waits for them.
+- Who asked the phone for less motion gets the next month in its place, with no movement.
+- In the pilot's two screens; the other calendars are as they were.
+
+**Why:** the owner: a flowing swipe between the months, as a phone's own calendar has it.
