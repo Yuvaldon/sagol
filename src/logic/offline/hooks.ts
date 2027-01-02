@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useSyncExternalStore }
 import { todayIn } from '@domain'
 import { usePorts } from '../runtime/context'
 import { useTimezone, useToday } from '../session/today'
-import { shownLeaves, type WaitingAct } from './act'
+import { shownLeaves, waits, type WaitingAct } from './act'
 import type { Outbox } from './outbox'
 
 // What the screens know of the connection (D-578) and of what waits to be sent (D-579).
@@ -51,6 +51,13 @@ export function useWaitsToBeSent(): (id: LeaveId) => boolean {
   const acts = useActs()
   const shown = useMemo(() => shownLeaves(acts), [acts])
   return useCallback((id) => shown.has(id), [shown])
+}
+
+/** Whether a leave was asked for on this phone and was not sent yet. */
+export function useMadeHere(): (id: LeaveId) => boolean {
+  const acts = useActs()
+  const made = useMemo(() => new Set(acts.filter(waits).flatMap(({ act }) => (act.kind === 'request' ? act.shown.map(({ id }) => id) : []))), [acts])
+  return useCallback((id) => made.has(id), [made])
 }
 
 /** The same, asked at the moment an act has answered. */

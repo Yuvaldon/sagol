@@ -142,6 +142,15 @@ export function planLeaveTransition(
 export type LeaveCreationSource = 'create' | 'duplicate'
 
 /**
+ * Whether what is entered is asked for as approved (D-589): by who may approve every soldier in it, themself too where their
+ * permissions say so. `chosen` is their own choice, where one is offered (D-121), and NULL where none is. The command still
+ * checks the permission (D-013).
+ */
+export function entersApproved(mayApproveAll: boolean, chosen: boolean | null): boolean {
+  return mayApproveAll && (chosen ?? true)
+}
+
+/**
  * A new leave is pending, or approved in one step when `as_approved` and the actor also
  * holds `leaves:approve` over the soldier (D-013).
  */

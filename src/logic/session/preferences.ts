@@ -1,4 +1,4 @@
-import { DEVICE_KEYS, WHOLE_DEVICE } from '@config'
+import { DEVICE_KEYS, FEATURE_IDS, WHOLE_DEVICE } from '@config'
 import {
   Appearance,
   SoldierPreferences,
@@ -12,6 +12,7 @@ import { useCommand } from '../queries/command'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import { useFeature } from '../runtime/features'
 import { useIsViewing } from './viewed'
 
 // The signed-in soldier's own preferences (D-041, D-121). No row means the defaults, which the contract fills in.
@@ -139,4 +140,15 @@ export function useKnownAppearance(): Appearance {
     if (editable && !viewing) device.local.write(DEVICE_KEYS.appearance, WHOLE_DEVICE, appearance)
   }, [device, appearance, editable, viewing])
   return appearance
+}
+
+/**
+ * Whether what they enter starts as approved: their own choice where one is offered (D-121), and NULL where none is, which
+ * leaves it to what they may approve (D-589).
+ */
+export function useApproveChoice(): boolean | null {
+  const offered = useFeature(FEATURE_IDS.approveChoice)
+  const preferences = useMyPreferences()
+  if (!offered) return null
+  return preferences.status === 'ready' && preferences.value.create_leaves_as_approved
 }

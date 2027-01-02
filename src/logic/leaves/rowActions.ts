@@ -1,7 +1,7 @@
 import type { Leave, LeaveId } from '@contracts'
 import { LEAVE_PERMISSIONS, mayAskChange } from '@domain'
 import { useCallback, useMemo } from 'react'
-import { useWaitsToBeSent } from '../offline/hooks'
+import { useMadeHere, useWaitsToBeSent } from '../offline/hooks'
 import { checkOn } from '../permissions/checks'
 import { useCan } from '../permissions/hooks'
 import { usePorts } from '../runtime/context'
@@ -82,9 +82,15 @@ const NOTHING: readonly RowAction[] = []
 /** What goes on without the server (D-579): the answer to a request, and taking back one that was not sent. */
 const WITHOUT_SERVER: ReadonlySet<RowAction> = new Set(['approve', 'decline', 'withdraw', 'cancel'])
 
-/** What is offered on a leave that still waits on this phone: an answer to it can be taken back in its place, and nothing more. */
-export function whileUnsent(actions: readonly RowAction[], waiting: boolean): readonly RowAction[] {
-  return waiting ? actions.filter((action) => WITHOUT_SERVER.has(action)) : NOTHING
+const TAKEN_BACK: readonly RowAction[] = ['cancel']
+
+/**
+ * What is offered on a leave that still waits on this phone: an answer to it can be taken back in its place, and nothing more; one
+ * that was `made` here as approved is its maker's to take back, whatever they may do to one the server holds.
+ */
+export function whileUnsent(actions: readonly RowAction[], { waiting, made }: { readonly waiting: boolean; readonly made: boolean }): readonly RowAction[] {
+  if (waiting) return actions.filter((action) => WITHOUT_SERVER.has(action))
+  return made ? TAKEN_BACK : NOTHING
 }
 
 export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => readonly RowAction[] {
@@ -94,6 +100,7 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
   const moves = useWaitingMoves(leaves)
   const mayNote = useMayNote()
   const unsent = useWaitsToBeSent()
+  const made = useMadeHere()
   const asked = useMemo(
     () =>
       leaves.map((leave) => ({
@@ -137,10 +144,10 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
               edit: isEditable(leave) && can(checkOn(EDIT_PERMISSION, leave.soldier_id)),
             },
           })
-          return [leave.id, unsent(leave.id) ? whileUnsent(actions, leave.status === 'pending') : actions] as const
+          return [leave.id, unsent(leave.id) ? whileUnsent(actions, { waiting: leave.status === 'pending', made: made(leave.id) }) : actions] as const
         }),
       ),
-    [asked, can, moves, actor, mayNote, unsent],
+    [asked, can, moves, actor, mayNote, unsent, made],
   )
   return useCallback((leaveId) => offered.get(leaveId) ?? NOTHING, [offered])
 }

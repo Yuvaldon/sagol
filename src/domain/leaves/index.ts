@@ -7,6 +7,7 @@ export {
   isOwnWaitingRequest,
   archivedSoldierIssues,
   leaveEditKind,
+  entersApproved,
   leaveReasonIssues,
   planLeaveCreation,
   planLeaveEdit,

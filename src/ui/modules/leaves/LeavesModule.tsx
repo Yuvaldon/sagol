@@ -2,6 +2,7 @@ import { FEATURE_IDS, NEW_ENTITY, ROUND_ENTITY } from '@config'
 import { t } from '@i18n'
 import {
   isRotationLeave,
+  useApproveChoice,
   useFeature,
   useLeaveCreation,
   useLeaveRoundSetup,
@@ -30,6 +31,8 @@ function NewLeave() {
   const types = useLeaveTypes()
   const groups = useLeaveTypeGroups()
   const preferences = useMyPreferences()
+  // Shown as a switch in the form itself: it starts on, and the form drops it for whom the actor may not approve (D-589).
+  const approveChoice = useApproveChoice()
   const creation = useLeaveCreation(soldiers.status === 'ready' ? soldiers.value : NO_SOLDIERS)
   const rounds = useLeaveRoundSetup()
   const plans = useFeature(FEATURE_IDS.roundPlanner)
@@ -64,7 +67,7 @@ function NewLeave() {
     groups: groups.value,
     types: liveTypes,
     today,
-    approveNow: preferences.value.create_leaves_as_approved,
+    approveNow: approveChoice ?? true,
   }
   // A collective leave needs more than one soldier to choose from (D-179), and a round plan an open rotation too (D-316).
   // The plan has its own entry, a row of "ניהול" and a card of "היום" (OI-389, D-482).
