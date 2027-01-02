@@ -7920,6 +7920,11 @@ for others.
 - **Equal** is said only after the sheet's own board was read and each day of each soldier is the same, within a quarter of an hour.
 - **Off unless set.** It needs the function's `SHEET_ID` and `SHEET_KEY`. Staging's id is the trial copy, in its workflow; production's
   workflow sets neither. A link never writes into another file than the one it was started on.
+- **What an administrator sees.** One row of "ניהול": a green dot with the time of the last equal reading, a gray one while it is off,
+  a red one when something needs a person, always beside words. Its page is the switch and a line for each soldier, those who need
+  something first; a line opens in its place with what would be written or what was changed there, and has at most two acts: to write
+  what the app says, and the soldier's name there. Starting asks once, with how many changes wait; pausing is one press. Where no
+  sheet is offered, and for anyone else, there is no row. An open screen asks again every five minutes: a run that stopped tells nobody.
 - What the service cannot give is a write only if nothing changed since the reading. Everything is one request that is carried out whole
   or not at all, and the sheet is read again right after it: a row of someone else's that is gone is told.
 **Alternatives rejected:** a queue of changes (a lost or doubled item leaves the two apart for good, and nobody knows); deleting rows
