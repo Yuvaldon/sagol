@@ -785,7 +785,7 @@ export function describeLeaveContract(
           { id: categoryId, organization_id: organization, name: 'Role', selection_mode: 'multiple', default_lifetime: 'rotation', color_key: 'teal', sort_order: 0, ...audit },
         ])
         await harnessOf().seed('tags', [
-          { id: tagId, organization_id: organization, category_id: categoryId, name: 'Driver', color_key: null, sort_order: 0, ...audit },
+          { id: tagId, organization_id: organization, category_id: categoryId, name: 'Driver', color_key: null, icon_key: null, sort_order: 0, ...audit },
         ])
         const earlier = await seedRotation(harnessOf(), organization, [], { start_date: '2025-06-01', end_date: '2025-06-30' })
         const holds = (deployment_id: DeploymentId) => ({

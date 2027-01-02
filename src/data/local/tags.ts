@@ -23,7 +23,7 @@ import {
 } from '@contracts'
 import { archiveTagCategoryIssues, rotationClosedIssues, selectionModeChangeIssues, soldierTarget, tagSelectionIssues } from '@domain'
 import { holds, loadActorScope, type ActorScope } from './actor'
-import { colorKeyIssues } from './checks'
+import { colorKeyIssues, tagIconIssues } from './checks'
 import { tableOf } from './store'
 import type { LocalDependencies } from './dependencies'
 import { asResult, parseInput, parsedRow } from './failure'
@@ -107,6 +107,7 @@ const TAG_SPEC: ReferenceSpec<Tag> = {
   targetOf: () => ORGANIZATION,
   rowIssues: async (check) => [
     ...colorKeyIssues(check.before?.color_key, check.row.color_key),
+    ...tagIconIssues(check.before?.icon_key, check.row.icon_key),
     ...(await categoryIssues(check)),
     ...(await nameIssues(check)),
   ],

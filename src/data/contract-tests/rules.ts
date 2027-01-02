@@ -222,7 +222,7 @@ export function describeRuleContract(
         }),
       )
       const medic = valueOf(
-        await adapter().commands.tags.create({ id: TagId.parse(crypto.randomUUID()), category_id: category.id, name: 'Medic', color_key: null, sort_order: 0 }),
+        await adapter().commands.tags.create({ id: TagId.parse(crypto.randomUUID()), category_id: category.id, name: 'Medic', color_key: null, icon_key: null, sort_order: 0 }),
       )
       const medics: FilterExpression = { where: { kind: 'tag', match: 'any', tag_ids: [medic.id] } }
       expect((await create({ population_filter: medics, group_by: 'tag' })).population_filter).toEqual(medics)

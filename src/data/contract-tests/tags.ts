@@ -30,7 +30,7 @@ function categoryInput(overrides: Partial<CreateTagCategoryInput> = {}): CreateT
 }
 
 function tagInput(category: TagCategory, overrides: Partial<CreateTagInput> = {}): CreateTagInput {
-  return { id: newTagId(), category_id: category.id, name: 'Medic', color_key: null, sort_order: 0, ...overrides }
+  return { id: newTagId(), category_id: category.id, name: 'Medic', color_key: null, icon_key: null, sort_order: 0, ...overrides }
 }
 
 const VIEW_TAGS: Permission = { resource: 'tags', action: 'view' }
@@ -115,10 +115,22 @@ export function describeTagContract(
         ])
       })
 
+      it('keeps an icon of the closed list, lets it go, and refuses any other (D-546)', async () => {
+        const category = await createCategory()
+        const tag = await createTag(category, { icon_key: 'medic' })
+        expect(tag.icon_key).toBe('medic')
+        const refused = [{ path: ['icon_key'], code: 'invalid_value' }]
+        expect(issuesOf(await adapter().commands.tags.create(tagInput(category, { name: 'Other', icon_key: 'rocket' })))).toEqual(refused)
+        expect(issuesOf(await adapter().commands.tags.update({ id: tag.id, expected_version: 1, changes: { icon_key: 'rocket' } }))).toEqual([{ path: ['changes', 'icon_key'], code: 'invalid_value' }])
+        const renamed = valueOf(await adapter().commands.tags.update({ id: tag.id, expected_version: 1, changes: { name: 'Medic 2' } }))
+        expect(renamed.icon_key).toBe('medic')
+        expect(valueOf(await adapter().commands.tags.update({ id: tag.id, expected_version: 2, changes: { icon_key: null } })).icon_key).toBeNull()
+      })
+
       it('needs a live, visible category for a new tag, and a free name inside it', async () => {
         const category = await createCategory()
         const tag = await createTag(category)
-        expect(tag).toMatchObject({ category_id: category.id, color_key: null, created_by: ownerId })
+        expect(tag).toMatchObject({ category_id: category.id, color_key: null, icon_key: null, created_by: ownerId })
         expect(issuesOf(await adapter().commands.tags.create(tagInput(category)))).toEqual([{ path: ['name'], code: 'already_exists' }])
         const other = await createCategory({ name: 'Other' })
         expect(valueOf(await adapter().commands.tags.create(tagInput(other))).name).toBe('Medic')
