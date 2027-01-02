@@ -198,7 +198,7 @@ am = amends, ref = refines, ext = extends.
 | D-179 | Deployments, collective leave, copies of a leave and personal seniority on screen | domain, data, logic, config, contracts, ui | ref D-212; ref D-257, D-258, D-259; ref D-267, D-268, D-270 |
 | D-180 | The organization's setup: steps, who sees them, where it opens | config, logic, ui | ref D-251, D-254, D-256, D-262; am D-285; ref D-297; ref D-347 |
 | D-181 | The dark set, and the soldier's choice of appearance | contracts, logic, ui | ref D-187; ref D-253; ext D-358 |
-| D-182 | The installable app: manifest, icons and head, from the theme and i18n | config, ui, tooling | |
+| D-182 | The installable app: manifest, icons and head, from the theme and i18n | config, ui, tooling | ref D-548 |
 | D-183 | The service worker caches the app shell only, and a new version waits for the soldier | config, logic, ui, app, tooling | ref D-353; ext D-359; ref D-444 |
 | D-184 | The install offer in the user menu, and sign-in in the installed app | logic, ui, app | ref D-253, D-274; ref D-356 |
 | D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | |
@@ -209,7 +209,7 @@ am = amends, ref = refines, ext = extends.
 | D-204 | The remote adapter: one POST per call to the command gateway | data, config, app | ref D-207; ref D-348; ref D-542 |
 | D-205 | The inbox's closed section reads a span of dates around today | config, logic | |
 | D-206 | A local export loads into the backend once, through a SQL function | backend, data | |
-| D-207 | Google sign-in through Supabase Auth, loaded only in production modes | contracts, config, data, logic, ui, app | ref D-184 |
+| D-207 | Google sign-in through Supabase Auth, loaded only in production modes | contracts, config, data, logic, ui, app | ref D-184; ref D-548 |
 | D-208 | The bootstrap claimant is a data dependency: the owner email on the server | data, backend | |
 | D-209 | Environments, the Vercel deploy and the function bundle | app, config, data, backend, tooling | ext D-280; ext D-295 |
 | D-210 | Code splitting: the env's adapter pair and libraries in chunks of their own | data, app, tooling | ref D-183; ref D-543 |
@@ -371,7 +371,7 @@ am = amends, ref = refines, ext = extends.
 | D-442 | "שמירת השינויים": the board keeps the saved view it was put in, and saves a change over it | config, logic, i18n, ui | am D-462 |
 | D-443 | "סטטוס דוח 1" adds tomorrow's report from a config cut-over hour in the organization's time zone | domain, config, logic, ui | am D-463 |
 | D-444 | The D-183 update flow is walked in a browser by changing the built worker on disk | tooling | |
-| D-445 | Join linking auto-links on either detail: the invite email, or the personal id with a close name | contracts, domain, data, backend || ref D-451 |
+| D-445 | Join linking auto-links on either detail: the invite email, or the personal id with a close name | contracts, domain, data, backend || ref D-451; ref D-548 |
 | D-446 | Names compare leniently: light typos per name part | domain, config, data | |
 | D-447 | Every pending join request carries a derived readiness and, when it needs review, the reason | contracts, domain, data, logic || ref D-451 |
 | D-448 | Bulk approval links every `ready` request | logic | |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -474,6 +474,7 @@ am = amends, ref = refines, ext = extends.
 | D-545 | A drawer has one main action, at its foot | ui | |
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
+| D-548 | A first entry: the emblem, one question, and in | config, contracts, domain, data, logic, ui, app | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7400,3 +7401,20 @@ A soldier opened among the people showed a part of them, and the rest in a drawe
   a row that opens in its place (`ChoiceRow`), and one ✓ saves it all. What the reader may not change stays words. The phone's back leaves the edit first.
 
 **Why:** the owner: no drawer that only shows more, and no two saves for one person.
+
+## D-548 — A first entry: the emblem, one question, and in
+2027-01-02 · accepted · refines D-182, D-207, D-445, D-536
+One who came to the app for the first time met two forms on a card: a sentence and a button, and then three fields and a send.
+- **The emblem alone.** The bison comes into focus out of the dark and Google's button rises under it, in Google's own colors with its whole logo. Its gradient lives: two soft
+  lights drift inside it, and one breathes behind it. All of it stands still under reduced motion.
+- **One question.** After Google the emblem rises and the name is there to read and to correct: the account's own, where it is in Hebrew, as the unit writes its names. Then the
+  personal number, which is a must here, in seven places; the last digit sends it. Nothing else is pressed.
+- **The answer.** Who is linked (D-445) goes in as the emblem leaves out of focus over the app (`EntryVeil`). Anyone else sees that the commander has the request, now and each
+  time they open the app, with a quiet way to withdraw it. A request that was turned down says so above the same question. ✕ is for another Google account, and Google asks which.
+- **Invited ahead.** `OnboardingState.invited` says that the unit entered this verified address for one soldier, so nothing is asked and the request goes by itself. It speaks of
+  the asker's own address only, never of a personal number.
+- **The emblem's colors** are the app's purple, in the icon too (`brand-light`, `brand`, `brand-deep`), deeper at night where it stands on the entry's dark ground.
+- **Loading** shows the emblem with a light passing through it, only after 400 ms.
+- All of it in the pilot's two screens; the forms of before stay for the rest.
+
+**Why:** the owner: the first moment of a soldier in the app is an entry and not a form, and nobody waits for an approval that their own number can give.
