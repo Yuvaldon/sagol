@@ -58,9 +58,14 @@ export const SEARCH_PARAMS = {
   who: 'who',
   /** The one soldier the calendar is on (D-536), over every other condition. */
   person: 'person',
+  /** The request the board was opened on from the list of requests, and the board's own conditions, set aside meanwhile (D-587). */
+  jump: 'jump',
 } as const
 
 export type SearchParamName = (typeof SEARCH_PARAMS)[keyof typeof SEARCH_PARAMS]
 
 /** The history entry an open overlay pushed carries this key in its state, so the back button closes the overlay (D-332). */
 export const OVERLAY_HISTORY_KEY = 'overlay'
+
+/** The entry of a list that the board was opened from carries this key: where its open row stood, for the way back (D-587). */
+export const LIST_PLACE_KEY = 'listPlace'
