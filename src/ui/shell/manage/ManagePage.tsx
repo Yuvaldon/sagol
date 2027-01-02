@@ -4,6 +4,7 @@ import {
   liveRules,
   nextSetupStep,
   useAvailabilityRules,
+  useCompanySheet,
   useFeature,
   useLinkReviewAccess,
   useModuleAccess,
@@ -16,6 +17,7 @@ import {
   useSetupProgress,
   useShellPlace,
   useSoldiers,
+  useTimezone,
   useUnits,
   type RoundPlanning,
   type SetupStep,
@@ -24,6 +26,7 @@ import { ChevronLeft } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode, type Ref } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Badge } from '../../kit/Badge'
+import { StatusDot } from '../../kit/StatusDot'
 import { progressText } from '../../modules/setup/steps'
 import { useNavigationEntries, useSetupEntries, type ModuleEntry } from '../moduleEntries'
 import { useOpener, useOpenerFallback } from '../chrome'
@@ -31,6 +34,7 @@ import { LoadingNotice } from '../../patterns/Notices'
 import { useIsDesktop } from '../../patterns/media'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { AddSoldiersPage } from './AddSoldiersPage'
+import { CompanySheetPage } from './CompanySheetPage'
 import { useScreens } from '../screens/screens'
 import { JoinsPage } from './JoinsPage'
 import { MessagesSheet } from './MessagesSheet'
@@ -39,6 +43,7 @@ import { DESIGNED_TOOLS, KEPT_TOOLS, ROUND_ROW_AFTER, useInboxEntry, useSettings
 import { RulesPage } from './RulesPage'
 import { SettingsPage } from './SettingsPage'
 import { SoldiersPage } from './SoldiersPage'
+import { standingText } from './sheetWords'
 
 // "ניהול" (D-456, D-482): an index of thin rows, each a tool's name with what it holds now and a chevron. The designed
 // tools come first, each opening its page: "חיילים", "בקשות הצטרפות", the leave-round planner and "כללי נוכחות"; after a
@@ -113,6 +118,31 @@ function roundValue(planning: RoundPlanning): ReactNode {
 
 /** The page each designed row opens, so the column marks the one open beside it. */
 const ROW_PAGES: Readonly<Partial<Record<string, PageId>>> = { soldiers: 'soldiers', accountLinks: 'joins', rules: 'rules' }
+
+/** How the sync to the company's sheet stands (D-600): the time it was last read as equal, and in words anything else. */
+function SheetRow({ current }: { readonly current: boolean }) {
+  const place = useShellPlace()
+  const timezone = useTimezone()
+  const { page } = useCompanySheet()
+  if (page.status !== 'ready' || page.value === null) return null
+  const { tone, words, time } = standingText(page.value, timezone)
+  return (
+    <Row
+      labelKey="companySheet.title"
+      value={
+        <span className="flex items-center gap-snug">
+          <StatusDot tone={tone} />
+          {time ?? words}
+          {time === null ? null : <span className="sr-only"> {words}</span>}
+        </span>
+      }
+      onPress={() => {
+        place.openPage('sheet')
+      }}
+      current={current}
+    />
+  )
+}
 
 /** The rows of "ניהול": the designed tools, then the kept ones and "הגדרות"; `current` is the page open beside them. */
 function ToolRows({ current }: { readonly current: PageId | null }) {
@@ -189,6 +219,7 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
       {designed.length > 0 ? <ul className="flex flex-col">{designed}</ul> : null}
       <ul className="flex flex-col">
         {messages}
+        <SheetRow current={current === 'sheet'} />
         {kept}
         {sections.length > 0 ? (
           <Row
@@ -272,6 +303,7 @@ function usePages(): Readonly<Record<ManagePageId, PageAccess>> {
   const units = useUnits()
   const roster = useRosterPermissions(NO_SOLDIERS, units.status === 'ready' ? units.value : NO_SOLDIERS)
   // A tool's own page waits for the answer of its module, so an address opened in a new tab is not put right too early.
+  const sheet = useCompanySheet().page
   const module = (allowed: boolean): PageAccess => ({ allowed, known: allowed || access.known })
   return {
     settings: { allowed: true, known: true },
@@ -279,6 +311,7 @@ function usePages(): Readonly<Record<ManagePageId, PageAccess>> {
     joins: { allowed: links.allowed, known: links.known },
     rules: module(access.rules),
     tools: { allowed: true, known: true },
+    sheet: { allowed: sheet.status === 'ready' && sheet.value !== null, known: sheet.status !== 'loading' },
     add_soldiers: {
       allowed: access.soldiers && roster.create,
       known: access.known && (!access.soldiers || roster.create || (units.status !== 'loading' && roster.settled)),
@@ -329,6 +362,8 @@ function openPageOf(page: PageId | null, name: string): ReactNode {
       return <RulesPage name={name} />
     case 'add_soldiers':
       return <AddSoldiersPage />
+    case 'sheet':
+      return <CompanySheetPage />
     default:
       return null
   }
