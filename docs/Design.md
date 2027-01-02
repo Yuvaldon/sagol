@@ -554,6 +554,9 @@ Each is ours (D-170), not the package's. A row is added whenever a batch decides
 | `scrim` | Behind a drawer or a dialog |
 | `on-fill` | A caption on a solid fill (a bar's name); dark in both sets, since fills stay bright |
 | `absence`, `absence-edge` | Every absence in the uniform color mode of the timeline: the fill text reads on, and its dashed edge (D-112) |
+| `state-settled`, `state-waiting` | The line that says where a request stands, in the pilot's two screens (D-592). For shapes, not text |
+| `leave`, `leave-solid` | The ground of a leave: over a day, and solid where bars pass under it |
+| `own` | One's own presence on a day, at the strengths of `--own-full` and, at rest, `--own-strip`, `--own-under` and `--own-head` |
 | `palette-<key>` | The 12 colors users choose (D-074). Each passes 3:1 on `surface`, so they are for shapes, not text |
 
 A palette key reaches the screen through `PALETTE_SWATCHES` (`ui/theme/palette.ts`), whose map is total. A shape
@@ -569,7 +572,7 @@ The same tokens, a second value each, under `[data-appearance='dark']` on the ro
 "מראה"; the choice is kept in their preferences, and the device's follows `prefers-color-scheme` live. The page opens in the
 look it was last shown in, before the app runs, and the screens before the soldier is known stand in it. In the dark set:
 
-- `canvas` and `surface` are warm near-blacks; `text` and `text-muted` stay at 6.7:1 or more on both.
+- `canvas` and `surface` are near-blacks; `text` and `text-muted` stay at 6.7:1 or more on both.
 - `action-solid` and `today` turn light, with `on-action` dark on them.
 - The palette keeps its twelve hues, lifted to 5:1 on `surface`; `on-fill` stays dark on them.
 - The glass surfaces are dark glass, and the primary action is light glass.
