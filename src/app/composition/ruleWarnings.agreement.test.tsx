@@ -67,7 +67,7 @@ function memoryStore(): IdentityStore {
   }
 }
 
-const QUIET_SHELL = { updateReady: false, install: 'none' } as const
+const QUIET_SHELL = { updateReady: false, install: 'none', installed: false } as const
 
 /** A fresh database, an owner signed in and an organization claimed. */
 async function ownerPorts(): Promise<LogicPorts> {
