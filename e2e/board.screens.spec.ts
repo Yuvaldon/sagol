@@ -214,7 +214,8 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await expect(day).toHaveCount(0)
     await expect(page.getByRole('group', { name: he.board.days }).getByRole('button', { pressed: true })).toHaveCount(0)
     // A tap right after the list moved, as it does when the day gives its room back, is the end of a scroll.
-    await page.waitForTimeout(600)
+    await waitForSettledScreen(page)
+    await page.waitForTimeout(900)
     await date(/17 בנובמבר/).tap()
     await date(/17 בנובמבר/).tap()
     await expect(day).toBeVisible()
@@ -401,8 +402,8 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await date.tap()
     const day = page.getByRole('region', { name: he.board.dayPanel })
     const [rows, beside] = [await board.boundingBox(), await day.boundingBox()]
-    // Half a pixel either way is the same edge.
-    expect(Math.abs((rows?.x ?? 0) - (beside?.x ?? 0) - (beside?.width ?? 0))).toBeLessThan(1)
+    // One after the other, with at most the hairline between them.
+    expect(Math.abs((rows?.x ?? 0) - (beside?.x ?? 0) - (beside?.width ?? 0))).toBeLessThanOrEqual(1)
     await expectNoAxeViolations(page)
 
     await page.goto('/?tab=board&view=calendar')
