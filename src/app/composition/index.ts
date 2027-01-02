@@ -1,5 +1,5 @@
 import { HIDDEN_FEATURES, type Env } from '@config'
-import { browserDeviceStores, browserKeptRecord, browserViewAs, loadLocalData, loadRemoteData } from '@data'
+import { askPushKey, browserDeviceStores, browserKeptRecord, browserViewAs, loadLocalData, loadRemoteData } from '@data'
 import { t } from '@i18n'
 import type { LogicPorts, ShellPort } from '@logic'
 import { createBrowserPush } from '../shell/push'
@@ -9,7 +9,7 @@ import { systemTime } from '../time'
  * Builds the pair the env names (D-207), loading only that pair's chunk (D-210). Google's client
  * finishes a returning redirect before this answers, so the router never sees the OAuth code. It
  * rejects only when a chunk cannot load. The shell (D-183) is built before the env is read, so it is passed in;
- * the push port (D-356) needs the env's key, so it is built here.
+ * the push port (D-356) needs the key of the server the env names, so it is built here.
  */
 export async function composePorts(env: Env, origin: string, shell: ShellPort): Promise<LogicPorts> {
   const hidden = HIDDEN_FEATURES[env.productScope]
@@ -27,7 +27,7 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
       ...viewing,
     })
     // The local adapter stores the device and sends nothing (spec parity); with no key there is no switch (D-076).
-    return { auth, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden, ...testing }
+    return { auth, data, time: systemTime, shell, push: createBrowserPush(() => Promise.resolve(env.pushPublicKey)), device: browserDeviceStores(), hidden, ...testing }
   }
   const { url, anonKey } = env.remote
   // What the phone kept of the last time is read beside the code that replaces it (D-543).
@@ -43,5 +43,6 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     fetch: (input, init) => fetch(input, init),
     ...viewing,
   })
-  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(env.pushPublicKey), device: browserDeviceStores(), hidden, ...lastKnown, ...testing }
+  const askKey = () => (env.pushPublicKey === null ? askPushKey({ url, apiKey: anonKey, fetch: (input, init) => fetch(input, init) }) : Promise.resolve(env.pushPublicKey))
+  return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(askKey), device: browserDeviceStores(), hidden, ...lastKnown, ...testing }
 }

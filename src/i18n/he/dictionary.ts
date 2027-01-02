@@ -1101,8 +1101,9 @@ export const dictionary = {
       commentMany: 'הערות חדשות על הבקשות שלך',
       change_approvedMany: 'שינויים שביקשת אושרו',
       change_declinedMany: 'שינויים שביקשת נדחו',
-      awaitingOne: 'בקשה חדשה מ',
-      awaitingMany: 'בקשות חדשות ממתינות לאישורך',
+      awaitingOne: 'בקשה מ',
+      awaitingMany: 'בקשות ממתינות לאישורך',
+      message: 'הודעה חדשה מ',
     },
   },
   inbox: {
