@@ -9,7 +9,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { DEVELOPMENT_ONLY_AUTH_MODES } from './src/contracts/auth/development-modes.ts'
 import { APP_STAGES, DEFAULT_PRODUCT_SCOPE, ENV_VARIABLES } from './src/config/env/names.ts'
+import { DARK_SCHEME_MEDIA_QUERY } from './src/config/breakpoints/index.ts'
 import { PWA } from './src/config/pwa/index.ts'
+import { DEVICE_KEYS, WHOLE_DEVICE } from './src/config/storage/index.ts'
+import { paintFirst, type FirstPaint } from './src/data/device/firstPaint.ts'
 import { dictionary } from './src/i18n/he/dictionary.ts'
 
 const DEVELOPMENT_ONLY: readonly string[] = DEVELOPMENT_ONLY_AUTH_MODES
@@ -32,17 +35,29 @@ function productionEnvGuard(): Plugin {
   }
 }
 
-/** The light theme's value of a color token: the first definition, in the @theme block (D-182). */
-function lightToken(name: string): string {
+/** The theme's values of a color token, in their order: the light set in the @theme block, then the dark one (D-181, D-182). */
+function tokenValues(name: string): readonly string[] {
   const css = readFileSync(resolve(import.meta.dirname, 'src/ui/theme/tailwind.css'), 'utf8')
-  const value = new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`).exec(css)?.[1]
-  if (value === undefined) throw new Error(`The theme has no --color-${name} value (D-182).`)
+  return [...css.matchAll(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`, 'g'))].flatMap(([, value]) => value ?? [])
+}
+
+function token(name: string, set: 'light' | 'dark'): string {
+  const value = tokenValues(name)[set === 'light' ? 0 : 1]
+  if (value === undefined) throw new Error(`The theme has no ${set} --color-${name} value (D-182).`)
   return value
 }
+
+const lightToken = (name: string): string => token(name, 'light')
 
 const THEME_DIR = resolve(import.meta.dirname, 'src/ui/theme')
 const APP_ICON = 'app-icon.svg'
 const CANVAS = lightToken('canvas')
+/** What the page is opened in before the app runs (D-581). */
+const FIRST_PAINT: FirstPaint = {
+  key: `${DEVICE_KEYS.appearance}.${WHOLE_DEVICE}`,
+  dark: DARK_SCHEME_MEDIA_QUERY,
+  canvas: token('canvas', 'dark'),
+}
 const ICON_GROUND = lightToken('surface')
 const ICON_BRAND = [lightToken('brand-light'), lightToken('brand'), lightToken('brand-deep')]
 const ICON_COLORS = [ICON_GROUND, ...ICON_BRAND]
@@ -109,6 +124,9 @@ function installedAppHead({ name, iconDir }: AppIdentity): Plugin {
     },
     transformIndexHtml: () => [
       { tag: 'meta', attrs: { name: 'theme-color', content: CANVAS }, injectTo: 'head' },
+      // The blank page is dark on a dark device, before any style arrives.
+      { tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' }, injectTo: 'head' },
+      { tag: 'script', children: `(${paintFirst.toString()})(${JSON.stringify(FIRST_PAINT)})`, injectTo: 'head' },
       { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
       { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' }, injectTo: 'head' },
       { tag: 'meta', attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }, injectTo: 'head' },
