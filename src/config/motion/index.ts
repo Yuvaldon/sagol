@@ -15,6 +15,8 @@ export const MOTION = {
   exitMs: 160,
   /** Reduced motion: a short crossfade only. */
   reducedMs: 150,
+  /** The touch a phone gives back where it can: a day taken by a held finger. */
+  touchMs: 10,
   /** Entering: fast and then slowing (the theme's `--ease-standard`). */
   easeEnter: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
   /** Leaving: accelerating out (the theme's `--ease-exit`). */
