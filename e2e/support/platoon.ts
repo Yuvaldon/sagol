@@ -74,8 +74,15 @@ function idOf(rows: readonly Row[], name: string): string {
 
 /** One turn at home of a half, entered as a person enters it: one form for all of them. */
 async function enterTurn(page: Page, { name, half, from, to }: Turn) {
-  await openNewLeave(page)
-  await drawer(page).getByRole('button', { name: he.leaves.collective }).click()
+  if (inScreens(page)) {
+    // The small form of the two screens asks for a request, and a turn at home is not one: it is entered from the rotation (D-544).
+    await openModule(page, he.deployments.open)
+    await drawer(page).getByRole('button', { name: he.common.actions }).click()
+    await page.getByRole('menuitem', { name: he.deployments.addTurn }).click()
+  } else {
+    await openNewLeave(page)
+    await drawer(page).getByRole('button', { name: he.leaves.collective }).click()
+  }
   await page.getByLabel(he.leaves.batchName).fill(name)
   for (const [index, soldier] of NAMES.entries()) if (index % 2 === half) await press(page, 'checkbox', soldier)
   await choose(page, he.leaves.type, ROUND_TYPE)
