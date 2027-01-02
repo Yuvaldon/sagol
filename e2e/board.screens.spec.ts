@@ -256,18 +256,14 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await rows.first().tap()
     await expect.poll(top).toBe(low)
 
-    // The lowest of several that is in sight, where the first has room.
+    // Three events, and the last of them still has room: where it stands decides, and not how many there are.
     await page.setViewportSize({ width: 412, height: 839 })
     await page.goto('/?tab=board&view=calendar&day=2026-11-12')
     await expect.poll(() => rows.count()).toBeGreaterThan(2)
     const several = await rested()
-    const foot = (await page.getByRole('navigation', { name: he.workspace.navigation }).getByRole('button').first().boundingBox())?.y ?? 0
-    const lowest = await rows.evaluateAll((all, edge) => all.reduce((found, row, at) => (row.getBoundingClientRect().bottom <= edge ? at : found), 0), foot)
-    expect(lowest).toBeGreaterThan(0)
-    await rows.nth(lowest).tap()
-    await expect.poll(top).toBeLessThan(several)
-    await rows.nth(lowest).tap()
-    await expect.poll(top).toBe(several)
+    await rows.last().tap()
+    await expect(day.locator('[data-unfold]').getByRole('button').last()).toBeInViewport({ ratio: 1 })
+    expect(await rested()).toBe(several)
     await page.setViewportSize(upright)
   })
 
