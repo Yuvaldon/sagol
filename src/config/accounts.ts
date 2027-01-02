@@ -1,3 +1,6 @@
+/** The digits of a personal id as a soldier types it at their first entry (D-548): the last of them sends it. */
+export const PERSONAL_ID_DIGITS = 7
+
 // Join-request name matching (D-446): how lenient "a close name" is. Read by data, passed to domain.
 
 export const NAME_MATCH = {

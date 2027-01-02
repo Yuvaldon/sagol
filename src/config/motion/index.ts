@@ -21,6 +21,13 @@ export const MOTION = {
   easeExit: 'cubic-bezier(0.4, 0, 1, 1)',
 } as const
 
+/** The first entry (D-548): how long its emblem takes to a new place, and how long before the way in rises under it. */
+export const ENTRY = {
+  settleMs: 900,
+  riseMs: 1500,
+  beatMs: 150,
+} as const
+
 /**
  * A finger on a drawer or a swipe row (D-500). A drag starts once the finger has moved `slopPx`, on the axis it moved
  * most. The release speed is measured over the last `velocityWindowMs`; a release faster than `flingPxPerMs` goes on
