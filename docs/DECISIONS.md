@@ -7415,6 +7415,7 @@ One who came to the app for the first time met two forms on a card: a sentence a
   the asker's own address only, never of a personal number.
 - **The emblem's colors** are the app's purple, in the icon too (`brand-light`, `brand`, `brand-deep`), deeper at night where it stands on the entry's dark ground.
 - **Loading** shows the emblem with a light passing through it, only after 400 ms.
+- It is day or night as the phone is: nobody has chosen an appearance yet.
 - All of it in the pilot's two screens; the forms of before stay for the rest.
 
 **Why:** the owner: the first moment of a soldier in the app is an entry and not a form, and nobody waits for an approval that their own number can give.
