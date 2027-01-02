@@ -148,6 +148,18 @@ export interface ViewAsPort extends ViewAsSource {
   readonly choose: (soldierId: SoldierId | null) => void
 }
 
+/**
+ * What this device kept of the last time the app was open (D-543). `kept` is read before the app is drawn, so the first
+ * thing seen is what was there; whether it may be shown, and what is kept next, is decided here in `logic`.
+ */
+export interface LastKnownPort {
+  readonly kept: unknown
+  /** The build that reads it: another build's record is never read. */
+  readonly build: string
+  readonly keep: (record: unknown) => Promise<void>
+  readonly forget: () => Promise<void>
+}
+
 export interface LogicPorts {
   readonly data: DataPort
   readonly auth: AuthPort
@@ -160,6 +172,8 @@ export interface LogicPorts {
   readonly hidden?: readonly FeatureId[]
   /** Looking at the app as another soldier (D-507); absent on a deploy that does not offer it. */
   readonly viewAs?: ViewAsPort
+  /** Absent where the data is already on the device, or the build cannot name itself: the app then keeps nothing. */
+  readonly lastKnown?: LastKnownPort
   /** The version the testing tools show (D-507); absent where they are not offered or the build could not tell. */
   readonly version?: string
 }
