@@ -1,9 +1,10 @@
-import { FULL_SCREEN_PAGES, PAGE_TABS, PANEL_IDS, ROUND_ENTITY, type PageId } from '@config'
+import { FEATURE_IDS, FULL_SCREEN_PAGES, PAGE_TABS, PANEL_IDS, ROUND_ENTITY, type PageId } from '@config'
 import { t, type I18nKey } from '@i18n'
 import {
   liveRules,
   nextSetupStep,
   useAvailabilityRules,
+  useFeature,
   useLinkReviewAccess,
   useModuleAccess,
   usePanel,
@@ -117,6 +118,8 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
   const panel = usePanel()
   const work = useNavigationEntries()
   const planning = useRoundPlanning()
+  // What the people's screen holds itself has no second door here (D-551).
+  const queues = useFeature(FEATURE_IDS.queueRows)
   const rules = useAvailabilityRules()
   const setup = useSetupEntries()
   const sections = useSettingsSections()
@@ -152,8 +155,9 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
         }}
       />
     )
-  const designed = DESIGNED_TOOLS.flatMap((module) => [rowOf(work.get(module)), ...(module === ROUND_ROW_AFTER ? [roundRow] : [])]).filter((row) => row !== null)
-  const inbox = rowOf(useInboxEntry() ?? undefined)
+  const designed = DESIGNED_TOOLS.flatMap((module) => [module === 'account_links' && !queues ? null : rowOf(work.get(module)), ...(module === ROUND_ROW_AFTER ? [roundRow] : [])]).filter((row) => row !== null)
+  const requests = useInboxEntry()
+  const inbox = queues && requests !== null ? rowOf(requests) : null
   const tree = rowOf(setup.get('units'))
   const kept = [...(inbox === null ? [] : [inbox]), ...(tree === null ? [] : [tree]), ...KEPT_TOOLS.map((module) => rowOf(work.get(module))).filter((row) => row !== null)]
   const opener = useOpener(SETTINGS_OPENER)
