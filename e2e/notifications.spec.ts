@@ -38,10 +38,13 @@ test('the profile turns this device on, and offers only the kinds the soldier ca
   await stubPush(page)
   await setUpFighter(page)
 
-  await test.step('the owner turns the device on, and both kinds follow', async () => {
+  await test.step('the owner turns the device on, and both kinds follow: what awaits an answer by its pace (D-571)', async () => {
     await turnDeviceOn(page)
     await expect(menuItem(page, he.notifications.kindMyRequest)).toBeChecked()
-    await expect(menuItem(page, he.notifications.kindAwaitingMe)).toBeChecked()
+    const pace = page.getByRole('radiogroup', { name: he.notifications.kindAwaitingMe })
+    await expect(pace.getByRole('radio', { name: he.notifications.awaitingDynamic })).toBeChecked()
+    await pace.getByRole('radio', { name: he.notifications.awaitingEach }).click()
+    await expect(pace.getByRole('radio', { name: he.notifications.awaitingEach })).toBeChecked()
     await expectNoAxeViolations(page)
   })
 
@@ -51,7 +54,7 @@ test('the profile turns this device on, and offers only the kinds the soldier ca
     await enterAsYael(page)
     await turnDeviceOn(page)
     await expect(menuItem(page, he.notifications.kindMyRequest)).toBeVisible()
-    await expect(menuItem(page, he.notifications.kindAwaitingMe)).toHaveCount(0)
+    await expect(page.getByRole('radiogroup', { name: he.notifications.kindAwaitingMe })).toHaveCount(0)
   })
 })
 
