@@ -76,7 +76,7 @@ export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerP
       <div className="flex items-center gap-sm">
         <SearchField aria-label={t('request.search')} value={query} onChange={setQuery} className="flex h-touch min-w-none flex-1 items-center gap-sm rounded-full bg-inner px-lg outline-focus has-data-focus-visible:outline-2">
           <Search aria-hidden size={ICON} className="shrink-0 text-text-muted" />
-          <Input name="search" autoComplete="off" enterKeyHint="search" placeholder={t('request.search')} className="plain-search h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
+          <Input name="search" autoComplete="off" enterKeyHint="search" placeholder={t('request.search')} className="h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
         </SearchField>
         <AriaButton aria-label={t('request.chosen')} onPress={onDone} className={`inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full bg-action-solid text-on-action ${FOCUS}`}>
           <Check aria-hidden size={ICON} strokeWidth={2.6} />
