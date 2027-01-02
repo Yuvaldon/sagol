@@ -25,27 +25,27 @@ describe('who takes a finger that goes sideways over a day (D-590)', () => {
 
   const inside = (html: string) => {
     document.body.innerHTML = `<div dir="rtl" style="direction: rtl">${html}</div>`
-    return document.body.querySelector('[data-here]')
+    return document.body.querySelector('#here')
   }
 
   it('leaves a closed row the way that opens it, and takes the other', () => {
-    const words = inside('<div data-swipes="closed"><button data-here>א</button></div>')
+    const words = inside('<div data-swipes="closed"><button id="here">א</button></div>')
     expect([rowKeeps(words, 20), rowKeeps(words, -20)]).toEqual([true, false])
   })
 
   it('leaves a row that stands open both ways', () => {
-    const words = inside('<div data-swipes="open"><button data-here>א</button></div>')
+    const words = inside('<div data-swipes="open"><button id="here">א</button></div>')
     expect([rowKeeps(words, 20), rowKeeps(words, -20)]).toEqual([true, true])
   })
 
   it('leaves the buttons of an opened row, and what asks to keep a finger, to themselves', () => {
-    expect(rowKeeps(inside('<div data-unfold><button><i data-here></i></button></div>'), -20)).toBe(true)
-    expect(rowKeeps(inside('<div data-side-drag="off"><b data-here></b></div>'), -20)).toBe(true)
+    expect(rowKeeps(inside('<div data-unfold><button><i id="here"></i></button></div>'), -20)).toBe(true)
+    expect(rowKeeps(inside('<div data-side-drag="off"><b id="here"></b></div>'), -20)).toBe(true)
   })
 
   it('takes it from any other row, a title and empty room', () => {
-    expect(rowKeeps(inside('<li><button data-here>א</button></li>'), 20)).toBe(false)
-    expect(rowKeeps(inside('<div data-unfold><p data-here></p></div>'), 20)).toBe(false)
+    expect(rowKeeps(inside('<li><button id="here">א</button></li>'), 20)).toBe(false)
+    expect(rowKeeps(inside('<div data-unfold><p id="here"></p></div>'), 20)).toBe(false)
     expect(rowKeeps(null, 20)).toBe(false)
   })
 })

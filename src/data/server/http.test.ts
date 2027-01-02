@@ -50,6 +50,15 @@ describe('createCommandHandler', () => {
     expect((await setup().serve(post('{"kind":"knock"}'))).status).toBe(202)
   })
 
+  it("hands the sheet's knock to its own run alone (D-600)", async () => {
+    const { gateway, reads, log } = setup()
+    const [onKnock, onSheetKnock] = [vi.fn(), vi.fn()]
+    const serve = createCommandHandler({ gateway, reads, verify: async () => identity, origins: [APP], log, onKnock, onSheetKnock })
+    expect((await serve(post('{"kind":"sheet_knock"}'))).status).toBe(202)
+    expect([onKnock.mock.calls.length, onSheetKnock.mock.calls.length]).toEqual([0, 1])
+    expect((await setup().serve(post('{"kind":"sheet_knock"}'))).status).toBe(202)
+  })
+
   it('runs a call as the identity of the token, with CORS for the app', async () => {
     const { gateway, serve } = setup()
     const response = await serve(post('{"kind":"session"}', { authorization: 'Bearer abc' }))

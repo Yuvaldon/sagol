@@ -26,10 +26,15 @@ async function middleOf(at: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, top: box.y }
 }
 
-/** From the middle of something, `dx` sideways and let go slowly. */
+/** How near the screen's sides a finger starts and ends. */
+const SIDE_PX = 30
+
+/** From the middle of something, `dx` sideways and let go slowly, all of it on the screen. */
 async function push(page: Page, at: Locator, dx: number) {
   const { x, y } = await middleOf(at)
-  const from = x - dx / 2
+  const width = page.viewportSize()?.width ?? 0
+  const reach = Math.abs(dx) / 2
+  const from = Math.min(width - SIDE_PX - reach, Math.max(SIDE_PX + reach, x)) - dx / 2
   await drag(page, { x: from, y }, { x: from + dx, y }, { hold: 120 })
   await waitForSettledScreen(page)
 }
@@ -46,9 +51,10 @@ test('a finger goes from day to day, under the calendar and under the timeline',
   await test.step('the day that comes next stands beside this one, already written, and nothing moves up or down', async () => {
     const { x, y, top } = await middleOf(name(page))
     const session = await page.context().newCDPSession(page)
-    await touch(session, 'touchStart', 100, y)
+    // Clear of the switch across from the day's name, which keeps its own finger.
+    await touch(session, 'touchStart', 150, y)
     // Once it went sideways, going down with it changes nothing.
-    for (const [at, down] of [[112, 0], [150, 20], [200, 40], [250, 40]] as const) await touch(session, 'touchMove', at, y + down)
+    for (const [at, down] of [[162, 0], [200, 20], [250, 40], [300, 40]] as const) await touch(session, 'touchMove', at, y + down)
     await expect(page.locator('[data-day-beside="1"]')).toContainText('13')
     await expect(page.locator('[data-day-beside="1"]')).toBeInViewport()
     const now = await middleOf(name(page))
@@ -104,12 +110,17 @@ test('a finger goes from day to day, under the calendar and under the timeline',
 
   await test.step('the whole day goes on over the end of the month, as high as it stood, and the month follows', async () => {
     await open(page, '/?view=calendar&day=2026-11-30', 30)
+    const half = (await middleOf(name(page))).top
     await name(page).getByRole('button').tap()
-    await waitForSettledScreen(page)
+    const risen = name(page).getByRole('button')
+    await expect(risen).toHaveAttribute('aria-expanded', 'true')
+    // All the weeks but its own are over the top.
+    await expect.poll(async () => half - (await middleOf(name(page))).top).toBeGreaterThan(190)
     const whole = await middleOf(name(page))
     await push(page, name(page), 200)
     await expect(name(page)).toHaveText(/^1/)
     await expect(name(page)).toContainText(/דצמבר/)
+    await expect(risen).toHaveAttribute('aria-expanded', 'true')
     expect(Math.abs((await middleOf(name(page))).top - whole.top)).toBeLessThan(2)
     await expect(page.getByRole('heading', { level: 2, name: /^דצמבר/ })).toBeAttached()
     await push(page, name(page), -200)

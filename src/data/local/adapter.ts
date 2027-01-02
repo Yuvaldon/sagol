@@ -2,7 +2,7 @@ import { CHANGE_FEED_CHANNEL, INDEXED_DB_NAME } from '@config'
 import type { IdentitySource, TimeSource, ViewAsSource } from '@contracts'
 import { createChangeFeed } from './changes'
 import { createAdapterCore, type LocalDataAdapter } from './core'
-import { anyClaimant } from './dependencies'
+import { anyClaimant, type OfferedSheet } from './dependencies'
 import { openDatabase, type RotationLeaveNames } from './database'
 
 export type { LocalDataAdapter } from './core'
@@ -14,6 +14,8 @@ export interface LocalAdapterDependencies {
   readonly rotationLeave: RotationLeaveNames
   /** Offers looking at the app as another soldier (D-507). */
   readonly viewAs?: ViewAsSource
+  /** The company's sheet (D-600): given in tests alone, as no browser can run the sync. */
+  readonly sheet?: OfferedSheet
 }
 
 /** Store names. Tests give each test its own. */
@@ -25,7 +27,7 @@ export interface LocalAdapterNames {
 const DEFAULT_NAMES: LocalAdapterNames = { database: INDEXED_DB_NAME, channel: CHANGE_FEED_CHANNEL }
 
 export function createLocalDataAdapter(
-  { identity, time, rotationLeave, viewAs }: LocalAdapterDependencies,
+  { identity, time, rotationLeave, viewAs, sheet }: LocalAdapterDependencies,
   names: LocalAdapterNames = DEFAULT_NAMES,
 ): LocalDataAdapter {
   return createAdapterCore({
@@ -35,6 +37,7 @@ export function createLocalDataAdapter(
     changes: createChangeFeed(names.channel),
     claimant: anyClaimant,
     ...(viewAs === undefined ? {} : { viewAs }),
+    ...(sheet === undefined ? {} : { sheet }),
   })
 }
 
