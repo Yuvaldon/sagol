@@ -153,9 +153,9 @@ test('the board of a commander, in every view', async ({ page }) => {
   await test.step('the month of the movements opens the small one, a day there comes to the top, and a request follows it (D-559)', async () => {
     await show(page, he.workspace.views.list)
     await month(page).tap()
-    await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { name: /22 בנובמבר/ }).or(page.getByRole('dialog', { name: he.board.jump }).getByRole('button', { name: /22 בנובמבר/ })).first().tap()
+await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { name: /20 בנובמבר/ }).tap()
     await expect(page.getByRole('dialog', { name: he.board.jump })).toHaveCount(0)
-    await expect(capsule(page)).toContainText('22 בנוב')
+    await expect(capsule(page)).toContainText('20 בנוב')
     await expectNoAxeViolations(page)
   })
 
