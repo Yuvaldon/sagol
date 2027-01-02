@@ -21,6 +21,8 @@ async function openMessages(page: Page) {
   await expect(drawer(page).getByRole('heading', { name: he.messages.title })).toBeVisible()
 }
 
+test.use({ actionTimeout: 8_000 })
+
 test('a message waits for each soldier once, and then the phone is asked for notifications', async ({ page }) => {
   test.setTimeout(SETUP_MS + 180_000)
   await stubPush(page)
@@ -92,7 +94,7 @@ test('a message waits for each soldier once, and then the phone is asked for not
 
   await test.step(`a message to one names them alone`, async () => {
     await drawer(page).getByRole('button', { name: new RegExp(`^${he.messages.to}`) }).tap()
-    await drawer(page).getByRole('radio', { name: `${SOLDIER.first} ${SOLDIER.last}` }).tap()
+    await drawer(page).locator('label').filter({ hasText: `${SOLDIER.first} ${SOLDIER.last}` }).tap()
     await drawer(page).getByLabel(he.messages.body).fill('בוא אליי')
     await drawer(page).getByRole('button', { name: he.messages.send, exact: true }).tap()
     await expect(page.getByText(he.messages.sent, { exact: true })).toBeVisible()
