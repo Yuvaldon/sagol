@@ -7,7 +7,7 @@ import { Button as AriaButton } from 'react-aria-components'
 import { useLongPress } from '../../../../board/gestures'
 import { numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
-import { KIND_KEYS, LOOKS } from '../../../../shell/me/roundLooks'
+import { KIND_KEYS } from '../../../../shell/me/roundLooks'
 
 // The month of the pilot's two screens (D-536), as a phone's own calendar has it: what a request says is written in its days,
 // with a stripe for where it stands, and becomes one thin line as the day rises. The days one is present are a block at the
@@ -17,8 +17,6 @@ const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const SEPARATOR = ', '
 const WORD = ' '
 const EDGE_PX = 2
-/** On the block of the days one is present, which is a color of its own. */
-const PRESENT_INK = 'font-semibold text-text'
 
 type Line = CSSProperties & Record<'--line', number>
 const share = (days: number, by: number) => `calc(${String((days * 100) / 7)}% + ${String(by)}px)`
@@ -106,7 +104,7 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
   const more = eventsBeyond(held, index, lines)
   const outside = day.slice(0, 7) !== month.slice(0, 7)
   const present = about?.kind === 'present'
-  const ink = outside && day !== today ? 'text-text-faint' : present && day !== today ? PRESENT_INK : numberInk(day, today)
+  const ink = outside && day !== today ? 'text-text-faint' : numberInk(day, today)
   const beyond: Line = { '--line': lines }
   const marked = day === chosen || coversDay(range, day)
   const waits = range !== null && range.to === null && range.from === day
@@ -139,17 +137,9 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
         aria-hidden
         data-press-shape=""
         data-waits={waits ? '' : undefined}
-        className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${marked ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
+        data-kind={about?.kind}
+        className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${marked ? 'cal-picked' : ''} ${present ? `bg-present-day ${outside ? 'opacity-40' : ''}` : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
       />
-      {!present ? null : (
-        <span
-          aria-hidden
-          data-kind={about.kind}
-          data-starts={about.starts}
-          data-ends={about.ends}
-          className={`cal-run absolute inset-x-none ${LOOKS.present} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
-        />
-      )}
       <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
         {formatDate(day, 'day')}
       </span>
