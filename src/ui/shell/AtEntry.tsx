@@ -1,5 +1,5 @@
 import { t } from '@i18n'
-import { useNotificationInvitation, usePanel, useUnreadMessage } from '@logic'
+import { useNothingOpen, useNotificationInvitation, usePanel, useUnreadMessage } from '@logic'
 import { useState } from 'react'
 import { InfoDialog, ReadDialog } from '../patterns/Dialogs'
 import { Button } from '../primitives/Button'
@@ -68,8 +68,14 @@ function Invitation() {
 export function AtEntry() {
   const { message, read } = useUnreadMessage()
   const { panel } = usePanel()
+  const clear = useNothingOpen()
+  // One that came while something was open waits until it is closed; once it is up it stays, though it is then what is open.
+  const [up, setUp] = useState<string | null>(null)
+  const waits = message !== null && up !== message.id
+  if (waits && clear && panel === null) setUp(message.id)
   if (panel !== null) return null
   if (message !== null) {
+    if (waits) return null
     return <ReadDialog key={message.id} title={[t('messages.from'), message.author_name].join('')} body={message.body} confirmKey="messages.understood" onConfirm={read} />
   }
   return <Invitation />

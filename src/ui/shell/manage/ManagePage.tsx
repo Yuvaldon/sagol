@@ -164,10 +164,10 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
   const kept = [...(inbox === null ? [] : [inbox]), ...(tree === null ? [] : [tree]), ...KEPT_TOOLS.map((module) => rowOf(work.get(module))).filter((row) => row !== null)]
   // A message to the people is the administrator's alone: whoever may not send is refused the list, and has no row (D-576).
   const paired = useScreens() !== null
-  const { sent } = useSentMessages()
+  const { maySend } = useSentMessages()
   const [writing, setWriting] = useState(false)
   const messages =
-    paired && sent.status === 'ready' ? (
+    paired && maySend ? (
       <Row
         labelKey="messages.title"
         value={null}

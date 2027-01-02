@@ -8,6 +8,7 @@ import { useStillDay, type DayStand } from '../../../../board/day/dayStand'
 import { EventDay } from '../../../../board/day/EventDay'
 import { usePeopleDay } from '../../../../board/day/peopleDay'
 import { useEscape } from '../../../../board/escape'
+import { reducedMotion } from '../../../../patterns/pointer'
 import { useSheetGesture } from '../../../../patterns/sheetGesture'
 
 // The marked day under the timeline (D-564), as the calendar has it: its requests, its turns and its report. Upright it takes
@@ -43,7 +44,7 @@ function useRisingDay(panel: RefObject<HTMLElement | null>, tallest: RefObject<H
   const [stand] = useState<DayStand>(() => {
     const goWith = (to: DayStop, scrollTop: number) => {
       if (at.current === to) {
-        list.current?.scrollTo({ top: scrollTop, behavior: 'smooth' })
+        list.current?.scrollTo({ top: scrollTop, behavior: reducedMotion() ? 'auto' : 'smooth' })
         return
       }
       at.current = to

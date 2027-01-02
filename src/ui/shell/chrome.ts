@@ -43,6 +43,8 @@ export interface ShellChrome {
   readonly settle: (top: number) => void
   readonly cover: (on: boolean) => void
   readonly toTop: () => void
+  /** How many times the page was brought back to its start: what was marked on it is let go of each time. */
+  readonly returns: number
   /** The page's heading, or NULL when it leaves. */
   readonly bindHeading: (element: HTMLElement | null) => void
   /** Puts the keyboard on the page's heading: where it goes when what held it is gone. */
@@ -72,6 +74,7 @@ const NONE: ShellChrome = {
   settle: () => undefined,
   cover: () => undefined,
   toTop: () => undefined,
+  returns: 0,
   bindHeading: () => undefined,
   focusHeading: () => undefined,
   rememberOpener: () => undefined,
@@ -119,7 +122,9 @@ export function useShellChromeScope(): ShellChrome {
     anchor.current = top
     setBarFolded(false)
   }, [])
+  const [returns, setReturns] = useState(0)
   const toTop = useCallback(() => {
+    setReturns((count) => count + 1)
     scroller.current?.scrollTo({ top: 0 })
     setBarFolded(false)
     setScrolled(false)
@@ -141,8 +146,8 @@ export function useShellChromeScope(): ShellChrome {
     return true
   }, [])
   return useMemo(
-    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, seek, searched, offerSearch, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
-    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, searched, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
+    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, seek, searched, offerSearch, settle, cover: setCovered, toTop, returns, bindHeading, focusHeading, rememberOpener, takeOpener }),
+    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, searched, settle, toTop, returns, bindHeading, focusHeading, rememberOpener, takeOpener],
   )
 }
 

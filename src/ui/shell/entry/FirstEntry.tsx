@@ -4,7 +4,7 @@ import { t } from '@i18n'
 import {
   entryClaim,
   entryIssues,
-  invitedClaim,
+  entersAhead,
   nameToGreet,
   personalIdTyped,
   proposedFullName,
@@ -277,7 +277,7 @@ export function FirstEntry({ identity, state }: { readonly identity: AuthIdentit
   }
 
   // Whose address the unit entered ahead is asked nothing, once: whatever comes back, the question is there after it.
-  const ahead = state !== null && state.invited && state.open_request === null && state.last_rejected_at === null ? invitedClaim(identity.display_name) : null
+  const ahead = entersAhead(state, identity.display_name)
   const goesAhead = ahead !== null
   const begin = useRef(send)
   useEffect(() => {

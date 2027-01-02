@@ -227,6 +227,12 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       setVisits(visits + 1)
     }
   }
+  const { returns } = useShellChrome()
+  const [returned, setReturned] = useState(returns)
+  if (returned !== returns) {
+    setReturned(returns)
+    setRange(null)
+  }
   const latest = useRef({ named, select })
   useEffect(() => {
     latest.current = { named, select }

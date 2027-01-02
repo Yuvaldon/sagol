@@ -66,5 +66,20 @@ export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => v
   const bindTab = useCallback((element: HTMLElement | null) => {
     tab.current = element
   }, [])
-  return { open: held !== null, pointed, hold, close, bindTab }
+  /** The press that is closing the views: it does nothing more. */
+  const closes = useRef(false)
+  const shown = held !== null
+  const press: LongPress = {
+    ...hold,
+    onPointerDown: (event) => {
+      closes.current = shown
+      hold.onPointerDown(event)
+    },
+    consumed: () => {
+      const closed = closes.current
+      closes.current = false
+      return hold.consumed() || closed
+    },
+  }
+  return { open: shown, pointed, hold: press, close, bindTab }
 }

@@ -8,28 +8,40 @@ const waiting = new Set<() => Promise<unknown>>()
 /** A component whose code is fetched on its own: at rest by `useDeferredCode`, or as it first opens, whichever is first. */
 export function deferred<Props extends object>(load: () => Promise<ComponentType<Props>>): ComponentType<Props> {
   let arriving: Promise<ComponentType<Props>> | null = null
+  /** The one that did not arrive, until whoever opened it was told. */
+  let failed: Promise<ComponentType<Props>> | null = null
   const fetchIt = () => {
     if (arriving !== null) return arriving
     const loading = load().then(
       (component) => {
         // Marked as React marks what `use` has already waited for, so it opens with no loading word.
         Object.assign(loading, { status: 'fulfilled', value: component })
-        waiting.delete(fetchIt)
+        waiting.delete(atRest)
         return component
       },
       (error: unknown) => {
-        // One that did not arrive is asked again the next time it opens.
-        arriving = null
-        waiting.delete(fetchIt)
+        Object.assign(loading, { status: 'rejected', reason: error })
+        failed = loading
+        waiting.delete(atRest)
         throw error
       },
     )
     arriving = loading
     return loading
   }
-  waiting.add(fetchIt)
+  /** Asked again the next time it opens. */
+  const forget = () => {
+    if (arriving === failed) arriving = null
+    failed = null
+  }
+  /** Nobody waits for what is fetched at rest, so there is nobody to tell. */
+  const atRest = () => fetchIt().finally(forget)
+  waiting.add(atRest)
   return function Deferred(props: Props) {
-    const Body = use(fetchIt())
+    const loading = fetchIt()
+    // Asked again at once, one that does not arrive would be asked for without end: this opening fails, and the next one asks.
+    if (loading === failed) setTimeout(forget)
+    const Body = use(loading)
     return <Body {...props} />
   }
 }
