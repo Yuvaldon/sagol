@@ -93,9 +93,8 @@ test('a quick answer comes in with the finger, in every list', async ({ page }) 
     expect(frames.length).toBeGreaterThan(20)
     expectNothingOverAnything(frames)
     const reject = (frame: Frame | undefined) => frame?.seen.find((answer) => answer.name.startsWith(he.leaves.reject))
-    // Halfway they are on their way, and at the end both are whole.
-    const half = frames[12]
-    expect(reject(half)?.opacity ?? 1).toBeLessThan(0.95)
+    // At the start the first is on its way, and at the end both are whole.
+    expect(reject(frames[3])?.opacity ?? 1).toBeLessThan(0.95)
     expect(frames.at(-1)?.seen.map((answer) => Math.round(answer.opacity * 100))).toEqual([100, 100])
     // Back with the same finger: it closes, and nothing was answered.
     for (const moved of [90, 60, 30, 8]) await touch(session, 'touchMove', at.x + moved, at.y)

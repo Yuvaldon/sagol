@@ -619,6 +619,16 @@
   overflow: hidden;
   max-width: calc(var(--spacing-xl) * (1 - var(--swiped, 0)));
   opacity: calc(1 - var(--swiped, 0));
+
+  /* It gets smaller with its room, so it is never seen cut. */
+  & > svg {
+    transform: scale(calc(1 - var(--swiped, 0)));
+    transform-origin: right center;
+  }
+
+  &:dir(ltr) > svg {
+    transform-origin: left center;
+  }
 }
 
 /* Words that leave their place to others in a shorter row: they fade first, and then close. */
