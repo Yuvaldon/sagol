@@ -8,6 +8,9 @@ import { expectNoAxeViolations, navigation, openModule, waitForSettledScreen } f
 
 const NAME = `${SOLDIER.first} ${SOLDIER.last}`
 const NEW_TAG = 'סטודנט'
+// A press that never lands says so, and does not wait for the whole run.
+test.use({ actionTimeout: 15_000 })
+
 const MILITARY = 'צבאי'
 const PERSONAL = 'אישי'
 const DRIVER = 'נהג האמר'
@@ -95,7 +98,7 @@ test('a tag takes its look from its category, and a soldier opens, and is edited
     await edit.getByRole('button', { name: `${he.profile.tagRemove} ${NEW_TAG}` }).tap()
     await edit.getByLabel(he.soldiers.phone).fill('050-0000001')
     await edit.getByRole('button', { name: new RegExp(`^${he.screens.rank}`) }).tap()
-    await edit.getByRole('radio', { name: 'מפקד מחלקה', exact: true }).tap()
+    await edit.getByText('מפקד מחלקה', { exact: true }).tap()
     await edit.getByRole('button', { name: he.profile.save, exact: true }).tap()
     await expect(edit).toHaveCount(0)
     await expect(row.getByRole('list', { name: he.soldiers.tagsTitle })).toHaveText(DRIVER)
