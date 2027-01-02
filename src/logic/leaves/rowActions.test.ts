@@ -78,7 +78,12 @@ describe('what a row of a leave offers (D-517)', () => {
 
 describe('a leave that still waits on the phone to be sent (D-579)', () => {
   it('may be answered or taken back while it is a request, and offers nothing once it was answered', () => {
-    expect(whileUnsent(['approve', 'decline', 'edit', 'cancel'], true)).toEqual(['approve', 'decline', 'cancel'])
-    expect(whileUnsent(['note', 'cancel'], false)).toEqual([])
+    expect(whileUnsent(['approve', 'decline', 'edit', 'cancel'], { waiting: true, made: false })).toEqual(['approve', 'decline', 'cancel'])
+    expect(whileUnsent(['note', 'cancel'], { waiting: false, made: false })).toEqual([])
+  })
+
+  it('may always be taken back when it was entered here, also as approved (D-589): the server never heard of it', () => {
+    expect(whileUnsent(['edit', 'cancel'], { waiting: false, made: true })).toEqual(['cancel'])
+    expect(whileUnsent([], { waiting: false, made: true })).toEqual(['cancel'])
   })
 })
