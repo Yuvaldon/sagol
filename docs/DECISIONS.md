@@ -7882,6 +7882,7 @@ alone (whoever chose the other look would see the wrong one first).
   read on a chosen day too.
 - `check:raw-values` fails when the ground of something chosen has a tint in the dark set.
 **Why:** the owner: purple on purple in dark looks odd; a gray ground and the sign in purple.
+
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted
 - **One way.** The company plans in a spreadsheet of its own, and the app writes its approved leaves there; nothing is read from it
