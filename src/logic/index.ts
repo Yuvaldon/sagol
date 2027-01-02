@@ -201,7 +201,7 @@ export {
   freeForLeave,
   isAwayOn,
   leaveOnDay,
-  rowPresence,
+  leaveRuns, rowPresence,
   startsLeave,
   type BoardPress,
   type DaySign,
@@ -233,6 +233,7 @@ export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
 export { askedHere, useNewLeaveFill, type AskedHere } from './leaves/fill'
 export { changeForm, type ChangeForm } from './leaves/changeForm'
+export { jumpLead, useBoardJump, useJumpToBoard, useKeepView, useListPlace, type BoardJump, type ListPlace } from './view-state/jump'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export { askedDays, coversDay, heldRange, pressedRange, type MarkedDays } from './view-state/markedDays'
 export type { BoardMark, DayPresence } from './view-state/boardMark'

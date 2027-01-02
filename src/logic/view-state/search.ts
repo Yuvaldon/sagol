@@ -1,5 +1,5 @@
 import { ARCHIVE_ENTITY, BoardSortKey, BoardWho, LINKED_ENTITY, DEFAULT_SORT_ORDER, NEW_ENTITY, PANEL_IDS, PanelId, PageId, QUICK_ENTRY, ROUND_ENTITY, ROUTES, RangeKind, SEARCH_PARAMS, SortOrder, TabId, TableSortKey, ViewId } from '@config'
-import { CalendarDate, DeploymentId, FilterExpression, LeaveId, SavedViewId, SoldierId, UnitId } from '@contracts'
+import { AskedChange, CalendarDate, DeploymentId, FilterExpression, LeaveId, SavedViewId, SoldierId, UnitId } from '@contracts'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
@@ -16,7 +16,7 @@ import { SortRules, isDefaultSort } from './sort-rules'
 // value that is not valid here counts as absent: a URL never breaks the workspace, and it never gets
 // anyone past the adapter.
 
-const WorkspaceSearchFields = z.object({
+const BoardSearchFields = z.object({
   [SEARCH_PARAMS.view]: ViewId.optional().catch(undefined),
   [SEARCH_PARAMS.from]: CalendarDate.optional().catch(undefined),
   [SEARCH_PARAMS.to]: CalendarDate.optional().catch(undefined),
@@ -56,6 +56,18 @@ const WorkspaceSearchFields = z.object({
   // Whose calendar shows, and the one soldier it is on (D-536).
   [SEARCH_PARAMS.who]: BoardWho.optional().catch(undefined),
   [SEARCH_PARAMS.person]: SoldierId.optional().catch(undefined),
+})
+
+/** What of the board decides who and which days it shows, and is set aside while it is on one request (D-587). */
+const ASIDE = { filter: true, leaves: true, presence: true, who: true, person: true, mark: true, saved: true, from: true, to: true, range: true, rotation: true } as const
+const SetAside = BoardSearchFields.pick(ASIDE)
+
+const WorkspaceSearchFields = BoardSearchFields.extend({
+  // The request the board was opened on, with the days it is drawn on (D-587).
+  [SEARCH_PARAMS.jump]: z
+    .object({ leave_id: LeaveId, soldier_id: SoldierId, start_date: CalendarDate, end_date: CalendarDate, asked: AskedChange.optional(), aside: SetAside })
+    .optional()
+    .catch(undefined),
 })
 type WorkspaceSearchFields = z.infer<typeof WorkspaceSearchFields>
 
@@ -126,6 +138,9 @@ function withOldLists(raw: unknown): unknown {
 /** The search params of the workspace route. `app` hands this to the router. */
 export const WorkspaceSearch = z.preprocess((raw) => withOldLists(withOldMine(withOldInbox(raw))), WorkspaceSearchFields).transform(withBoardSort)
 export type WorkspaceSearch = z.infer<typeof WorkspaceSearch>
+
+/** The keys that are set aside while the board is on one request. */
+export const ASIDE_PARAMS: readonly (keyof typeof ASIDE)[] = SetAside.keyof().options
 
 /** The workspace search as it is now, validated. */
 export function useWorkspaceSearch(): WorkspaceSearch {

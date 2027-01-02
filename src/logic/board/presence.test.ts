@@ -59,6 +59,14 @@ describe('what a row of the board says of its soldier (D-511, G1 and R1)', () =>
     })
   })
 
+  it('signs the days asked for on an approved leave that stands on its own days (D-557, D-587)', () => {
+    const asked = (start_date: CalendarDate, end_date: CalendarDate) => rowPresence([leave(1, '2026-11-10', '2026-11-12', { asked: { start_date, end_date } })], NO_MOVES)
+    const away = [{ start_date: '2026-11-10', end_date: '2026-11-12' }]
+    expect(asked('2026-11-10', '2026-11-14')).toMatchObject({ absences: away, signs: [{ kind: 'reason', end_date: '2026-11-12' }, { kind: 'waiting', start_date: '2026-11-13', end_date: '2026-11-14' }] })
+    expect(asked('2026-11-10', '2026-11-11')).toMatchObject({ absences: away, signs: [{ kind: 'reason', end_date: '2026-11-11' }, { kind: 'given_back', start_date: '2026-11-12' }] })
+    expect(asked('2026-11-20', '2026-11-21')).toMatchObject({ absences: away, signs: [{ kind: 'reason', start_date: '2026-11-10', end_date: '2026-11-12' }, { kind: 'waiting', start_date: '2026-11-20' }] })
+  })
+
   it('signs a duty, which keeps its soldier present', () => {
     const row = rowPresence([leave(1, '2026-11-12', '2026-11-12', { effect: 'available' })], NO_MOVES)
     expect(row.absences).toEqual([])

@@ -14,6 +14,7 @@ import { useSoldiers } from '../roster/hooks'
 import { useSession } from '../session/hooks'
 import { useFeature } from '../runtime/features'
 import { selectedDayChange } from '../view-state/boardDay'
+import { leftJump } from '../view-state/jump'
 import { useRotationScope } from '../view-state/rotation'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from '../view-state/search'
 
@@ -28,6 +29,8 @@ export interface ShellPlace {
   readonly page: PageId | null
   /** The leave a notification led to: the page opens its row (D-523). */
   readonly request: LeaveId | null
+  /** The request it led to is open: the address holds it no more. */
+  forgetRequest(): void
   /** Moves to a destination, on its first screen. */
   openTab(tab: TabId): void
   /** Shows one of the lists of the people's screen (D-540). */
@@ -128,7 +131,7 @@ export function useShellPlace(): ShellPlace {
   const holdsDay = useFeature(FEATURE_IDS.phoneBoard)
   const openTab = useCallback(
     (next: TabId) => {
-      change((current) => ({ ...rules.toTab(next, current), people: undefined, request: undefined }))
+      change((current) => ({ ...leftJump(current), ...rules.toTab(next, current), people: undefined, request: undefined }))
     },
     [change, rules],
   )
@@ -147,6 +150,9 @@ export function useShellPlace(): ShellPlace {
   const openNotices = useCallback(() => {
     change((current) => ({ ...rules.toPage(NOTICES, current), panel: undefined, entity: undefined, request: undefined }))
   }, [change, rules])
+  const forgetRequest = useCallback(() => {
+    change({ request: undefined })
+  }, [change])
   const openNotice = useCallback(
     (next: PageId, request: LeaveId) => {
       change((current) => ({ ...rules.toPage(next, current), request }))
@@ -168,8 +174,8 @@ export function useShellPlace(): ShellPlace {
     })
   }, [change, rules])
   return useMemo(
-    () => ({ tab, page, request, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn }),
-    [tab, page, request, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn],
+    () => ({ tab, page, request, forgetRequest, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn }),
+    [tab, page, request, forgetRequest, openTab, openList, openPage, openNotices, openNotice, closePage, openBoardOn],
   )
 }
 
