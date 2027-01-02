@@ -54,7 +54,7 @@ describe('where a phone’s calendar stands (D-518)', () => {
     expect(inWords(73, 0)).toBe(true)
     expect(placed(0, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ pillTopPx: 38, pillPx: 32, words: 1 })
     expect(placed(0, { ...FRAME, writes: 'names' }, 0)).toMatchObject({ pillPx: 18 })
-    expect(placed(1, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ weekPx: 48, pillPx: 3, words: 0 })
+    expect(placed(1, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ weekPx: 48, pillPx: 2.5, words: 0 })
     expect(eventLinesOf(124, 9)).toBe(3)
   })
 })

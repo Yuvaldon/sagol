@@ -1,12 +1,14 @@
 import { BOARD } from '@config'
 import type { CalendarDate, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { coversDay, eventsBeyond, standsAs, type CalendarEvent, type EventLane, type MarkedDays, type RoundDay } from '@logic'
+import { coversDay, eventLanes, eventsBeyond, standsAs, type CalendarEvent, type EventLane, type MarkedDays, type RoundDay } from '@logic'
 import { memo, type CSSProperties } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { useLongPress } from '../../../../board/gestures'
 import { numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
+import { OwnDay } from './ownDays'
+import { useOwn } from './ownShown'
 import { KIND_KEYS } from '../../../../shell/me/roundLooks'
 
 // The month of the pilot's two screens (D-536), as a phone's own calendar has it: what a request says is written in its days,
@@ -54,17 +56,18 @@ export interface EventMonthProps {
   readonly onHold: (day: CalendarDate) => void
 }
 
-function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean }) {
+function Chip({ held, name, inWords, moves }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean; readonly moves?: 'in' | 'out' | undefined }) {
   const status = standsAs(held.event.leave)
   const declined = status === 'rejected'
   const start = held.before ? 0 : EDGE_PX
   const end = held.after ? 0 : EDGE_PX
-  const line: Line = { '--line': held.lane }
+  const line = { '--line': held.lane, '--in-start': held.before ? '0px' : '3px', '--in-end': held.after ? '0px' : '3px' } as CSSProperties
   return (
     <span
       aria-hidden
+      data-moves={moves}
       data-event={status}
-      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
+      className={`cal-pill cal-moves ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
       style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
       <span className={`cal-event-ground bg-leave absolute inset-none flex items-center ps-cozy pe-2xs ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'} text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
@@ -103,7 +106,8 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
   const about = days?.get(day)
   const more = eventsBeyond(held, index, lines)
   const outside = day.slice(0, 7) !== month.slice(0, 7)
-  const present = about?.kind === 'present'
+  const own = useOwn()
+  const present = (about ?? own.days?.get(day))?.kind === 'present'
   const ink = outside && day !== today ? 'text-text-faint' : numberInk(day, today)
   const beyond: Line = { '--line': lines }
   const marked = day === chosen || coversDay(range, day)
@@ -138,8 +142,14 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
         data-press-shape=""
         data-waits={waits ? '' : undefined}
         data-kind={about?.kind}
-        className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${marked ? 'cal-picked' : ''} ${present ? `bg-present-day ${outside ? 'opacity-40' : ''}` : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
+        className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
       />
+      {present ? (
+        <span aria-hidden className={`absolute inset-x-hairline inset-y-hairline overflow-hidden rounded-chip ${outside ? 'opacity-40' : ''}`}>
+          <OwnDay rest={own.rest} open={own.open} rolls={own.left !== null} />
+        </span>
+      ) : null}
+      {marked ? <span aria-hidden className="cal-picked absolute inset-x-hairline inset-y-hairline rounded-chip" /> : null}
       <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
         {formatDate(day, 'day')}
       </span>
@@ -153,6 +163,8 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
 }
 
 const Week = memo(function Week({ week, held, lines, inWords, ...cell }: WeekProps) {
+  const { left } = useOwn()
+  const gone = left === null ? NO_LANES : eventLanes(left.events, week, { declined: left.declined })
   return (
     <div className="cal-week relative grid grid-cols-7">
       {week.map((day, index) => (
@@ -161,7 +173,12 @@ const Week = memo(function Week({ week, held, lines, inWords, ...cell }: WeekPro
       {held
         .filter((lane) => lane.lane < lines)
         .map((lane) => (
-          <Chip key={lane.event.leave.id} held={lane} name={cell.nameOf(lane.event)} inWords={inWords} />
+          <Chip key={lane.event.leave.id} held={lane} name={cell.nameOf(lane.event)} inWords={inWords} moves={left === null ? undefined : 'in'} />
+        ))}
+      {gone
+        .filter((lane) => lane.lane < BOARD.calendar.events.low)
+        .map((lane) => (
+          <Chip key={['gone', lane.event.leave.id].join()} held={lane} name={left?.nameOf(lane.event) ?? ''} inWords={false} moves="out" />
         ))}
     </div>
   )

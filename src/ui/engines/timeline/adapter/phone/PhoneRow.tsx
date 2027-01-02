@@ -45,7 +45,7 @@ function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfte
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
   reason: 'bg-leave-solid text-text-muted',
-  waiting: 'bg-leave-solid text-text-muted',
+  waiting: 'gantt-waits bg-leave-solid text-text-muted',
   given_back: 'bg-leave-solid',
   duty: 'text-text-muted',
 }
@@ -58,8 +58,7 @@ function signIcon(sign: DaySign): LucideIcon | null {
 
 /** The pill of a leave with a sign. Narrower than the bar's height it is a circle, and its icon goes down with it. */
 function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: Stretch; /** The bar's height. */ readonly barPx: number; readonly Icon: LucideIcon | null }) {
-  const inset = sign.kind === 'waiting' || sign.kind === 'given_back' ? BOARD.phone.waitingInsetPx : 0
-  const height = `min(${String(barPx - 2 * inset)}px, ${wide(at.to - at.from)})`
+  const height = sign.kind === 'duty' ? `min(${String(barPx)}px, ${wide(at.to - at.from)})` : `${String(barPx)}px`
   const icon = `calc(${height} * ${String(ICON_SHARE)})`
   return (
     <span
@@ -68,7 +67,7 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
       className={`pointer-events-none absolute top-1/2 z-1 flex -translate-y-1/2 items-center justify-center ${edges(at)} ${PILLS[sign.kind]}`}
       style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
     >
-      {sign.kind === 'duty' ? null : <span className={`leave-line ${at.to - at.from < 2 ? 'leave-line-alone' : ''} ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
+      {sign.kind === 'duty' ? null : <span className={`leave-line ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
       {Icon === null || (at.to - at.from < 2 && sign.kind !== 'duty') ? null : (
         <Icon className="sticky shrink-0" strokeWidth={ICON_STROKE} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
       )}
@@ -141,7 +140,7 @@ function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<Phon
     )
     const below = new Set(signs.flatMap(({ sign }, index) => ((lanes[index] ?? 0) > 0 ? [sign.leave.id] : [])))
     return {
-      present: bars(absences, item.inScope),
+      present: bars([...absences, ...signs.filter(({ sign }) => sign.kind === 'waiting' || sign.kind === 'given_back').map(({ span }) => span)], item.inScope),
       pills: signs.map(({ sign, span }, index) => ({ sign, span, lane: lanes[index] ?? 0, at: signEdges(span, absences, days.length) })),
       // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
       onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))

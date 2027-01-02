@@ -101,6 +101,11 @@
   --color-dock-active: #f0f1f3;
   --color-leave: rgba(38, 36, 52, 0.065);
   --color-present-day: color-mix(in srgb, #682896 10%, var(--color-board-cell));
+  --color-own: #682896;
+  --own-full: 0.1;
+  --own-strip: 0.3;
+  --own-under: 0.42;
+  --own-head: 0.115;
   --color-leave-solid: color-mix(in srgb, #262434 7.5%, var(--color-canvas));
   --color-present: color-mix(in srgb, #7d68b0 24%, var(--color-canvas));
   --color-board-weekend: color-mix(in srgb, var(--color-text) 4%, transparent);
@@ -414,6 +419,11 @@
     --color-state-waiting: #f0a53a;
     --color-leave: rgba(237, 237, 240, 0.11);
     --color-present-day: color-mix(in srgb, #a878d0 24%, var(--color-board-cell));
+    --color-own: #a878d0;
+    --own-full: 0.24;
+    --own-strip: 0.62;
+    --own-under: 0.75;
+    --own-head: 0.3;
     --color-leave-solid: color-mix(in srgb, #ededf0 15%, var(--color-canvas));
     --color-present: color-mix(in srgb, #9d8cc9 32%, var(--color-canvas));
     --color-board-cell: #151518;
@@ -891,8 +901,8 @@
 
 @utility cal-event-stripe {
   --fold: calc(1 - var(--thin, 0));
-  width: calc(2.7px + (100% - 2.7px) * var(--thin, 0));
-  inset-inline-start: calc(3.8px * var(--fold));
+  width: calc(2.7px + (100% - 2.7px - var(--in-start, 0px) - var(--in-end, 0px)) * var(--thin, 0));
+  inset-inline-start: calc(3.8px * var(--fold) + var(--in-start, 0px) * var(--thin, 0));
   height: calc(100% - 8px * var(--fold));
   top: calc(4px * var(--fold));
   border-radius: 2px;
@@ -913,10 +923,83 @@
   border-radius: 2px;
 }
 
-/* In a capsule of one day it stands alone, in the middle. */
-@utility leave-line-alone {
-  inset-inline-start: calc(50% - 1.35px);
+/* What waits, on the bar: a cut in it, or, for the other picture, the bar at half its strength. */
+@utility gantt-waits {
+  :root[data-gantt='b'] & {
+    background-color: color-mix(in srgb, var(--color-present) 50%, var(--color-canvas));
+  }
 }
+
+/*
+ * One's own presence on a day, in one element: `--own-open` is 1 for the whole ground of the day and 0 at rest, and where it
+ * rests is a value.
+ */
+@property --own-open {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes own-roll-down {
+  from { --own-open: 0; }
+  to { --own-open: 1; }
+}
+
+@keyframes own-roll-up {
+  from { --own-open: 1; }
+  to { --own-open: 0; }
+}
+
+@keyframes leaves-in {
+  from { opacity: 0; }
+}
+
+@keyframes leaves-out {
+  to { opacity: 0; }
+}
+
+@utility own-day {
+  --strength: min(1, var(--own-open) * 1.25);
+  background-color: var(--color-own);
+
+  &[data-open='true'] { --own-open: 1; }
+
+  &[data-own-day='strip'] {
+    top: 0;
+    height: calc(4.3px + (100% - 4.3px) * var(--own-open));
+    opacity: calc(var(--own-strip) + (var(--own-full) - var(--own-strip)) * var(--strength));
+  }
+
+  &[data-own-day='under'] {
+    top: calc((var(--air) + var(--spacing-badge) + 0.5px) * (1 - var(--own-open)));
+    height: calc(2.4px + (100% - 2.4px) * var(--own-open));
+    opacity: calc(var(--own-under) + (var(--own-full) - var(--own-under)) * var(--strength));
+  }
+
+  &[data-own-day='head'] {
+    top: 0;
+    height: 100%;
+    opacity: calc(var(--own-head) + (var(--own-full) - var(--own-head)) * var(--strength));
+    mask-image: linear-gradient(to bottom, #000 calc(100% * var(--own-open)), transparent calc(100% * var(--own-open) + 32px));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-rolls][data-open='true'] { animation: own-roll-down 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    &[data-rolls][data-open='false'] { animation: own-roll-up 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  }
+}
+
+@utility own-sample {
+  --air: 5px;
+  width: 44px;
+  height: 52px;
+}
+
+@utility cal-moves {
+  &[data-moves='in'] { animation: leaves-in 310ms ease-out both; }
+  &[data-moves='out'] { animation: leaves-out 310ms ease-out both; }
+}
+
 
 /* What a request says in two lines of a narrow cell, broken where it must be. */
 @utility cal-two-lines {
