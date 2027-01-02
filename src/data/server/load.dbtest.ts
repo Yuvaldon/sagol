@@ -375,7 +375,8 @@ describe('change numbers across a load (D-373)', () => {
     expect(await counter()).toEqual([events.length])
   })
 
-  it('gives two writers that meet distinct, consecutive numbers', async () => {
+  // Many times over: the one that loses has to wait for the one that wins, and only some meetings show it.
+  it('gives two writers that meet distinct, consecutive numbers', { repeats: 25, timeout: 60_000 }, async () => {
     const exported = await localExport()
     await load(exported)
     const [leave] = exported.tables.leaves

@@ -76,9 +76,6 @@ export interface GatewayDependencies {
   readonly offersViewAs?: boolean
 }
 
-/** Tries of one request that keeps losing serialization races before it answers `unavailable`. */
-const MAX_TRIES = 4
-
 class RetryRequest extends Error {}
 
 function collectingFeed(): LocalChangeFeed & { collected: DataChange[] } {
@@ -116,9 +113,19 @@ function sourceOf(identity: AuthIdentity | null, viewAs: SoldierId | null, offer
   return { identity: { current: () => identity, subscribe: silent }, ...viewing }
 }
 
-/** Runs `work` again while it loses serialization races; NULL when it cannot be answered. */
+/** Half of the wait is a part of chance, so two requests that lost to each other do not meet again. */
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms / 2 + (ms / 2) * Math.random())
+  })
+
+/**
+ * Runs `work` again while it loses serialization races; NULL when it cannot be answered. Who won may still be writing, and
+ * the same race is lost to it until it is done, so each try waits longer than the one before it.
+ */
 async function retrying<T>(work: () => Promise<T>): Promise<T | null> {
-  for (let attempt = 1; attempt <= MAX_TRIES; attempt += 1) {
+  for (const wait of [0, ...REMOTE.lostRaceWaitsMs]) {
+    if (wait > 0) await pause(wait)
     try {
       return await work()
     } catch (error) {
@@ -186,60 +193,52 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
     const actor = verified === null ? null : verified.data
     if (viewAs !== null && !offersViewAs) return { result: { ok: false, error: { code: 'forbidden' } }, changes: [] }
     const source = sourceOf(actor, viewAs, offersViewAs)
-    for (let attempt = 1; attempt <= MAX_TRIES; attempt += 1) {
-      let response: GatewayResponse
-      try {
-        response = await transact(async (client): Promise<GatewayResponse> => {
-          const store = createPostgresStore(client, catalog)
-          const changes = collectingFeed()
-          const adapter = createAdapterCore({ database: store, time, changes, claimant, ...source })
-          const method = methodOf(adapter, request.data)
-          if (method === null) return { result: { ok: false, error: { code: 'not_found' } }, changes: [] }
-          // Who really acts is read before the write, which may change it (D-507); a call that cannot say it writes nothing.
-          const viewed =
-            viewAs !== null && request.data.kind !== 'repositories' && request.data.kind !== 'session'
-              ? await asResult(() => resolveSession({ database: store, time, ...source }))
-              : null
-          if (viewed !== null && !viewed.ok) {
-            if (store.mustRetry()) throw new RetryRequest()
-            return { result: viewed, changes: [] }
-          }
-          const result = await method(...request.data.args)
-          // The method answered `unavailable` for a lost race: run the whole request again.
+    const response = await retrying(() =>
+      transact(async (client): Promise<GatewayResponse> => {
+        const store = createPostgresStore(client, catalog)
+        const changes = collectingFeed()
+        const adapter = createAdapterCore({ database: store, time, changes, claimant, ...source })
+        const method = methodOf(adapter, request.data)
+        if (method === null) return { result: { ok: false, error: { code: 'not_found' } }, changes: [] }
+        // Who really acts is read before the write, which may change it (D-507); a call that cannot say it writes nothing.
+        const viewed =
+          viewAs !== null && request.data.kind !== 'repositories' && request.data.kind !== 'session'
+            ? await asResult(() => resolveSession({ database: store, time, ...source }))
+            : null
+        if (viewed !== null && !viewed.ok) {
           if (store.mustRetry()) throw new RetryRequest()
-          if (!result.ok) {
-            const rejection = rowRejectionOf(result.error)
-            return rejection === undefined ? { result, changes: [] } : { result, changes: [], rejection }
-          }
-          if (viewed !== null && viewedSoldier(viewed.value) !== null && changes.collected.length > 0) {
-            const { kind, group, method: name } = request.data
-            await recordViewedAct(client, viewed.value, [kind, group, name].join('.'), changes.collected)
-          }
-          await announceChanges(
-            client,
-            { organizations: store.writtenOrganizations(), identities: store.writtenIdentities() },
-            changes.collected,
-            origin,
-          )
-          return { result, changes: changes.collected }
-        })
-      } catch (error) {
-        if (!(error instanceof RetryRequest) && !isSerializationFailure(error)) {
-          return { result: { ok: false, error: { code: 'unavailable' } }, changes: [] }
+          return { result: viewed, changes: [] }
         }
-        continue
-      }
-      // Committed: a push about it never delays or changes the answer (D-354).
-      if (afterCommit !== undefined && actor !== null && response.result.ok && response.changes.length > 0) {
-        try {
-          afterCommit({ identity: actor, viewAs, changes: response.changes })
-        } catch {
-          // Best effort only.
+        const result = await method(...request.data.args)
+        // The method answered `unavailable` for a lost race: run the whole request again.
+        if (store.mustRetry()) throw new RetryRequest()
+        if (!result.ok) {
+          const rejection = rowRejectionOf(result.error)
+          return rejection === undefined ? { result, changes: [] } : { result, changes: [], rejection }
         }
+        if (viewed !== null && viewedSoldier(viewed.value) !== null && changes.collected.length > 0) {
+          const { kind, group, method: name } = request.data
+          await recordViewedAct(client, viewed.value, [kind, group, name].join('.'), changes.collected)
+        }
+        await announceChanges(
+          client,
+          { organizations: store.writtenOrganizations(), identities: store.writtenIdentities() },
+          changes.collected,
+          origin,
+        )
+        return { result, changes: changes.collected }
+      }),
+    )
+    if (response === null) return refused('unavailable')
+    // Committed: a push about it never delays or changes the answer (D-354).
+    if (afterCommit !== undefined && actor !== null && response.result.ok && response.changes.length > 0) {
+      try {
+        afterCommit({ identity: actor, viewAs, changes: response.changes })
+      } catch {
+        // Best effort only.
       }
-      return response
     }
-    return { result: { ok: false, error: { code: 'unavailable' } }, changes: [] }
+    return response
   }
 }
 
