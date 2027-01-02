@@ -24,6 +24,7 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
       time: systemTime,
       // The names a store from before gives the built-in leave group (D-347): user data, proposed as the claim proposes them.
       rotationLeave: { group: t('onboarding.rotationGroupName'), type: t('onboarding.rotationTypeName') },
+      sheet: { sheet_id: 'trial' },
       ...viewing,
     })
     // The local adapter stores the device and sends nothing (spec parity); with no key there is no switch (D-076).
