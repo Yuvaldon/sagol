@@ -145,7 +145,7 @@ export async function seedActor(
     },
   ])
   await harness.seed('roles', [
-    { id: roleId, organization_id, name: 'Limited', description: null, color_key: null, ...audit },
+    { id: roleId, organization_id, name: 'Limited', description: null, color_key: null, reach: null, reach_level_id: null, ...audit },
   ])
   await harness.seed(
     'role_permissions',
@@ -171,6 +171,8 @@ export async function seedActor(
       granted_at: NOW,
       revoked_at: null,
       revoked_by: null,
+      paused_at: null,
+      paused_by: null,
     },
   ])
   if (home !== undefined) await placeSoldier(harness, organization_id, soldierId, home, null)

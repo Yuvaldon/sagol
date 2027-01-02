@@ -29,8 +29,9 @@
   --ease-*: initial;
   --container-*: initial;
 
-  /* A step lighter and Chrome finds it too bright for its own loading line, which is then blue (D-583). */
   --color-canvas: #fdfdfe;
+  /* The phone's bar while the app opens: on a lighter one Chrome draws its own loading line blue (D-583, D-592). */
+  --color-opening-bar: #efeff0;
   --color-surface: #ffffff;
   /* A quiet block inside a card: a nested row, a read-only field. */
   --color-surface-subtle: #f8f8f9;

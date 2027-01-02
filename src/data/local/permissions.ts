@@ -1,6 +1,8 @@
+import { ACCESS } from '@config'
 import type { Store } from './store'
 import {
   AccessGrantQuery,
+  AssignAccessInput,
   ArchiveRankRoleBindingInput,
   ArchiveRoleInput,
   CreateRankRoleBindingInput,
@@ -11,8 +13,11 @@ import {
   RevokeAccessInput,
   Role,
   RolePermissionQuery,
+  SetAccessActiveInput,
   UpdateRankRoleBindingInput,
   UpdateRoleInput,
+  GrantAnchorType,
+  SubjectRankConstraint,
   type AccessGrant,
   type DataCommands,
   type DataRepositories,
@@ -24,7 +29,7 @@ import {
   type TableName,
   type Timestamp,
 } from '@contracts'
-import { accessGrantIssues, missingPermissions, resolveScope, soldierTarget, withPathPrefix, withinReach, type ScopeColumns } from '@domain'
+import { accessGrantIssues, grantScope, missingPermissions, reachScope, resolveScope, soldierTarget, withPathPrefix, withinReach, type RoleReachColumns, type ScopeColumns } from '@domain'
 import { holds, loadActorScope, requirePermission, type ActorScope } from './actor'
 import { colorKeyIssues } from './checks'
 import { tableOf } from './store'
@@ -61,6 +66,20 @@ export async function rolePairs(database: Store, roleId: RoleId): Promise<Permis
 /** D-060, D-156: giving pairs the actor does not hold at a non-empty scope is `forbidden`. */
 export function requireHeld(scope: ActorScope, pairs: readonly Permission[]): void {
   if (missingPermissions(scope.context, scope.soldier_id, pairs).length > 0) fail({ code: 'forbidden' })
+}
+
+function reachChanged(row: RoleReachColumns, before: RoleReachColumns | null): boolean {
+  return row.reach !== (before?.reach ?? null) || row.reach_level_id !== (before?.reach_level_id ?? null)
+}
+
+/**
+ * D-156 for a template's "על מי" (D-611): whoever holds the template gets it, wherever they are, so only who may give
+ * access over the whole organization, without an end, sets it beyond the holder's own self.
+ */
+function requireReach(scope: ActorScope, row: RoleReachColumns, before: RoleReachColumns | null): void {
+  if (!reachChanged(row, before) || row.reach === null || row.reach === 'self') return
+  const limits = { constraint: SubjectRankConstraint.enum.any, until: null }
+  if (!withinReach(scope.context, scope.soldier_id, GRANTS_CREATE, { kind: 'organization' }, limits)) fail({ code: 'forbidden' })
 }
 
 /** A role a row points at must exist in the organization and be live. */
@@ -173,6 +192,9 @@ export function createRoleCommands(dependencies: LocalDependencies): DataCommand
     update: UpdateRoleInput,
     archive: ArchiveRoleInput,
     placementOf: () => ORGANIZATION,
+    // What everyone holds who was given nothing else is never archived (D-611).
+    archiveIssues: async (_database, scope, role) =>
+      scope.organization.baseline_role_id === role.id ? [{ path: ['id'], code: IssueCode.enum.invalid_value }] : [],
     afterWrite: async ({ database: store, scope }) => {
       await requireAccessManager(store, scope.organization_id, scope.now)
     },
@@ -203,6 +225,7 @@ export function createRoleCommands(dependencies: LocalDependencies): DataCommand
           const issues = await ROLE_SPEC.rowIssues({ database, scope, row: candidate, before: null })
           if (issues.length > 0) return failValidation(issues)
           requireHeld(scope, permissions)
+          requireReach(scope, candidate, null)
           await tableOf(database, 'roles').add(candidate)
           await writePairs(database, scope, candidate.id, permissions)
           return candidate
@@ -240,8 +263,9 @@ export function createRoleCommands(dependencies: LocalDependencies): DataCommand
             )
             await writePairs(database, scope, before.id, permissions)
           }
+          requireReach(scope, merged, before)
           await tableOf(database, 'roles').put(merged)
-          if (permissions !== undefined) await requireAccessManager(database, scope.organization_id, scope.now)
+          if (permissions !== undefined || reachChanged(merged, before)) await requireAccessManager(database, scope.organization_id, scope.now)
           return merged
         })
         publish(row.id)
@@ -360,6 +384,23 @@ async function granteeIssues(database: Store, scope: ActorScope, soldierId: Sold
   return []
 }
 
+/** What the one fixed template of a soldier takes the place of: every open grant of theirs, whatever its scope (D-611). */
+function isOpen(grant: AccessGrant): boolean {
+  return grant.revoked_at === null && grant.valid_to === null
+}
+
+/**
+ * D-060 and D-156 for a grant that is given, or given back: the actor holds every pair of the role, and the scope,
+ * resolved for the grantee today, its rank constraint and its end lie within the actor's own reach.
+ */
+async function requireGivable(database: Store, scope: ActorScope, grant: Pick<AccessGrant, 'grantee_soldier_id' | 'role_id' | 'subject_rank_constraint' | 'valid_to'>, columns: ScopeColumns): Promise<void> {
+  requireHeld(scope, await rolePairs(database, grant.role_id))
+  const { context } = scope
+  const resolved = resolveScope(columns, grant.grantee_soldier_id, context.unitOf(grant.grantee_soldier_id), context.tree)
+  const limits = { constraint: grant.subject_rank_constraint, until: grant.valid_to }
+  if (!withinReach(context, scope.soldier_id, GRANTS_CREATE, resolved, limits)) fail({ code: 'forbidden' })
+}
+
 export function createAccessGrantCommands(dependencies: LocalDependencies): DataCommands['access_grants'] {
   const { database, changes } = dependencies
   return {
@@ -382,12 +423,7 @@ export function createAccessGrantCommands(dependencies: LocalDependencies): Data
             ...accessGrantIssues({ valid_from: validFrom, valid_to: input.valid_to }),
           ]
           if (issues.length > 0) return failValidation(issues)
-          requireHeld(scope, await rolePairs(database, input.role_id))
-          // D-156: the scope, resolved for the grantee today, its rank constraint and its end lie within the actor's own reach.
-          const { context } = scope
-          const resolved = resolveScope(input, grantee, context.unitOf(grantee), context.tree)
-          const limits = { constraint: input.subject_rank_constraint, until: input.valid_to }
-          if (!withinReach(context, scope.soldier_id, GRANTS_CREATE, resolved, limits)) return fail({ code: 'forbidden' })
+          await requireGivable(database, scope, input, input)
 
           const grant = parsedRow('access_grants', {
             ...input,
@@ -397,6 +433,8 @@ export function createAccessGrantCommands(dependencies: LocalDependencies): Data
             granted_at: scope.now,
             revoked_at: null,
             revoked_by: null,
+            paused_at: null,
+            paused_by: null,
           })
           await tableOf(database, 'access_grants').add(grant)
           return grant
@@ -418,6 +456,119 @@ export function createAccessGrantCommands(dependencies: LocalDependencies): Data
           await tableOf(database, 'access_grants').put(revoked)
           await requireAccessManager(database, scope.organization_id, scope.now)
           return revoked
+        })
+        changes.publish([{ table: 'access_grants', ids: [row.id] }])
+        return row
+      }),
+
+    assign: (raw) =>
+      asResult(async () => {
+        const input = parseInput(AssignAccessInput, raw)
+        if (input.grants.length > ACCESS.maxAssigned) return failValidation([{ path: ['grants'], code: IssueCode.enum.too_big }])
+        const { role_id, valid_to } = input
+        const { held, touched } = await database.transaction('rw', GRANT_TABLES, async () => {
+          const scope = await loadActorScope(dependencies)
+          const roleIssues = await liveRoleIssues(database, scope, role_id, ['role_id'])
+          const role = await tableOf(database, 'roles').get(role_id)
+          if (roleIssues.length > 0 || role === undefined) return failValidation(roleIssues)
+          const columns = reachScope(role)
+          // A role that does not say over whom is not a template yet: as one it would give nothing.
+          if (columns === null) return failValidation([{ path: ['role_id'], code: IssueCode.enum.invalid_value }])
+          const windowIssues = accessGrantIssues({ valid_from: scope.now, valid_to })
+          if (windowIssues.length > 0) return failValidation(windowIssues)
+
+          const grants = tableOf(database, 'access_grants')
+          const replaced = new Set<string>(input.replaces)
+          const held: AccessGrant[] = []
+          const touched: string[] = []
+          for (const [index, { id, grantee_soldier_id }] of input.grants.entries()) {
+            const reference = await granteeIssues(database, scope, grantee_soldier_id)
+            if (reference.length > 0) return failValidation(withPathPrefix(['grants', String(index)], reference))
+            requirePermission(scope, GRANTS_CREATE, soldierTarget(grantee_soldier_id))
+            const before = (await grants.where('grantee_soldier_id').equals(grantee_soldier_id).toArray()).filter((grant) => grant.revoked_at === null)
+            const standing = valid_to !== null ? undefined : before.find((grant) => isOpen(grant) && grant.anchor_type === 'role' && grant.role_id === role_id && grant.paused_at === null)
+            // The fixed one takes the place of every open one; one with an end, of an earlier one of the same role.
+            const leaves = before.filter(
+              (grant) =>
+                grant !== standing &&
+                (replaced.has(grant.id) || (valid_to === null ? isOpen(grant) : grant.valid_to !== null && grant.anchor_type === 'role' && grant.role_id === role_id)),
+            )
+            if (leaves.length > 0) requirePermission(scope, GRANTS_DELETE, soldierTarget(grantee_soldier_id))
+            for (const grant of leaves) {
+              replaced.delete(grant.id)
+              touched.push(grant.id)
+              await grants.put(parsedRow('access_grants', { ...grant, revoked_at: scope.now, revoked_by: scope.soldier_id }))
+            }
+            if (standing !== undefined) {
+              held.push(parsedRow('access_grants', standing))
+              continue
+            }
+            if ((await grants.get(id)) !== undefined) return failValidation([{ path: ['grants', String(index), 'id'], code: IssueCode.enum.already_exists }])
+            const grant = parsedRow('access_grants', {
+              id,
+              organization_id: scope.organization_id,
+              grantee_soldier_id,
+              role_id,
+              anchor_type: GrantAnchorType.enum.role,
+              anchor_unit_id: null,
+              anchor_soldier_id: null,
+              anchor_level_id: null,
+              anchor_steps: null,
+              include_descendants: false,
+              subject_rank_constraint: SubjectRankConstraint.enum.any,
+              valid_from: scope.now,
+              valid_to,
+              reason: null,
+              granted_by: scope.soldier_id,
+              granted_at: scope.now,
+              revoked_at: null,
+              revoked_by: null,
+              paused_at: null,
+              paused_by: null,
+            })
+            // With no unit at that level above them it would cover nobody: said as a fault of this person, not as a refusal.
+            const { context } = scope
+            if (resolveScope(columns, grantee_soldier_id, context.unitOf(grantee_soldier_id), context.tree).kind === 'empty') {
+              return failValidation([{ path: ['grants', String(index), 'grantee_soldier_id'], code: IssueCode.enum.invalid_value }])
+            }
+            await requireGivable(database, scope, grant, columns)
+            await grants.add(grant)
+            held.push(grant)
+            touched.push(id)
+          }
+          // What it was to take the place of is not a live grant of these soldiers.
+          if (replaced.size > 0) return failValidation([{ path: ['replaces'], code: IssueCode.enum.reference_not_found }])
+          await requireAccessManager(database, scope.organization_id, scope.now)
+          return { held, touched }
+        })
+        if (touched.length > 0) changes.publish([{ table: 'access_grants', ids: touched }])
+        return held
+      }),
+
+    setActive: (raw) =>
+      asResult(async () => {
+        const input = parseInput(SetAccessActiveInput, raw)
+        const row = await database.transaction('rw', GRANT_TABLES, async () => {
+          const scope = await loadActorScope(dependencies)
+          const stored = await tableOf(database, 'access_grants').get(input.id)
+          if (stored === undefined || !grantVisible(scope, stored)) return fail({ code: 'not_found' })
+          const target = soldierTarget(stored.grantee_soldier_id)
+          requirePermission(scope, input.is_active ? GRANTS_CREATE : GRANTS_DELETE, target)
+          if (stored.revoked_at !== null) return failValidation([{ path: ['id'], code: IssueCode.enum.archived }])
+          if ((stored.paused_at === null) === input.is_active) return parsedRow('access_grants', stored)
+          if (input.is_active) {
+            // Given back is given: the same guards as on the day it was given.
+            const roleIssues = await liveRoleIssues(database, scope, stored.role_id, ['id'])
+            const role = await tableOf(database, 'roles').get(stored.role_id)
+            const columns = role === undefined ? null : grantScope(stored, role)
+            if (roleIssues.length > 0 || columns === null) return failValidation(roleIssues.length > 0 ? roleIssues : [{ path: ['id'], code: IssueCode.enum.invalid_value }])
+            await requireGivable(database, scope, stored, columns)
+          }
+          const paused = input.is_active ? { paused_at: null, paused_by: null } : { paused_at: scope.now, paused_by: scope.soldier_id }
+          const after = parsedRow('access_grants', { ...stored, ...paused })
+          await tableOf(database, 'access_grants').put(after)
+          await requireAccessManager(database, scope.organization_id, scope.now)
+          return after
         })
         changes.publish([{ table: 'access_grants', ids: [row.id] }])
         return row

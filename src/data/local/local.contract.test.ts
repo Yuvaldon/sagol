@@ -110,6 +110,8 @@ describe('local store', () => {
         name: 'Taken',
         description: null,
         color_key: null,
+        reach: null,
+        reach_level_id: null,
         created_at: CONTRACT_NOW,
         created_by: null,
         updated_at: CONTRACT_NOW,

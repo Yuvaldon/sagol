@@ -18,8 +18,9 @@ async function covers(page: Page): Promise<readonly [number, number]> {
   return own(page).evaluate((element): readonly [number, number] => {
     const room = element.parentElement?.getBoundingClientRect() ?? new DOMRect()
     const box = element.getBoundingClientRect()
-    const cut = /^inset\((\S+?)px \S+ (\S+?)px/.exec(getComputedStyle(element).clipPath)
-    const [top, foot] = [box.top + Number(cut?.[1] ?? 0), box.bottom - Number(cut?.[2] ?? 0)]
+    // What is cut off its top, and how far under the top the rest is cut.
+    const cut = /^inset\((\S+)px \S+ calc\(100% - (\S+)px\)/.exec(getComputedStyle(element).clipPath)
+    const [top, foot] = cut === null ? [box.top, box.bottom] : [box.top + Number(cut[1]), box.top + Number(cut[2])]
     return [Math.max(0, top - room.top) / room.height, Math.min(room.height, foot - room.top) / room.height]
   })
 }

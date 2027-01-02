@@ -1525,6 +1525,7 @@ export const dictionary = {
     untilRevoked: 'עד ביטול',
     states: {
       active: 'פעילה',
+      paused: 'לא פעילה',
       scheduled: 'עתידית',
       expired: 'הסתיימה',
       revoked: 'בוטלה',
