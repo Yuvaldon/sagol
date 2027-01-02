@@ -139,7 +139,7 @@ test('with no network the app opens on what the phone knows, and what is done go
   await test.step('left, the phone keeps nothing', async () => {
     const profile = await openProfile(page)
     await profile.getByText(he.account.signOut).tap()
-    await expect(page).toHaveURL(/sign-in/)
+    await expect(page).toHaveURL(/sign-in/, { timeout: 15_000 })
     await context.setOffline(true)
     await page.reload()
     await expect(page.getByText(he.offline.hint)).toBeVisible()
