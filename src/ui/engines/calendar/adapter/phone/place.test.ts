@@ -78,6 +78,9 @@ describe('a month beside its day (D-565)', () => {
   it('writes names while a week holds one with the count of the rest, and thin lines in lower ones', () => {
     const tall = placedBeside({ height: 400, reserve: 0, weeks: 5, writes: 'names' })
     expect([tall.words, tall.thin, tall.weekPx]).toEqual([1, 0, 80])
+    // The name and the count stand closer there, and what one soldier's leave says in two lines stays as it is.
+    expect([tall.pillTopPx, tall.pillStepPx]).toEqual([33, 19])
+    expect(placedBeside({ height: 400, reserve: 0, weeks: 5, writes: 'words' }).pillStepPx).toBe(35)
     const low = placedBeside({ height: 330, reserve: 0, weeks: 5, writes: 'names' })
     expect([low.words, low.thin, low.weekPx, low.monthPx]).toEqual([0, 1, 66, 330])
   })

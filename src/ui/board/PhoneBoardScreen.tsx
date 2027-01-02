@@ -42,7 +42,7 @@ export interface PhoneBoardScreenProps {
   readonly options?: ReactNode
   /** A calendar of one's own has nothing to sort, group or filter (D-536). */
   readonly plain?: boolean
-  /** The view keeps a corner for the month where the board is the whole screen (D-565). */
+  /** The view has its names where the rail would be, and a corner over them for the month (D-565, D-594). */
   readonly corner?: boolean
   readonly children: ReactNode
 }
@@ -62,7 +62,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
     </h2>
   )
   const shownTitle = title ?? (
-    <span aria-hidden className="truncate px-md text-month font-extrabold tracking-tight">
+    <span aria-hidden className={`truncate font-extrabold tracking-tight ${side ? 'text-heading' : 'px-md text-month'}`}>
       {monthTitle(month, today)}
     </span>
   )
@@ -82,12 +82,14 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
   )
   if (side && screens !== null) {
     return (
-      <div className="relative flex h-full flex-col">
+      <div className="flex h-full flex-col">
         {words}
-        {corner ? null : <div className="flex h-bar shrink-0 items-center ps-above-bottom-bar">{shownTitle}</div>}
         {scope.ready && scope.none ? <RoutineBand /> : null}
-        <div className="below-bars relative min-h-none flex-1">{children}</div>
-        <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} />
+        <div className="relative min-h-none flex-1">
+          <div className={`below-bars relative h-full ${corner ? '' : 'beside-rail'}`}>{children}</div>
+          {corner ? null : <div className="rail-title absolute start-none top-none z-3 flex justify-center">{shownTitle}</div>}
+          <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} named={corner} />
+        </div>
       </div>
     )
   }
