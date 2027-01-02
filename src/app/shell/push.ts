@@ -51,7 +51,13 @@ export function createBrowserPush(askKey: () => Promise<string | null>): PushPor
   }
 
   let key: Promise<string | null> | null = null
-  const keyOnce = () => (key ??= askKey())
+  // A server that could not be asked is asked again: only its own answer stays.
+  const keyOnce = async (): Promise<string | null> => {
+    key ??= askKey()
+    const answer = await key
+    if (answer === null) key = null
+    return answer
+  }
 
   if (needsInstall) {
     void keyOnce().then((publicKey) => {
