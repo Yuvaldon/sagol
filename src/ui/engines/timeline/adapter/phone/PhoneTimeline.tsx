@@ -24,7 +24,7 @@ import { PhoneRow } from './PhoneRow'
 import type { DayCounts } from '../../core/fit'
 import { useLift } from './lift'
 import { useRowNames } from './names'
-import { DAY, NAMES, useSight, type Sight, type SightHandle } from './sight'
+import { DAY, NAMES, splits, useSight, type Sight, type SightHandle } from './sight'
 
 // The timeline of a phone (D-511): a row for each soldier, the names and the dates always in sight, whole days at every
 // zoom. The names' column and the dates are the ground's own color, and what passes under them stops at their edge in a clean
@@ -69,6 +69,8 @@ function useWidth(element: HTMLElement | null): number {
   useLayoutEffect(() => {
     if (element === null) return undefined
     const measure = () => {
+      // While the edge of a day beside it moves, the board is as it was (D-596).
+      if (splits(element)) return
       setWidth(element.clientWidth)
     }
     measure()

@@ -61,7 +61,12 @@ export const BOARD = {
      * How much of the screen the day opened on the timeline takes (D-596), in percent: what it opens on, and how far its edge is moved by a
      * finger. Let go under `closes` it closes, and over `raises`, upright, it takes the screen up to the dates.
      */
-    split: { upright: 40, sideways: 35, least: 20, most: 50, closes: 13, raises: 62, step: 5 },
+    split: {
+      upright: { opens: 40, least: 20, most: 50, closes: 13, raises: 62 },
+      /** Narrower than `least` a row of the day has no room for its own days. */
+      sideways: { opens: 35, least: 28, most: 50, closes: 18, raises: 100 },
+      step: 5,
+    },
   },
   /**
    * The days a phone's timeline holds around those in sight (D-511): whole weeks each way from the first of them, and

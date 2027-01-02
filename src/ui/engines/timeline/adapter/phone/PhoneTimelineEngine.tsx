@@ -51,7 +51,7 @@ function OnDayTimeline({ frame, beside, today, opened, side, share, onShare, onD
   const shared: CSSProperties & Record<typeof SHARE, number> = { [SHARE]: share }
   return (
     <div ref={root} style={shared} className="relative flex h-full overflow-clip">
-      <div className="h-full min-w-none flex-1">
+      <div className="board-beside h-full min-w-none flex-1">
         <PhoneTimeline
           {...timeline}
           frame={frame}
@@ -91,7 +91,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     [sideways],
   )
   const turned = side ? 'sideways' : 'upright'
-  const [shares, setShares] = useState<Readonly<Record<'upright' | 'sideways', number>>>({ upright: BOARD.phone.split.upright, sideways: BOARD.phone.split.sideways })
+  const [shares, setShares] = useState<Readonly<Record<'upright' | 'sideways', number>>>({ upright: BOARD.phone.split.upright.opens, sideways: BOARD.phone.split.sideways.opens })
   const onShare = useCallback(
     (share: number) => {
       setShares((held) => ({ ...held, [turned]: share }))

@@ -123,10 +123,10 @@ export function DayUnder({ frame, day, today, beside, root, share, onShare, onDa
   )
   return (
     // Its own ground to move on: what the sheet fades and copies as it leaves is this, and never the board.
-    <div className={beside ? 'w-day-share relative z-4 h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'}>
+    <div className={beside ? 'w-day-share day-slides relative z-4 h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'}>
       {/* How high it can be. Measured, never seen. */}
       {beside ? null : <span ref={tallest} aria-hidden className="invisible absolute h-under-dates" />}
-      <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'min-w-day-beside h-full' : `enter-surface pointer-events-auto absolute inset-x-none bottom-none border-t border-divider-strong ${STOPS.under[stop === 2 ? 1 : 0]}`}`}>
+      <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full' : `enter-surface day-slides pointer-events-auto absolute inset-x-none bottom-none border-t border-divider-strong ${STOPS.under[stop === 2 ? 1 : 0]}`}`}>
         {beside || stop === 2 ? null : edge}
         <DayTrack day={day} sheet={beside ? still : stand} stop={beside ? null : stop} aside={aside} full={full} dayOf={dayOf} onDay={onDay} />
       </section>
