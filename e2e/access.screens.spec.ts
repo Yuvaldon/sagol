@@ -38,6 +38,11 @@ async function setStep(page: Page, area: string, step: string) {
 }
 const save = (page: Page) => main(page).getByRole('button', { name: he.access.edit.save, exact: true })
 const person = (page: Page, name: string) => main(page).getByRole('list', { name: he.access.peopleLabel }).getByRole('button', { name: starting(name) })
+/** Folds a person's row, and waits until what was in it is gone. */
+async function fold(page: Page, name: string) {
+  await person(page, name).tap()
+  await expect(main(page).getByRole('list', { name: he.access.peopleLabel }).getByRole('button', { name: he.access.change, exact: true })).toHaveCount(0)
+}
 async function pick(page: Page, names: readonly string[]) {
   for (const name of names) await label(form(page), page, 'checkbox', name).or(form(page).locator('label').filter({ hasText: name })).first().tap()
 }
@@ -120,7 +125,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await person(page, ITAI).tap()
     await label(main(page), page, 'switch', he.access.off).tap()
     await expect(on).toBeChecked()
-    await person(page, ITAI).tap()
+    await fold(page, ITAI)
   })
 
   await test.step('one with an end is added to what stands, and shows until when', async () => {
@@ -137,7 +142,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await expect(page.getByText(he.access.saved)).toBeVisible()
     await looks(page)
     await expect(main(page).getByText(/14\.11/)).toBeVisible()
-    await person(page, YONATAN).tap()
+    await fold(page, YONATAN)
     await main(page).getByRole('button', { name: he.access.search, exact: true }).tap()
     await expect(person(page, YONATAN)).toContainText('14.11')
   })
@@ -148,7 +153,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await expect(page.getByText(he.issues.lastAccessManager)).toBeVisible()
     await expect(main(page).getByRole('switch', { name: he.access.on })).toBeChecked()
     await looks(page)
-    await person(page, OWNER.name).tap()
+    await fold(page, OWNER.name)
   })
 
   await test.step('a template leads to the people who hold it, and ending it puts the default back', async () => {
