@@ -168,8 +168,8 @@ describe('env', () => {
     })
     // The new board of a phone shows in the pilot first; the full app keeps the board of before until its own tests move.
     expect(HIDDEN_FEATURES.full).toEqual([FEATURE_IDS.phoneBoard, FEATURE_IDS.twoScreens])
-    expect(HIDDEN_FEATURES.screens).toEqual(HIDDEN_FEATURES.pilot.filter((id) => id !== FEATURE_IDS.twoScreens))
-    expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS).filter((id) => id !== FEATURE_IDS.phoneBoard))
+    expect(HIDDEN_FEATURES.screens).toEqual([...HIDDEN_FEATURES.pilot.filter((id) => id !== FEATURE_IDS.twoScreens), FEATURE_IDS.queueRows])
+    expect(HIDDEN_FEATURES.pilot).toEqual(Object.values(FEATURE_IDS).filter((id) => id !== FEATURE_IDS.phoneBoard && id !== FEATURE_IDS.queueRows))
   })
 
   it('marks staging only for its exact stage name (D-300)', () => {
