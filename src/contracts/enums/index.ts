@@ -111,5 +111,5 @@ export const NotificationKind = z.enum(['my_request', 'awaiting_me'])
 export type NotificationKind = z.infer<typeof NotificationKind>
 
 /** What happened to one's own request, as a `my_request` notification names it (D-357). */
-export const PushOutcome = z.enum(['created', 'approved', 'rejected', 'cancelled', 'rescheduled', 'reopened', 'comment'])
+export const PushOutcome = z.enum(['created', 'approved', 'rejected', 'cancelled', 'rescheduled', 'reopened', 'comment', 'change_approved', 'change_declined'])
 export type PushOutcome = z.infer<typeof PushOutcome>

@@ -252,6 +252,27 @@ export const TransitionLeaveInput = z.strictObject({
 })
 export type TransitionLeaveInput = z.infer<typeof TransitionLeaveInput>
 
+/** `askLeaveChange`: other days for a leave of the actor's own that was approved (D-557). Asked again, the later days stand. */
+export const AskLeaveChangeInput = z
+  .strictObject({ id: LeaveId, expected_version: ExpectedVersion, ...leaveDates })
+  .superRefine((input, ctx) => {
+    checkDateRange(ctx, input.start_date, input.end_date, 'end_date')
+  })
+export type AskLeaveChangeInput = z.infer<typeof AskLeaveChangeInput>
+
+/** What becomes of a change that was asked for: an approver's two answers, and its asker's own taking back. */
+export const ChangeAnswer = z.enum(['approve', 'decline', 'withdraw'])
+export type ChangeAnswer = z.infer<typeof ChangeAnswer>
+
+/** `answerLeaveChange` (D-557): only an approval moves the leave, so only it can break a rule. */
+export const AnswerLeaveChangeInput = z.strictObject({
+  id: LeaveId,
+  expected_version: ExpectedVersion,
+  answer: ChangeAnswer,
+  acknowledged_rule_ids: AcknowledgedRuleIds,
+})
+export type AnswerLeaveChangeInput = z.infer<typeof AnswerLeaveChangeInput>
+
 // ---------------------------------------------------------------- comments
 
 export const AddLeaveCommentInput = z.strictObject({

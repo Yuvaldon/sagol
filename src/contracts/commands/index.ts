@@ -50,6 +50,8 @@ import type {
   UpdateUnitLevelInput,
 } from '../inputs/hierarchy'
 import type {
+  AnswerLeaveChangeInput,
+  AskLeaveChangeInput,
   AddLeaveCommentInput,
   ArchiveLeaveCommentInput,
   ArchiveLeaveTypeGroupInput,
@@ -246,6 +248,9 @@ export interface DataCommands {
     /** The dates and the details in one command and one event (D-123). */
     update: Command<UpdateLeaveInput, Leave>
     transition: Command<TransitionLeaveInput, Leave>
+    /** Other days for the actor's own approved leave, which stays as it is until they are answered (D-557). */
+    askChange: Command<AskLeaveChangeInput, Leave>
+    answerChange: Command<AnswerLeaveChangeInput, Leave>
   }
   leave_comments: {
     add: Command<AddLeaveCommentInput, LeaveComment>

@@ -65,6 +65,14 @@ export const LeaveBatch = z.object({
 })
 export type LeaveBatch = z.infer<typeof LeaveBatch>
 
+/** The days a soldier asks for on a leave of their own that was approved (D-557). */
+export const AskedChange = z
+  .object({ start_date: CalendarDate, end_date: CalendarDate })
+  .superRefine((asked, ctx) => {
+    checkDateRange(ctx, asked.start_date, asked.end_date, 'end_date')
+  })
+export type AskedChange = z.infer<typeof AskedChange>
+
 /** Columns of `leaves`, without row checks. */
 export const LeaveColumns = z.object({
   id: LeaveId,
@@ -83,6 +91,8 @@ export const LeaveColumns = z.object({
   reviewed_by: SoldierId.nullable(),
   reviewed_at: Timestamp.nullable(),
   properties: PropertyValues,
+  /** Waits for an answer while the leave stays approved on its own days; NULL when nothing is asked (D-557). */
+  asked_change: AskedChange.nullable(),
   ...createdColumns,
   ...updatedColumns,
 })

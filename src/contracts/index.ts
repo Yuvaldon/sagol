@@ -33,6 +33,7 @@ export { PushPayload } from './notifications'
 export { AccessGrant, RankRoleBinding, Role, RolePermission } from './entities/permissions'
 export { SoldierTag, Tag, TagCategory } from './entities/tags'
 export {
+  AskedChange,
   FieldChange,
   Leave,
   LeaveBatch,
