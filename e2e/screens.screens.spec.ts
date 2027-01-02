@@ -292,7 +292,7 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await page.goto('/')
     await goTo(page, he.screens.people)
     await expect(asked(main(page))).toHaveCount(1)
-    await answer(page, NAME, he.leaves.approve)
+    await answer(page, he.leaves.changeAsked.trim(), he.leaves.approve)
     await expect(page.getByRole('status').filter({ hasText: he.today.changeApproved })).toBeVisible()
     await expect(asked(main(page))).toHaveCount(0)
     await expectNoAxeViolations(page)
