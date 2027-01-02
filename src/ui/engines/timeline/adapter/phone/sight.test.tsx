@@ -36,6 +36,7 @@ describe('a press beside a scroll', () => {
   })
 
   it('is no press right after a finger scrolled the board', () => {
+    scroller.scrollTo = vi.fn()
     scroller.scrollLeft -= 60
     scroller.dispatchEvent(new Event('scroll'))
     now += 20
@@ -111,6 +112,7 @@ describe('one finger on the board (D-561)', () => {
     finger('touchstart', 100, 300)
     finger('touchmove', 140, 300)
     finger('touchend', 0, 0)
+    scroller.scrollTo = vi.fn()
     scroller.scrollLeft -= 60
     vi.advanceTimersToNextTimer()
     expect(posts().some((post) => !post.hidden)).toBe(true)
