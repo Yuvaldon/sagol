@@ -1,20 +1,16 @@
 name: UI screens (temporary)
 
-# Photographs the pilot's screens with invented people, on this throwaway branch only. Never merged.
+# Photographs and a short film of the screens with invented people, on this throwaway branch only. Never merged.
 on:
   push:
     branches: [access-shots]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   shots:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [all]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,13 +20,11 @@ jobs:
       - run: npm ci
         env:
           LEFTHOOK: '0'
-      - run: npx playwright install chromium
-      - run: mkdir -p shots && npx playwright test --project=screens access.screens.spec.ts --reporter=list 2>&1 | tee shots/notes.txt; cp -r test-results shots/ 2>/dev/null || true
+      - run: npx playwright install chromium ffmpeg
+      - run: mkdir -p shots && npx playwright test --project=screens access.screens.spec.ts --reporter=list 2>&1 | tee shots/notes.txt; find test-results -name '*.webm' -exec cp {} shots/film.webm \;
         continue-on-error: true
-      - name: Keep the pictures on their own branch
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch --orphan access-shots-out
-          rm -rf test-results; git checkout -q "$GITHUB_SHA" -- vercel.json; git add -f shots vercel.json && git commit -qm "chore: pilot screens, invented people"
-          git push -f origin "HEAD:access-shots-out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          retention-days: 1

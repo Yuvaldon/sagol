@@ -4,7 +4,8 @@ import { NAMES, PLATOON_UNIT, setUpPlatoon } from './support/platoon.ts'
 import { OWNER, expectNoAxeViolations, navigation, openTab, waitForSettledScreen } from './support/workspace.ts'
 
 // Permissions (D-612): the templates, who holds them, until when, and the switch of each, from "ניהול" and from a soldier's card.
-test.use({ actionTimeout: 6_000 })
+test.use({ actionTimeout: 6_000, video: { mode: 'on', size: { width: 824, height: 1678 } }, deviceScaleFactor: 2 })
+let began = 0
 
 const SOLDIER = 'חייל'
 const DUTY = 'מפקד תורן'
@@ -69,6 +70,7 @@ async function pick(page: Page, names: readonly string[]) {
 
 test('permissions are given as templates, for good or until a day, and may be switched off', async ({ page }) => {
   test.setTimeout(300_000)
+  began = Date.now()
   await setUpPlatoon(page, { asksOnly: true })
 
   await step(page, '"הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row', async () => {
@@ -165,6 +167,22 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await fold(page, YONATAN)
     await main(page).getByRole('button', { name: he.access.search, exact: true }).tap()
     await expect(person(page, YONATAN)).toContainText('14.11')
+  })
+
+  await step(page, 'film', async () => {
+    await page.addStyleTag({ content: 'aside.under-dialogs{display:none!important}' })
+    await page.waitForTimeout(3500)
+    console.log('FILM', (Date.now() - began) / 1000)
+    await page.waitForTimeout(700)
+    await person(page, ITAI).tap()
+    await page.waitForTimeout(2100)
+    await label(main(page), page, 'switch', he.access.on).tap()
+    await page.waitForTimeout(1900)
+    await label(main(page), page, 'switch', he.access.off).tap()
+    await page.waitForTimeout(1700)
+    await person(page, ITAI).tap()
+    await page.waitForTimeout(1500)
+    console.log('CUT', (Date.now() - began) / 1000)
   })
 
   await step(page, 'the last one who runs the permissions cannot switch themself off', async () => {
