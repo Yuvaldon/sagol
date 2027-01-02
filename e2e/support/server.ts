@@ -64,6 +64,11 @@ export async function answerCall(page: Page, call: Call): Promise<Answer> {
   return page.evaluate((one) => window.answerCall(one), call)
 }
 
+/** As the function's handler does for a request with no token: it runs signed out. */
+function answerNobody({ kind }: Call): Answer {
+  return { result: kind === 'session' ? { ok: true, value: { status: 'signed_out' } } : { ok: false, error: { code: 'unauthenticated' } }, changes: [] }
+}
+
 /** Serves the calls of another origin from `page`, until the server it returns is closed. */
 export async function serveFrom(page: Page): Promise<Server> {
   await openAdapter(page)
@@ -87,7 +92,8 @@ export async function serveFrom(page: Page): Promise<Server> {
         return
       }
       const body: Call | Gathered = JSON.parse(Buffer.concat(parts).toString('utf8'))
-      const answer = 'calls' in body ? Promise.all(body.calls.map((call) => answerCall(page, call))).then((all) => ({ results: all.map(({ result }) => result) })) : answerCall(page, body)
+      const answerOf = async (call: Call) => (request.headers.authorization === undefined ? answerNobody(call) : answerCall(page, call))
+      const answer = 'calls' in body ? Promise.all(body.calls.map(answerOf)).then((all) => ({ results: all.map(({ result }) => result) })) : answerOf(body)
       answer.then(
         (value) => response.writeHead(200, headers).end(JSON.stringify(value)),
         () => response.writeHead(500, headers).end('{}'),
