@@ -751,4 +751,5 @@ export {
 } from './roster/cardEdit'
 export { changedSelection, heldByMany, useSetTagsOfMany, useTagSetters, type HeldBy, type ManyTagsRequest, type TagAnswer, type TagAnswers } from './tags/many'
 export { PEOPLE_SORTS, type PeopleSort } from './view-state/peopleOptions'
-export { usePeopleView, type PeopleView, type PeopleViewState } from './view-state/people'
+export { usePeopleView, type PeopleView, type PeopleOption,
+  type PeopleViewState } from './view-state/people'

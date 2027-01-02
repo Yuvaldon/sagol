@@ -2,7 +2,7 @@ import { FEATURE_IDS } from '@config'
 import type { TagId } from '@contracts'
 import { useCallback, useMemo } from 'react'
 import { useFeature } from '../runtime/features'
-import { NO_GROUPING, type BoardGrouping } from './grouping'
+import { NO_GROUPING, sameGrouping, type BoardGrouping } from './grouping'
 import { PeopleOptions, type PeopleSort } from './peopleOptions'
 import { useChangeSearch, useWorkspaceSearch } from './search'
 
@@ -32,7 +32,16 @@ const STARTS = {
   screen: { sort: 'name', group: NO_GROUPING },
 } as const
 
+/** What of the list a person chooses, and may put back. */
+export type PeopleOption = 'sort' | 'group' | 'inactive' | 'days' | 'tag'
+
 export interface PeopleViewState extends PeopleView {
+  /** Which options are other than what the list starts with (D-577). */
+  readonly changed: ReadonlySet<PeopleOption>
+  /** One option back to what the list starts with. */
+  reset(option: PeopleOption): void
+  /** Everything back to what the list starts with. */
+  startOver(): void
   setSort(sort: PeopleSort): void
   setGroup(group: BoardGrouping): void
   setInactive(inactive: boolean): void
@@ -56,8 +65,24 @@ export function usePeopleView(): PeopleViewState {
     },
     [change],
   )
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const group = held?.group ?? starts.group ?? NO_GROUPING
+    const sort = held?.sort ?? starts.sort
+    const changed = new Set<PeopleOption>()
+    if (sort !== starts.sort || held?.report === true) changed.add('sort')
+    if (!sameGrouping(group, starts.group ?? NO_GROUPING)) changed.add('group')
+    if (held?.inactive === true) changed.add('inactive')
+    if (held?.days === false) changed.add('days')
+    if (held?.tag !== undefined) changed.add('tag')
+    return {
+      changed,
+      reset: (option: PeopleOption) => {
+        // The report is the last of the orders (D-536).
+        write(option === 'sort' ? { sort: undefined, report: undefined } : { [option]: undefined })
+      },
+      startOver: () => {
+        change({ people: undefined })
+      },
       sort: held?.sort ?? starts.sort,
       group: held?.group ?? starts.group,
       inactive: held?.inactive === true,
@@ -82,7 +107,6 @@ export function usePeopleView(): PeopleViewState {
       setReport: (report: boolean) => {
         write({ report: report ? true : undefined })
       },
-    }),
-    [held, write, starts],
-  )
+    }
+  }, [held, write, change, starts])
 }
