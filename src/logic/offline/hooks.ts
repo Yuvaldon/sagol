@@ -1,6 +1,8 @@
 import type { AppError, CreateLeavesForSoldiersInput, Leave, LeaveId, Result, Timestamp, TransitionLeaveInput } from '@contracts'
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react'
+import { todayIn } from '@domain'
 import { usePorts } from '../runtime/context'
+import { useTimezone, useToday } from '../session/today'
 import { shownLeaves, type WaitingAct } from './act'
 import type { Outbox } from './outbox'
 
@@ -23,13 +25,18 @@ export interface ConnectionShown {
   readonly connected: boolean
   /** With no connection: when what shows was last true. */
   readonly updatedAt: Timestamp | null
+  /** Whether that was today. */
+  readonly fromToday: boolean
 }
 
 export function useConnection(): ConnectionShown {
   const { connection } = usePorts()
   const { openedOn } = useContext(OfflineContext)
   const connected = useSyncExternalStore(connection?.subscribe ?? never, connection?.current ?? always)
-  return { connected, updatedAt: connected ? null : (connection?.heardAt() ?? openedOn) }
+  const timezone = useTimezone()
+  const today = useToday()
+  const updatedAt = connected ? null : (connection?.heardAt() ?? openedOn)
+  return { connected, updatedAt, fromToday: updatedAt !== null && timezone !== null && todayIn(timezone, updatedAt) === today }
 }
 
 function useActs(): readonly WaitingAct[] {
