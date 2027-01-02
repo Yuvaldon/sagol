@@ -254,6 +254,7 @@ describe('link review', () => {
     subject_rank_constraint: 'any' as const,
     valid_from: '2026-01-01T00:00:00Z',
     valid_to: null,
+    paused_at: null,
     revoked_at: null,
     anchor_soldier_id: null,
     anchor_level_id: null,
@@ -285,7 +286,7 @@ describe('link review', () => {
       { soldier_id: REVIEWER, revoked_at: null },
       { soldier_id: ORG_REVIEWER, revoked_at: null },
     ],
-    roles: [{ id: ROLE, archived_at: null }],
+    roles: [{ id: ROLE, archived_at: null, reach: null, reach_level_id: null }],
     role_permissions: [{ role_id: ROLE, resource: 'accounts', action: 'approve' }],
     rank_role_bindings: [],
     access_grants: [

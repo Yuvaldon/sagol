@@ -20,7 +20,8 @@ import {
 } from '@contracts'
 import { buildUnitTree, primaryUnitOn, type MembershipSpan, type UnitNode, type UnitTree } from '../hierarchy'
 import { windowContains, type Clock } from '../time'
-import { resolveScope, type ResolvedScope, type ScopeColumns } from './scope'
+import { ACCESS_MANAGEMENT_PERMISSIONS } from './management'
+import { grantScope, resolveScope, type GrantScopeColumns, type ResolvedScope, type RoleReachColumns, type ScopeColumns } from './scope'
 import { effectiveSeniority, type SeniorityOverrideSpan } from './seniority'
 
 // A snapshot of everything the policy reads, indexed once (D-003, D-028, D-029).
@@ -34,7 +35,7 @@ export interface PolicyData {
   readonly seniority_overrides: Iterable<SeniorityOverrideSpan>
   readonly unit_memberships: Iterable<MembershipSpan>
   readonly soldier_accounts: Iterable<Pick<SoldierAccount, 'soldier_id' | 'revoked_at'>>
-  readonly roles: Iterable<Pick<Role, 'id' | 'archived_at'>>
+  readonly roles: Iterable<Pick<Role, 'id' | 'archived_at'> & RoleReachColumns>
   readonly role_permissions: Iterable<Pick<RolePermission, 'role_id' | 'resource' | 'action'>>
   readonly rank_role_bindings: Iterable<
     Pick<RankRoleBinding, 'id' | 'command_rank_id' | 'role_id' | 'subject_rank_constraint' | 'archived_at'> &
@@ -50,8 +51,9 @@ export interface PolicyData {
       | 'valid_from'
       | 'valid_to'
       | 'revoked_at'
+      | 'paused_at'
     > &
-      ScopeColumns
+      GrantScopeColumns
   >
 }
 
@@ -68,6 +70,8 @@ export interface EffectivePermission {
   readonly scope: ResolvedScope
   readonly subject_rank_constraint: SubjectRankConstraint
   readonly source: PermissionSource
+  /** It never covers the holder's own record: what a template lets one approve (D-610). */
+  readonly except_self: boolean
   /** When the source stops granting it; NULL = no expiry (D-059). */
   readonly expires_at: Timestamp | null
 }
@@ -89,6 +93,14 @@ export interface PolicyContext {
 }
 
 type Pair = Pick<RolePermission, 'resource' | 'action'>
+
+/** What approves, or changes what was approved: through a template nobody does it to themself (D-610). */
+const NEVER_OVER_SELF: ReadonlySet<string> = new Set(['leaves:approve', 'leaves:update', 'leaves:delete', 'leaves:duplicate'])
+
+/** The one fixed template of its holder (D-610): it follows its role and has no end. */
+export function isFixedTemplate(grant: Pick<AccessGrant, 'anchor_type' | 'valid_to'>): boolean {
+  return grant.anchor_type === 'role' && grant.valid_to === null
+}
 
 function groupBy<K, V>(items: Iterable<V>, keyOf: (item: V) => K): Map<K, V[]> {
   const groups = new Map<K, V[]>()
@@ -113,9 +125,9 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
   for (const account of data.soldier_accounts) {
     if (account.revoked_at === null) linked.add(account.soldier_id)
   }
-  const liveRoles = new Set<RoleId>()
+  const liveRoles = new Map<RoleId, RoleReachColumns>()
   for (const role of data.roles) {
-    if (role.archived_at === null) liveRoles.add(role.id)
+    if (role.archived_at === null) liveRoles.set(role.id, role)
   }
   const pairsByRole = groupBy(data.role_permissions, (row) => row.role_id)
   const bindingsByRank = groupBy(
@@ -124,7 +136,7 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
   )
   const grantsByGrantee = groupBy(
     [...data.access_grants].filter(
-      (grant) => grant.revoked_at === null && windowContains(grant, clock.now),
+      (grant) => grant.revoked_at === null && grant.paused_at === null && windowContains(grant, clock.now),
     ),
     (grant) => grant.grantee_soldier_id,
   )
@@ -160,6 +172,12 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
     return liveRoles.has(roleId) ? (pairsByRole.get(roleId) ?? []) : []
   }
 
+  /** Who runs the whole organization's permissions could give themselves any right, so their own record is theirs (D-610). */
+  function managesAccess(roleId: RoleId, role: RoleReachColumns): boolean {
+    const pairs = pairsOf(roleId)
+    return role.reach === 'organization' && ACCESS_MANAGEMENT_PERMISSIONS.every((needed) => pairs.some((pair) => pair.resource === needed.resource && pair.action === needed.action))
+  }
+
   function collect(soldierId: SoldierId): EffectivePermission[] {
     const permissions: EffectivePermission[] = []
     const home = unitOf(soldierId)
@@ -169,6 +187,7 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
       constraint: SubjectRankConstraint,
       source: PermissionSource,
       expiresAt: Timestamp | null,
+      exceptSelf: (pair: Pair) => boolean = () => false,
     ) => {
       for (const pair of pairsOf(roleId)) {
         permissions.push({
@@ -177,6 +196,7 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
           scope,
           subject_rank_constraint: constraint,
           source,
+          except_self: exceptSelf(pair),
           expires_at: expiresAt,
         })
       }
@@ -186,8 +206,9 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
       const roleId = data.baseline_role_id
       add(roleId, { kind: 'soldier', soldier_id: soldierId }, SubjectRankConstraint.enum.any, { kind: 'baseline', role_id: roleId }, null)
     }
+    const grants = grantsByGrantee.get(soldierId) ?? []
     const rankId = soldiers.get(soldierId)?.command_rank_id ?? null
-    for (const binding of rankId === null ? [] : (bindingsByRank.get(rankId) ?? [])) {
+    for (const binding of rankId === null || grants.some((grant) => isFixedTemplate(grant) && (liveRoles.get(grant.role_id)?.reach ?? null) !== null) ? [] : (bindingsByRank.get(rankId) ?? [])) {
       add(
         binding.role_id,
         resolveScope(binding, soldierId, home, tree),
@@ -196,13 +217,18 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
         null,
       )
     }
-    for (const grant of grantsByGrantee.get(soldierId) ?? []) {
+    for (const grant of grants) {
+      const role = liveRoles.get(grant.role_id)
+      const scope = role === undefined ? null : grantScope(grant, role)
+      if (role === undefined || scope === null) continue
+      const follows = grant.anchor_type === 'role' && !managesAccess(grant.role_id, role)
       add(
         grant.role_id,
-        resolveScope(grant, soldierId, home, tree),
+        resolveScope(scope, soldierId, home, tree),
         grant.subject_rank_constraint,
         { kind: 'access_grant', id: grant.id, role_id: grant.role_id },
         grant.valid_to,
+        (pair) => follows && NEVER_OVER_SELF.has(`${pair.resource}:${pair.action}`),
       )
     }
     return permissions

@@ -52,6 +52,7 @@ function grants(
   return (
     permission.resource === resource &&
     permission.action === action &&
+    !(permission.except_self && target.kind === 'soldier' && target.soldier_id === holderId) &&
     scopeCovers(permission.scope, action, target, context) &&
     (onSelfRankFree(resource, holderId, target) || rankAllows(context, permission.subject_rank_constraint, holderId, target))
   )
