@@ -128,9 +128,10 @@ test('"בקשות לאישור" answers by a swipe: one row open at a time, the 
     await expectClosed(ido, closed)
     // Squares are 56 px wide and the row's full height: touch targets (WCAG 2.5.5).
     await page.keyboard.press('Tab')
-    const box = await square(waiting, he.leaves.approve, IDO).boundingBox()
-    expect(box?.width ?? 0).toBeGreaterThanOrEqual(44)
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44)
+    // They grow in as the row opens (D-568): whole once it stands open.
+    const approve = square(waiting, he.leaves.approve, IDO)
+    await expect.poll(async () => (await approve.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(44)
+    expect((await approve.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
     await page.keyboard.press('Escape')
   })
 
