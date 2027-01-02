@@ -118,7 +118,7 @@ describe('settings defaults (D-041)', () => {
   it('fills soldier preferences from the column default', () => {
     expect(SoldierPreferences.parse({})).toEqual({
       create_leaves_as_approved: false,
-      appearance: 'light',
+      appearance: 'system',
       dashboard: null,
       saved_views: [],
       start_view_id: null,
@@ -130,7 +130,7 @@ describe('settings defaults (D-041)', () => {
   it('reads a row stored before the appearance with its default (D-181)', () => {
     expect(SoldierPreferences.parse({ create_leaves_as_approved: true })).toEqual({
       create_leaves_as_approved: true,
-      appearance: 'light',
+      appearance: 'system',
       dashboard: null,
       saved_views: [],
       start_view_id: null,

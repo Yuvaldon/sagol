@@ -71,8 +71,8 @@ const SavedViews = z
 const preferenceFields = {
   /** Pre-selects "create as approved" for actors who hold leaves:approve (D-013). */
   create_leaves_as_approved: z.boolean().default(false),
-  /** The color scheme (D-181); light until chosen. */
-  appearance: Appearance.default('light'),
+  /** The color scheme (D-181); the device's until chosen (D-581). */
+  appearance: Appearance.default('system'),
   /** The soldier's saved views, in their order (D-384). */
   saved_views: SavedViews.default([]),
   /** The saved view a bare open of the board starts on (D-386); one no longer saved reads as NULL. */
