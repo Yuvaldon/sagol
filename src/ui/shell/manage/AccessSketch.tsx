@@ -269,8 +269,11 @@ function GiveSheet({ world, start, onClose, onGive }: { readonly world: World; r
   const chosen = world.templates.find(({ id }) => id === template) ?? null
   const before = [...new Set(who.map((id) => fixedOf(world, id)))].filter((id) => id !== template)
   const now = before.length === 1 ? (before[0] ?? '') : 'מה שיש להם'
+  // Whoever loses what they hold is named: several pressed together are not all the same.
+  const moved = who.filter((id) => fixedOf(world, id) !== template)
+  const whose = dated || moved.length === who.length ? '' : `${namesText(moved) ?? ''} `
   const ready = who.length > 0 && chosen !== null && (!dated || until !== null) && (dated || before.length > 0)
-  const note = chosen === null || who.length === 0 ? null : [saying(chosen), ...(before.length === 0 ? [] : [`${dated ? 'בנוסף ל' : 'במקום '}${now}`]), ...(dated && before.length === 0 ? [`כבר ${chosen.name}`] : [])]
+  const note = chosen === null || who.length === 0 ? null : [saying(chosen), ...(before.length === 0 ? [] : [`${whose}${dated ? 'בנוסף ל' : 'במקום '}${now}`]), ...(dated && before.length === 0 ? [`כבר ${chosen.name}`] : [])]
   return (
     <FormSheet label="הרשאה" onClose={picking ? () => { setPicking(false) } : onClose}>
       {picking ? (
@@ -470,13 +473,17 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
         <Eye aria-hidden size={20} className="shrink-0" />
       </AriaButton>
       <section className="flex flex-col gap-2xs pt-md">
-        <Small>{heads(count)}</Small>
         {byDefault ? (
-          <p className="px-sm py-sm text-body">כל מי שלא קיבל הרשאה אחרת</p>
+          <>
+            <Small>{heads(count)}</Small>
+            <p className="px-sm py-sm text-body">כל מי שלא קיבל הרשאה אחרת</p>
+          </>
         ) : (
           <>
+            {dated.length === 0 ? null : <Small>זמני</Small>}
             <DatedRows rows={dated} of={false} open={open} onOpen={setOpen} onDrop={onDrop} onChange={onChange} />
-            <ul className={`flex flex-col ${dated.length > 0 && people.length > 0 ? 'border-t border-divider' : ''}`}>
+            {people.length === 0 ? null : <div className={dated.length === 0 ? '' : 'pt-md'}><Small>קבוע</Small></div>}
+            <ul className="flex flex-col">
               {shown.map(({ id, name }) => (
                 <Opening key={id} open={open === id} onToggle={() => { setOpen(open === id ? null : id) }} head={<span className="min-w-none flex-1 truncate text-heading">{name}</span>}>
                   <div className={TILE}>
