@@ -326,6 +326,7 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
   await test.step('on its side the board is the whole screen, with one circle, and the day stands beside it (D-565)', async () => {
     const upright = page.viewportSize()
     if (upright === null) throw new Error('no screen')
+    await page.goto('/?tab=board&view=timeline')
     await page.setViewportSize({ width: 839, height: 412 })
     await waitForSettledScreen(page)
     const bar = page.getByRole('navigation')
