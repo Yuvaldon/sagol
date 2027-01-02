@@ -82,3 +82,8 @@ export function lanesOf(spans: readonly DaySpan[], offRow: (index: number) => bo
   }
   return lanes
 }
+
+/** How many lines the days in sight ask of a row (D-562): those of the signs on them, and one where none has a line of its own. */
+export function linesInSight(placed: readonly { readonly span: DaySpan; readonly lane: number }[], sight: DaySpan): number {
+  return Math.max(0, ...placed.filter(({ span }) => span.start <= sight.end && span.end >= sight.start).map(({ lane }) => lane)) + 1
+}

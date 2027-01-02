@@ -8,13 +8,14 @@ import { Button as AriaButton } from 'react-aria-components'
 import { leaveLabel } from '../../../../board/labels'
 import { iconOf } from '../../../../theme/icons'
 import { rowOffText } from '../model'
-import { bars, lanesOf, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
+import { bars, lanesOf, linesInSight, signEdges, type DaySpan, type Stretch } from '../../core/stretches'
 import { DAY, NAMES } from './sight'
 
 // A soldier's row on a phone's timeline (D-511, D-539): the name, and one purple bar for the days they are present. An
 // ordinary turn at home is empty; an approved leave with a reason is a green capsule as high as the bar, in its place, with its
 // type's icon, if it has one; what waits is a yellow capsule a little lower, so it stands inside the bar, with a clock. What shares a day with what the row already shows takes a line of its own below
-// it (D-111). Every leave is a button on its days; the days between them start a new one. What a press does is the
+// it (D-111), and the row is as high as the days at rest in sight ask for: a line that is theirs alone opens and closes
+// with them (D-562). Every leave is a button on its days; the days between them start a new one. What a press does is the
 // logic's (`boardPress`): here it is only asked.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
@@ -97,6 +98,9 @@ export interface PhoneRowProps {
   readonly leaves: readonly BoardLeave[] | undefined
   readonly moves: ReadonlyMap<LeaveId, RoundMove>
   readonly size: RowSize
+  /** The first and the last day in sight, by their place, as the board last rested. */
+  readonly first: number
+  readonly last: number
   readonly marked: boolean
   /** The marked day, by its place, where the row is marked too: the two meet there. */
   readonly crossed: number | null
@@ -115,13 +119,13 @@ function dayUnder(event: { readonly clientX: number }, element: HTMLElement, cou
 
 const NO_LEAVES: readonly BoardLeave[] = []
 
-export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves = NO_LEAVES, moves, size, marked, crossed, onMark, pressOf, onPress }: PhoneRowProps) {
-  const { rowPx, barPx } = BOARD.phone.rows[size]
-  const [first] = days
-  const drawn = useMemo(() => {
-    if (first === undefined) return null
+/** What a row draws, over all the days that are read. */
+function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<PhoneRowProps, 'item' | 'days' | 'today' | 'leaves' | 'moves'>) {
+  return useMemo(() => {
+    const [opening] = days
+    if (opening === undefined) return null
     const presence = rowPresence(leaves, moves)
-    const spanOf = (dates: { readonly start_date: CalendarDate; readonly end_date: CalendarDate }): DaySpan => dayRangeOf(first, dates)
+    const spanOf = (dates: { readonly start_date: CalendarDate; readonly end_date: CalendarDate }): DaySpan => dayRangeOf(opening, dates)
     const inSight = (span: DaySpan) => span.end >= 0 && span.start < days.length
     const absences = presence.absences.map(spanOf)
     const signs = presence.signs.map((sign) => ({ sign, span: spanOf(sign) })).filter(({ span }) => inSight(span))
@@ -135,7 +139,6 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
     return {
       present: bars(absences, item.inScope),
       pills: signs.map(({ sign, span }, index) => ({ sign, span, lane: lanes[index] ?? 0, at: signEdges(span, absences, days.length) })),
-      lanes: Math.max(0, ...lanes) + 1,
       // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
       onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))
         .toReversed()
@@ -143,14 +146,23 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
         .filter(({ span }) => inSight(span)),
       awayToday: isAwayOn(presence, today),
     }
-  }, [first, days, today, leaves, moves, item])
+  }, [days, today, leaves, moves, item])
+}
+
+interface RowProps extends Omit<PhoneRowProps, 'leaves' | 'first' | 'last'> {
+  readonly drawn: NonNullable<ReturnType<typeof useDrawnRow>>
+  /** How many lines it has now. */
+  readonly lines: number
+}
+
+const Row = memo(function Row({ item, name, days, moves, size, marked, crossed, onMark, pressOf, onPress, drawn, lines }: RowProps) {
+  const { rowPx, barPx } = BOARD.phone.rows[size]
   const [lit, setLit] = useState<number | null>(null)
   const light = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const dark = () => {
     clearTimeout(light.current)
     setLit(null)
   }
-  if (drawn === null) return null
   const offText = rowOffText(item, days)
   const { awayToday } = drawn
   const startOf = (index: number): BoardPress => {
@@ -171,7 +183,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
     onPointerLeave: dark,
   }
   return (
-    <div role="group" aria-label={fullName(item.soldier)} className="relative" style={{ height: rowPx * drawn.lanes }}>
+    <div role="group" aria-label={fullName(item.soldier)} className="relative transition-[height] duration-ui ease-standard" style={{ height: rowPx * lines }}>
       {marked ? <span aria-hidden data-marked-row className="absolute inset-none bg-board-mark" /> : null}
       <div className="absolute inset-x-none top-none" style={{ height: rowPx }}>
         {/* The days between the leaves: a press starts a new one. The keyboard and a reader have "+" for it. */}
@@ -211,7 +223,7 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
       {crossed === null ? null : <span aria-hidden data-crossing className="board-crossing pointer-events-none absolute inset-y-none z-1" style={across(crossed, crossed + 1)} />}
       {drawn.pills.map(({ sign, span, at, lane }) =>
         lane === 0 ? null : (
-          <div key={`${sign.leave.id}:${sign.start_date}`} className="absolute inset-x-none" style={{ top: rowPx * lane, height: rowPx }}>
+          <div key={`${sign.leave.id}:${sign.start_date}`} className={`absolute inset-x-none transition-opacity duration-ui ${lane < lines ? '' : 'pointer-events-none opacity-0'}`} style={{ top: rowPx * lane, height: rowPx }}>
             <Pill sign={sign} at={at} barPx={barPx} Icon={signIcon(sign)} />
             <LeaveButton
               leave={sign.leave}
@@ -239,4 +251,9 @@ export const PhoneRow = memo(function PhoneRow({ item, name, days, today, leaves
       </AriaButton>
     </div>
   )
+})
+
+export const PhoneRow = memo(function PhoneRow({ leaves, first, last, ...row }: PhoneRowProps) {
+  const drawn = useDrawnRow({ ...row, leaves })
+  return drawn === null ? null : <Row {...row} drawn={drawn} lines={linesInSight(drawn.pills, { start: first, end: last })} />
 })

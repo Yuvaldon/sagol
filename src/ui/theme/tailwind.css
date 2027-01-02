@@ -896,6 +896,15 @@
   &[data-pinched] {
     scroll-snap-type: none;
   }
+
+  /* A finger moves the board one way at a time (D-561): the other stands still until it rests. */
+  &[data-moves='days'] {
+    overflow-y: hidden;
+  }
+
+  &[data-moves='names'] {
+    overflow-x: hidden;
+  }
 }
 
 /*

@@ -44,6 +44,8 @@ export interface PhoneTimelineProps {
   readonly counts: DayCounts
   /** The first day in sight when the board opens. */
   readonly opening: CalendarDate
+  /** The days in sight as the board last rested: what stands on them alone sets the rows' heights. */
+  readonly rest: Sight
   readonly onSight: (sight: Sight) => void
   readonly onRest: (sight: Sight) => void
   readonly onCount: (count: number) => void
@@ -72,7 +74,7 @@ function useWidth(element: HTMLElement | null): number {
   return width
 }
 
-export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, on, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, on, corner, rest, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
   const { days, today, items, leaves } = frame.model
   const { openLeave } = frame
   const panel = usePanel()
@@ -141,6 +143,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
     [sight, toggle],
   )
 
+  const first = days.indexOf(rest.lead)
   const markedIndex = mark?.day === undefined ? -1 : days.indexOf(mark.day)
 
   return (
@@ -167,6 +170,9 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
         {/* The days run on to the end of the screen, under the last row too (D-527). */}
         <div className={`relative ${shown.length > 0 ? 'flex-1' : ''}`}>
           <DayTints days={days} marked={mark?.day} />
+          {/* No swipe goes past these two (D-561). */}
+          <span aria-hidden hidden data-fence className="beside-names pointer-events-none absolute inset-y-none w-hairline snap-start snap-always" />
+          <span aria-hidden hidden data-fence className="beside-names pointer-events-none absolute inset-y-none w-hairline snap-start snap-always" />
           <DayLines days={days} today={today} />
           {/* The names' own ground: opaque to its edge, where the days stop. */}
           <div aria-hidden className="pointer-events-none absolute inset-none z-2">
@@ -188,6 +194,8 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
                     leaves={leaves.get(item.soldier.id)}
                     moves={moves}
                     size={size}
+                    first={first}
+                    last={first + rest.count - 1}
                     marked={mark?.soldier_id === item.soldier.id}
                     crossed={mark?.soldier_id === item.soldier.id && markedIndex >= 0 ? markedIndex : null}
                     onMark={markRow.get(item.soldier.id) ?? NOTHING}

@@ -9,7 +9,7 @@ import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { useIsSideways } from '../../../../patterns/media'
 import { useFocusMode } from '../../../../shell/focusMode'
-import { monthTitle } from '../../../../board/title'
+import { monthTitle, rangeWords } from '../../../../board/title'
 import { PhoneTimeline } from './PhoneTimeline'
 import { DayPills } from './DayPills'
 import { TimelineChoices } from './TimelineChoices'
@@ -61,6 +61,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     [sideways],
   )
   const [sight, setSight] = useState<Sight>(() => ({ lead: opening, count: BOARD.phone.days }))
+  const [rest, setRest] = useState(sight)
   const [reach, setReach] = useState<Reach>(() => reachFor(null, opening, BOARD.phone.days))
   const handle = useRef<SightHandle | null>(null)
   const [beside, setBeside] = useState<HTMLElement | null>(null)
@@ -71,6 +72,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const onRest = useCallback(
     (rested: Sight) => {
       setSight(rested)
+      setRest(rested)
       setReach((held) => reachFor(held, rested.lead, rested.count))
       const left = dayInSight(rested.lead, rested.count, today, marked)
       if (left !== (day ?? today)) select(left)
@@ -106,6 +108,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
         <MonthJump
           month={month}
           today={today}
+          note={rangeWords(sight.count)}
           onDay={(to) => {
             go(to, true)
             if (to !== marked) toggle({ day: to })
@@ -130,6 +133,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             opening={opening}
             on={named}
             corner={focusMode.on ? monthTitle(month, today) : null}
+            rest={rest}
             onSight={setSight}
             onRest={onRest}
             onCount={setWanted}

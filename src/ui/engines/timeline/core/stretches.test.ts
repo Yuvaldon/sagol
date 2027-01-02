@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bars, lanesOf, signEdges, type DaySpan } from './stretches'
+import { bars, lanesOf, linesInSight, signEdges, type DaySpan } from './stretches'
 
 const at = (start: number, end: number): DaySpan => ({ start, end })
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -69,5 +69,19 @@ describe('two things on the same day', () => {
 
   it('keeps off the row what may not stand on it', () => {
     expect(lanesOf([at(0, 1), at(4, 4)], (index) => index === 1)).toEqual([0, 1])
+  })
+})
+
+describe('the lines of a row', () => {
+  const placed = [
+    { span: { start: 2, end: 4 }, lane: 0 },
+    { span: { start: 20, end: 20 }, lane: 1 },
+  ]
+
+  it('are as many as the days in sight ask for, whatever is read beside them (D-562)', () => {
+    expect(linesInSight(placed, { start: 0, end: 13 })).toBe(1)
+    expect(linesInSight(placed, { start: 7, end: 20 })).toBe(2)
+    expect(linesInSight(placed, { start: 21, end: 34 })).toBe(1)
+    expect(linesInSight([], { start: 0, end: 13 })).toBe(1)
   })
 })
