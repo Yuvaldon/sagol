@@ -111,7 +111,7 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await day(page, '2026-11-25').tap()
     await expect(panel(page)).toBeVisible()
     await waitForSettledScreen(page)
-    await panel(page).locator('[data-request]').tap()
+    await panel(page).locator('[data-request]').filter({ hasText: 'תור לרופא' }).tap()
     await waitForSettledScreen(page)
     await expectNoAxeViolations(page)
     await panel(page).getByRole('button', { name: he.leaves.cancel, exact: true }).tap()
