@@ -1,6 +1,6 @@
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
-import { useRotationScope, useSavedViews } from '@logic'
+import { isInSight, useRotationScope, useSavedViews, type Reach } from '@logic'
 import { X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -27,6 +27,8 @@ export interface PhoneBoardScreenProps {
   readonly today: CalendarDate
   /** A day of the month in sight. */
   readonly month: CalendarDate
+  /** The days in sight, by the view's own range: the way back to today is there only once today is not (D-552). */
+  readonly sight: Reach
   /** The month as a control, where the view has one; its name alone otherwise. */
   readonly title?: ReactNode
   readonly onToday: () => void
@@ -39,7 +41,7 @@ export interface PhoneBoardScreenProps {
   readonly children: ReactNode
 }
 
-export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, options, plain = false, children }: PhoneBoardScreenProps) {
+export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBeside, options, plain = false, children }: PhoneBoardScreenProps) {
   const focusMode = useFocusMode()
   const { view } = useBoardView()
   const saved = useSavedViews(view)
@@ -81,9 +83,9 @@ export function PhoneBoardScreen({ today, month, title, onToday, bindBeside, opt
             title={shownTitle}
             options={plain ? null : menu}
             bindBeside={bindBeside}
-            onToday={onToday}
+            onToday={isInSight(sight, today) ? null : onToday}
             // The keyboard returns here when focus mode ends (D-301).
-            todayRef={focusMode.bind('control')}
+            bindFirst={focusMode.bind('control')}
           />
         </>
       ) : (

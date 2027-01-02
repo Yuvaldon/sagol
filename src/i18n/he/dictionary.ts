@@ -1456,6 +1456,7 @@ export const dictionary = {
       properties: 'שדות משלכם בכרטיס החייל',
       data_transfer: 'קובץ חיילים לייבוא, וכל הנתונים לייצוא',
       tag_categories: 'הקבוצות שהתגיות מסודרות בהן',
+      linked_accounts: 'מי נכנס לאפליקציה בשם כל חייל, וניתוק',
     },
     setupOpen: 'הגדרות',
     setupTitle: 'הגדרות היחידה',

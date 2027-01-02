@@ -4,6 +4,7 @@ import { t, type I18nKey } from '@i18n'
 import { eventsBeyond, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
 import { memo, type CSSProperties } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
 import { KIND_KEYS, LOOKS } from '../../../../shell/me/roundLooks'
 
@@ -15,6 +16,8 @@ const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const SEPARATOR = ', '
 const WORD = ' '
 const EDGE_PX = 2
+/** On the block of the days one is present, which is a color of its own. */
+const PRESENT_INK = 'font-semibold text-on-board-present'
 
 type Line = CSSProperties & Record<'--line', number>
 const share = (days: number, by: number) => `calc(${String((days * 100) / 7)}% + ${String(by)}px)`
@@ -90,9 +93,8 @@ const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen
         const about = days?.get(day)
         const more = eventsBeyond(held, index, lines)
         const outside = day.slice(0, 7) !== month.slice(0, 7)
-        const isToday = day === today
         const present = about?.kind === 'present'
-        const ink = isToday ? 'bg-action-solid font-bold text-on-action' : outside ? 'text-text-faint' : present ? 'font-semibold' : day < today ? 'font-medium text-text-muted' : 'font-semibold'
+        const ink = outside && day !== today ? 'text-text-faint' : present && day !== today ? PRESENT_INK : numberInk(day, today)
         const beyond: Line = { '--line': lines }
         return (
           <AriaButton

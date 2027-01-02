@@ -2,9 +2,27 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { dayInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
+
+describe('whether a day is in sight (D-552)', () => {
+  it('counts both ends, and a list of days that stands still', () => {
+    expect(isInSight({ from: TODAY, to: TODAY }, TODAY)).toBe(true)
+    expect(isInSight({ from: '2026-11-08', to: TODAY }, TODAY)).toBe(true)
+    expect(isInSight({ from: '2026-11-12', to: '2026-11-18' }, TODAY)).toBe(false)
+    expect(isInSight({ from: '2026-11-01', to: '2026-11-10' }, TODAY)).toBe(false)
+  })
+
+  it('counts the days of a timeline from the first of them', () => {
+    expect(daysInSight('2026-11-08', 3)).toEqual({ from: '2026-11-08', to: '2026-11-10' })
+  })
+
+  it('knows the days a month is about, and not the ones it borrows from its neighbours', () => {
+    expect(monthSight('2026-11-20')).toEqual({ from: '2026-11-01', to: '2026-11-30' })
+    expect(isInSight(monthSight('2026-10-04'), TODAY)).toBe(false)
+  })
+})
 
 describe('the days a phone’s timeline holds around those in sight (D-511, G2 and G3)', () => {
   it('opens on the Sunday of the week of the day it is on', () => {

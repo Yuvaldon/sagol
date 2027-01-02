@@ -24,6 +24,8 @@ export const FEATURE_IDS = {
   phoneBoard: 'phone_board',
   /** The pilot's two screens (D-536), the calendar and the people, in place of the four destinations. */
   twoScreens: 'two_screens',
+  /** The rows of "ניהול" that lead to what the people's screen holds itself: requests, and requests to join (D-551). */
+  queueRows: 'queue_rows',
 } as const
 export type FeatureId = (typeof FEATURE_IDS)[keyof typeof FEATURE_IDS]
 
@@ -34,7 +36,7 @@ const SCREENS_FIRST: readonly FeatureId[] = [...PILOT_FIRST, FEATURE_IDS.twoScre
 const allBut = (shown: readonly FeatureId[]) => Object.values(FEATURE_IDS).filter((id) => !shown.includes(id))
 
 export const HIDDEN_FEATURES: Readonly<Record<ProductScopeName, readonly FeatureId[]>> = {
-  [PRODUCT_SCOPES.pilot]: allBut(PILOT_FIRST),
+  [PRODUCT_SCOPES.pilot]: allBut([...PILOT_FIRST, FEATURE_IDS.queueRows]),
   [PRODUCT_SCOPES.screens]: allBut(SCREENS_FIRST),
   [PRODUCT_SCOPES.full]: SCREENS_FIRST,
 }

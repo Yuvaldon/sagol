@@ -63,7 +63,7 @@ function Whole({ frame, children }: { readonly frame: BoardFrame; readonly child
   return <Centered>{declined.status === 'failed' ? <FailureNotice error={declined.error} /> : <LoadingNotice />}</Centered>
 }
 
-function Movements({ told, today, jump, onDay, onNear }: { readonly told: Told; readonly today: CalendarDate; readonly jump: Jump; readonly onDay: (day: CalendarDate) => void; readonly onNear: (end: 'before' | 'after') => void }) {
+function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told; readonly today: CalendarDate; readonly jump: Jump; readonly onSight: (sight: Reach) => void; readonly onNear: (end: 'before' | 'after') => void }) {
   const { onScroll, settle } = useShellChrome()
   const { model, declined } = told
   const stored = useMemo(() => new Map([...told.stored, ...declined.stored.map((leave) => [leave.id, leave] as const)]), [told.stored, declined])
@@ -120,13 +120,15 @@ function Movements({ told, today, jump, onDay, onNear }: { readonly told: Told; 
     const line = element.scrollTop + LINES_PX / 2
     const sections = [...element.querySelectorAll<HTMLElement>(`[${DAY}]`)]
     const inSight = sections.find((section) => section.offsetTop + section.offsetHeight > line) ?? sections.at(-1)
-    const day = inSight?.getAttribute(DAY)
-    if (day !== null && day !== undefined) onDay(day)
+    const from = inSight?.getAttribute(DAY)
+    const foot = element.scrollTop + element.clientHeight
+    const to = sections.findLast((section) => section.offsetTop < foot)?.getAttribute(DAY)
+    if (from !== null && from !== undefined) onSight({ from, to: to ?? from })
     fadeUnder(element, LINES_PX)
     fadeDay(element, sections, { line: LINES_PX, dayLine: DAY_PX })
     if (element.scrollTop < NEAR_PX) onNear('before')
     if (element.scrollHeight - element.scrollTop - element.clientHeight < NEAR_PX) onNear('after')
-  }, [onDay, onNear])
+  }, [onSight, onNear])
   useEffect(() => {
     read()
   }, [read, days])
@@ -167,7 +169,8 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
   const named = day ?? today
   const [reach, setReach] = useState<Reach>(() => movementsReach(named))
   const [jump, setJump] = useState<Jump>({ day: named, count: 0 })
-  const [at, setAt] = useState(named)
+  const [sight, setSight] = useState<Reach>({ from: named, to: named })
+  const at = sight.from
   const [year, setYear] = useState(false)
   const window = useMemo(() => reachWindow(reach, today), [reach, today])
 
@@ -198,6 +201,9 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
     }
   }, [at, left])
 
+  const onSight = useCallback((seen: Reach) => {
+    setSight((current) => (current.from === seen.from && current.to === seen.to ? current : seen))
+  }, [])
   const onNear = useCallback((end: 'before' | 'after') => {
     setReach((current) => widerReach(current, end))
   }, [])
@@ -210,6 +216,7 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
     <PhoneBoardScreen
       today={today}
       month={at}
+      sight={sight}
       title={
         <YearTitle
           month={at}
@@ -237,7 +244,7 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
       ) : (
         <RequestsScope>
           <BoardEngine window={window} today={today} keepLast>
-            {(frame) => <Whole frame={frame}>{(told) => <Movements told={told} today={today} jump={jump} onDay={setAt} onNear={onNear} />}</Whole>}
+            {(frame) => <Whole frame={frame}>{(told) => <Movements told={told} today={today} jump={jump} onSight={onSight} onNear={onNear} />}</Whole>}
           </BoardEngine>
         </RequestsScope>
       )}

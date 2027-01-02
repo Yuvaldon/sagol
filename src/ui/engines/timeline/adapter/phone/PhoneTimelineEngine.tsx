@@ -1,6 +1,6 @@
 import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
-import { dayInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
+import { dayInSight, daysInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
 import { t } from '@i18n'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
@@ -101,6 +101,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     <PhoneBoardScreen
       today={today}
       month={month}
+      sight={daysInSight(sight.lead, sight.count)}
       title={
         <MonthJump
           month={month}

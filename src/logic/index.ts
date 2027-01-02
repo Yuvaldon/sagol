@@ -227,7 +227,7 @@ export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
-export { dayInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type Reach } from './view-state/reach'
+export { dayInSight, dayOfMonth, dayPressed, daysInSight, insideReach, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,

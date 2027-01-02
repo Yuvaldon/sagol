@@ -43,6 +43,9 @@
   --color-text-faint: #8e8a97;
   /* Days that have passed, on the strip and the month. */
   --color-past: #9a97a0;
+  /* The letter and the number of a Friday and a Saturday (D-554), and of one that has passed: told apart by color alone, as quiet as the text beside them. */
+  --color-weekend: #7a5392;
+  --color-weekend-past: #836099;
   --color-inner: #eceae5;
   --color-toggle-off: #c9c6bf;
   /* Deep purple, the one action color (D-535), and its soft form: a chosen row, a chip that is on, the ground of a chosen day. */
@@ -340,6 +343,8 @@
     --color-text: #ededf0;
     --color-text-muted: #a9a7b0;
     --color-text-faint: #7f7c88;
+    --color-weekend: #c3a9d3;
+    --color-weekend-past: #aa91bb;
     --color-past: #77747f;
     --color-inner: #2a2a30;
     --color-toggle-off: #55555e;
@@ -978,6 +983,11 @@
 @utility icon-switch {
   --side: 40px;
   height: var(--spacing-switch);
+}
+
+/* The emblem is wider than an icon and as tall (D-553). */
+@utility icon-emblem {
+  width: 25px;
 }
 
 @utility icon-switch-side {

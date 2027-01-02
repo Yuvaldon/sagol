@@ -1,6 +1,6 @@
-import { SETUP_SECTIONS, type SetupPanel, type SetupSectionId, type WorkModule } from '@config'
+import { FEATURE_IDS, LINKED_ENTITY, PANEL_IDS, SETUP_SECTIONS, type SetupPanel, type SetupSectionId, type WorkModule } from '@config'
 import type { I18nKey } from '@i18n'
-import { usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace } from '@logic'
+import { useFeature, usePanel, usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace, useSoldierAccounts } from '@logic'
 import { useInboxAccess } from '../inboxAccess'
 import { useNavigationEntries, useSetupEntries, type ModuleEntry } from '../moduleEntries'
 
@@ -22,7 +22,7 @@ const SECTION_KEYS: Readonly<Record<SetupSectionId, I18nKey>> = {
   advanced: 'navigation.sections.advanced',
 }
 
-const LINE_KEYS: Readonly<Record<SetupPanel | 'access_grants', I18nKey>> = {
+const LINE_KEYS: Readonly<Record<SetupPanel | 'access_grants' | 'linked_accounts', I18nKey>> = {
   units: 'navigation.lines.units',
   command_ranks: 'navigation.lines.command_ranks',
   roles: 'navigation.lines.roles',
@@ -32,6 +32,7 @@ const LINE_KEYS: Readonly<Record<SetupPanel | 'access_grants', I18nKey>> = {
   properties: 'navigation.lines.properties',
   data_transfer: 'navigation.lines.data_transfer',
   tag_categories: 'navigation.lines.tag_categories',
+  linked_accounts: 'navigation.lines.linked_accounts',
 }
 
 export interface SettingsItem {
@@ -48,12 +49,33 @@ export interface SettingsSection {
 }
 
 /**
+ * The linked accounts (OI-404) among the settings, where the page of requests to join has no row of its own to reach them
+ * from (D-551): for who reads any live link.
+ */
+function useLinkedAccountsEntry(): ModuleEntry | null {
+  const queues = useFeature(FEATURE_IDS.queueRows)
+  const panel = usePanel()
+  const accounts = useSoldierAccounts()
+  const linked = accounts.status === 'ready' && accounts.value.some((account) => account.revoked_at === null)
+  if (queues || !linked) return null
+  return {
+    id: 'linkedAccounts',
+    labelKey: 'accountLinks.linkedTitle',
+    onPress: () => {
+      panel.open(PANEL_IDS.accountLinks, { entity: LINKED_ENTITY })
+    },
+    count: null,
+  }
+}
+
+/**
  * The settings page's modules, by section (D-285). The unit tree is a row of "ניהול" itself (D-456), so it is not
  * repeated here; personal grants sit with the roles they extend.
  */
 export function useSettingsSections(): readonly SettingsSection[] {
   const setup = useSetupEntries()
   const work = useNavigationEntries()
+  const linked = useLinkedAccountsEntry()
   return SETUP_SECTIONS.map((section) => {
     const items: SettingsItem[] = section.panels.flatMap((id: SetupPanel) => {
       const entry = setup.get(id)
@@ -61,6 +83,7 @@ export function useSettingsSections(): readonly SettingsSection[] {
     })
     const grants = work.get('access_grants')
     if (section.id === 'access' && grants !== undefined) items.push({ id: 'access_grants', entry: grants, lineKey: LINE_KEYS.access_grants })
+    if (section.id === 'access' && linked !== null) items.push({ id: 'linked_accounts', entry: linked, lineKey: LINE_KEYS.linked_accounts })
     return { id: section.id, titleKey: SECTION_KEYS[section.id], items }
   }).filter((section) => section.items.length > 0)
 }
