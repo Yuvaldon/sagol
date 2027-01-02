@@ -39,7 +39,7 @@ function Invitation() {
   return (
     <div className="pointer-events-none fixed inset-x-lg bottom-above-bottom-bar z-10 flex justify-center">
       <section aria-label={t('notifications.invitation.label')} className="glass-card pointer-events-auto flex w-full max-w-sheet flex-col gap-md rounded-card p-lg">
-        <p className="text-body font-semibold">{t(way === 'steps' || adds ? 'notifications.invitation.add' : 'notifications.invitation.allow')}</p>
+        <p className="text-body font-semibold">{t(adds ? 'notifications.invitation.add' : 'notifications.invitation.allow')}</p>
         <div className="grid grid-cols-2 gap-sm">
           <Button
             onPress={() => {

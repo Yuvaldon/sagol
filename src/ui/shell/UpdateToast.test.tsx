@@ -30,7 +30,7 @@ function portsWithShell(initial: ShellState) {
 
 describe('UpdateToast', () => {
   it('stays empty until a version waits, then reloads on request', () => {
-    const { ports, applyUpdate, publish } = portsWithShell({ updateReady: false, install: 'none' })
+    const { ports, applyUpdate, publish } = portsWithShell({ updateReady: false, install: 'none', installed: false })
     render(
       <LogicProvider ports={ports}>
         <UpdateToast />
@@ -38,7 +38,7 @@ describe('UpdateToast', () => {
     )
     expect(screen.queryByText(he.app.updateReady)).toBeNull()
     act(() => {
-      publish({ updateReady: true, install: 'none' })
+      publish({ updateReady: true, install: 'none', installed: false })
     })
     expect(screen.getByRole('status').textContent).toContain(he.app.updateReady)
     fireEvent.click(screen.getByRole('button', { name: he.app.updateReload }))

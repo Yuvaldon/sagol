@@ -1392,18 +1392,35 @@
   }
 }
 
+/*
+ * Where a toast stands: over the bar. On a phone a drawer covers that place, so while one stands the toast is at the top, in the
+ * strip of the screen that a drawer always leaves free (D-580), and it comes and goes from there.
+ */
+@utility toast-place {
+  --toast-from: 16px;
+  bottom: calc(var(--spacing-above-bottom-bar) + var(--spacing-lg));
+
+  @media not ((width >= 48rem) and (height >= 32rem)) {
+    body:has([data-dialog-layer]) & {
+      --toast-from: -16px;
+      top: var(--spacing-sm);
+      bottom: auto;
+    }
+  }
+}
+
 /* The toast rises from the bottom and fades; it leaves by a fade downward (the artboard's "הודעה עם ביטול"). */
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--toast-from));
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--toast-from));
   }
 }
 
