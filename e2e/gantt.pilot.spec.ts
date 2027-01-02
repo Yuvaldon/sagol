@@ -213,8 +213,9 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     const far = await inDays()
     expect(far.first - start.first).toBeGreaterThan(3)
     expect(far.first - start.first).toBeLessThanOrEqual(7)
-    await swipe(0.62, 0.05)
-    await swipe(0.62, 0.05)
+    // From the days themselves: the names begin right after them.
+    await swipe(0.55, 0.05)
+    await swipe(0.55, 0.05)
     const back = await inDays()
     expect(far.first - back.first).toBeGreaterThan(3)
     expect(far.first - back.first).toBeLessThanOrEqual(14)

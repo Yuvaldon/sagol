@@ -27,7 +27,8 @@ async function under(page: Page, date: string) {
   await page.waitForTimeout(REST_MS)
   const [item, box] = [await day(page, date).boundingBox(), await list(page).boundingBox()]
   if (item === null || box === null) throw new Error('not drawn')
-  return Math.round(item.y - box.y)
+  // A day a hair above the line is on it, and not at minus zero.
+  return Math.round(item.y - box.y) + 0
 }
 
 /** The sign of a row stands at its far end, and its stripe where it starts. */

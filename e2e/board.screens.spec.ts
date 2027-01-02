@@ -206,53 +206,63 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
       await waitForSettledScreen(page)
       return Math.round((await day.boundingBox())?.y ?? 0)
     }
+    /** Where the day came to, once two looks a while apart agree: it is moved by the page, which no animation tells of. */
+    const rested = async () => {
+      let at = await top()
+      for (;;) {
+        await page.waitForTimeout(200)
+        const now = await top()
+        if (now === at) return now
+        at = now
+      }
+    }
     const upright = page.viewportSize()
     if (upright === null) throw new Error('no screen')
     await page.setViewportSize({ width: 412, height: 839 })
     await page.goto('/?tab=board&view=calendar&day=2026-11-18')
     const rows = day.locator('[data-request]')
     await expect(rows).toHaveCount(1)
-    const half = await top()
+    const half = await rested()
     // One event: all of it is in sight where the day stands, so nothing moves, when it opens and when it closes.
     await rows.first().tap()
     await expect(day.locator('[data-unfold]').getByRole('button').first()).toBeInViewport({ ratio: 1 })
-    expect(await top()).toBe(half)
+    expect(await rested()).toBe(half)
     await rows.first().tap()
-    expect(await top()).toBe(half)
+    expect(await rested()).toBe(half)
 
     // The report, and back to where the day was; raised by hand before it, it stays.
     await day.getByRole('radio', { name: he.screens.report }).tap()
-    const whole = await top()
-    expect(whole).toBeLessThan(half - 100)
+    await expect.poll(top).toBeLessThan(half - 100)
+    const whole = await rested()
     await expectNoAxeViolations(page)
     await day.getByRole('radio', { name: he.screens.events }).tap()
-    expect(await top()).toBe(half)
+    await expect.poll(top).toBe(half)
     await day.getByRole('heading', { level: 3 }).getByRole('button').tap()
-    expect(await top()).toBe(whole)
+    await expect.poll(top).toBe(whole)
     await day.getByRole('radio', { name: he.screens.report }).tap()
     await day.getByRole('radio', { name: he.screens.events }).tap()
-    expect(await top()).toBe(whole)
+    expect(await rested()).toBe(whole)
 
     // On a low screen the same event has no room, so it raises the day, and closing it goes back.
     await page.setViewportSize({ width: 360, height: 560 })
     await page.goto('/?tab=board&view=calendar&day=2026-11-18')
     await expect(rows).toHaveCount(1)
-    const low = await top()
+    const low = await rested()
     await rows.first().tap()
-    expect(await top()).toBeLessThan(low)
+    await expect.poll(top).toBeLessThan(low)
     await expect(day.locator('[data-unfold]').getByRole('button').first()).toBeInViewport({ ratio: 1 })
     await rows.first().tap()
-    expect(await top()).toBe(low)
+    await expect.poll(top).toBe(low)
 
     // The last of several, where the first has room.
     await page.setViewportSize({ width: 412, height: 839 })
     await page.goto('/?tab=board&view=calendar&day=2026-11-12')
     await expect.poll(() => rows.count()).toBeGreaterThan(2)
-    const several = await top()
+    const several = await rested()
     await rows.last().tap()
-    expect(await top()).toBeLessThan(several)
+    await expect.poll(top).toBeLessThan(several)
     await rows.last().tap()
-    expect(await top()).toBe(several)
+    await expect.poll(top).toBe(several)
     await page.setViewportSize(upright)
   })
 
