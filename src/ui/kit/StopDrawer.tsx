@@ -1,13 +1,11 @@
 import { t } from '@i18n'
-import { X } from 'lucide-react'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
-import { Button as AriaButton, Heading } from 'react-aria-components'
+import { Button as AriaButton } from 'react-aria-components'
 import { BottomSheet } from '../patterns/BottomSheet'
-import { useDrawerClose } from '../patterns/drawerClose'
+import { DrawerFrame } from '../patterns/DrawerFrame'
 import { useFloats } from '../patterns/floats'
 import { useIsDesktop } from '../patterns/media'
 import { SidePanel } from '../patterns/SidePanel'
-import { IconButton } from '../primitives/Button'
 import { DrawerStopContext } from './drawerStop'
 
 // The drawer of the new interface (D-454): glass over a dimmed screen, rising from the bottom to a stop. It opens at
@@ -15,8 +13,6 @@ import { DrawerStopContext } from './drawerStop'
 // (D-458). A finger drags it from anywhere on it (D-500): up grows it, down shrinks it and then closes it, and a fling
 // goes one stop on. Escape, the dim layer and ✕ close it, sliding it down first. On a wide screen it is the side panel
 // (D-460, D-491), as the modules' drawer is, with no stops. Where the sheets of a phone float (D-521) it has none either.
-
-const CLOSE_ICON = 18
 
 export type Stop = 'half' | 'full'
 
@@ -39,31 +35,12 @@ export interface StopDrawerProps {
   readonly children: ReactNode
 }
 
-/** The drawer's head and its content, the same in the sheet and in the side panel. */
+/** The drawer's content, the same in the sheet and in the side panel. */
 function Contents({ title, detail, onClose, tools, grow, children }: Pick<StopDrawerProps, 'title' | 'detail' | 'onClose' | 'tools' | 'children'> & { readonly grow: () => void }) {
-  const close = useDrawerClose(onClose)
-  const floats = useFloats()
   return (
-    <>
-      <header className={`flex shrink-0 items-center justify-between gap-sm pb-md ${floats ? 'pt-lg ps-xl pe-lg' : 'px-lg md:pt-lg'}`}>
-        <div className="flex min-w-none flex-col">
-          <Heading slot="title" level={2} className={`truncate font-bold ${floats ? 'text-day' : 'text-heading'}`}>
-            {title}
-          </Heading>
-          {detail === undefined ? null : <p className="text-small text-text-muted tabular-nums">{detail}</p>}
-        </div>
-        <div className="flex shrink-0 items-center gap-xs">
-          {tools}
-          {/* ✕ on its own white circle, as the package draws it. */}
-          <IconButton labelKey="common.close" variant="circle" onPress={close}>
-            <X aria-hidden size={CLOSE_ICON} />
-          </IconButton>
-        </div>
-      </header>
-      <div className="min-h-none overflow-y-auto px-lg pb-xl">
-        <DrawerStopContext value={grow}>{children}</DrawerStopContext>
-      </div>
-    </>
+    <DrawerFrame title={title} detail={detail} tools={tools} onClose={onClose}>
+      <DrawerStopContext value={grow}>{children}</DrawerStopContext>
+    </DrawerFrame>
   )
 }
 

@@ -1,12 +1,15 @@
 import type { AppError } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Heading } from 'react-aria-components'
 import { Button } from '../primitives/Button'
+import { DrawerAction } from './DrawerAction'
+import { useDrawerFoot } from './drawerFoot'
 import { FailureNotice } from './Notices'
 
 // The frame of every form in a drawer (D-024): a title, the fields, the refusal if there is one, and
-// the actions. Each form brings its fields, and `forms.ts` connects them to the field codes (D-068).
+// the actions. In a drawer the one action stands at its foot, and ✕ is what leaves it (D-545); anywhere else "ביטול" stands
+// beside it. Each form brings its fields, and `forms.ts` connects them to the field codes (D-068).
 
 export interface EntityFormProps {
   /** The form's own heading; NULL where what holds the form already names it. */
@@ -31,8 +34,11 @@ export function EntityForm({
   onCancel,
   children,
 }: EntityFormProps) {
+  const id = useId()
+  const inDrawer = useDrawerFoot() !== null
   return (
     <form
+      id={id}
       noValidate
       className="flex flex-col gap-lg"
       onSubmit={(event) => {
@@ -53,12 +59,18 @@ export function EntityForm({
           ) : null}
         </FailureNotice>
       )}
-      <div className="flex flex-wrap justify-end gap-sm">
-        <Button onPress={onCancel}>{t('common.cancel')}</Button>
-        <Button type="submit" variant="primary" isDisabled={isPending}>
+      {inDrawer ? (
+        <DrawerAction type="submit" form={id} isDisabled={isPending}>
           {t(submitKey)}
-        </Button>
-      </div>
+        </DrawerAction>
+      ) : (
+        <div className="flex flex-wrap justify-end gap-sm">
+          <Button onPress={onCancel}>{t('common.cancel')}</Button>
+          <Button type="submit" variant="primary" isDisabled={isPending}>
+            {t(submitKey)}
+          </Button>
+        </div>
+      )}
     </form>
   )
 }

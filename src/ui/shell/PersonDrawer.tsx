@@ -16,7 +16,6 @@ import {
   type Person,
 } from '@logic'
 import { Suspense, useEffect, useState } from 'react'
-import { Button as AriaButton } from 'react-aria-components'
 import { CardDoor } from '../kit/Card'
 import { DayStrip } from '../kit/DayStrip'
 import { useFullStop } from '../kit/drawerStop'
@@ -26,6 +25,7 @@ import { ActionMenu } from '../patterns/ActionMenu'
 import { deferred } from '../patterns/deferred'
 import { LoadingNotice } from '../patterns/Notices'
 import { UNIT_STATE_KEYS } from '../patterns/units'
+import { Button } from '../primitives/Button'
 import { moveText } from './today/moveText'
 import { standingOf } from './today/standing'
 import { SoldierArchiveDrawer } from './manage/ArchiveDrawers'
@@ -79,16 +79,16 @@ function Days({ soldier }: { readonly soldier: Soldier }) {
         }
       />
       {selection === null ? null : (
-        <AriaButton
+        <Button
           onPress={() => {
             panel.open(PANEL_IDS.leaves, { entity: NEW_ENTITY, draft: { soldier_id: soldier.id, start_date: selection.start, end_date: selection.end } })
           }}
-          className="inline-flex min-h-tab w-full cursor-pointer items-center justify-center rounded-full bg-action-solid px-xl text-body font-bold text-on-action shadow-primary outline-focus outline-offset-2 data-focus-visible:outline-2"
+          variant="wide"
         >
           <span className="truncate tabular-nums">
             {[[t('manage.person.leaveFor'), soldier.first_name].join(WORD), leaveDaysText({ start_date: selection.start, end_date: selection.end })].join(SEPARATOR)}
           </span>
-        </AriaButton>
+        </Button>
       )}
     </section>
   )

@@ -1,10 +1,11 @@
 import { GESTURE } from '@config'
-import { useRef, type ReactNode, type RefObject } from 'react'
+import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { Dialog, Modal } from 'react-aria-components'
 import { ModalOverlay } from '../primitives/overlays'
 import { DrawerCloseContext } from './drawerClose'
 import { useFloats } from './floats'
 import { useFocusRecovery } from './focusRecovery'
+import { useKeyboardRoom } from './keyboardRoom'
 import { useSheetGesture } from './sheetGesture'
 
 // The phone's sheet from the bottom (D-454, D-500): glass over a dimmed screen, at one of its stops. A finger drags it
@@ -16,8 +17,11 @@ import { useSheetGesture } from './sheetGesture'
 // as tall as what it holds, over a screen that is not dimmed, with no stops and no grip.
 
 /** The one height of a sheet that floats. */
-const FLOATS = ['max-h-float-height'] as const
+const FLOATS = ['above-keyboard'] as const
 const NO_STOP = () => undefined
+
+/** What the phone's keyboard hides of the screen: the sheet, and the action at its foot, stand above it (D-545). */
+type Room = CSSProperties & Record<'--keyboard', string>
 
 export interface BottomSheetProps {
   readonly inUrl: boolean
@@ -34,6 +38,7 @@ export interface BottomSheetProps {
 export function BottomSheet({ inUrl, onClose, dialog, children, ...given }: BottomSheetProps) {
   const floats = useFloats()
   const { stops, stop, onStop } = floats ? { stops: FLOATS, stop: 0, onStop: NO_STOP } : given
+  const room: Room = { '--keyboard': `${String(useKeyboardRoom())}px` }
   const sheet = useRef<HTMLDivElement>(null)
   const { close } = useSheetGesture({ sheet, stops, stop, onStop, onClose, closeAfterPx: floats ? GESTURE.closeAfterPx : undefined })
   // The keyboard stays in the drawer when the button that held it answered and left (approve, reopen, edit).
@@ -46,6 +51,7 @@ export function BottomSheet({ inUrl, onClose, dialog, children, ...given }: Bott
       onOpenChange={(open) => {
         if (!open) close()
       }}
+      {...(floats ? { style: room } : {})}
       className={`enter-scrim fixed inset-screen flex items-end justify-center ${floats ? 'float-safe' : 'bg-scrim px-safe'}`}
     >
       <Modal

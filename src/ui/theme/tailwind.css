@@ -1261,7 +1261,7 @@
 /* What floats over the foot of a phone's screen (D-521): 8 px from its sides and its bottom, inside the safe area. */
 @utility float-safe {
   padding-inline: calc(var(--spacing-sm) + var(--safe-inline));
-  padding-block-end: calc(var(--spacing-sm) + var(--safe-bottom));
+  padding-block-end: calc(var(--spacing-sm) + max(var(--safe-bottom), var(--keyboard, 0px)));
 }
 
 /* A full-screen layer: the whole screen. */

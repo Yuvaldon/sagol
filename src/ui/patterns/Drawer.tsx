@@ -1,11 +1,7 @@
 import { t, type I18nKey } from '@i18n'
-import { X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import { Heading } from 'react-aria-components'
-import { IconButton } from '../primitives/Button'
 import { BottomSheet } from './BottomSheet'
-import { useDrawerClose } from './drawerClose'
-import { DrawerScrollContext } from './drawerScroll'
+import { DrawerFrame } from './DrawerFrame'
 import { DrawerWidthContext } from './drawerWidth'
 import { useFloats } from './floats'
 import { useIsDesktop } from './media'
@@ -43,30 +39,12 @@ export function Drawer(props: DrawerProps) {
   return <Sheet {...props} />
 }
 
-/** The title, the header and the scrolling body, the same in the sheet and in the side panel. */
+/** What the drawer holds, the same in the sheet and in the side panel. */
 function Contents({ titleKey, onClose, header, children, onWide }: DrawerProps & { readonly onWide: (wide: boolean) => void }) {
-  const [body, setBody] = useState<HTMLElement | null>(null)
-  const close = useDrawerClose(onClose)
-  const floats = useFloats()
   return (
-    <>
-      <header className={`flex shrink-0 flex-col gap-sm pb-md ${floats ? 'pt-lg ps-xl pe-lg' : 'px-lg md:pt-lg'}`}>
-        <div className="flex items-center justify-between gap-sm">
-          <Heading slot="title" className={floats ? 'text-day font-bold' : 'text-title font-bold tracking-tight'}>
-            {t(titleKey)}
-          </Heading>
-          <IconButton labelKey="common.close" {...(floats ? { variant: 'circle' as const } : {})} onPress={close}>
-            <X aria-hidden size={18} />
-          </IconButton>
-        </div>
-        {header}
-      </header>
-      <div ref={setBody} className="min-h-none overflow-y-auto px-lg pb-xl">
-        <DrawerScrollContext.Provider value={body}>
-          <DrawerWidthContext.Provider value={onWide}>{children}</DrawerWidthContext.Provider>
-        </DrawerScrollContext.Provider>
-      </div>
-    </>
+    <DrawerFrame title={t(titleKey)} header={header} onClose={onClose}>
+      <DrawerWidthContext.Provider value={onWide}>{children}</DrawerWidthContext.Provider>
+    </DrawerFrame>
   )
 }
 

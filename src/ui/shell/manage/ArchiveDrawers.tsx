@@ -15,10 +15,10 @@ import { ArchiveRestore, ArrowRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { StopDrawer } from '../../kit/StopDrawer'
+import { DrawerAction } from '../../patterns/DrawerAction'
 import { restoreFailureKey } from '../../patterns/restoreFailure'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { useRuleNames, ruleSummary } from '../../patterns/rules/ruleText'
-import { Button } from '../../primitives/Button'
 import { useNotices } from '../notices'
 
 // The archive of a tool, as a drawer of its own (the handoff's availability-rules archive, D-461, D-482): the archived
@@ -77,8 +77,7 @@ function ArchiveDrawer<Row extends Archived>({ rows, failure, nameOf, detailOf, 
               {t(refusal)}
             </p>
           )}
-          <Button
-            variant="primary"
+          <DrawerAction
             isDisabled={restore.isPending}
             onPress={() => {
               setRefusal(null)
@@ -94,7 +93,7 @@ function ArchiveDrawer<Row extends Archived>({ rows, failure, nameOf, detailOf, 
           >
             <ArchiveRestore aria-hidden size={16} />
             {t('manage.archive.restore')}
-          </Button>
+          </DrawerAction>
         </div>
       ) : rows.length === 0 ? (
         <p className="py-lg text-center text-body text-text-muted">{t('manage.archive.empty')}</p>
