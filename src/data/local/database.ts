@@ -1,5 +1,5 @@
 import { FIRST_ROTATION_LEAVE_COLOR } from '@config'
-import { AvailabilityEffect, MembershipType, UnitKind, type TableRow, type TimeSource } from '@contracts'
+import { AvailabilityEffect, MembershipType, RoleReach, UnitKind, type TableRow, type TimeSource } from '@contracts'
 import { compareInstants, dayBefore, todayIn } from '@domain'
 import Dexie, { type Transaction } from 'dexie'
 import { changeCounterStart } from './changeCounters'
@@ -11,7 +11,7 @@ import { STORES, type Store } from './store'
 // names are schema.sql names (D-038). Primary keys and uniques mirror it where IndexedDB can: a
 // compound key holding NULL is not indexed, which acts as a partial index on "NOT NULL".
 
-const DATABASE_VERSION = 15
+const DATABASE_VERSION = 16
 
 /** Versions 1 and 2 keyed a soldier's tags by the pair; format 3 gives each row an id and a scope (D-221). */
 const VERSION_2_SOLDIER_TAGS = '[soldier_id+tag_id], organization_id, tag_id'
@@ -20,6 +20,28 @@ const MOVING_SOLDIER_TAGS = 'soldier_tags_moving'
 
 /** Version 1 indexed the account links as unique; version 2 checks that among links not revoked, in code (D-163). */
 const VERSION_1_ACCOUNTS = 'id, organization_id, auth_user_id, &[organization_id+auth_user_id], &soldier_id'
+
+/** The new columns of roles and grants (D-610). Nobody holds more or less after it: nothing follows a role's reach yet. */
+async function accessTemplates(transaction: Transaction): Promise<void> {
+  type Use = Pick<TableRow<'access_grants'>, 'role_id'> & { readonly anchor_type: string; readonly archived_at?: string | null; readonly revoked_at?: string | null }
+  const bindings = await transaction.table<Use>('rank_role_bindings').toArray()
+  const grants = await transaction.table<Use>('access_grants').toArray()
+  const organizations = await transaction.table<Pick<TableRow<'organizations'>, 'baseline_role_id'>>('organizations').toArray()
+  const used = new Map<string, Set<string>>()
+  const count = (roleId: string, anchor: string) => used.set(roleId, new Set([...(used.get(roleId) ?? []), anchor]))
+  for (const binding of bindings) if (binding.archived_at === null) count(binding.role_id, binding.anchor_type)
+  for (const grant of grants) if (grant.revoked_at === null) count(grant.role_id, grant.anchor_type)
+  for (const { baseline_role_id } of organizations) if (baseline_role_id !== null) count(baseline_role_id, RoleReach.enum.self)
+  await transaction
+    .table<TableRow<'roles'>>('roles')
+    .toCollection()
+    .modify((role) => {
+      const [only, ...others] = used.get(role.id) ?? []
+      role.reach = others.length === 0 && (only === RoleReach.enum.self || only === RoleReach.enum.organization) ? only : null
+      role.reach_level_id = null
+    })
+  await transaction.table('access_grants').toCollection().modify({ paused_at: null, paused_by: null })
+}
 
 type Organization = Pick<TableRow<'organizations'>, 'id' | 'name' | 'timezone'>
 type Unit = Pick<TableRow<'units'>, 'id' | 'organization_id' | 'parent_id' | 'archived_at' | 'updated_at' | 'version'>
@@ -274,7 +296,9 @@ export function openDatabase(name: string, time: TimeSource, names: RotationLeav
   // Messages to the unit's people (D-576), and the days whose summary went out (D-572), which only a server sends.
   database.version(14).stores({ announcements, announcement_reads: reads, push_summaries: summaries })
   // The sync to the company's sheet (D-600), which only a server runs.
-  database.version(DATABASE_VERSION).stores({ sheet_links, sheet_people, sheet_rows })
+  database.version(15).stores({ sheet_links, sheet_people, sheet_rows })
+  // Roles as templates (D-610): over whom each is given where that is the same everywhere, as the server's migration says it.
+  database.version(DATABASE_VERSION).upgrade((transaction) => accessTemplates(transaction))
   return {
     transaction: (mode, tables, work) => database.transaction(mode, [...tables], work),
     table: (name) => database.table(name),
