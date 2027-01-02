@@ -245,20 +245,21 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await openTimeline(page)
   })
 
-  await test.step('the head says how many days are in sight, while two fingers still move them (D-563)', async () => {
-    const title = page.getByRole('button', { name: new RegExp(`${he.board.jump}$`) })
-    await expect(title).toContainText(he.workspace.ranges.two_weeks)
+  await test.step('a word over the names says how many days are in sight, while two fingers still move them (D-563, D-596)', async () => {
+    const over = page.getByRole('group', { name: he.board.days })
+    await expect(page.getByRole('button', { name: new RegExp(`${he.board.jump}$`) })).not.toContainText(he.workspace.ranges.two_weeks)
+    await expect(over).toContainText(he.workspace.ranges.two_weeks)
     const { x, y } = await middle(page)
     const session = await page.context().newCDPSession(page)
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', wide: number) =>
       session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x - wide, y, id: 0 }, { x: x + wide, y, id: 1 }] })
     await touch('touchStart', 40)
     for (const wide of [44, 50, 56, 62]) await touch('touchMove', wide)
-    await expect(title).toContainText(/^.*(9|10) ימים$/)
+    await expect(over).toContainText(/(9|10) ימים/)
     await touch('touchEnd', 0)
     await session.detach()
     const { count } = await expectWholeDays(page)
-    await expect(title).toContainText(`${String(Math.round(count))} ימים`)
+    await expect(over).toContainText(`${String(Math.round(count))} ימים`)
     await openTimeline(page)
   })
 
