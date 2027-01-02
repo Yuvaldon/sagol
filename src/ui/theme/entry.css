@@ -1,0 +1,352 @@
+/*
+ * The company's emblem, and the first entry it opens (D-548). The emblem is one shape, `bison.svg`, filled by whatever it is
+ * given: one flat color in the app's own rows, its living gradient at the entry, and a light that passes through it while the
+ * app loads. Everything stands still under prefers-reduced-motion.
+ */
+@utility bison {
+  display: block;
+  direction: ltr;
+  aspect-ratio: 2231 / 1518;
+  position: relative;
+  overflow: hidden;
+  background-color: currentColor;
+  mask: url("./bison.svg") center / contain no-repeat;
+}
+
+/* Two soft lights drift back and forth over the dark base: nothing repeats, so there is no seam. */
+@utility bison-living {
+  background: linear-gradient(118deg, var(--color-brand) 8%, var(--color-brand) 38%, var(--color-brand-deep) 88%);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inline-size: 95%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  &::before {
+    inset-inline-start: -22%;
+    inset-block-start: -62%;
+    background: radial-gradient(
+      closest-side,
+      var(--color-brand-light),
+      color-mix(in srgb, var(--color-brand-light) 62%, transparent) 38%,
+      color-mix(in srgb, var(--color-brand-light) 20%, transparent) 70%,
+      transparent
+    );
+  }
+
+  &::after {
+    inset-inline-start: 18%;
+    inset-block-start: 10%;
+    background: radial-gradient(
+      closest-side,
+      var(--color-brand-deep),
+      color-mix(in srgb, var(--color-brand-deep) 60%, transparent) 42%,
+      color-mix(in srgb, var(--color-brand-deep) 18%, transparent) 72%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::before {
+      animation: bison-light 9s ease-in-out infinite alternate;
+    }
+
+    &::after {
+      animation: bison-shade 13s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes bison-light {
+  from {
+    transform: translate(-6%, 2%);
+  }
+
+  to {
+    transform: translate(52%, 26%);
+  }
+}
+
+@keyframes bison-shade {
+  from {
+    transform: translate(26%, 6%);
+  }
+
+  to {
+    transform: translate(-34%, -8%);
+  }
+}
+
+/* The app loads: a light passes through the emblem again and again, and it comes only once the wait is a real one. */
+@utility bison-loading {
+  background: linear-gradient(118deg, var(--color-brand) 30%, var(--color-brand-deep));
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 30%,
+        color-mix(in srgb, var(--color-brand-light) 45%, transparent) 42%,
+        color-mix(in srgb, var(--color-brand-light) 70%, white) 50%,
+        color-mix(in srgb, var(--color-brand-light) 45%, transparent) 58%,
+        transparent 70%
+      );
+      animation: bison-pass 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes bison-pass {
+  from {
+    transform: translateX(-75%);
+  }
+
+  to {
+    transform: translateX(75%);
+  }
+}
+
+@utility late-in {
+  animation: late-in var(--transition-duration-drawer) 400ms var(--ease-standard) both;
+}
+
+@keyframes late-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The ground of the entry. Its scene says where the emblem stands, how large, and how much light is behind it. */
+@utility entry-stage {
+  --at: 44%;
+  --size: 1;
+  --glow: 1;
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(180deg, var(--color-entry-top), var(--color-entry-foot));
+
+  &[data-scene="ask"] {
+    --at: 17%;
+    --size: 0.46;
+    --glow: 0.55;
+  }
+
+  &[data-scene="wait"] {
+    --at: 36%;
+    --size: 0.86;
+    --glow: 0.8;
+  }
+
+  /* A fine grain keeps the dark from showing steps. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* On a short screen, a phone with its keyboard open, the emblem makes room. */
+  @media (max-height: 600px) {
+    &[data-scene="ask"] {
+      --at: 9%;
+      --size: 0.28;
+    }
+  }
+}
+
+/* One quiet light behind the emblem, breathing. */
+@utility entry-light {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: var(--at);
+  inline-size: min(150vmin, 760px);
+  aspect-ratio: 1;
+  translate: 50% -50%;
+  pointer-events: none;
+  opacity: var(--glow);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      var(--color-entry-light),
+      color-mix(in srgb, var(--color-entry-light) 55%, transparent) 32%,
+      color-mix(in srgb, var(--color-entry-light) 18%, transparent) 64%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      inset-block-start 900ms cubic-bezier(0.3, 0.9, 0.25, 1),
+      opacity 1400ms;
+
+    &::before {
+      animation: entry-breath 11s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+  }
+}
+
+@keyframes entry-breath {
+  from {
+    transform: translate(-5%, -3%) scale(0.9);
+    opacity: 0.75;
+  }
+
+  to {
+    transform: translate(6%, 4%) scale(1.08);
+  }
+}
+
+@utility entry-emblem {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: var(--at);
+  inline-size: min(66vw, 280px);
+  translate: 50% -50%;
+  scale: var(--size);
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      inset-block-start 900ms cubic-bezier(0.3, 0.9, 0.25, 1),
+      scale 900ms cubic-bezier(0.3, 0.9, 0.25, 1);
+  }
+}
+
+/* The emblem comes into focus from the dark, and leaves by going out of it, into the app. The blur sits outside the mask. */
+@utility entry-focus {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: entry-in 2s cubic-bezier(0.3, 0.3, 0.2, 1) both;
+  }
+}
+
+@keyframes entry-in {
+  0% {
+    opacity: 0;
+    filter: blur(18px);
+    transform: scale(1.14);
+  }
+
+  45% {
+    opacity: 0.75;
+  }
+}
+
+/* What stands over the app as it opens for the first time: the ground goes with the emblem. */
+@utility entry-veil {
+  animation: entry-clear 1200ms ease-in both;
+
+  & .entry-focus {
+    animation: entry-out 900ms cubic-bezier(0.5, 0, 0.8, 0.5) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes entry-clear {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes entry-out {
+  to {
+    opacity: 0;
+    filter: blur(16px);
+    transform: scale(1.35);
+  }
+}
+
+/* The words and the way in rise into their place, each a beat after the one before, and sink as the emblem is alone again. */
+@utility entry-rise {
+  --rise: 0ms;
+
+  [data-scene="alone"] & {
+    opacity: 0;
+    translate: 0 26px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      translate 700ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--rise),
+      opacity 500ms var(--rise);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 26px;
+    }
+  }
+}
+
+@utility entry-words {
+  position: absolute;
+  inset-inline: 20px;
+  inset-block-start: 28%;
+
+  [data-scene="wait"] & {
+    inset-block-start: 53%;
+  }
+
+  @media (max-height: 600px) {
+    [data-scene="ask"] & {
+      inset-block-start: 17%;
+    }
+  }
+}
+
+@utility entry-foot {
+  position: absolute;
+  inset-inline: 20px;
+  inset-block-end: calc(24px + env(safe-area-inset-bottom));
+}
+
+@utility entry-corner {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: calc(12px + env(safe-area-inset-top));
+}
+
+@utility entry-slot {
+  inline-size: 38px;
+  block-size: 54px;
+  border-radius: 14px;
+  background: var(--color-entry-slot);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &[data-filled] {
+    translate: 0 -3px;
+  }
+}
+
+/* Google's button, drawn by Google's rules: its own colors, its whole logo, and no glass. */
+@utility google-button {
+  min-block-size: 58px;
+  border: 1px solid var(--color-google-edge);
+  background: var(--color-google);
+  color: var(--color-on-google);
+}
