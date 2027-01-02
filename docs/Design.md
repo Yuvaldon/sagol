@@ -565,9 +565,9 @@ name aloud and marks the selected one with a check.
 ## Color (Dark)
 
 The same tokens, a second value each, under `[data-appearance='dark']` on the root element with
-`color-scheme: dark` (D-181). The soldier chooses light (the default), dark or the device's in the user menu, under
-"מראה"; the choice is kept in their preferences, and the device's follows `prefers-color-scheme` live. The screens
-before the soldier is known (sign-in, onboarding) stay light. In the dark set:
+`color-scheme: dark` (D-181). The soldier chooses light, dark or the device's (the default, D-581) in the user menu, under
+"מראה"; the choice is kept in their preferences, and the device's follows `prefers-color-scheme` live. The page opens in the
+look it was last shown in, before the app runs, and the screens before the soldier is known stand in it. In the dark set:
 
 - `canvas` and `surface` are warm near-blacks; `text` and `text-muted` stay at 6.7:1 or more on both.
 - `action-solid` and `today` turn light, with `on-action` dark on them.
@@ -801,6 +801,12 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
 - **Quick entry and bulk approval** (V27, D-282, D-283): "הוספה מהירה" in the soldiers list is a grid with a paste box,
   one unit from today, saved row by row; "אישור הנבחרות" in the join requests links only a single match by personal number.
 
+## What the browser would draw (D-584)
+
+Nothing of the browser's own stands in the app's place: bars, the light of a tap, native lists and pickers, a search field's cross, a grip,
+an autofill ground, a marking of words on a control. Each is settled once in the theme's base layer. A list shows no bar on a
+phone and a thin one in the app's ink on a computer; a sideways row shows none. A press is lit in the shape of what is drawn (D-582).
+
 ## Installed app (V18, D-182 … D-185)
 
 - **Icon**: the owner's bison emblem in the brand gradient (`brand-light` → `brand` → `brand-deep`) on a `surface`
@@ -816,7 +822,7 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
   build has the public key: a switch for this device, then a check per kind (my requests, waiting for me); a blocked
   permission says so, and an iPhone outside the installed app is asked to install it first. The phone
   notification names the app, says what happened and the days, and opens the leave or the inbox.
-- **Offline** (D-578, D-579): the app opens on what the phone knows, with one quiet line above the bottom row; what was done
+- **Offline** (D-578, D-579): the app opens on what the phone knows, with one quiet line above the bottom row, on glass; what was done
   waits with a quiet crossed cloud on its row, and what was refused is a card at the top until it is read. A phone that
   knows nothing shows a centered sheet "אין חיבור לאינטרנט" with "ניסיון חוזר", and opens by itself when the network returns.
 

@@ -21,9 +21,12 @@ export const STORAGE_KEYS = {
   viewAs: `${STORAGE_PREFIX}.view-as`,
 } as const
 
+/** The scope of what is the whole device's and no soldier's. */
+export const WHOLE_DEVICE = 'device'
+
 /**
  * The device store's keys (D-197): conveniences of one screen, each kept per signed-in soldier under
- * `<key>.<soldier id>`. Never data, never a permission.
+ * `<key>.<soldier id>`, or `<key>.<WHOLE_DEVICE>` where it is asked before anyone is known. Never data, never a permission.
  */
 export const DEVICE_KEYS = {
   /** The day report without the reasons: its switch, turned off (D-194, D-504). */
@@ -42,6 +45,8 @@ export const DEVICE_KEYS = {
   testingTools: `${STORAGE_PREFIX}.testing-tools`,
   /** The units drawer shows the tree as a chart, not a list (D-318). */
   unitsChart: `${STORAGE_PREFIX}.units-chart`,
+  /** Light, dark or the device's, as the app was last shown here: the page opens in it before the app runs (D-581). */
+  appearance: `${STORAGE_PREFIX}.appearance`,
 } as const
 
 export type DeviceKey = (typeof DEVICE_KEYS)[keyof typeof DEVICE_KEYS]

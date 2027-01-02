@@ -66,7 +66,7 @@ export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, 
             className="mx-sm mb-xs flex h-touch items-center gap-sm rounded-full bg-surface px-lg outline-focus has-data-focus-visible:outline-2"
           >
             <Search aria-hidden size={ICON} className="shrink-0 text-text-muted" />
-            <Input name={`${name}-search`} autoComplete="off" enterKeyHint="search" placeholder={t(searchKey)} className="plain-search h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
+            <Input name={`${name}-search`} autoComplete="off" enterKeyHint="search" placeholder={t(searchKey)} className="h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
           </SearchField>
         ) : null}
         {open ? (

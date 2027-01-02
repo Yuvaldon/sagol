@@ -1,7 +1,7 @@
 # Sagol — Architecture & Iron Rules
 
 Military reserve unit management and leave tracking. React + TypeScript + Tailwind, Vite,
-native RTL (Hebrew), Light Mode default, and a Dark set the soldier may choose (D-181).
+native RTL (Hebrew), light or dark as the device is, unless the soldier chooses (D-181, D-581).
 
 Sources of truth: entity and column names → `docs/schema.sql`. Decisions and their
 reasons → `docs/DECISIONS.md`. Build order and dependencies → `docs/FEATURE_MAP.md`, status →

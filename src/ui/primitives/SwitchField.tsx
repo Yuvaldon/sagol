@@ -6,7 +6,7 @@ import { fieldLabel, type FieldLabel } from './label'
 /** The track and its thumb, inside a `Switch` of the class `group`: a phone's own size (D-544). */
 export function SwitchTrack() {
   return (
-    <span className="switch-track flex shrink-0 items-center rounded-full bg-line outline-focus outline-offset-2 group-data-focus-visible:outline-2 group-data-selected:bg-action-solid">
+    <span data-press-shape="" className="switch-track flex shrink-0 items-center rounded-full bg-line outline-focus outline-offset-2 group-data-focus-visible:outline-2 group-data-selected:bg-action-solid">
       <span className="switch-thumb rounded-full bg-surface shadow-rim" />
     </span>
   )

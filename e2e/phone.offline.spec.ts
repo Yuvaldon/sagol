@@ -57,6 +57,11 @@ test('with no network the app opens on what the phone knows, and what is done go
     await page.reload()
     await expect(capsule(page)).toBeVisible()
     await expect(line(page)).toBeVisible()
+    // In the colors the phone asks for, and readable over whatever runs under it (D-581).
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark')
+    await expectNoAxeViolations(page)
+    await page.emulateMedia({ colorScheme: 'light' })
     await expectNoAxeViolations(page)
     await page.getByRole('button', { name: new RegExp(he.screens.people) }).tap()
     await list(page, he.screens.people).tap()

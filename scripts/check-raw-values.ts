@@ -2,7 +2,7 @@
 // Fails on: raw colors outside theme files, arbitrary Tailwind values, physical-direction
 // classes/properties (RTL), Tailwind default palette or numeric spacing classes (reset in
 // the theme, D-025), the JavaScript `Date` outside the date adapter, and web storage
-// outside allowed modules, and a floating surface that reserves height its content does not fill (D-278).
+// outside allowed modules, a class that nobody defined (D-584), and a floating surface that reserves height its content does not fill (D-278).
 import { existsSync, statSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import ts from 'typescript'
@@ -13,6 +13,7 @@ import {
   SOURCE_ROOT,
   WEB_STORAGE_ALLOWED_IN,
 } from './guardrails.config.ts'
+import { undefinedClasses } from './lib/classes.ts'
 import {
   type Finding,
   findingAt,
@@ -76,6 +77,30 @@ function classProblems(text: string): string[] {
     }
   }
   return problems
+}
+
+/** Whether a string is written as classes: inside a `className`, and not as one side of a comparison. */
+function isClassText(node: ts.Node, source: ts.SourceFile): boolean {
+  for (let parent: ts.Node | undefined = node.parent; parent !== undefined; parent = parent.parent) {
+    if (ts.isBinaryExpression(parent) && COMPARISONS.has(parent.operatorToken.kind)) return false
+    if (ts.isElementAccessExpression(parent)) return false
+    if (ts.isJsxAttribute(parent)) return /^(?:.+C|c)lassName$/.test(parent.name.getText(source))
+  }
+  return false
+}
+
+const COMPARISONS = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken])
+/** A string of this many words, most of them classes, is a list of classes wherever it is written. */
+const LIST = { words: 3, share: 0.5 }
+
+/** Classes that nothing defines: they read as if they did something. */
+function undefinedProblems(node: ts.Node, text: string, source: ts.SourceFile): string[] {
+  const tokens = text.split(/\s+/).filter(Boolean)
+  if (tokens.length === 0) return []
+  const unknown = undefinedClasses(tokens)
+  const isList = tokens.length >= LIST.words && unknown.length / tokens.length < LIST.share
+  if (unknown.length === 0 || !(isList || isClassText(node, source))) return []
+  return unknown.map((token) => `class "${token}" is defined nowhere, so it does nothing`)
 }
 
 function colorProblems(text: string): string[] {
@@ -219,7 +244,7 @@ function scanTs(file: string): Finding[] {
     }
     if (isStringLike(node)) {
       const problems = [
-        ...(classesLiveHere ? classProblems(node.text) : []),
+        ...(classesLiveHere ? [...classProblems(node.text), ...(file.includes('.test.') ? [] : undefinedProblems(node, node.text, source))] : []),
         ...(colorsAllowed ? [] : colorProblems(node.text)),
       ]
       for (const message of problems) findings.push(findingAt(source, node, 'raw-value', message))

@@ -137,7 +137,7 @@ function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, 
       </span>
       <span
         aria-hidden
-        data-ground=""
+        data-press-shape=""
         data-waits={waits ? '' : undefined}
         className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${marked ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
       />

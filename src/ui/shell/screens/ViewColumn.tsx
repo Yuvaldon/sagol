@@ -59,7 +59,7 @@ export function ViewColumn({ views, current, pointed, onPick, onClose, onOutside
             style={place}
             className={`view-row group cursor-pointer whitespace-nowrap text-heading outline-none ${inSight ? 'font-extrabold text-action-solid' : 'font-medium text-text'}`}
           >
-            <span aria-hidden data-pointed={id === pointed ? '' : undefined} className={`view-under group-data-focus-visible:outline-2 group-data-focus-visible:outline-focus group-data-pressed:bg-action-soft ${id === pointed ? 'bg-action-soft' : ''}`} />
+            <span aria-hidden data-press-shape="" data-pointed={id === pointed ? '' : undefined} className={`view-under group-data-focus-visible:outline-2 group-data-focus-visible:outline-focus group-data-pressed:bg-action-soft ${id === pointed ? 'bg-action-soft' : ''}`} />
             <Icon aria-hidden size={ICON} strokeWidth={inSight ? STROKE.active : STROKE.idle} className="relative shrink-0" />
             <span className="relative">{t(labelKey)}</span>
           </AriaButton>

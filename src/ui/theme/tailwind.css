@@ -29,7 +29,8 @@
   --ease-*: initial;
   --container-*: initial;
 
-  --color-canvas: #f2f1ee;
+  /* A step lighter and Chrome finds it too bright for its own loading line, which is then blue (D-583). */
+  --color-canvas: #f1f0ed;
   --color-surface: #ffffff;
   /* A quiet block inside a card: a nested row, a read-only field. */
   --color-surface-subtle: #f7f6f3;
@@ -45,7 +46,7 @@
   --color-past: #9a97a0;
   /* The letter and the number of a Friday and a Saturday (D-554), and of one that has passed: told apart by color alone, as quiet as the text beside them. */
   --color-weekend: #7a5392;
-  --color-weekend-past: #836099;
+  --color-weekend-past: #815e97;
   --color-inner: #eceae5;
   --color-toggle-off: #c9c6bf;
   /* Deep purple, the one action color (D-535), and its soft form: a chosen row, a chip that is on, the ground of a chosen day. */
@@ -326,6 +327,10 @@
     --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
     --shade-action: 0 12px 32px rgba(95, 43, 123, 0.28);
     --shade-float-action: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
+  }
+
+  :root {
+    color-scheme: light;
   }
 
   :root[data-appearance='dark'] {
@@ -994,7 +999,7 @@
 /* What the row at the foot covers of a list that runs under it. */
 /* Right above the row that floats at the foot of a phone. */
 @utility over-dock {
-  bottom: calc(var(--spacing-lg) + var(--spacing-action) + var(--spacing-2xs));
+  bottom: calc(var(--spacing-lg) + var(--spacing-action) + var(--spacing-sm));
 }
 
 @utility h-dock-foot {
@@ -1088,9 +1093,11 @@
   height: var(--spacing-action);
 }
 
-/* A search field without the browser's own cross: the capsule has one. */
-@utility plain-search {
-  &::-webkit-search-cancel-button {
+/* A row that scrolls sideways shows no bar, on any device: what is cut at its end says that there is more. */
+@utility no-bar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
     display: none;
   }
 }
@@ -1545,10 +1552,91 @@
     margin: 0;
     min-height: 100dvh;
   }
+
+  /* Nothing is drawn by the browser in the app's place (D-584). What scrolls shows no bar under a finger, and a thin one in
+     the app's own ink beside a mouse. */
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    * {
+      scrollbar-color: color-mix(in srgb, var(--color-text) 24%, transparent) transparent;
+      scrollbar-width: thin;
+    }
+
+    *::-webkit-scrollbar {
+      display: revert;
+    }
+  }
+
+  /* The page itself never moves: pulled past its edge it neither bounces nor loads again. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  /* A finger held on a control marks no words and opens no menu. What is written in, and what is a link, stay the phone's. */
+  :where(button, label, header, nav, [role='button'], [role='tab'], [role='option'], [role='radio'], [role='menuitem'], [role='menuitemradio']) {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  :where(input, textarea) {
+    user-select: text;
+  }
+
+  ::selection {
+    background: var(--color-action-soft);
+    color: var(--color-on-action-soft);
+  }
+
+  /* The ring of the keyboard, in the app's color. A control of the library knows when the keyboard is what brought one there. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :where([data-rac]:focus-visible:not([data-focus-visible])) {
+    outline: none;
+  }
+
+  /* A field that the browser filled keeps its ground and its ink. */
+  :where(input, textarea):autofill {
+    -webkit-text-fill-color: currentcolor;
+    transition: background-color 100000s;
+  }
+
+  input::-webkit-search-cancel-button,
+  input::-webkit-search-decoration {
+    display: none;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  /* A control with no shape of its own is pressed in a round one (D-582). */
+  [data-pressed] {
+    border-radius: var(--radius-chip);
+  }
 }
 
 /* A press shows on every control, on any ground (D-524): a light wash of the control's own ink over what it is drawn on.
    In no layer, so the glass of a control, which sets its whole ground, does not cover it. */
-:where(button, a, [role='button'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='radio'])[data-pressed] {
+:where([data-pressed], a:not([data-rac]):active) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent));
+}
+
+/* A control drawn smaller than what answers the finger shows the press on what is drawn (D-582): the part marked as its shape. */
+:where([data-pressed]:has([data-press-shape])) {
+  background-image: none;
+}
+
+:where([data-pressed] [data-press-shape]) {
   background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent));
 }

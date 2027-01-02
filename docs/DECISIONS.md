@@ -197,8 +197,8 @@ am = amends, ref = refines, ext = extends.
 | D-178 | A new navigation module: its entry first, then the enum, then its section | contracts, config, ui | ref D-254 |
 | D-179 | Deployments, collective leave, copies of a leave and personal seniority on screen | domain, data, logic, config, contracts, ui | ref D-212; ref D-257, D-258, D-259; ref D-267, D-268, D-270 |
 | D-180 | The organization's setup: steps, who sees them, where it opens | config, logic, ui | ref D-251, D-254, D-256, D-262; am D-285; ref D-297; ref D-347 |
-| D-181 | The dark set, and the soldier's choice of appearance | contracts, logic, ui | ref D-187; ref D-253; ext D-358 |
-| D-182 | The installable app: manifest, icons and head, from the theme and i18n | config, ui, tooling | ref D-548 |
+| D-181 | The dark set, and the soldier's choice of appearance | contracts, logic, ui | ref D-187; ref D-253; ext D-358; am D-581 |
+| D-182 | The installable app: manifest, icons and head, from the theme and i18n | config, ui, tooling | ref D-548; am D-583 |
 | D-183 | The service worker caches the app shell only, and a new version waits for the soldier | config, logic, ui, app, tooling | ref D-353; ext D-359; ref D-444 |
 | D-184 | The install offer in the user menu, and sign-in in the installed app | logic, ui, app | ref D-253, D-274; ref D-356 |
 | D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | am D-578; am D-579 |
@@ -450,7 +450,7 @@ am = amends, ref = refines, ext = extends.
 | D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | ref D-545 |
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
 | D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
-| D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
+| D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | am D-582 |
 | D-525 | One set of text sizes on every screen, and one motion for a page that opens over another | ui | |
 | D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
 | D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
@@ -474,7 +474,7 @@ am = amends, ref = refines, ext = extends.
 | D-545 | A drawer has one main action, at its foot | ui | |
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
-| D-548 | A first entry: the emblem, one question, and in | config, contracts, domain, data, logic, ui, app | |
+| D-548 | A first entry: the emblem, one question, and in | config, contracts, domain, data, logic, ui, app | am D-581 |
 | D-549 | A request to join is answered in its row | logic, ui | |
 | D-550 | The emblem and the version at the foot of the profile | logic, ui, app | |
 | D-551 | What the people's screen holds has no second door among the tools | config, i18n, ui | |
@@ -504,9 +504,13 @@ am = amends, ref = refines, ext = extends.
 | D-575 | The invitation to notifications at entry | config, logic, i18n, ui | |
 | D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | |
 | D-577 | What a screen was asked for stands in one row, and one press clears it | logic, i18n, ui, e2e | |
-| D-578 | With no connection the app opens on what the phone knows | config, data, logic, i18n, ui, app, e2e | |
+| D-578 | With no connection the app opens on what the phone knows | config, data, logic, i18n, ui, app, e2e | ref D-582 |
 | D-579 | A request and an answer wait on the phone for the connection | config, data, logic, i18n, ui, app, e2e | |
 | D-580 | A toast never covers a drawer | ui, docs, e2e | |
+| D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
+| D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
+| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7780,3 +7784,50 @@ people's answers (the one who is senior decides, and the first one stands).
 - On a phone, while a drawer or a dialog stands, the toast is at the top of the screen, in the strip that a drawer always leaves
   free (D-521); otherwise it is over the bar, as before. One place for all of them, in the theme (`toast-place`).
 **Why:** it says what just happened, and what is being written or chosen now must stay in sight.
+
+## D-581 — The app is light or dark as the device is, from the first moment
+2027-01-02 · accepted · amends D-181, D-548 · decided by the owner
+- **Until someone chooses, the app follows the device**: a missing `appearance` reads as `system`, where it read as light. Whoever chose
+  light, dark or the device's keeps it.
+- **A stored "light" stays light.** Every save wrote the whole row, its defaults with it, so a "light" that was chosen and one that was
+  only the default are the same. No stored row is changed; one press on "לפי המכשיר" follows the device.
+- **No wrong color on the way in.** The device keeps how the app was last shown (`DEVICE_KEYS.appearance`, the whole device's), and a
+  few lines in the page itself (`paintFirst`) put the dark set on the root and the phone's bar before anything is drawn, also with no
+  connection. Until the preferences arrive the app stands as it was last shown, not light.
+- **What is seen before a soldier is known** (the emblem, the way in, the waiting screens) stands the same way, and signing out changes
+  no color. Looking at the app as another soldier (D-507) keeps nothing.
+- The picture an installed app on Android shows while it starts is the phone's, from the manifest, which has one color; it stays light.
+**Alternatives rejected:** a migration of the stored rows (it would undo a choice that was made); `prefers-color-scheme` in the theme
+alone (whoever chose the other look would see the wrong one first).
+**Why:** the owner: as the phone.
+
+## D-582 — A press shows in the shape of what is drawn
+2027-01-02 · accepted · amends D-524
+- The light of a press was painted on the whole control. Where what is drawn is smaller than what answers the finger, a day of the month
+  first of all, a gray square with sharp corners stood behind the round cell. The drawn part is now marked (`data-press-shape`) and it
+  alone is lit; a control with no shape of its own is lit in a round one.
+- Everything that can be pressed shows it: switches, ticks, choices, tabs and plain links had none. One test presses every control
+  on every main screen, in both sets, and fails on one that shows nothing or shows a square.
+- The line that says there is no connection (D-578) stands on the glass of what floats, so a list that runs under it does not mix with its
+  words.
+**Why:** the owner: it looked like an old marking from behind the scenes, and not like something meant.
+
+## D-583 — The canvas is a step darker, for Chrome's own loading line
+2027-01-02 · accepted · amends D-182
+- Chrome on Android draws a thin line of its own at the top while an installed app opens. It takes the app's bar color, unless that color is
+  lighter than 0.94, and then the line is Chrome's blue. Our canvas was 0.941; it is now 0.937 (`#f1f0ed`), which the eye does not
+  tell apart. The line is the browser's, and a page can't turn it off.
+**Why:** the owner saw a thin blue line for half a second and it looked like a fault.
+
+## D-584 — Nothing is drawn by the browser in the app's place
+2027-01-02 · accepted · decided by the owner
+- **One base rule in the theme, for every screen.** What scrolls shows no bar under a finger; beside a mouse there is a thin one in the
+  app's own ink. A row that scrolls sideways (`no-bar`) shows none on any device: what is cut at its end says that there is more.
+- The page itself is not pulled past its edge, so it neither bounces nor loads again. No search field has the browser's cross, no text area its
+  grip, no filled field its yellow or blue ground, and marked words take the app's colors.
+- **A finger held on a control marks no words and opens no menu.** Written fields and links (a phone number) stay the phone's.
+- The keyboard's ring stays, and where a control had no ring of its own it has the app's and not the browser's.
+- **Two checks keep it.** `check:raw-values` fails on a class that nothing defines: the row of types asked for no bar by a name that nobody had
+  written, and nothing said so. `expectNothingOfTheBrowser` looks for bars, native lists and pickers, grips and markings on the screens it is given.
+- There were none of: native select lists, date or time pickers, number arrows.
+**Why:** the owner: an old visible scrollbar across the types; better to look everywhere it matters.

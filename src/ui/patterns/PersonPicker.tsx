@@ -46,7 +46,7 @@ export function PersonPicker({ titleKey, people, onPick, onClose }: PersonPicker
         </ul>
         <SearchField aria-label={t('request.search')} value={query} onChange={setQuery} className="flex h-touch min-w-none items-center gap-sm rounded-full bg-inner px-lg outline-focus has-data-focus-visible:outline-2">
           <Search aria-hidden size={ICON} className="shrink-0 text-text-muted" />
-          <Input name="search" autoComplete="off" enterKeyHint="search" placeholder={t('request.search')} className="plain-search h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
+          <Input name="search" autoComplete="off" enterKeyHint="search" placeholder={t('request.search')} className="h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
         </SearchField>
       </div>
     </StopDrawer>

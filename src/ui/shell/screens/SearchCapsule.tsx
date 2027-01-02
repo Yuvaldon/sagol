@@ -38,7 +38,7 @@ export function SearchCapsule({ className }: { readonly className: string }) {
         autoComplete="off"
         enterKeyHint="search"
         placeholder={label}
-        className="plain-search h-full w-full min-w-none flex-1 bg-transparent ps-xl text-input text-text outline-none placeholder:text-text-muted"
+        className="h-full w-full min-w-none flex-1 bg-transparent ps-xl text-input text-text outline-none placeholder:text-text-muted"
       />
       {query === '' ? (
         <span aria-hidden className="pointer-events-none shrink-0 pe-lg text-action-solid">
