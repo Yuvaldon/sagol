@@ -52,7 +52,7 @@ export function checkScope(ctx: Ctx, row: ScopeColumns): void {
   }
 }
 
-/** `roles_reach_level_check` (D-610): a level is named exactly when the reach is one. */
+/** `roles_reach_level_check` (D-611): a level is named exactly when the reach is one. */
 export function checkReach(ctx: Ctx, row: { reach: RoleReach | null; reach_level_id: string | null }): void {
   if ((row.reach_level_id !== null) === (row.reach === 'level')) return
   ctx.addIssue({ code: 'custom', message: SchemaIssue.enum.scope_anchor_arguments, path: ['reach'] })

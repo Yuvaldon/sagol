@@ -73,7 +73,7 @@ function reachChanged(row: RoleReachColumns, before: RoleReachColumns | null): b
 }
 
 /**
- * D-156 for a template's "על מי" (D-610): whoever holds the template gets it, wherever they are, so only who may give
+ * D-156 for a template's "על מי" (D-611): whoever holds the template gets it, wherever they are, so only who may give
  * access over the whole organization, without an end, sets it beyond the holder's own self.
  */
 function requireReach(scope: ActorScope, row: RoleReachColumns, before: RoleReachColumns | null): void {
@@ -192,7 +192,7 @@ export function createRoleCommands(dependencies: LocalDependencies): DataCommand
     update: UpdateRoleInput,
     archive: ArchiveRoleInput,
     placementOf: () => ORGANIZATION,
-    // What everyone holds who was given nothing else is never archived (D-610).
+    // What everyone holds who was given nothing else is never archived (D-611).
     archiveIssues: async (_database, scope, role) =>
       scope.organization.baseline_role_id === role.id ? [{ path: ['id'], code: IssueCode.enum.invalid_value }] : [],
     afterWrite: async ({ database: store, scope }) => {
@@ -384,7 +384,7 @@ async function granteeIssues(database: Store, scope: ActorScope, soldierId: Sold
   return []
 }
 
-/** What the one fixed template of a soldier takes the place of: every open grant of theirs, whatever its scope (D-610). */
+/** What the one fixed template of a soldier takes the place of: every open grant of theirs, whatever its scope (D-611). */
 function isOpen(grant: AccessGrant): boolean {
   return grant.revoked_at === null && grant.valid_to === null
 }

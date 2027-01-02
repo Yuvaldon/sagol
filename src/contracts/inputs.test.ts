@@ -53,7 +53,7 @@ function codes(result: { success: boolean; error?: { issues: { code: string }[] 
  * Anything else must be a column name of the target table (D-038).
  */
 const COMMAND_FIELDS = new Set([
-  // What a template given to people takes the place of, and a grant's switch (D-610).
+  // What a template given to people takes the place of, and a grant's switch (D-611).
   'replaces',
   'is_active',
   'expected_version',

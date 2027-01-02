@@ -232,7 +232,7 @@ function withScopeIssues(scope: ScopeFormValues, issues: readonly Issue[]): Issu
   return [...own, ...issues.filter((issue) => issue.path[0] !== 'anchor_type')]
 }
 
-/** What a grant covers, in the same words as any scope: its own, or what its role says (D-610). NULL: nothing yet. */
+/** What a grant covers, in the same words as any scope: its own, or what its role says (D-611). NULL: nothing yet. */
 export function scopeOfGrant(grant: AccessGrant, role: Role | undefined): ScopeFormValues | null {
   const columns = role === undefined ? null : grantScope(grant, role)
   return columns === null ? null : { ...columns, subject_rank_constraint: grant.subject_rank_constraint }

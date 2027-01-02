@@ -1,5 +1,5 @@
 -- =============================================================================
--- Roles as templates (D-610).
+-- Roles as templates (D-611).
 --
 -- 1. roles.reach and roles.reach_level_id: over whom a role is given as a template: its holder, their unit at one
 --    level, or the whole organization. NULL: not a template yet. A role that is given to its holder alone everywhere,

@@ -350,7 +350,7 @@ export function describePermissionContract(
       })
     })
 
-    describe('templates (D-610)', () => {
+    describe('templates (D-611)', () => {
       const assign = (role_id: RoleId, soldiers: readonly SoldierId[], overrides: Partial<AssignAccessInput> = {}) =>
         adapter().commands.access_grants.assign({
           role_id,

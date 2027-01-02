@@ -23,13 +23,13 @@ export const RoleColumns = z.object({
   name: label(100),
   description: Text.nullable(),
   color_key: ColorKey.nullable(),
-  /** Over whom it is given as a template; NULL: it is not one yet (D-610). */
+  /** Over whom it is given as a template; NULL: it is not one yet (D-611). */
   reach: RoleReach.nullable(),
   reach_level_id: UnitLevelId.nullable(),
   ...auditColumns,
 })
 
-/** `roles`: user-defined permission sets (D-003), each a template once it says over whom (D-610). */
+/** `roles`: user-defined permission sets (D-003), each a template once it says over whom (D-611). */
 export const Role = RoleColumns.superRefine((row, ctx) => {
   checkReach(ctx, row)
 })
@@ -87,7 +87,7 @@ export const AccessGrantColumns = z.object({
   grantee_soldier_id: SoldierId,
   role_id: RoleId,
   ...scopeColumns,
-  /** `role`: over whom the role says, whatever it says later (D-610). */
+  /** `role`: over whom the role says, whatever it says later (D-611). */
   anchor_type: GrantAnchorType,
   valid_from: Timestamp,
   /** NULL = until revoked. */
@@ -98,7 +98,7 @@ export const AccessGrantColumns = z.object({
   granted_at: Timestamp,
   revoked_at: Timestamp.nullable(),
   revoked_by: SoldierId.nullable(),
-  /** Set while it is switched off: it gives nothing, and is kept (D-610). */
+  /** Set while it is switched off: it gives nothing, and is kept (D-611). */
   paused_at: Timestamp.nullable(),
   paused_by: SoldierId.nullable(),
 })

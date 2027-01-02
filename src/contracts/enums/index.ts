@@ -32,11 +32,11 @@ export const ScopeAnchorType = z.enum([
 ])
 export type ScopeAnchorType = z.infer<typeof ScopeAnchorType>
 
-/** A grant's anchors: a scope of its own, or `role`, the one its role is given with ("על מי", D-610). */
+/** A grant's anchors: a scope of its own, or `role`, the one its role is given with ("על מי", D-611). */
 export const GrantAnchorType = z.enum([...ScopeAnchorType.options, 'role'])
 export type GrantAnchorType = z.infer<typeof GrantAnchorType>
 
-/** Over whom a role is given as a template (D-610): its holder, their unit at one level, or the whole organization. */
+/** Over whom a role is given as a template (D-611): its holder, their unit at one level, or the whole organization. */
 export const RoleReach = z.enum(['self', 'level', 'organization'])
 export type RoleReach = z.infer<typeof RoleReach>
 

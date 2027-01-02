@@ -319,7 +319,7 @@ CREATE TABLE IF NOT EXISTS "roles" (
 	"name" VARCHAR(100) NOT NULL,
 	"description" TEXT,
 	"color_key" VARCHAR(30),
-	"reach" VARCHAR(20),                             -- over whom it is given as a template; NULL = not one yet (D-610)
+	"reach" VARCHAR(20),                             -- over whom it is given as a template; NULL = not one yet (D-611)
 	"reach_level_id" UUID REFERENCES "unit_levels"("id"),
 	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"created_by" UUID REFERENCES "soldiers"("id"),
@@ -354,7 +354,7 @@ CREATE TABLE IF NOT EXISTS "role_permissions" (
 --   anchor_type          self | organization
 --                        home_unit | home_ancestor_steps | home_ancestor_at_level  (relative, follow the soldier)
 --                        unit | soldier                                            (absolute)
---                        role   (access_grants only) what the role's own reach says, now and later (D-610)
+--                        role   (access_grants only) what the role's own reach says, now and later (D-611)
 --   anchor_unit_id       required iff anchor_type = 'unit'
 --   anchor_soldier_id    required iff anchor_type = 'soldier'
 --   anchor_level_id      required iff anchor_type = 'home_ancestor_at_level'
@@ -417,7 +417,7 @@ CREATE TABLE IF NOT EXISTS "access_grants" (
 	"granted_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"revoked_at" TIMESTAMPTZ,
 	"revoked_by" UUID REFERENCES "soldiers"("id"),
-	"paused_at" TIMESTAMPTZ,                         -- switched off: kept, and gives nothing (D-610)
+	"paused_at" TIMESTAMPTZ,                         -- switched off: kept, and gives nothing (D-611)
 	"paused_by" UUID REFERENCES "soldiers"("id"),
 	PRIMARY KEY("id"),
 	CONSTRAINT "access_grants_anchor_check" CHECK ("anchor_type" IN (

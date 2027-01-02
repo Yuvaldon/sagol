@@ -16,7 +16,7 @@ import {
 import { isFixedTemplate } from '../policy'
 import { compareInstants } from '../time'
 
-// Templates of permissions (D-610): a role read and written as a few areas on one scale, and what each person holds.
+// Templates of permissions (D-611): a role read and written as a few areas on one scale, and what each person holds.
 
 const keyOf = (pair: Permission) => `${pair.resource}:${pair.action}`
 
@@ -87,7 +87,7 @@ export interface HeldFacts {
 }
 
 /**
- * What a soldier holds now (D-610), the fixed first and then those with an end, the nearest first. Grants that are switched off
+ * What a soldier holds now (D-611), the fixed first and then those with an end, the nearest first. Grants that are switched off
  * are among them. A rank's own roles count while no fixed template is active, and the default is named for who holds nothing else.
  */
 export function heldTemplates(soldier: Pick<Soldier, 'id' | 'command_rank_id'>, { grants, bindings, baseline, now }: HeldFacts): HeldTemplate[] {

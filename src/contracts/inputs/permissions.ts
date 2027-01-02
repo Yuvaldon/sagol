@@ -82,7 +82,7 @@ export const RevokeAccessInput = z.strictObject({ id: AccessGrantId })
 export type RevokeAccessInput = z.infer<typeof RevokeAccessInput>
 
 /**
- * `assignAccess` (D-610): a role as a template, over whom the role says, to one soldier or to several, all or none.
+ * `assignAccess` (D-611): a role as a template, over whom the role says, to one soldier or to several, all or none.
  * `valid_to` NULL: the fixed one, in place of every open grant of each of them. With an end it is added to what they
  * hold, in place of an earlier one of the same role. `replaces` are grants of these soldiers that it takes the place of.
  */
@@ -100,6 +100,6 @@ export const AssignAccessInput = z.strictObject({
 })
 export type AssignAccessInput = z.infer<typeof AssignAccessInput>
 
-/** Switches a grant off, which keeps it and gives nothing, or on again (D-610). */
+/** Switches a grant off, which keeps it and gives nothing, or on again (D-611). */
 export const SetAccessActiveInput = z.strictObject({ id: AccessGrantId, is_active: z.boolean() })
 export type SetAccessActiveInput = z.infer<typeof SetAccessActiveInput>

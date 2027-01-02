@@ -9,7 +9,7 @@ const keys = (pairs: readonly Permission[]) => pairs.map(key).toSorted()
 const EVERY = Object.entries(PERMISSION_ACTIONS_BY_RESOURCE).flatMap(([resource, actions]) => actions.map((action) => `${resource}:${action}`))
 const NOTHING: AccessLevels = { requests: 'none', people: 'none', joins: 'none', setup: 'none', access: 'none' }
 
-describe('the scale of a template (D-610)', () => {
+describe('the scale of a template (D-611)', () => {
   it('holds every pair there is, each once, in one area or in the background', () => {
     const all = [...backgroundPairs(), ...ACCESS_AREAS.flatMap((area) => pairsOfStep(area, 'approve'))].map(key)
     expect(all.toSorted()).toEqual(EVERY.toSorted())
@@ -79,7 +79,7 @@ function withTemplate(levels: Partial<AccessLevels>, reach: { reach: 'self' | 'l
 const PLATOON = { reach: 'level', reach_level_id: LEVEL.platoon } as const
 const approve = p('leaves', 'approve')
 
-describe('a template given to a person (D-610)', () => {
+describe('a template given to a person (D-611)', () => {
   it('reaches the unit its role names, wherever the holder is in it', () => {
     const context = withTemplate({ requests: 'approve' }, PLATOON, [{ grantee_soldier_id: S.f11 }])
     expect(can(context, S.f11, approve, soldierTarget('f12'))).toBe(true)
@@ -168,7 +168,7 @@ function grant(n: number, fields: Partial<AccessGrant>): AccessGrant {
   })
 }
 
-describe('what a person holds (D-610)', () => {
+describe('what a person holds (D-611)', () => {
   const bindings = world().rank_role_bindings as never
   const held = (grants: readonly AccessGrant[], rank = soldier.command_rank_id as typeof RANK.squad | null) =>
     heldTemplates({ ...soldier, command_rank_id: rank }, { grants, bindings, baseline: ROLE.baseline, now }).map(({ source, role_id, grant: one }) => [source, role_id, one?.valid_to ?? null])

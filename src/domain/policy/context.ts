@@ -70,7 +70,7 @@ export interface EffectivePermission {
   readonly scope: ResolvedScope
   readonly subject_rank_constraint: SubjectRankConstraint
   readonly source: PermissionSource
-  /** It never covers the holder's own record: what a template lets one approve (D-610). */
+  /** It never covers the holder's own record: what a template lets one approve (D-611). */
   readonly except_self: boolean
   /** When the source stops granting it; NULL = no expiry (D-059). */
   readonly expires_at: Timestamp | null
@@ -94,10 +94,10 @@ export interface PolicyContext {
 
 type Pair = Pick<RolePermission, 'resource' | 'action'>
 
-/** What approves, or changes what was approved: through a template nobody does it to themself (D-610). */
+/** What approves, or changes what was approved: through a template nobody does it to themself (D-611). */
 const NEVER_OVER_SELF: ReadonlySet<string> = new Set(['leaves:approve', 'leaves:update', 'leaves:delete', 'leaves:duplicate'])
 
-/** The one fixed template of its holder (D-610): it follows its role and has no end. */
+/** The one fixed template of its holder (D-611): it follows its role and has no end. */
 export function isFixedTemplate(grant: Pick<AccessGrant, 'anchor_type' | 'valid_to'>): boolean {
   return grant.anchor_type === 'role' && grant.valid_to === null
 }
@@ -172,7 +172,7 @@ export function createPolicyContext(data: PolicyData, clock: Clock): PolicyConte
     return liveRoles.has(roleId) ? (pairsByRole.get(roleId) ?? []) : []
   }
 
-  /** Who runs the whole organization's permissions could give themselves any right, so their own record is theirs (D-610). */
+  /** Who runs the whole organization's permissions could give themselves any right, so their own record is theirs (D-611). */
   function managesAccess(roleId: RoleId, role: RoleReachColumns): boolean {
     const pairs = pairsOf(roleId)
     return role.reach === 'organization' && ACCESS_MANAGEMENT_PERMISSIONS.every((needed) => pairs.some((pair) => pair.resource === needed.resource && pair.action === needed.action))

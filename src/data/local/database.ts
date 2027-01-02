@@ -21,7 +21,7 @@ const MOVING_SOLDIER_TAGS = 'soldier_tags_moving'
 /** Version 1 indexed the account links as unique; version 2 checks that among links not revoked, in code (D-163). */
 const VERSION_1_ACCOUNTS = 'id, organization_id, auth_user_id, &[organization_id+auth_user_id], &soldier_id'
 
-/** The new columns of roles and grants (D-610). Nobody holds more or less after it: nothing follows a role's reach yet. */
+/** The new columns of roles and grants (D-611). Nobody holds more or less after it: nothing follows a role's reach yet. */
 async function accessTemplates(transaction: Transaction): Promise<void> {
   type Use = Pick<TableRow<'access_grants'>, 'role_id'> & { readonly anchor_type: string; readonly archived_at?: string | null; readonly revoked_at?: string | null }
   const bindings = await transaction.table<Use>('rank_role_bindings').toArray()
@@ -297,7 +297,7 @@ export function openDatabase(name: string, time: TimeSource, names: RotationLeav
   database.version(14).stores({ announcements, announcement_reads: reads, push_summaries: summaries })
   // The sync to the company's sheet (D-600), which only a server runs.
   database.version(15).stores({ sheet_links, sheet_people, sheet_rows })
-  // Roles as templates (D-610): over whom each is given where that is the same everywhere, as the server's migration says it.
+  // Roles as templates (D-611): over whom each is given where that is the same everywhere, as the server's migration says it.
   database.version(DATABASE_VERSION).upgrade((transaction) => accessTemplates(transaction))
   return {
     transaction: (mode, tables, work) => database.transaction(mode, [...tables], work),

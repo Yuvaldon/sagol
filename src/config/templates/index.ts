@@ -36,7 +36,7 @@ export interface TemplateRole {
   readonly key: string
   readonly color: PaletteKey
   readonly permissions: TemplatePermissions
-  /** Over whom it is given as a template (D-610): the holder, their unit at one of the template's levels, or everyone. */
+  /** Over whom it is given as a template (D-611): the holder, their unit at one of the template's levels, or everyone. */
   readonly reach: { readonly kind: 'self' | 'organization' } | { readonly kind: 'level'; readonly level: string }
 }
 
@@ -176,7 +176,7 @@ const SQUAD_COMMAND = {
 /** A soldier: their own days and requests, and who of their unit is on base with them (D-478). */
 const SOLDIER = {
   ...SETUP_READ,
-  // Their own waiting request they take back, and on an approved leave they ask for other days: it changes by who approves (D-610).
+  // Their own waiting request they take back, and on an approved leave they ask for other days: it changes by who approves (D-611).
   leaves: ['view', 'create'],
   presence: PRESENCE,
   leave_comments: TALK,

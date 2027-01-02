@@ -1,6 +1,6 @@
 import type { PERMISSION_ACTIONS_BY_RESOURCE, PermissionResource } from './index'
 
-// What a template of permissions is made of (D-610): a few areas of the app, and one scale for all of them. Each step of an
+// What a template of permissions is made of (D-611): a few areas of the app, and one scale for all of them. Each step of an
 // area holds the ones before it. Together with the background, the areas hold every pair there is, each pair once.
 
 /** Permission pairs by resource, each action one its resource allows (D-040). */

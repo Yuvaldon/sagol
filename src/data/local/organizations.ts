@@ -104,7 +104,7 @@ async function writeBootstrap(dependencies: LocalDependencies, identity: AuthIde
     organization_id: organizationId,
     description: null,
     color_key: null,
-    // Given over the whole organization, as the owner's grant below (D-610).
+    // Given over the whole organization, as the owner's grant below (D-611).
     reach: RoleReach.enum.organization,
     reach_level_id: null,
     ...createdBy(soldierId, now),

@@ -27,7 +27,7 @@ export type ScopeColumns = Pick<
   | 'include_descendants'
 >
 
-/** Over whom a role is given as a template (D-610). */
+/** Over whom a role is given as a template (D-611). */
 export type RoleReachColumns = Pick<Role, 'reach' | 'reach_level_id'>
 
 /** The scope a role gives as a template: "על מי". NULL: it is not one yet, and gives nothing. */
@@ -49,7 +49,7 @@ export function reachScope({ reach, reach_level_id }: RoleReachColumns): ScopeCo
 /** A grant's own scope columns, or those of the role it follows. */
 export type GrantScopeColumns = Omit<ScopeColumns, 'anchor_type'> & Pick<AccessGrant, 'anchor_type'>
 
-/** What a grant covers: its own scope, or what its role says (D-610). */
+/** What a grant covers: its own scope, or what its role says (D-611). */
 export function grantScope(grant: GrantScopeColumns, role: RoleReachColumns): ScopeColumns | null {
   const { anchor_type } = grant
   return anchor_type === 'role' ? reachScope(role) : { ...grant, anchor_type }
