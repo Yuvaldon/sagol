@@ -65,10 +65,10 @@ export function LogicProvider({ ports, children }: { ports: LogicPorts; children
     let resentFor: string | null = null
     const sessions = new QueryObserver<Session>(client, { queryKey: QUERY_KEYS.session, enabled: false })
     // A session read again may answer otherwise than the one the app opened on (D-543): an account let go since, or another
-    // soldier. What was read for the one before is not the next one's to see.
+    // soldier. What was read for the one before is not the next one's to see. An account that is linked now has nothing to lose.
     let shown = client.getQueryData<Session>(QUERY_KEYS.session)
     const stopResend = sessions.subscribe(({ data }) => {
-      if (shown !== undefined && data !== undefined && (shown.status !== data.status || isAnotherActor(shown, data))) forgetIdentityData(client)
+      if (shown?.status === 'linked' && data !== undefined && (data.status !== 'linked' || isAnotherActor(shown, data))) forgetIdentityData(client)
       shown = data ?? shown
       const linked = data === undefined ? null : linkedUserOf(data)
       if (linked !== null && linked !== resentFor) void resendThisDevice(ports.push, ports.data)
