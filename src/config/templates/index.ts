@@ -10,6 +10,7 @@ import type {
   TagSelectionMode,
 } from '@contracts'
 import type { IconKeyName } from '../icons'
+import type { TagIconKey } from '../tags'
 import type { PaletteKey } from '../palette'
 
 // Unit templates (D-261, D-223): a starter unit as keys and relations only. Every name is in i18n under
@@ -49,7 +50,7 @@ export interface TemplateTagCategory {
   readonly selection: TagSelectionMode
   readonly lifetime: TagLifetime
   readonly color: PaletteKey
-  readonly tags: readonly { readonly key: string; readonly color: PaletteKey }[]
+  readonly tags: readonly { readonly key: string; readonly icon: TagIconKey }[]
 }
 
 export interface TemplateLeaveGroup {
@@ -216,11 +217,11 @@ export const COMPANY_TEMPLATE = {
       lifetime: 'persistent',
       color: 'purple',
       tags: [
-        { key: 'medic', color: 'red' },
-        { key: 'driver', color: 'amber' },
-        { key: 'signaler', color: 'cyan' },
-        { key: 'machine_gunner', color: 'green' },
-        { key: 'sniper', color: 'indigo' },
+        { key: 'medic', icon: 'medic' },
+        { key: 'driver', icon: 'steering_wheel' },
+        { key: 'signaler', icon: 'radio' },
+        { key: 'machine_gunner', icon: 'machine_gun' },
+        { key: 'sniper', icon: 'sniper_rifle' },
       ],
     },
   ],
@@ -273,7 +274,7 @@ export const EMPTY_TEMPLATE = {
   bindings: [],
   tagCategories: [
     { key: 'military', selection: 'multiple', lifetime: 'persistent', color: 'green', tags: [] },
-    { key: 'civilian', selection: 'multiple', lifetime: 'persistent', color: 'blue', tags: [] },
+    { key: 'civilian', selection: 'multiple', lifetime: 'persistent', color: 'amber', tags: [] },
   ],
   leaveGroups: [],
   rules: [],
