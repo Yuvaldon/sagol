@@ -1,0 +1,46 @@
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+
+Running 1 test using 1 worker
+
+shot 1 "הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row
+shot 2 "הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row
+ok "הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row
+shot 3 a template says over whom it is, and becomes the default, which cannot be deleted
+shot 4 a template says over whom it is, and becomes the default, which cannot be deleted
+ok a template says over whom it is, and becomes the default, which cannot be deleted
+shot 5 a new one is a name on top of one that exists, on the one scale
+shot 6 a new one is a name on top of one that exists, on the one scale
+ok a new one is a name on top of one that exists, on the one scale
+shot 7 it is given to several at once, and a line says what it takes the place of
+shot 8 it is given to several at once, and a line says what it takes the place of
+ok it is given to several at once, and a line says what it takes the place of
+shot 9 a person opens in their place, and the switch keeps what it turns off
+shot 10 a person opens in their place, and the switch keeps what it turns off
+ok a person opens in their place, and the switch keeps what it turns off
+shot 11 one with an end is added to what stands, and shows until when
+shot 12 one with an end is added to what stands, and shows until when
+ok one with an end is added to what stands, and shows until when
+shot 13 the last one who runs the permissions cannot switch themself off
+ok the last one who runs the permissions cannot switch themself off
+shot 14 a template leads to the people who hold it, and ending it puts the default back
+ok a template leads to the people who hold it, and ending it puts the default back
+shot 15 their card says what they hold
+ok their card says what they hold
+  ✓  1 [screens] › e2e/access.screens.spec.ts:70:1 › permissions are given as templates, for good or until a day, and may be switched off (1.3m)
+
+  1 passed (1.7m)
