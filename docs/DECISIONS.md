@@ -510,6 +510,7 @@ am = amends, ref = refines, ext = extends.
 | D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
 | D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7817,3 +7818,16 @@ alone (whoever chose the other look would see the wrong one first).
   lighter than 0.94, and then the line is Chrome's blue. Our canvas was 0.941; it is now 0.937 (`#f1f0ed`), which the eye does not
   tell apart. The line is the browser's, and a page can't turn it off.
 **Why:** the owner saw a thin blue line for half a second and it looked like a fault.
+
+## D-584 — Nothing is drawn by the browser in the app's place
+2027-01-02 · accepted · decided by the owner
+- **One base rule in the theme, for every screen.** What scrolls shows no bar under a finger; beside a mouse there is a thin one in the
+  app's own ink. A row that scrolls sideways (`no-bar`) shows none on any device: what is cut at its end says that there is more.
+- The page itself is not pulled past its edge, so it neither bounces nor loads again. No search field has the browser's cross, no text area its
+  grip, no filled field its yellow or blue ground, and marked words take the app's colors.
+- **A finger held on a control marks no words and opens no menu.** Written fields and links (a phone number) stay the phone's.
+- The keyboard's ring stays, and where a control had no ring of its own it has the app's and not the browser's.
+- **Two checks keep it.** `check:raw-values` fails on a class that nothing defines: the row of types asked for no bar by a name that nobody had
+  written, and nothing said so. `expectNothingOfTheBrowser` looks for bars, native lists and pickers, grips and markings on the screens it is given.
+- There were none of: native select lists, date or time pickers, number arrows.
+**Why:** the owner: an old visible scrollbar across the types; better to look everywhere it matters.

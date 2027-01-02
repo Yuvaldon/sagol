@@ -801,6 +801,12 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
 - **Quick entry and bulk approval** (V27, D-282, D-283): "הוספה מהירה" in the soldiers list is a grid with a paste box,
   one unit from today, saved row by row; "אישור הנבחרות" in the join requests links only a single match by personal number.
 
+## What the browser would draw (D-584)
+
+Nothing of the browser's own stands in the app's place: bars, the light of a tap, native lists and pickers, a search field's cross, a grip,
+an autofill ground, a marking of words on a control. Each is settled once in the theme's base layer. A list shows no bar on a
+phone and a thin one in the app's ink on a computer; a sideways row shows none. A press is lit in the shape of what is drawn (D-582).
+
 ## Installed app (V18, D-182 … D-185)
 
 - **Icon**: the owner's bison emblem in the brand gradient (`brand-light` → `brand` → `brand-deep`) on a `surface`
