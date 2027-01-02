@@ -26,34 +26,35 @@ function switchLabel(page: Page, name: string) {
 
 async function turnDeviceOn(page: Page) {
   await openMe(page)
-  const device = menuItem(page, he.notifications.device)
+  const device = menuItem(page, he.notifications.group)
   await expect(device).not.toBeChecked()
   const before = await subscribeCalls(page)
-  await switchLabel(page, he.notifications.device).click()
+  await switchLabel(page, he.notifications.group).click()
   await expect.poll(() => subscribeCalls(page)).toBe(before + 1)
   await expect(device).toBeChecked()
 }
 
-test('the profile turns this device on, and offers only the kinds the soldier can get', async ({ page }) => {
+test('the profile turns this device on, and offers how requests are told only to who answers them', async ({ page }) => {
   await stubPush(page)
   await setUpFighter(page)
 
-  await test.step('the owner turns the device on, and both kinds follow: what awaits an answer by its pace (D-571)', async () => {
+  await test.step('the owner turns the device on, and is asked only how what awaits an answer is told (D-571, D-589)', async () => {
     await turnDeviceOn(page)
-    await expect(menuItem(page, he.notifications.kindMyRequest)).toBeChecked()
+    await expect(menuItem(page, he.notifications.kindMyRequest)).toHaveCount(0)
     const pace = page.getByRole('radiogroup', { name: he.notifications.kindAwaitingMe })
+    await expect(pace.getByRole('radio')).toHaveCount(2)
     await expect(pace.getByRole('radio', { name: he.notifications.awaitingDynamic })).toBeChecked()
     await pace.getByRole('radio', { name: he.notifications.awaitingEach }).click()
     await expect(pace.getByRole('radio', { name: he.notifications.awaitingEach })).toBeChecked()
     await expectNoAxeViolations(page)
   })
 
-  await test.step('Yael approves nothing, so she gets her own requests only', async () => {
+  await test.step('Yael approves nothing, so the one switch is all there is for her (D-589)', async () => {
     // Signing out forgets this device first (D-358).
     await signOut(page)
     await enterAsYael(page)
     await turnDeviceOn(page)
-    await expect(menuItem(page, he.notifications.kindMyRequest)).toBeVisible()
+    await expect(menuItem(page, he.notifications.kindMyRequest)).toHaveCount(0)
     await expect(page.getByRole('radiogroup', { name: he.notifications.kindAwaitingMe })).toHaveCount(0)
   })
 })
@@ -63,7 +64,6 @@ test('a browser that cannot push shows no "התראות" group', async ({ page }
   await enterAsOwner(page)
   await openMe(page)
   await expect(page.getByText(he.notifications.group, { exact: true })).toHaveCount(0)
-  await expect(menuItem(page, he.notifications.device)).toHaveCount(0)
 })
 
 test('the owner approves Yael\'s request, and "שלי" shows her the update', async ({ page }) => {

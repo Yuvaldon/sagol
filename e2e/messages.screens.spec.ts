@@ -22,10 +22,9 @@ async function openMessages(page: Page) {
   await expect(drawer(page).getByRole('textbox', { name: he.messages.body })).toBeVisible()
 }
 
-/** In the form's own place, with the picker of a request (D-585): everyone is let go, and the names are pressed. */
+/** In the form's own place, with the picker of a request (D-585): nobody is chosen yet, and the names are pressed. */
 async function chooseWhom(page: Page, names: readonly string[]) {
-  await drawer(page).getByRole('button', { name: new RegExp(`^${he.messages.to}`) }).tap()
-  await drawer(page).getByRole('button', { name: he.request.clear, exact: true }).tap()
+  await drawer(page).getByRole('button', { name: he.messages.whom }).tap()
   await expect(drawer(page).getByRole('heading', { name: he.messages.whom })).toBeVisible()
   for (const name of names) await drawer(page).locator('label').filter({ hasText: name }).tap()
   await drawer(page).getByRole('button', { name: he.request.chosen }).tap()
@@ -62,6 +61,11 @@ test('a message waits for each soldier once, and then the phone is asked for not
     const send = drawer(page).getByRole('button', { name: he.messages.send, exact: true })
     await expect(send).toBeDisabled()
     await drawer(page).getByLabel(he.messages.body).fill(WORDS)
+    // Nobody is meant until they are chosen, as in a request (D-585): everyone is one press in the list.
+    await expect(send).toBeDisabled()
+    await drawer(page).getByRole('button', { name: he.messages.whom }).tap()
+    await drawer(page).getByRole('button', { name: he.request.everyone, exact: true }).tap()
+    await drawer(page).getByRole('button', { name: he.request.chosen }).tap()
     await expectNoAxeViolations(page)
     await send.tap()
     await expect(page.getByText(he.messages.sent, { exact: true })).toBeVisible()
