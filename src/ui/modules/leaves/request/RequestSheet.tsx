@@ -58,7 +58,7 @@ export function RequestSurface({ label, onClose, children }: { readonly label: s
       style={room}
       className="enter-scrim over-keyboard fixed inset-screen flex items-end justify-center bg-scrim px-sm"
     >
-      <Modal className="enter-surface above-keyboard flex w-full max-w-drawer flex-col rounded-notices bg-surface shadow-float">
+      <Modal className="enter-surface above-keyboard flex w-full max-w-drawer flex-col overflow-hidden rounded-notices bg-surface shadow-float">
         <Dialog aria-label={label} className="flex min-h-none flex-col overflow-y-auto p-md outline-none">
           {children}
         </Dialog>

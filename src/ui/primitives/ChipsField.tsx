@@ -1,5 +1,6 @@
 import { t, type I18nKey } from '@i18n'
 import { Label, Radio, RadioGroup, Text } from 'react-aria-components'
+import { FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 
 // One of a few named choices as chips in a row that scrolls sideways (D-454): the chosen one is filled, and a check
 // of its state is read aloud. Arrow keys move between the chips, as in any radio group.
@@ -34,7 +35,7 @@ export function ChipsField<Value>({ labelKey, name, value, options, onChange, er
       }}
       className="flex flex-col gap-xs"
     >
-      <Label className="text-label font-semibold text-text-muted">{t(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{t(labelKey)}</Label>
       <div className="flex flex-wrap gap-sm">
         {options.map((option) => (
           <Radio
@@ -47,7 +48,7 @@ export function ChipsField<Value>({ labelKey, name, value, options, onChange, er
         ))}
       </div>
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

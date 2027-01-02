@@ -40,7 +40,7 @@ am = amends, ref = refines, ext = extends.
 | D-021 | Local adapter uses IndexedDB (Dexie) | data | |
 | D-022 | Initial data through import/export, no mock data | data, ui | am D-033; ref D-050, D-171; ref D-261 |
 | D-023 | Single-screen workspace, view state in URL | logic, ui | ref D-074, D-092, D-103, D-108; ref D-112, D-115; ref D-119, D-120; ref D-132; am D-332; ref D-384; ref D-482 |
-| D-024 | First designed component | ui | ref D-077 |
+| D-024 | First designed component | ui | ref D-077; ref D-545 |
 | D-025 | i18n keys and theme tokens inside UI sessions | ui, tooling | ref D-075; ext D-359 |
 | D-026 | Libraries | all | ext D-034, D-077, D-080 |
 | D-027 | Backend target (superseded) | backend | sup D-200 |
@@ -380,7 +380,7 @@ am = amends, ref = refines, ext = extends.
 | D-451 | Join linking hardened: a verified email to ask, no automatic return to an unlinked soldier, details held elsewhere | contracts, domain, data | |
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | am D-511 |
-| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512; am D-544 |
+| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512; am D-544; ref D-545 |
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503; am D-513 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
@@ -447,7 +447,7 @@ am = amends, ref = refines, ext = extends.
 | D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
 | D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
 | D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
-| D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | |
+| D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | ref D-545 |
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
 | D-523 | The bell opens a page on a phone and a small window on a wide screen; a notification leads to its request, with its row open | config, i18n, logic, ui, e2e | |
 | D-524 | One language on the other screens of the pilot: the boards' day signs, one head for an inner page, a press that shows, no name asked of who asks for themself | logic, i18n, ui, e2e | |
@@ -471,6 +471,7 @@ am = amends, ref = refines, ext = extends.
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
 | D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | |
+| D-545 | A drawer has one main action, at its foot | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7354,3 +7355,18 @@ A soldier had a small form on the calendar and a full one behind it, and a comma
 The forms of before stay for the full product (D-502).
 **Alternatives rejected:** a batch row with a mark that it is no round (every reader of `batch_id` would have to know); one command per soldier (half a platoon could be left out).
 **Why:** the owner: the request form is the first thing to get right, for the soldier and the commander alike, with no picker over a picker.
+
+## D-545 — A drawer has one main action, at its foot
+2027-01-02 · accepted · refines D-024, D-454, D-521
+Drawers ended in two small buttons at a corner, some in a wide one, and a card could show two saves.
+- **One main action**, as wide as the drawer, at its foot and always in sight, also over the phone's keyboard (`DrawerAction`). **✕ leaves the drawer**, and there is no
+  "ביטול" beside the action. A form opened from a list inside a drawer has an arrow back to that list
+  before its title, since ✕ and the phone's back both leave the whole drawer (D-332).
+- **One frame** for what every drawer holds (`DrawerFrame`): its title, its tools beside ✕, the body that scrolls and the foot. The sheet of stops and the modules' drawer
+  both draw it.
+- A form opened in a drawer takes the drawer's title for as long as it is there, so nothing is named twice. Every field is a filled capsule with no line around it, its name
+  small above it (`fieldLook`).
+- A form that is a part of a long card keeps its own two buttons beside it: it is not the card's one action. So does a dialog that asks something. The request's form keeps its
+  round button (D-544).
+
+**Why:** the owner: the same place and the same look for the one thing a drawer is for.

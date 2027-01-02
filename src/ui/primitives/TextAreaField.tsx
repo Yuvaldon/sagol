@@ -1,5 +1,6 @@
 import { t, type I18nKey } from '@i18n'
 import { Label, Text, TextArea, TextField as AriaTextField } from 'react-aria-components'
+import { FIELD, FIELD_AREA, FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 
 // A few lines of free text (a comment, a note). Like every field it shows its label, its value and one error.
 
@@ -22,15 +23,15 @@ export function TextAreaField({ labelKey, name, value, onChange, error, autoFocu
       isInvalid={error !== null}
       autoFocus={autoFocus}
       validationBehavior="aria"
-      className="flex flex-col gap-xs"
+      className={FIELD}
     >
-      <Label className="text-label font-semibold text-text-muted">{t(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{t(labelKey)}</Label>
       <TextArea
         rows={3}
-        className="w-full resize-none rounded-control border border-line bg-surface px-md py-sm text-input text-text outline-focus outline-offset-1 md:text-control data-focused:outline-2 data-invalid:border-status-rejected"
+        className={FIELD_AREA}
       />
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

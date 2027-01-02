@@ -168,7 +168,7 @@ test('a soldier needs only a name, and the card shows the unit and the private f
   await page.getByRole('button', { name: he.common.create }).click()
   await expect(page.getByText(he.issues.required).first()).toBeVisible()
   await expectNoAxeViolations(page)
-  await page.getByRole('button', { name: he.common.cancel }).click()
+  await page.getByRole('button', { name: he.common.close }).click()
 
   await createSoldier(page, 'נועם', 'בר')
   await createSoldier(page, 'יעל', 'שחר', async () => {

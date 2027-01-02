@@ -17,6 +17,7 @@ import {
   Text,
 } from 'react-aria-components'
 import { Popover } from './overlays'
+import { FIELD, FIELD_BOX, FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 import { fieldLabel, type FieldLabel } from './label'
 
 // One calendar day, typed or picked. The value is the ISO string the contracts hold (D-042), and '' while
@@ -45,15 +46,15 @@ export function DateField({ labelKey, name, value, onChange, error, hideLabel = 
       }}
       isInvalid={error !== null}
       validationBehavior="aria"
-      className="flex flex-col gap-xs"
+      className={FIELD}
     >
-      <Label className={hideLabel ? 'sr-only' : 'text-label font-semibold text-text-muted'}>{fieldLabel(labelKey)}</Label>
-      <Group className="flex min-h-touch w-full items-center justify-between rounded-control border border-line bg-surface ps-cozy text-input text-text outline-focus outline-offset-1 md:min-h-control md:text-control data-focus-within:outline-2 data-invalid:border-status-rejected">
+      <Label className={hideLabel ? 'sr-only' : FIELD_LABEL}>{fieldLabel(labelKey)}</Label>
+      <Group className={`flex items-center justify-between ps-lg pe-xs ${FIELD_BOX} data-focus-within:outline-2`}>
         <DateInput dir="ltr" className="flex">
           {(segment) => (
             <DateSegment
               segment={segment}
-              className="rounded-bar px-2xs tabular-nums outline-none data-focused:bg-inner data-placeholder:text-text-muted"
+              className="rounded-bar px-2xs tabular-nums outline-none data-focused:bg-action-soft data-placeholder:text-text-muted"
             />
           )}
         </DateInput>
@@ -61,11 +62,11 @@ export function DateField({ labelKey, name, value, onChange, error, hideLabel = 
           aria-label={t('common.openCalendar')}
           className="flex min-h-touch min-w-touch shrink-0 cursor-pointer items-center justify-center text-text-muted outline-focus md:min-h-control md:min-w-control data-focus-visible:outline-2"
         >
-          <CalendarIcon aria-hidden size={14} />
+          <CalendarIcon aria-hidden size={18} />
         </AriaButton>
       </Group>
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

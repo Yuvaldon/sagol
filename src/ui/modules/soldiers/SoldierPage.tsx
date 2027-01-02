@@ -15,6 +15,7 @@ import {
 } from '@logic'
 import { CornerDownLeft } from 'lucide-react'
 import { useState } from 'react'
+import { DrawerFootContext } from '../../patterns/drawerFoot'
 import { SmallDialog } from '../../patterns/Dialogs'
 import { SoldierAccessSection } from '../access/SoldierAccessSection'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
@@ -304,5 +305,10 @@ export function FullCard({ soldier }: { readonly soldier: Soldier }) {
   const failed = reads.find((read) => read.status === 'failed')
   if (failed?.status === 'failed') return <FailureNotice error={failed.error} />
   if (ranks.status !== 'ready' || units.status !== 'ready' || memberships.status !== 'ready') return <LoadingNotice />
-  return <SoldierPage soldier={soldier} ranks={ranks.value} units={units.value} memberships={memberships.value} today={today} />
+  return (
+    // Its forms are parts of a long card, each with its own action beside it: none of them is the card's one action (D-545).
+    <DrawerFootContext value={null}>
+      <SoldierPage soldier={soldier} ranks={ranks.value} units={units.value} memberships={memberships.value} today={today} />
+    </DrawerFootContext>
+  )
 }

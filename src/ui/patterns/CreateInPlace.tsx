@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Dialog, Modal } from 'react-aria-components'
 import { ModalOverlay } from '../primitives/overlays'
 import { Button } from '../primitives/Button'
+import { DrawerFootContext } from './drawerFoot'
 
 // No dead ends (D-285): a field whose definition is missing offers it in place. Who may create it gets the module's own
 // form over the drawer, the same component and command, and the field takes what was saved. Who may not reads that it
@@ -56,7 +57,8 @@ export function CreateInPlace({ labelKey, canCreate, isMissing, children }: Crea
                   event.stopPropagation()
                 }}
               >
-                {children(close)}
+                {/* Its action stands in the dialog, not at the foot of the drawer under it. */}
+                <DrawerFootContext value={null}>{children(close)}</DrawerFootContext>
               </div>
             </Dialog>
           </Modal>

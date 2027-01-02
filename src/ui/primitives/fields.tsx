@@ -12,16 +12,13 @@ import {
   useFilter,
 } from 'react-aria-components'
 import { Popover } from './overlays'
+import { FIELD, FIELD_BOX, FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 import { fieldLabel, type FieldLabel } from './label'
 
 // Form fields. A field shows its label, its value and one error message, and knows nothing about
 // forms or validation: the error arrives as an i18n key.
 
-const FIELD = 'flex flex-col gap-xs'
-const LABEL = 'text-label font-semibold text-text-muted'
-const INPUT =
-  'min-h-touch w-full rounded-control border border-line bg-surface px-md text-input text-text outline-focus outline-offset-1 md:min-h-control md:text-control data-focused:outline-2 data-invalid:border-status-rejected'
-const ERROR = 'text-label text-status-rejected'
+const INPUT = `${FIELD_BOX} px-lg data-focused:outline-2`
 
 export interface TextFieldProps {
   readonly labelKey: FieldLabel
@@ -52,14 +49,14 @@ export function TextField({ labelKey, error, name, type = 'text', autoComplete, 
       validationBehavior="aria"
       className={FIELD}
     >
-      <Label className={LABEL}>{fieldLabel(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{fieldLabel(labelKey)}</Label>
       <Input
         {...(inputMode === undefined ? {} : { inputMode })}
         {...(dir === undefined ? {} : { dir })}
         className={dir === undefined ? INPUT : `${INPUT} text-end`}
       />
       {error === null ? null : (
-        <Text slot="errorMessage" className={ERROR}>
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}
@@ -97,7 +94,7 @@ export function SearchSelectField({ labelKey, toggleLabelKey, name, value, optio
       menuTrigger="focus"
       className={FIELD}
     >
-      <Label className={LABEL}>{fieldLabel(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{fieldLabel(labelKey)}</Label>
       <div className="relative">
         <Input dir="ltr" className={`${INPUT} ps-touch text-end`} />
         <AriaButton
@@ -108,7 +105,7 @@ export function SearchSelectField({ labelKey, toggleLabelKey, name, value, optio
         </AriaButton>
       </div>
       {error === null ? null : (
-        <Text slot="errorMessage" className={ERROR}>
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}
@@ -163,7 +160,7 @@ export function ComboField({ labelKey, toggleLabelKey, name, value, options, onC
       menuTrigger="focus"
       className={FIELD}
     >
-      <Label className={LABEL}>{fieldLabel(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{fieldLabel(labelKey)}</Label>
       <div className="relative">
         <Input className={`${INPUT} pe-touch`} />
         <AriaButton
@@ -174,7 +171,7 @@ export function ComboField({ labelKey, toggleLabelKey, name, value, options, onC
         </AriaButton>
       </div>
       {error === null ? null : (
-        <Text slot="errorMessage" className={ERROR}>
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

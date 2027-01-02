@@ -10,6 +10,7 @@ import {
   Text,
 } from 'react-aria-components'
 import { Popover } from './overlays'
+import { FIELD, FIELD_BOX, FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 import { fieldLabel, type FieldLabel } from './label'
 
 // Pick one of a short list of labelled values. Labels are data (a unit's name), so they arrive as
@@ -49,15 +50,15 @@ export function SelectField<T>({ labelKey, name, value, options, onChange, error
       }}
       isInvalid={error !== null}
       validationBehavior="aria"
-      className="flex flex-col gap-xs"
+      className={FIELD}
     >
-      <Label className="text-label font-semibold text-text-muted">{fieldLabel(labelKey)}</Label>
-      <AriaButton className="flex min-h-touch w-full cursor-pointer items-center justify-between gap-sm rounded-control border border-line bg-surface px-md text-input text-text outline-focus outline-offset-1 md:min-h-control md:text-control data-focus-visible:outline-2">
+      <Label className={FIELD_LABEL}>{fieldLabel(labelKey)}</Label>
+      <AriaButton className={`flex cursor-pointer items-center justify-between gap-sm px-lg ${FIELD_BOX} data-focus-visible:outline-2`}>
         <SelectValue className="truncate" />
-        <ChevronDown aria-hidden size={14} className="shrink-0 text-text-muted" />
+        <ChevronDown aria-hidden size={18} className="shrink-0 text-text-muted" />
       </AriaButton>
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

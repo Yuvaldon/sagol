@@ -25,6 +25,7 @@ const formPath = (path: readonly (string | number)[]) => path.filter((part) => p
 
 export function LeaveEditForm({
   leave,
+  closes = false,
   groups,
   types,
   onDone,
@@ -35,6 +36,8 @@ export function LeaveEditForm({
   /** Archived ones too. */
   readonly types: readonly LeaveType[]
   readonly onDone: () => void
+  /** It is a drawer's only content, so leaving it closes the drawer. */
+  readonly closes?: boolean
   /** Opens the form again on the stored leave, after someone else changed it. */
   readonly onReload: () => void
 }) {
@@ -88,6 +91,7 @@ export function LeaveEditForm({
       isPending={edit.isPending}
       failure={state.failure}
       onReload={onReload}
+      closes={closes}
       onCancel={onDone}
       onSubmit={() => {
         void form.handleSubmit()

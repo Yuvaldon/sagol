@@ -30,6 +30,7 @@ export function LeaveEditDrawer({ leave, onClose }: { readonly leave: Leave; rea
           leave={stored.value}
           types={types.status === 'ready' ? types.value : NO_ROWS}
           groups={groups.status === 'ready' ? groups.value : NO_ROWS}
+          closes
           onDone={onClose}
           onReload={() => {
             setOpened(opened + 1)

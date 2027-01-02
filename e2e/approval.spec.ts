@@ -273,7 +273,7 @@ test('the leave drawer keeps the keyboard, and the month of a blank request take
     const phone = await grow.isVisible()
     await action(page, he.leaves.edit).click()
     if (phone) await expect(drawer(page).getByRole('button', { name: he.kit.drawerShrink })).toBeVisible()
-    await drawer(page).getByRole('button', { name: he.common.cancel, exact: true }).click()
+    await expect(drawer(page).getByRole('button', { name: he.common.cancel, exact: true })).toHaveCount(0)
     await closeDrawer(page)
   })
 })

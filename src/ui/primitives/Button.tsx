@@ -26,6 +26,8 @@ const VARIANTS = {
   quiet: `${BASE} bg-inner text-text data-hovered:bg-line`,
   /** What takes something away, confirmed (D-461): red on its soft fill, never the primary color. */
   danger: `${BASE} bg-status-rejected-bg text-status-rejected-text md:min-h-bar px-lg`,
+  /** The one main action of a drawer or a page, as wide as it is, at its foot (D-545). */
+  wide: 'inline-flex min-h-tab w-full shrink-0 cursor-pointer items-center justify-center gap-xs rounded-full bg-action-solid px-xl text-input font-bold text-on-action outline-focus outline-offset-2 data-disabled:cursor-default data-disabled:bg-toggle-off data-disabled:text-text-muted data-focus-visible:outline-2',
   tile: `${TILE} border border-line bg-surface text-text data-hovered:bg-inner`,
   tileSolid: `${TILE} bg-action-solid text-on-action`,
 } as const

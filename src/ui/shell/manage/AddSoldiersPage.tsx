@@ -219,15 +219,14 @@ export function AddSoldiersPage() {
   ) : null
   const action =
     placement === null ? null : (
-      <AriaButton
+      <div className="pointer-events-auto w-full max-w-drawer"><Button variant="wide"
         isDisabled={ready === 0 || save.isPending}
         onPress={() => {
           void saveReady()
         }}
-        className="pointer-events-auto inline-flex min-h-tab w-full max-w-drawer cursor-pointer items-center justify-center rounded-full bg-action-solid px-xl text-body font-bold text-on-action shadow-primary outline-focus outline-offset-2 data-disabled:cursor-default data-disabled:bg-toggle-off data-disabled:text-text-muted data-disabled:shadow-none data-focus-visible:outline-2"
       >
         {ready === 0 ? t('manage.add.submit') : [t('manage.add.submitCount'), String(ready), t('manage.add.submitSoldiers')].join(WORD)}
-      </AriaButton>
+      </Button></div>
     )
 
   return (
