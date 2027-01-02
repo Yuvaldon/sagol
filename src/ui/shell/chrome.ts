@@ -31,7 +31,9 @@ export interface ShellChrome {
   readonly showBar: () => void
   /** The day chosen on the calendar in sight, which a new request is written for (D-536); NULL with none. */
   readonly day: CalendarDate | null
-  readonly chooseDay: (day: CalendarDate | null) => void
+  /** The last of the days marked on it from `day` on (D-560); NULL for that day alone. */
+  readonly lastDay: CalendarDate | null
+  readonly chooseDay: (day: CalendarDate | null, last?: CalendarDate | null) => void
   /** What is written in the capsule that searches the list in sight (D-541), and whether that list can be searched. */
   readonly query: string
   readonly seek: (query: string) => void
@@ -61,6 +63,7 @@ const NONE: ShellChrome = {
   onScroll: () => undefined,
   showBar: () => undefined,
   day: null,
+  lastDay: null,
   chooseDay: () => undefined,
   query: '',
   seek: () => undefined,
@@ -86,7 +89,10 @@ export function useShellChromeScope(): ShellChrome {
   const [asking, setAsking] = useState<Asking | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [covered, setCovered] = useState(false)
-  const [day, chooseDay] = useState<CalendarDate | null>(null)
+  const [{ day, lastDay }, setDays] = useState<Pick<ShellChrome, 'day' | 'lastDay'>>({ day: null, lastDay: null })
+  const chooseDay = useCallback((first: CalendarDate | null, last: CalendarDate | null = null) => {
+    setDays((held) => (held.day === first && held.lastDay === last ? held : { day: first, lastDay: last }))
+  }, [])
   const [query, seek] = useState('')
   const [searched, offerSearch] = useState(false)
   const scroller = useRef<HTMLElement | null>(null)
@@ -135,8 +141,8 @@ export function useShellChromeScope(): ShellChrome {
     return true
   }, [])
   return useMemo(
-    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, day, chooseDay, query, seek, searched, offerSearch, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
-    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, day, query, searched, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
+    () => ({ barFolded, asking, ask: setAsking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, seek, searched, offerSearch, settle, cover: setCovered, toTop, bindHeading, focusHeading, rememberOpener, takeOpener }),
+    [barFolded, asking, scrolled, covered, bindScroller, onScroll, showBar, day, lastDay, chooseDay, query, searched, settle, toTop, bindHeading, focusHeading, rememberOpener, takeOpener],
   )
 }
 

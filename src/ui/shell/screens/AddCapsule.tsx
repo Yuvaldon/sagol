@@ -1,7 +1,7 @@
 import { SHELL } from '@config'
-import type { CalendarDate } from '@contracts'
+import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { useRequestForm, type NewLeaveDraft } from '@logic'
+import { fullName, usePerson, useRequestForm, type NewLeaveDraft } from '@logic'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -13,16 +13,31 @@ import { useNotices } from '../notices'
 // cursor in the request's own form (D-544), which holds the days, and the soldier, that are chosen on the board.
 
 const PLUS = 24
+const WORD = ' '
+const SEPARATOR = ' · '
 
 export interface AddCapsuleProps {
-  /** The day it adds on. */
-  readonly day: CalendarDate
+  /** The days it adds on. */
+  readonly days: { readonly start_date: CalendarDate; readonly end_date: CalendarDate }
+  /** A soldier marked on the board (D-511): whom it adds for, said before the days. */
+  readonly marked?: SoldierId | undefined
   /** What the form starts with. */
   readonly draft: NewLeaveDraft
   readonly className: string
 }
 
-export function AddCapsule({ day, draft, className }: AddCapsuleProps) {
+/** `12 בינו׳`, or `12 עד 15 בינו׳`: the month once, where both days are in it. */
+function daysWords({ start_date: first, end_date: last }: AddCapsuleProps['days']): string {
+  if (first === last) return formatDate(first, 'dayMonth')
+  return [formatDate(first, first.slice(0, 7) === last.slice(0, 7) ? 'day' : 'dayMonth'), t('request.until'), formatDate(last, 'dayMonth')].join(WORD)
+}
+
+function Name({ soldierId }: { readonly soldierId: SoldierId }) {
+  const person = usePerson(soldierId)
+  return person.status === 'ready' && person.value !== null ? [fullName(person.value.soldier), SEPARATOR].join('') : null
+}
+
+export function AddCapsule({ marked, days, draft, className }: AddCapsuleProps) {
   const form = useRequestForm()
   const notices = useNotices()
   const [writing, setWriting] = useState(false)
@@ -38,7 +53,10 @@ export function AddCapsule({ day, draft, className }: AddCapsuleProps) {
         }}
         className={`${className} glass-bar pointer-events-auto flex cursor-pointer items-center justify-between gap-md overflow-hidden rounded-full ps-xl pe-md text-start text-body text-text-muted outline-focus outline-offset-2 data-focus-visible:outline-2`}
       >
-        <span className="min-w-none truncate tabular-nums">{[t('screens.addOn'), formatDate(day, 'dayMonth')].join('')}</span>
+        <span className="min-w-none truncate tabular-nums">
+          {marked === undefined ? t('screens.addOn') : <Name soldierId={marked} />}
+          {daysWords(days)}
+        </span>
         <Plus aria-hidden size={PLUS} strokeWidth={SHELL.tabStroke.action} className="shrink-0 text-action-solid" />
       </AriaButton>
       {writing ? (

@@ -1,6 +1,6 @@
 import { SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { askedDay, useDateWindow, useNewLeaveFill, useSession, useShellPlace, useToday, useWaiting } from '@logic'
+import { askedDays, useDateWindow, useNewLeaveFill, useSession, useShellPlace, useToday, useWaiting } from '@logic'
 import { Calendar, Users, type LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
@@ -75,7 +75,7 @@ function Pair({ current }: { readonly current: Destination }) {
 function CalendarCapsule({ className }: { readonly className: string }) {
   const screens = useScreens()
   const session = useSession()
-  const { day } = useShellChrome()
+  const { day, lastDay } = useShellChrome()
   const { view } = useBoardView()
   const marked = useNewLeaveFill(TWO_SCREENS.home, view)
   const today = useToday()
@@ -83,8 +83,9 @@ function CalendarCapsule({ className }: { readonly className: string }) {
   const { who, person } = screens.whose
   const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
   const whose = who === 'me' ? own : person
-  const asked = marked?.start_date ?? askedDay(day, today)
-  return <AddCapsule day={asked} draft={{ ...(whose === null ? {} : { soldier_id: whose }), ...(marked ?? { start_date: asked, end_date: asked }) }} className={className} />
+  // A soldier marked with no day is asked for on the day in sight, as anyone is.
+  const days = marked?.start_date !== undefined && marked.end_date !== undefined ? { start_date: marked.start_date, end_date: marked.end_date } : askedDays(day, lastDay, today)
+  return <AddCapsule marked={marked?.soldier_id} days={days} draft={{ ...(whose === null ? {} : { soldier_id: whose }), ...marked, ...days }} className={className} />
 }
 
 export interface ScreensDockProps {

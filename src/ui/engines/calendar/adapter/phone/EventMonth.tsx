@@ -1,9 +1,10 @@
 import { BOARD } from '@config'
 import type { CalendarDate, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { eventsBeyond, standsAs, type CalendarEvent, type EventLane, type RoundDay } from '@logic'
+import { coversDay, eventsBeyond, standsAs, type CalendarEvent, type EventLane, type MarkedDays, type RoundDay } from '@logic'
 import { memo, type CSSProperties } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { useLongPress } from '../../../../board/gestures'
 import { numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
 import { KIND_KEYS, LOOKS } from '../../../../shell/me/roundLooks'
@@ -45,10 +46,14 @@ export interface EventMonthProps {
   readonly month: CalendarDate
   readonly today: CalendarDate
   readonly chosen: CalendarDate | null
+  /** The days marked for a request (D-560); while it has no end, a line around its first day says that it waits for one. */
+  readonly range: MarkedDays | null
   /** How many lines a cell has room for, and whether each is two lines of words. */
   readonly lines: number
   readonly inWords: boolean
   readonly onDay: (day: CalendarDate) => void
+  /** A day held: a range begins there. */
+  readonly onHold: (day: CalendarDate) => void
 }
 
 function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean }) {
@@ -86,60 +91,87 @@ interface WeekProps extends Omit<EventMonthProps, 'weeks' | 'lanes'> {
   readonly held: readonly EventLane[]
 }
 
-const Week = memo(function Week({ week, held, days, nameOf, month, today, chosen, lines, inWords, onDay }: WeekProps) {
+interface DayCellProps extends Pick<EventMonthProps, 'days' | 'nameOf' | 'month' | 'today' | 'chosen' | 'range' | 'lines' | 'onDay' | 'onHold'> {
+  readonly day: CalendarDate
+  /** The lines of its week, and its place there. */
+  readonly held: readonly EventLane[]
+  readonly index: number
+}
+
+function DayCell({ day, index, held, days, nameOf, month, today, chosen, range, lines, onDay, onHold }: DayCellProps) {
+  const hold = useLongPress(() => {
+    onHold(day)
+  })
+  const about = days?.get(day)
+  const more = eventsBeyond(held, index, lines)
+  const outside = day.slice(0, 7) !== month.slice(0, 7)
+  const present = about?.kind === 'present'
+  const ink = outside && day !== today ? 'text-text-faint' : present && day !== today ? PRESENT_INK : numberInk(day, today)
+  const beyond: Line = { '--line': lines }
+  const marked = day === chosen || coversDay(range, day)
+  const waits = range !== null && range.to === null && range.from === day
+  return (
+    <AriaButton
+      data-day={day}
+      aria-pressed={marked}
+      onPointerDownCapture={hold.onPointerDown}
+      onPointerMove={hold.onPointerMove}
+      onPointerUpCapture={hold.onPointerUp}
+      onPointerCancel={hold.onPointerCancel}
+      // The month took the finger for itself: it is a swipe.
+      onPointerLeave={hold.onPointerCancel}
+      onPress={() => {
+        if (hold.consumed()) return
+        onDay(day)
+      }}
+      className={`group relative flex min-w-none cursor-pointer flex-col items-center ${FOCUS}`}
+    >
+      <span className="sr-only">
+        {cellName(
+          day,
+          today,
+          about,
+          held.filter((lane) => lane.first <= index && lane.last >= index),
+          nameOf,
+        )}
+      </span>
+      <span
+        aria-hidden
+        data-ground=""
+        data-waits={waits ? '' : undefined}
+        className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${waits ? 'border-2 border-action-solid' : ''} ${marked ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`}
+      />
+      {!present ? null : (
+        <span
+          aria-hidden
+          data-kind={about.kind}
+          data-starts={about.starts}
+          data-ends={about.ends}
+          className={`cal-run absolute inset-x-none ${LOOKS.present} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
+        />
+      )}
+      <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
+        {formatDate(day, 'day')}
+      </span>
+      {more === 0 ? null : (
+        <span aria-hidden className="cal-more cal-words absolute text-caption text-text-muted tabular-nums" style={beyond}>
+          {[t('board.morePrefix'), String(more)].join('')}
+        </span>
+      )}
+    </AriaButton>
+  )
+}
+
+const Week = memo(function Week({ week, held, lines, inWords, ...cell }: WeekProps) {
   return (
     <div className="cal-week relative grid grid-cols-7">
-      {week.map((day, index) => {
-        const about = days?.get(day)
-        const more = eventsBeyond(held, index, lines)
-        const outside = day.slice(0, 7) !== month.slice(0, 7)
-        const present = about?.kind === 'present'
-        const ink = outside && day !== today ? 'text-text-faint' : present && day !== today ? PRESENT_INK : numberInk(day, today)
-        const beyond: Line = { '--line': lines }
-        return (
-          <AriaButton
-            key={day}
-            data-day={day}
-            aria-pressed={day === chosen}
-            onPress={() => {
-              onDay(day)
-            }}
-            className={`group relative flex min-w-none cursor-pointer flex-col items-center ${FOCUS}`}
-          >
-            <span className="sr-only">
-              {cellName(
-                day,
-                today,
-                about,
-                held.filter((lane) => lane.first <= index && lane.last >= index),
-                nameOf,
-              )}
-            </span>
-            <span aria-hidden data-ground="" className={`absolute inset-x-hairline inset-y-hairline rounded-chip ${day === chosen ? 'bg-action-soft' : outside ? '' : 'bg-board-cell group-data-pressed:bg-inner'}`} />
-            {!present ? null : (
-              <span
-                aria-hidden
-                data-kind={about.kind}
-                data-starts={about.starts}
-                data-ends={about.ends}
-                className={`cal-run absolute inset-x-none ${LOOKS.present} ${about.ends ? '' : '-me-hairline'} ${outside ? 'opacity-40' : ''}`}
-              />
-            )}
-            <span aria-hidden className={`cal-number relative inline-flex size-badge items-center justify-center rounded-full text-body tabular-nums ${ink}`}>
-              {formatDate(day, 'day')}
-            </span>
-            {more === 0 ? null : (
-              <span aria-hidden className="cal-more cal-words absolute text-caption text-text-muted tabular-nums" style={beyond}>
-                {[t('board.morePrefix'), String(more)].join('')}
-              </span>
-            )}
-          </AriaButton>
-        )
-      })}
+      {week.map((day, index) => (
+        <DayCell key={day} day={day} index={index} held={held} lines={lines} {...cell} />
+      ))}
       {held
         .filter((lane) => lane.lane < lines)
         .map((lane) => (
-          <Chip key={lane.event.leave.id} held={lane} name={nameOf(lane.event)} inWords={inWords} />
+          <Chip key={lane.event.leave.id} held={lane} name={cell.nameOf(lane.event)} inWords={inWords} />
         ))}
     </div>
   )
