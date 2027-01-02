@@ -169,7 +169,18 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await date(/15 בנובמבר/).tap()
     await expect(day.getByRole('heading', { level: 3 })).toContainText('15')
     await waitForSettledScreen(page)
-    await expect(day.locator('label').filter({ hasText: he.screens.report })).toBeVisible()
+    await expect(day.getByRole('radio', { name: he.screens.report })).toBeVisible()
+    // The report takes the screen up to the dates, and the events give it back (D-570).
+    const edge = async () => Math.round((await day.boundingBox())?.y ?? 0)
+    const half = await edge()
+    await day.getByRole('radio', { name: he.screens.report }).tap()
+    await waitForSettledScreen(page)
+    expect(await edge()).toBeLessThan(half - 100)
+    await expect(date(/15 בנובמבר/)).toBeInViewport()
+    await expectNoAxeViolations(page)
+    await day.getByRole('radio', { name: he.screens.events }).tap()
+    await waitForSettledScreen(page)
+    expect(await edge()).toBe(half)
     await expectNoAxeViolations(page)
     // Another date takes its place, and the last of the rows can still be read above it.
     await date(/17 בנובמבר/).tap()
@@ -187,6 +198,62 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await expect(day).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(day).toHaveCount(0)
+  })
+
+  await test.step('an event that has room opens in half a screen, one that would be cut raises the day and comes back, and so does the report (D-569, D-570)', async () => {
+    const day = page.getByRole('region', { name: he.board.dayPanel })
+    const top = async () => {
+      await waitForSettledScreen(page)
+      return Math.round((await day.boundingBox())?.y ?? 0)
+    }
+    const upright = page.viewportSize()
+    if (upright === null) throw new Error('no screen')
+    await page.setViewportSize({ width: 412, height: 839 })
+    await page.goto('/?tab=board&view=calendar&day=2026-11-18')
+    const rows = day.locator('[data-request]')
+    await expect(rows).toHaveCount(1)
+    const half = await top()
+    // One event: all of it is in sight where the day stands, so nothing moves, when it opens and when it closes.
+    await rows.first().tap()
+    await expect(day.locator('[data-unfold]').getByRole('button').first()).toBeInViewport({ ratio: 1 })
+    expect(await top()).toBe(half)
+    await rows.first().tap()
+    expect(await top()).toBe(half)
+
+    // The report, and back to where the day was; raised by hand before it, it stays.
+    await day.getByRole('radio', { name: he.screens.report }).tap()
+    const whole = await top()
+    expect(whole).toBeLessThan(half - 100)
+    await expectNoAxeViolations(page)
+    await day.getByRole('radio', { name: he.screens.events }).tap()
+    expect(await top()).toBe(half)
+    await day.getByRole('heading', { level: 3 }).getByRole('button').tap()
+    expect(await top()).toBe(whole)
+    await day.getByRole('radio', { name: he.screens.report }).tap()
+    await day.getByRole('radio', { name: he.screens.events }).tap()
+    expect(await top()).toBe(whole)
+
+    // On a low screen the same event has no room, so it raises the day, and closing it goes back.
+    await page.setViewportSize({ width: 360, height: 560 })
+    await page.goto('/?tab=board&view=calendar&day=2026-11-18')
+    await expect(rows).toHaveCount(1)
+    const low = await top()
+    await rows.first().tap()
+    expect(await top()).toBeLessThan(low)
+    await expect(day.locator('[data-unfold]').getByRole('button').first()).toBeInViewport({ ratio: 1 })
+    await rows.first().tap()
+    expect(await top()).toBe(low)
+
+    // The last of several, where the first has room.
+    await page.setViewportSize({ width: 412, height: 839 })
+    await page.goto('/?tab=board&view=calendar&day=2026-11-12')
+    await expect.poll(() => rows.count()).toBeGreaterThan(2)
+    const several = await top()
+    await rows.last().tap()
+    expect(await top()).toBeLessThan(several)
+    await rows.last().tap()
+    expect(await top()).toBe(several)
+    await page.setViewportSize(upright)
   })
 
   await test.step('the board tab, held, opens the views over the finger: slide and lift, or lift and press, from the people too (D-566)', async () => {
