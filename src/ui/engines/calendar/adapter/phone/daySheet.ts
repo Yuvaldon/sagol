@@ -3,7 +3,7 @@ import { animate } from 'motion/react'
 import { useLayoutEffect, useMemo } from 'react'
 import { claimOf, createVelocityTracker } from '../../../../patterns/gesture'
 import { keepsFinger, reducedMotion, scrollOf, scrollerOf, swallowNextClick } from '../../../../patterns/pointer'
-import { dayTop, landing, monthWeekPx, placed, placeOf, type CalendarFrame, type Stop, type Writes } from './place'
+import { dayTop, landing, monthWeekPx, placed, placeOf, placeVars, type CalendarFrame, type Stop, type Writes } from './place'
 
 // The day of a phone's calendar under a finger, a press and a row that opens (D-518): it writes the one number of
 // `place` to the page on every frame, with no render. A drag anywhere on the month or the day's title moves it one to
@@ -162,23 +162,8 @@ class Controller implements DaySheet {
   private apply(at: number) {
     this.at = at
     if (this.root === null) return
-    const at1 = placed(at, this.frame(), this.latest.chosenWeek)
     const { style } = this.root
-    const px = (name: string, value: number) => {
-      style.setProperty(name, `${value.toFixed(2)}px`)
-    }
-    px('--week', at1.weekPx)
-    px('--month', at1.monthPx)
-    px('--rise', at1.risePx)
-    px('--day-top', at1.dayTopPx)
-    px('--day-height', at1.dayPx)
-    px('--air', at1.airPx)
-    px('--pill-top', at1.pillTopPx)
-    px('--pill-step', at1.pillStepPx)
-    px('--pill', at1.pillPx)
-    style.setProperty('--words', at1.words.toFixed(3))
-    style.setProperty('--thin', at1.thin.toFixed(3))
-    style.setProperty('--lines', at1.lines.toFixed(3))
+    for (const [name, value] of Object.entries(placeVars(placed(at, this.frame(), this.latest.chosenWeek)))) style.setProperty(name, value)
   }
 
   private onDown = (event: PointerEvent) => {
