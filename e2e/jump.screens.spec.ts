@@ -126,7 +126,7 @@ test('from a request to its place on the board, in each view, and back to it', a
     await page.goto('/?view=timeline')
     await toPeople(page)
     await jump(page, SOLDIER.last)
-    const line = names.locator('[data-soldier]').filter({ has: sought(page) })
+    const line = names.locator('[data-soldier]').filter({ has: page.locator('[data-sought]') })
     await expect(line.locator('[data-sign="reason"]')).not.toHaveCount(0)
     await expect(line.locator('[data-sign="waiting"]')).toHaveCount(1)
   })
