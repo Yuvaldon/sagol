@@ -1,0 +1,52 @@
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+
+Running 2 tests using 2 workers
+
+ok light 1-calendar
+  ✓  1 [screens] › e2e/side.screens.spec.ts:34:1 › a phone on its side, in every view (52.7s)
+ok dark 1-calendar
+ok light 2-open
+ok dark 2-open
+ok light 2-open-away
+ok light 3-range
+ok dark 3-range
+ok light 3-range-open
+ok dark 3-range-open
+ok light 4-gantt
+ok dark 4-gantt
+ok light 4-gantt-open
+ok dark 4-gantt-open
+ok light 5-movements
+ok dark 5-movements
+ok light 5-movements-open
+ok light 6-own
+ok dark 6-own
+ok light 6-own-open
+ok light low-360
+ok light low-360-open
+ok light low-360-away
+ok light low-360-gantt
+ok light low-320
+ok light low-320-open
+ok light low-320-away
+ok light low-320-gantt
+ok light 7-gantt-upright
+ok dark 7-gantt-upright
+  ✓  2 [screens] › e2e/railp.screens.spec.ts:9:1 › rail pictures (2.0m)
+
+  2 passed (2.4m)
