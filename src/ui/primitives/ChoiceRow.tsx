@@ -14,6 +14,7 @@ import type { SelectOption } from './SelectField'
 const ICON = 18
 /** As many as are read at a glance: more are searched. */
 const FEW = 8
+const WORD = ' '
 
 export interface ChoiceRowProps<T> {
   readonly labelKey: FieldLabel
@@ -62,6 +63,8 @@ export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, 
               {fieldLabel(labelKey)}
             </span>
           ) : null}
+          {/* As it is heard: the name and what is chosen don't run into each other. */}
+          {inside ? WORD : null}
           <span id={`${list}-value`} className={`truncate ${inside ? 'flex-1 text-end text-input font-bold' : ''}`}>
             {chosen === undefined ? '' : textOf(chosen)}
           </span>
