@@ -56,7 +56,7 @@ export interface EventMonthProps {
   readonly onHold: (day: CalendarDate) => void
 }
 
-function Chip({ held, name, inWords, moves }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean; readonly moves?: 'in' | 'out' | undefined }) {
+function Chip({ held, name, inWords, moves, kept }: { readonly held: EventLane; readonly name: string; readonly inWords: boolean; readonly moves?: 'in' | 'out' | undefined; /** What is fading keeps the size it was written in. */ readonly kept?: CSSProperties | undefined }) {
   const status = standsAs(held.event.leave)
   const declined = status === 'rejected'
   const start = held.before ? 0 : EDGE_PX
@@ -68,7 +68,7 @@ function Chip({ held, name, inWords, moves }: { readonly held: EventLane; readon
       data-moves={moves}
       data-event={status}
       className={`cal-pill cal-moves ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
-      style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
+      style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end), ...kept }}
     >
       <span className={`cal-event-ground bg-leave absolute inset-none flex items-center ps-cozy pe-2xs ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'} text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
         <span className={`cal-words ${inWords ? 'cal-two-lines' : 'overflow-hidden whitespace-nowrap'}`}>{name}</span>
@@ -85,6 +85,13 @@ function cellName(day: CalendarDate, today: CalendarDate, about: RoundDay | unde
     ...(about === undefined ? [] : [t(KIND_KEYS[about.kind])]),
     ...held.map(({ event }) => [nameOf(event), t(STATUS_KEYS[standsAs(event.leave)])].join(WORD)),
   ].join(SEPARATOR)
+}
+
+/** Where a name of the month that was left stands, whatever the one that came writes. */
+function keptSize(lane: number, roomy: boolean): CSSProperties {
+  const { topPx, stepPx, heightPx } = roomy ? BOARD.calendar.events.words : BOARD.calendar.events.name
+  const rest = (px: number, now: string) => `calc(${now} + (${String(px)}px - (${now})) * var(--words, 1))`
+  return { top: rest(topPx + lane * stepPx, `var(--pill-top) + ${String(lane)} * var(--pill-step)`), height: rest(heightPx, 'var(--pill)') }
 }
 
 interface WeekProps extends Omit<EventMonthProps, 'weeks' | 'lanes'> {
@@ -178,7 +185,7 @@ const Week = memo(function Week({ week, held, lines, inWords, ...cell }: WeekPro
       {gone
         .filter((lane) => lane.lane < BOARD.calendar.events.low)
         .map((lane) => (
-          <Chip key={['gone', lane.event.leave.id].join()} held={lane} name={left?.nameOf(lane.event) ?? ''} inWords={false} moves="out" />
+          <Chip key={['gone', lane.event.leave.id].join()} held={lane} name={left?.nameOf(lane.event) ?? ''} inWords={left?.roomy === true} moves="out" kept={keptSize(lane.lane, left?.roomy === true)} />
         ))}
     </div>
   )
