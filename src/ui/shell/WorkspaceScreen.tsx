@@ -33,6 +33,7 @@ import { ScreensContext, type Screens } from './screens/screens'
 import { ScreensDock } from './screens/ScreensDock'
 import { FailureScreen, LoadingScreen } from './states'
 import { SideRail, TabBar } from './TabBar'
+import { useDeferredCode } from '../patterns/deferred'
 import { useIsDesktop } from '../patterns/media'
 import { TodayPage } from './today/TodayPage'
 
@@ -91,6 +92,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
   const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard && !(paired && whose.who === 'me'))
   const desktop = useIsDesktop()
   useOverlayHistory()
+  useDeferredCode()
   useAppliedAppearance()
   if (organization.status === 'loading' || !access.ready) return <LoadingScreen />
   if (organization.status === 'failed') return <FailureScreen error={organization.error} />

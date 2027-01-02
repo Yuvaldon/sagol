@@ -1,31 +1,32 @@
 import { NEW_ENTITY, PANEL_IDS, type PanelId } from '@config'
 import { t, type I18nKey } from '@i18n'
 import { useModuleAccess, usePanel, useSetupAccess, useTransferAccess } from '@logic'
-import { Suspense, lazy, type ComponentType } from 'react'
+import { Suspense, type ComponentType } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Drawer } from '../patterns/Drawer'
+import { deferred } from '../patterns/deferred'
 import { LoadingNotice } from '../patterns/Notices'
 import { useGrantsAccess, useInboxAccess } from './inboxAccess'
 
 // Each module loads when its drawer first opens, so the entry chunk holds only the board (OI-118, D-210).
-const PropertiesModule = lazy(() => import('../modules/properties/PropertiesModule').then((module) => ({ default: module.PropertiesModule })))
-const GrantsModule = lazy(() => import('../modules/access/GrantsModule').then((module) => ({ default: module.GrantsModule })))
-const RankBindingsModule = lazy(() => import('../modules/access/RankBindingsModule').then((module) => ({ default: module.RankBindingsModule })))
-const RolesModule = lazy(() => import('../modules/access/RolesModule').then((module) => ({ default: module.RolesModule })))
-const CommandRanksModule = lazy(() => import('../modules/command-ranks/CommandRanksModule').then((module) => ({ default: module.CommandRanksModule })))
-const LeaveTypeGroupsModule = lazy(() => import('../modules/leave-types/LeaveTypeGroupsModule').then((module) => ({ default: module.LeaveTypeGroupsModule })))
-const LeaveTypesModule = lazy(() => import('../modules/leave-types/LeaveTypesModule').then((module) => ({ default: module.LeaveTypesModule })))
-const ClosedLeavesModule = lazy(() => import('../modules/leaves/LeaveInboxModule').then((module) => ({ default: module.ClosedLeavesModule })))
-const DashboardModule = lazy(() => import('../modules/presence/DashboardModule').then((module) => ({ default: module.DashboardModule })))
-const RulesModule = lazy(() => import('../modules/rules/RulesModule').then((module) => ({ default: module.RulesModule })))
-const SetupModule = lazy(() => import('../modules/setup/SetupModule').then((module) => ({ default: module.SetupModule })))
-const DeploymentsModule = lazy(() => import('../modules/deployments/DeploymentsModule').then((module) => ({ default: module.DeploymentsModule })))
-const TagCategoriesModule = lazy(() => import('../modules/tags/TagCategoriesModule').then((module) => ({ default: module.TagCategoriesModule })))
-const TagsModule = lazy(() => import('../modules/tags/TagsModule').then((module) => ({ default: module.TagsModule })))
-const SoldiersModule = lazy(() => import('../modules/soldiers/SoldiersModule').then((module) => ({ default: module.SoldiersModule })))
-const UnitLevelsModule = lazy(() => import('../modules/unit-levels/UnitLevelsModule').then((module) => ({ default: module.UnitLevelsModule })))
-const TransferModule = lazy(() => import('../modules/transfer/TransferModule').then((module) => ({ default: module.TransferModule })))
-const UnitsModule = lazy(() => import('../modules/units/UnitsModule').then((module) => ({ default: module.UnitsModule })))
+const PropertiesModule = deferred(() => import('../modules/properties/PropertiesModule').then((module) => module.PropertiesModule))
+const GrantsModule = deferred(() => import('../modules/access/GrantsModule').then((module) => module.GrantsModule))
+const RankBindingsModule = deferred(() => import('../modules/access/RankBindingsModule').then((module) => module.RankBindingsModule))
+const RolesModule = deferred(() => import('../modules/access/RolesModule').then((module) => module.RolesModule))
+const CommandRanksModule = deferred(() => import('../modules/command-ranks/CommandRanksModule').then((module) => module.CommandRanksModule))
+const LeaveTypeGroupsModule = deferred(() => import('../modules/leave-types/LeaveTypeGroupsModule').then((module) => module.LeaveTypeGroupsModule))
+const LeaveTypesModule = deferred(() => import('../modules/leave-types/LeaveTypesModule').then((module) => module.LeaveTypesModule))
+const ClosedLeavesModule = deferred(() => import('../modules/leaves/LeaveInboxModule').then((module) => module.ClosedLeavesModule))
+const DashboardModule = deferred(() => import('../modules/presence/DashboardModule').then((module) => module.DashboardModule))
+const RulesModule = deferred(() => import('../modules/rules/RulesModule').then((module) => module.RulesModule))
+const SetupModule = deferred(() => import('../modules/setup/SetupModule').then((module) => module.SetupModule))
+const DeploymentsModule = deferred(() => import('../modules/deployments/DeploymentsModule').then((module) => module.DeploymentsModule))
+const TagCategoriesModule = deferred(() => import('../modules/tags/TagCategoriesModule').then((module) => module.TagCategoriesModule))
+const TagsModule = deferred(() => import('../modules/tags/TagsModule').then((module) => module.TagsModule))
+const SoldiersModule = deferred(() => import('../modules/soldiers/SoldiersModule').then((module) => module.SoldiersModule))
+const UnitLevelsModule = deferred(() => import('../modules/unit-levels/UnitLevelsModule').then((module) => module.UnitLevelsModule))
+const TransferModule = deferred(() => import('../modules/transfer/TransferModule').then((module) => module.TransferModule))
+const UnitsModule = deferred(() => import('../modules/units/UnitsModule').then((module) => module.UnitsModule))
 
 // The map of what opens in the modules' drawer (D-092); a leave and a new leave open in their own (`LeaveDrawer`), and so
 // do a person card, a rule, a join request and an archive (D-482): only the full form of a new soldier and the board's
