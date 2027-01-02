@@ -134,6 +134,18 @@ export function holdsMore(person: PersonAccess, templates: readonly AccessTempla
   })
 }
 
+/**
+ * What one line says of a person: what counts now, without what everyone has where there is more than it; or, where all they were given
+ * is switched off, that, and that it is off.
+ */
+export function saidOf(person: PersonAccess, templates: readonly AccessTemplate[]): { readonly held: readonly HeldTemplate[]; readonly on: boolean } {
+  const everyone = new Set(templates.filter((template) => template.isDefault || template.role.reach === 'self').map((template) => template.role.id))
+  const more = person.held.filter((one) => !everyone.has(one.role_id))
+  const said = more.length === 0 ? person.held : more
+  const on = said.filter(isOn)
+  return on.length === 0 ? { held: said, on: false } : { held: on, on: true }
+}
+
 /** Whether what a person holds counts now: a grant that is switched off does not. */
 export const isOn = (one: HeldTemplate): boolean => one.grant === null || one.grant.paused_at === null
 
@@ -221,8 +233,9 @@ export function givable(draft: GiveDraft, people: readonly PersonAccess[], timez
     .some((person) => {
       const same = person.held.filter((one) => one.role_id === draft.role && one.grant !== null)
       if (draft.dated) return !same.some((one) => untilOf(one, timezone) === draft.until && one.grant?.id === (draft.changes?.id ?? one.grant?.id))
-      // For good: it is theirs already when it is all that stands, and nothing with an end turns into it.
-      return !(same.some((one) => one.grant?.valid_to === null && isOn(one)) && standing(person).length === 1 && draft.changes?.valid_to == null)
+      // For good: it is theirs already when it is all that stands, by whatever way, and nothing with an end turns into it.
+      const [only, ...others] = standing(person)
+      return !(only?.role_id === draft.role && isOn(only) && others.length === 0 && draft.changes?.valid_to == null)
     })
 }
 

@@ -1,6 +1,6 @@
 import { AccessGrant, AccessGrantId, CalendarDate, CommandRankId, Permission, RankRoleBinding, Role, RoleId, RolePermission, Soldier, SoldierId, Timestamp, Unit, UnitLevel, UnitLevelId } from '@contracts'
 import { describe, expect, it } from 'vitest'
-import { NEW_GIVE, accessTemplates, givable, holdsMore, peopleAccess, reachChoices, reachOf, replacedBy, sameDraft, toAssignInput, toTemplateUpdate, type GiveDraft, type TemplateDraft } from './templates'
+import { NEW_GIVE, accessTemplates, givable, holdsMore, peopleAccess, reachChoices, reachOf, replacedBy, saidOf, sameDraft, toAssignInput, toTemplateUpdate, type GiveDraft, type TemplateDraft } from './templates'
 
 // Invented people, tests only.
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -73,6 +73,28 @@ describe('the templates and who holds them', () => {
   })
 })
 
+describe('what one line says of a person', () => {
+  const said = (grants: readonly AccessGrant[]) => {
+    const all = people(grants)
+    const [dana] = all
+    if (dana === undefined) throw new Error('nobody')
+    const { held, on } = saidOf(dana, templates(all))
+    return [held.map((one) => ROLES.find((candidate) => candidate.id === one.role_id)?.name), on]
+  }
+  const until = Timestamp.parse('2026-11-20T00:00:00Z')
+
+  it('names what counts, and leaves out what everyone has where there is more', () => {
+    expect(said([])).toEqual([['חייל'], true])
+    expect(said([grant(1, WHO.dana, ROLE.platoon), grant(2, WHO.dana, ROLE.all, { valid_to: until })])).toEqual([['מ״מ', 'מ״פ'], true])
+    expect(said([grant(1, WHO.dana, ROLE.soldier), grant(2, WHO.dana, ROLE.all, { valid_to: until })])).toEqual([['מ״פ'], true])
+  })
+
+  it('says off only when nothing that was given counts', () => {
+    expect(said([grant(1, WHO.dana, ROLE.platoon, { paused_at: NOW })])).toEqual([['מ״מ'], false])
+    expect(said([grant(1, WHO.dana, ROLE.platoon, { paused_at: NOW }), grant(2, WHO.dana, ROLE.all, { valid_to: until })])).toEqual([['מ״פ'], true])
+  })
+})
+
 describe('changing a template', () => {
   const pairs = ['leaves:view', 'leaves:create'].map((pair) => RolePermission.parse({ ...stamped, role_id: ROLE.soldier, resource: pair.split(':')[0], action: pair.split(':')[1] }))
   const [template] = templates(people([]), pairs)
@@ -108,6 +130,7 @@ describe('giving one', () => {
   it('waits for who, what and, with an end, until when, and refuses what is already so', () => {
     const none = people([])
     expect(givable(draft({}), none, ZONE)).toBe(true)
+    expect(givable(draft({ role: ROLE.soldier }), none, ZONE)).toBe(false)
     expect(givable(draft({ who: [] }), none, ZONE)).toBe(false)
     expect(givable(draft({ role: null }), none, ZONE)).toBe(false)
     expect(givable(draft({ dated: true }), none, ZONE)).toBe(false)

@@ -705,6 +705,7 @@ export {
   reachOf,
   replacedBy,
   sameDraft,
+  saidOf,
   stepChoices,
   untilOf,
   type AccessTemplate,

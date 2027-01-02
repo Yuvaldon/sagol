@@ -24,7 +24,10 @@ function Held({ person, view }: { readonly person: PersonAccess; readonly view: 
   const [giving, setGiving] = useState(false)
   const nameOf = (id: RoleId) => view.templates.find((template) => template.role.id === id)?.role.name ?? ''
   const on = person.held.filter(isOn)
-  const fixed = on.filter((one) => untilOf(one, view.timezone) === null).map((one) => nameOf(one.role_id))
+  const everyone = view.templates.find((template) => template.isDefault)
+  const standing = on.filter((one) => untilOf(one, view.timezone) === null && one.role_id !== everyone?.role.id).map((one) => nameOf(one.role_id))
+  // Under what was switched off, and under what is only until a day, is what everyone has.
+  const fixed = standing.length > 0 || everyone === undefined ? standing : [everyone.role.name]
   const dated = on.flatMap((one) => {
     const until = untilOf(one, view.timezone)
     return until === null ? [] : [[nameOf(one.role_id), untilText(until)].join(WORD)]

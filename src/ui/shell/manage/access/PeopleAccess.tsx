@@ -1,6 +1,6 @@
 import { ACCESS_AREAS, type AccessGrant, type RoleId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, holdsMore, isOn, matchesName, reachOf, untilOf, useGivers, useGiving, useUnitLevels, type AccessTemplate, type AccessView, type GiveDraft, type PersonAccess } from '@logic'
+import { fullName, holdsMore, isOn, matchesName, reachOf, saidOf, untilOf, useGivers, useGiving, useUnitLevels, type AccessTemplate, type AccessView, type GiveDraft, type PersonAccess } from '@logic'
 import { useState } from 'react'
 import { Switch } from 'react-aria-components'
 import { SmallDialog } from '../../../patterns/Dialogs'
@@ -138,11 +138,9 @@ function HeldPart({ person, held, template, view, onChange }: PartProps) {
 
 /** The name, what they hold, and at the end of the line until when, or that it is off. */
 function Head({ person, view, open }: { readonly person: PersonAccess; readonly view: AccessView; readonly open: boolean }) {
-  const held = person.held.flatMap((one) => view.templates.find((template) => template.role.id === one.role_id) ?? [])
-  // What everyone has is not said beside what was added to it.
-  const more = held.filter((template) => !template.isDefault)
-  const names = (more.length === 0 ? held : more).map((template) => template.role.name)
-  const quiet = person.held.length > 0 && !person.held.some(isOn)
+  const { held, on } = saidOf(person, view.templates)
+  const names = held.flatMap((one) => view.templates.find((template) => template.role.id === one.role_id)?.role.name ?? [])
+  const quiet = held.length > 0 && !on
   const until = person.held.filter(isOn).map((one) => untilOf(one, view.timezone)).find((day) => day !== null) ?? null
   const mark = quiet ? t('access.off') : until === null ? null : untilText(until)
   return (

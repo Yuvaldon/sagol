@@ -51,7 +51,7 @@ async function toList(page: Page, name: string) {
 async function setStep(page: Page, area: string, step: string) {
   await main(page).getByRole('button', { name: starting(area) }).tap()
   await waitForSettledScreen(page)
-  await label(main(page), page, 'radio', step).or(main(page).getByRole('radio', { name: step, exact: true })).last().tap()
+  await main(page).getByRole('radio', { name: step, exact: true }).tap()
   await main(page).getByRole('button', { name: starting(area) }).tap()
   await expect(main(page).getByRole('button', { name: starting(area) })).toContainText(step)
   await waitForSettledScreen(page)
@@ -148,7 +148,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await main(page).getByRole('searchbox').fill(YONATAN)
     await person(page, YONATAN).tap()
     await main(page).getByRole('button', { name: he.access.change, exact: true }).tap()
-    await label(form(page), page, 'radio', he.access.give.dated).tap()
+    await form(page).getByRole('radio', { name: he.access.give.dated, exact: true }).tap()
     await form(page).getByRole('gridcell', { name: /14 בנובמבר/ }).tap()
     await label(form(page), page, 'radio', DUTY).tap()
     await expect(form(page).getByRole('status')).toContainText(he.access.give.addedTo)
