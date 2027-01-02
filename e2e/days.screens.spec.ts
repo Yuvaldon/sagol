@@ -26,10 +26,15 @@ async function middleOf(at: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, top: box.y }
 }
 
-/** From the middle of something, `dx` sideways and let go slowly. */
+/** How near the screen's sides a finger starts and ends. */
+const SIDE_PX = 30
+
+/** From the middle of something, `dx` sideways and let go slowly, all of it on the screen. */
 async function push(page: Page, at: Locator, dx: number) {
   const { x, y } = await middleOf(at)
-  const from = x - dx / 2
+  const width = page.viewportSize()?.width ?? 0
+  const reach = Math.abs(dx) / 2
+  const from = Math.min(width - SIDE_PX - reach, Math.max(SIDE_PX + reach, x)) - dx / 2
   await drag(page, { x: from, y }, { x: from + dx, y }, { hold: 120 })
   await waitForSettledScreen(page)
 }
