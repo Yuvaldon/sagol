@@ -28,6 +28,7 @@ import { CalendarDate, ChangeSeq, Timestamp } from '../common/scalars'
 import type { AccountLinkRequest, SoldierAccount, SoldierPreferencesRecord } from '../entities/accounts'
 import type { SentAnnouncement, UnreadAnnouncement } from '../entities/announcements'
 import type { Deployment, DeploymentMember } from '../entities/deployments'
+import type { SheetOverview } from '../entities/sheet'
 import type { Unit, UnitLevel } from '../entities/hierarchy'
 import type {
   Leave,
@@ -305,6 +306,8 @@ export interface DataRepositories {
     /** What was sent and not taken back, the newest first; `forbidden` to who may not send. */
     sent(): AsyncResult<SentAnnouncement[]>
   }
+  /** The sync to the company's sheet (D-600); NULL for who may not see it and where no sheet is offered. */
+  sheet: { overview(): AsyncResult<SheetOverview | null> }
   /** The actor's own and nobody else's, whatever they may see; NULL until written. Refused to who looks as another soldier (D-534). */
   leave_notes: { mine(query: OwnLeaveNoteQuery): AsyncResult<LeaveNote | null> }
   deployments: EntityRepository<Deployment, DeploymentId, ReferenceQuery>
