@@ -17,6 +17,7 @@ import { Archive, Search, SlidersHorizontal, UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import { headingLabel } from '../../board/labels'
+import { ChosenRow } from '../../kit/ChosenRow'
 import { OptionsMenu, type OptionAction } from '../../kit/OptionsMenu'
 import { ReportOfDay } from '../../board/day/ReportOfDay'
 import { useKeyboardRoom } from '../../patterns/keyboardRoom'
@@ -189,6 +190,7 @@ export function PeopleScreen() {
           </div>
         </header>
         <TabPanel key={shown} id={shown} className="flex flex-col gap-lg outline-focus outline-offset-2 data-focus-visible:outline-2">
+          {shown === 'people' ? <ChosenRow rows={rows} onClear={state.startOver} className="px-xs" /> : null}
           {wide && searching && searched ? (
             // The field takes the keyboard as it opens: the search is what the press asked for.
             <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={seek} error={null} autoFocus />

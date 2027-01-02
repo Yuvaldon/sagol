@@ -116,6 +116,9 @@ export const dictionary = {
     drawerShrink: 'הקטנת המגירה',
     optionsBack: 'חזרה לאפשרויות',
     optionsChanged: 'יש ערכים שאינם ברירת המחדל',
+    chosen: 'מה מוצג',
+    chosenRemove: 'הסרה:',
+    chosenClear: 'ניקוי הכול',
     dayUnavailable: 'אי אפשר לבחור את היום הזה',
   },
   board: {
@@ -136,7 +139,6 @@ export const dictionary = {
     customSort: 'מותאם',
     sortMore: 'מיון מתקדם',
     sortMoreDetail: 'כמה כללים, שדות וכיוון',
-    conditionsLabel: 'מה מוצג',
     presence: 'נוכחות',
     everyone: 'כולם',
     presentToday: 'נוכחים היום',

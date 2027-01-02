@@ -40,8 +40,8 @@ function Name({ soldierId }: { readonly soldierId: SoldierId }) {
   const { first_name: first, last_name: last } = person.value.soldier
   return (
     <>
-      <span className="shrink-0">{[t('screens.askFor'), first].join('')}</span>
-      <span className="min-w-none truncate">{[WORD, last].join('')}</span>
+      <span className="shrink-0">{[t('screens.askFor'), first, WORD].join('')}</span>
+      <span className="min-w-none truncate">{last}</span>
     </>
   )
 }

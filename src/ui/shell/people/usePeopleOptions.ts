@@ -1,6 +1,6 @@
 import type { Tag } from '@contracts'
 import { t } from '@i18n'
-import { isGrouped, NO_GROUPING, UNIT_GROUPING, useTags, type BoardGrouping, type PeopleList, type PeopleViewState } from '@logic'
+import { NO_GROUPING, UNIT_GROUPING, useTags, type BoardGrouping, type PeopleList, type PeopleOption, type PeopleViewState } from '@logic'
 import type { OptionRow } from '../../kit/OptionsMenu'
 
 // The options of the people (D-536): their order, whose last choice is today's report, the groups, one tag, and those who are
@@ -9,10 +9,20 @@ import type { OptionRow } from '../../kit/OptionsMenu'
 const CATEGORY = 'category:'
 const EVERY = 'every'
 const REPORT = 'report'
+const SEPARATOR = ' · '
 const NO_TAGS: readonly Tag[] = []
 
 function groupKeyOf(grouping: BoardGrouping): string {
   return 'key' in grouping ? grouping.key : `${CATEGORY}${grouping.category}`
+}
+
+/** The option as a capsule under the head, while it is other than what the list starts with (D-577). */
+export function peopleChips(view: PeopleViewState, option: PeopleOption, text: string): Pick<OptionRow, 'changed' | 'chips'> {
+  if (!view.changed.has(option)) return { changed: false }
+  const reset = () => {
+    view.reset(option)
+  }
+  return { changed: true, chips: [{ key: option, text, reset }] }
 }
 
 export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null): readonly OptionRow[] {
@@ -24,11 +34,12 @@ export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null)
     { key: REPORT, label: t('screens.sortReport'), detail: t('screens.report') },
   ]
   const sorted = view.report ? REPORT : view.sort
+  const order = sorts.find((choice) => choice.key === sorted)?.label ?? ''
   const sort: OptionRow = {
     key: 'sort',
     labelKey: 'manage.people.sort',
-    value: sorts.find((choice) => choice.key === sorted)?.label ?? '',
-    changed: sorted !== 'name',
+    value: order,
+    ...peopleChips(view, 'sort', [t('manage.people.sort'), order].join(SEPARATOR)),
     choices: {
       selected: sorted,
       options: sorts,
@@ -47,11 +58,12 @@ export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null)
     ...(list?.categories ?? []).map((category) => ({ grouping: { category: category.id }, label: category.name })),
   ]
   const applied = list?.grouping ?? NO_GROUPING
+  const groups = groupings.find((choice) => groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? ''
   const group: OptionRow = {
     key: 'group',
     labelKey: 'manage.people.group',
-    value: groupings.find((choice) => groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? '',
-    changed: isGrouped(applied),
+    value: groups,
+    ...peopleChips(view, 'group', [t('manage.people.group'), groups].join(SEPARATOR)),
     choices: {
       selected: groupKeyOf(applied),
       options: groupings.map((choice) => ({ key: groupKeyOf(choice.grouping), label: choice.label })),
@@ -61,11 +73,12 @@ export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null)
       },
     },
   }
+  const held = live.find((candidate) => candidate.id === view.tag)?.name
   const tag: OptionRow = {
     key: 'tag',
     labelKey: 'screens.tag',
-    value: live.find((candidate) => candidate.id === view.tag)?.name ?? t('screens.everyTag'),
-    changed: view.tag !== null,
+    value: held ?? t('screens.everyTag'),
+    ...peopleChips(view, 'tag', held ?? t('filters.unavailable')),
     choices: {
       selected: view.tag ?? EVERY,
       options: [{ key: EVERY, label: t('screens.everyTag') }, ...live.map((candidate) => ({ key: candidate.id, label: candidate.name }))],
@@ -79,7 +92,7 @@ export function usePeopleOptions(view: PeopleViewState, list: PeopleList | null)
     key: 'inactive',
     labelKey: 'manage.people.inactive',
     value: shown(view.inactive),
-    changed: view.inactive,
+    ...peopleChips(view, 'inactive', t('manage.people.inactive')),
     choices: {
       selected: view.inactive ? 'shown' : 'hidden',
       options: [

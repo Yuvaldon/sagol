@@ -1,21 +1,16 @@
-import { BOARD_GROUP_KEYS, DEFAULT_SORT_ORDER, FEATURE_IDS, type BoardGroupKey, type BoardSortKey, type RangeKind, type ViewId } from '@config'
+import { FEATURE_IDS, type RangeKind, type ViewId } from '@config'
 import type { CalendarDate, Deployment } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
   unitTreeRows,
   useBoardFilters,
-  isGrouped,
-  useBoardGrouping,
   useBoardWindow,
   useDateWindow,
   useFeature,
   useSavedViews,
-  useSortRules,
   useUnits,
   useViewFilter,
   useWorkspaceSearch,
-  type BoardGrouping,
-  type SortRule,
 } from '@logic'
 import { Bookmark, Maximize2, Plus, SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
@@ -27,6 +22,7 @@ import { useScreens } from '../shell/screens/screens'
 import { CustomRangeDialog } from '../shell/WindowNavigator'
 import { useChoiceRows } from './choiceRows'
 import { useConditions } from './conditions'
+import { useOrderRows } from './orderRows'
 import { ViewChoices } from './ViewChoices'
 
 // The board's options (the handoff's board spec, §1.12 and §2; OI-386, D-480): the unit in sight, the range where a
@@ -40,25 +36,6 @@ const LARGE_ICON = 22
 const ACTION_ICON = 18
 const WORD = ' '
 
-/** The sorts the menu offers (§3): the most senior first, by name, the most days away first. */
-const SORT_CHOICES: readonly BoardSortKey[] = ['name', 'seniority', 'absent']
-/** A phone's (D-511, G9): by name first, and who is present as a sort. */
-const PHONE_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'present', 'absent', 'seniority']
-/** Where a sort is one choice alone (D-558): by name, or by rank. */
-const PLAIN_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'rank']
-const SORT_LABELS: Record<BoardSortKey, I18nKey> = {
-  name: 'workspace.sortKeys.name',
-  rank: 'workspace.sortKeys.rank',
-  seniority: 'workspace.sortKeys.seniority',
-  unit: 'workspace.sortKeys.unit',
-  absent: 'workspace.sortKeys.absent',
-  present: 'workspace.sortKeys.present',
-}
-const GROUP_LABELS: Record<BoardGroupKey, I18nKey> = {
-  none: 'board.empty',
-  unit: 'workspace.groupKeys.unit',
-  rank: 'workspace.groupKeys.rank',
-}
 const RANGE_LABELS: Record<Exclude<RangeKind, 'rotation'>, I18nKey> = {
   day: 'workspace.ranges.day',
   week: 'workspace.ranges.week',
@@ -72,18 +49,6 @@ const RANGE_CHOICES = ['week', 'month'] as const
 const ROTATION = 'rotation:'
 const CUSTOM = 'custom'
 const ORGANIZATION = 'organization'
-const CATEGORY = 'category:'
-
-function groupKeyOf(grouping: BoardGrouping): string {
-  return 'key' in grouping ? grouping.key : `${CATEGORY}${grouping.category}`
-}
-
-/** The one rule a choice of the menu writes, or NULL when the rules are more than a choice says. */
-function sortChoiceOf(rules: readonly SortRule[]): BoardSortKey | null {
-  const [first, ...rest] = rules
-  if (first === undefined || rest.length > 0 || !('key' in first) || first.order !== DEFAULT_SORT_ORDER[first.key]) return null
-  return first.key
-}
 
 function rotationDates(rotation: Deployment): string {
   return rotation.end_date === null ? formatDate(rotation.start_date, 'dayMonth') : formatDateRange(rotation.start_date, rotation.end_date)
@@ -176,67 +141,6 @@ function useRangeRow(view: ViewId, phone: boolean, onCustom: () => void): Option
   }
 }
 
-function useSortRow(offered: readonly BoardSortKey[], builds: boolean): OptionRow {
-  const sort = useSortRules()
-  const builder = useBuilderOpen()
-  const choice = sortChoiceOf(sort.rules)
-  return {
-    key: 'sort',
-    labelKey: 'board.sort',
-    value: choice === null ? t('board.customSort') : t(SORT_LABELS[choice]),
-    changed: sort.changed,
-    choices: {
-      selected: choice,
-      options: offered.map((key) => ({ key, label: t(SORT_LABELS[key]) })),
-      onChange: (key) => {
-        const picked = offered.find((candidate) => candidate === key)
-        if (picked !== undefined) sort.set([{ key: picked, order: DEFAULT_SORT_ORDER[picked] }])
-      },
-    },
-    actions: !builds ? [] : [
-      {
-        key: 'more',
-        label: t('board.sortMore'),
-        detail: t('board.sortMoreDetail'),
-        onPress: () => {
-          builder.open({ kind: 'all' })
-        },
-      },
-    ],
-  }
-}
-
-function useGroupRow(): OptionRow | null {
-  const grouping = useBoardGrouping()
-  if (grouping.grouping === null) return null
-  const shown = grouping.unavailable ?? grouping.grouping
-  const category = 'category' in shown ? grouping.categories.find((candidate) => candidate.id === shown.category) : undefined
-  const value =
-    grouping.unavailable !== null ? t('filters.unavailable') : 'key' in shown ? t(GROUP_LABELS[shown.key]) : (category?.name ?? t('filters.unavailable'))
-  return {
-    key: 'group',
-    labelKey: 'board.group',
-    value,
-    changed: isGrouped(grouping.grouping),
-    choices: {
-      selected: groupKeyOf(shown),
-      options: [
-        ...BOARD_GROUP_KEYS.map((key) => ({ key, label: t(GROUP_LABELS[key]) })),
-        ...grouping.categories.map((one) => ({ key: groupKeyOf({ category: one.id }), label: one.name })),
-      ],
-      onChange: (key) => {
-        const picked = BOARD_GROUP_KEYS.find((candidate) => candidate === key)
-        if (picked !== undefined) {
-          grouping.set({ key: picked })
-          return
-        }
-        const one = grouping.categories.find((candidate) => groupKeyOf({ category: candidate.id }) === key)
-        if (one !== undefined) grouping.set({ category: one.id })
-      },
-    },
-  }
-}
-
 function useFilterRow(): OptionRow {
   const conditions = useConditions()
   const { active, clearAll } = useBoardFilters()
@@ -308,15 +212,14 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   const range = useRangeRow(view, phone, () => {
     if (window !== null) setCustom({ from: window.from, to: window.to })
   })
-  const sort = useSortRow(!builds ? PLAIN_SORT_CHOICES : onNewBoard ? PHONE_SORT_CHOICES : SORT_CHOICES, builds)
-  const group = useGroupRow()
+  const ordered = useOrderRows(onNewBoard)
   const filter = useFilterRow()
   const choices = useChoiceRows()
   // One soldier's calendar shows them whatever the conditions say (D-536).
   const alone = screens !== null && screens.whose.person !== null
-  const conditions = builds ? [filter] : alone ? [] : choices.rows
-  // The order and the groups are the timeline's rows; the other views of a phone have their own.
-  const rows = (onNewBoard ? (view === 'timeline' ? [unit, sort, group, ...conditions] : [unit, ...conditions]) : [unit, range, sort, group, ...conditions]).filter((row) => row !== null)
+  const conditions = builds ? [filter] : alone ? [] : choices
+  // The order and the groups are the timeline's rows; the other views of a phone have their own, and no range to choose.
+  const rows = [unit, onNewBoard ? null : range, ...ordered, ...conditions].filter((row) => row !== null)
   // The pilot's two screens keep to the views and what orders them (D-536).
   const footer: OptionAction[] = screens !== null && phone ? [] : [
     ...(onSavedViews === null

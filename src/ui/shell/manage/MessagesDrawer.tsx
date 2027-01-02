@@ -85,7 +85,7 @@ export function MessagesDrawer({ onClose }: { readonly onClose: () => void }) {
         />
       </div>
       {messages.length === 0 ? null : (
-        <section aria-label={t('messages.sentTitle')} className="flex flex-col">
+        <section aria-label={t('messages.sentTitle')} className="flex flex-col pt-lg">
           <h3 className="text-small font-bold text-text-muted">{t('messages.sentTitle')}</h3>
           <ul className="flex flex-col">
             {messages.map((message) => (

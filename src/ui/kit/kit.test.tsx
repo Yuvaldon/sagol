@@ -5,12 +5,13 @@ import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, crea
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Badge } from './Badge'
+import { ChosenRow } from './ChosenRow'
 import { Card, CardDoor } from './Card'
 import { DayStrip } from './DayStrip'
 import { Fraction } from './Fraction'
 import { GlassCircle } from './Glass'
 import { Month } from './Month'
-import { OptionsMenu } from './OptionsMenu'
+import { OptionsMenu, type OptionRow } from './OptionsMenu'
 import { PersonRow } from './PersonRow'
 import { StopDrawer } from './StopDrawer'
 import { Toast, ToastRegion } from './Toast'
@@ -361,6 +362,26 @@ describe('the drawer with stops', () => {
     expect(within(dialog).getByText(BODY)).toBeTruthy()
     fireEvent.click(within(dialog).getByRole('button', { name: he.common.close }))
     expect(onClose).toHaveBeenCalledOnce()
+  })
+})
+
+describe('what was chosen, under the head (D-577)', () => {
+  const row = (key: string, chips: OptionRow['chips']): OptionRow => ({ key, labelKey: 'board.sort', value: key, changed: chips !== undefined, ...(chips === undefined ? {} : { chips }) })
+
+  it('is nothing while everything is the default', () => {
+    const { container } = render(<ChosenRow rows={[row('sort', undefined)]} onClear={vi.fn()} />)
+    expect(container.childElementCount).toBe(0)
+  })
+
+  it('takes out the one that is pressed, and everything from the first of them', () => {
+    const [onClear, sort, tag] = [vi.fn(), vi.fn(), vi.fn()]
+    render(<ChosenRow rows={[row('sort', [{ key: 'sort', text: 'A', reset: sort }]), row('group', undefined), row('tag', [{ key: 'tag', text: 'B', reset: tag }])]} onClear={onClear} />)
+    const buttons = within(screen.getByRole('group', { name: he.kit.chosen })).getAllByRole('button')
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([he.kit.chosenClear, `${he.kit.chosenRemove} A`, `${he.kit.chosenRemove} B`])
+    fireEvent.click(screen.getByRole('button', { name: `${he.kit.chosenRemove} B` }))
+    expect([sort, tag, onClear].map((run) => run.mock.calls.length)).toEqual([0, 1, 0])
+    fireEvent.click(screen.getByRole('button', { name: he.kit.chosenClear }))
+    expect([sort, tag, onClear].map((run) => run.mock.calls.length)).toEqual([0, 1, 1])
   })
 })
 
