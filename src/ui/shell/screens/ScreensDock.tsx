@@ -65,7 +65,7 @@ function Pair({ current }: { readonly current: Destination }) {
       />
     ) : null}
     <div className="pair-nav glass-bar pointer-events-auto flex items-center rounded-full">
-      <span aria-hidden className="pair-place absolute rounded-full bg-tab-active shadow-rim" style={where} />
+      <span aria-hidden className="pair-place absolute rounded-full bg-dock-active shadow-rim" style={where} />
       {TWO_SCREENS.tabs.map((tab) => {
         const { Icon, labelKey } = TABS[tab]
         const active = tab === current

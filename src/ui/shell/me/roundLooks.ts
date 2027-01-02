@@ -7,8 +7,8 @@ import type { RoundDayKind } from '@logic'
 export const LOOKS: Readonly<Record<RoundDayKind, string>> = {
   present: 'round-run bg-board-present text-on-board-present',
   home: '',
-  away: 'round-run bg-board-approved text-on-board-approved',
-  waiting: 'round-run bg-board-asked text-on-board-asked',
+  away: 'round-run bg-leave text-text',
+  waiting: 'round-run bg-leave text-text',
   outside: 'text-text-faint',
 }
 

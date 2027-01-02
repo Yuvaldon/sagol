@@ -11,6 +11,8 @@ export const PWA = {
   networkOnlyPaths: [REMOTE.commandsPath, REMOTE.authPath],
   /** The open app asks for a new version this often, besides when it opens (D-183). */
   updateCheckMs: 60 * 60 * 1000,
+  /** How long after the page is read the browser may still draw its own loading line (D-583). */
+  openingMs: 600,
   /** The installed app reports this display mode (D-184). */
   standaloneMediaQuery: '(display-mode: standalone)',
   /** iPhone, iPad and iPod, where installing is "Add to Home Screen" and not a browser prompt (D-184). */

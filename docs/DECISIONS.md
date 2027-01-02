@@ -462,10 +462,10 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570; am D-590 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570; am D-590; am D-592 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
-| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569 |
-| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
+| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569; am D-592 |
+| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563; am D-592 |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | am D-566 |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
@@ -509,7 +509,7 @@ am = amends, ref = refines, ext = extends.
 | D-580 | A toast never covers a drawer | ui, docs, e2e | |
 | D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
-| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | am D-592 |
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
@@ -518,6 +518,7 @@ am = amends, ref = refines, ext = extends.
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
 | D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | ext D-591 |
 | D-591 | The month goes with the day over its end | logic, ui, e2e | |
+| D-592 | A lighter look, and one's own days on both calendars | config, logic, i18n, ui, docs, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -7929,6 +7930,26 @@ for others.
 - On its side, where the month stands beside the day, it is the same. A month that comes in there by its own swipe is drawn as it will stand, its chosen day included.
 - Who asked for less motion has the next day and its month in their place at once, as before.
 **Why:** the owner saw the jump on his phone, and asked for the same smoothness as between days.
+
+## D-592 — A lighter look, and one's own days on both calendars
+2027-01-02 · accepted · amends D-536, D-538, D-539, D-583 · decided by the owner
+- **Colors.** The page is nearly white and neutral, not warm; a day of the month is a step off it, and what is behind it all is one gray scale. Green and amber are fresher, as
+  lines and as signs. On its white bar the tab in sight has a light gray place. Dark keeps its own set, with the same roles.
+- **A request in the month** is a flat neutral ground with a short line of where it stands at its start, and only the line has a color. Over half a screen it is that line alone, which
+  keeps clear of the rounded ends of its days.
+- **The chosen day** has a thin line around it in every calendar of the two screens, and no ground: the ground is for presence.
+- **One's own presence.** On one's own calendar a day one is present has a quiet purple ground over the whole of it, 7% in light and 18% in dark, about 1.12 and 1.27 to 1 against a day beside it:
+  enough to scan, and still a ground. On everyone's calendar the same days keep what is left of it: a strip at their top. Going from the one to the other, it opens down or
+  closes up, and what the calendar that was left wrote goes as the other's comes. Only transforms, cuts and opacity move, so a phone draws it with no layout. With less motion asked for it is there at once.
+- **Where it rests is the reader's choice** of three: a strip at the top, a line under the number, or a head that fades. In the options of the board, as three small days with no words, only for who has
+  days of their own. It is kept on the device.
+- **On the timeline** presence is a light purple bar with small corners, an approved leave a neutral ground as high as it with a green line, and what waits is the bar at half its strength with an amber
+  line: the soldier is still there. A leave of a day or two is its line alone, with no icon.
+- **The bar of the phone while the app opens** is a step darker than the light page (`opening-bar`) and takes the page's color once the browser has loaded it: on a
+  bar as light as the page Chrome draws its own loading line blue (D-583).
+**Alternatives rejected:** capsules of a tinted glass (they spoke another language than the lines of the other views, and looked like balloons); a purple run behind the numbers (D-536), which was the one
+thing in the month that looked drawn on.
+**Why:** the owner: the structure was right and the colors dated it.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted

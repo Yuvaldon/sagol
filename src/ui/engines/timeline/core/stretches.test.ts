@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { bars, lanesOf, linesInSight, signEdges, type DaySpan } from './stretches'
+import { bars, joined, lanesOf, linesInSight, signEdges, type DaySpan } from './stretches'
 
 const at = (start: number, end: number): DaySpan => ({ start, end })
 const round2 = (n: number) => Math.round(n * 100) / 100
+
+describe('days away that touch (D-592)', () => {
+  it('are one, whatever order they come in, and others stay apart', () => {
+    expect(joined([at(5, 6), at(1, 2), at(3, 3)])).toEqual([at(1, 3), at(5, 6)])
+    expect(joined([at(1, 6), at(2, 3)])).toEqual([at(1, 6)])
+  })
+})
 
 describe('the bar that says a soldier is present (D-511, G1)', () => {
   const all = (count: number) => Array.from({ length: count }, () => true)

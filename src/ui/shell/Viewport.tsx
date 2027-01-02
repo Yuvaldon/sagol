@@ -1,7 +1,9 @@
 import { useSession, useToday } from '@logic'
+import { useState } from 'react'
 import { EmptyNotice, LoadingNotice } from '../patterns/Notices'
 import { useBoardView } from '../board/views'
 import { EventCalendar } from '../engines/calendar/adapter/phone/EventCalendar'
+import { OwnTurn, OwnTurnContext } from '../engines/calendar/adapter/phone/ownShown'
 import { engineOf } from '../engines/registry'
 import { useNoBoard } from './boardShown'
 import { useScreens } from './screens/screens'
@@ -33,7 +35,9 @@ function OwnCalendar() {
 
 export function Viewport() {
   const screens = useScreens()
-  return screens?.whose.who === 'me' ? <OwnCalendar /> : <BoardViewport />
+  // Both calendars are drawn here, so one's own days open from the one into the other (D-592).
+  const [turn] = useState(() => new OwnTurn())
+  return <OwnTurnContext value={turn}>{screens?.whose.who === 'me' ? <OwnCalendar /> : <BoardViewport />}</OwnTurnContext>
 }
 
 function BoardViewport() {
