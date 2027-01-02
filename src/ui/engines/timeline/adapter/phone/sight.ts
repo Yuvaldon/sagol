@@ -233,8 +233,14 @@ export class SightController {
   /** The browser stops on a whole day by itself; if it ever rests between two, the board goes to the nearer one. */
   private calm(): void {
     clearTimeout(this.restTimer)
+    const from = this.scroller.scrollLeft
     this.restTimer = setTimeout(() => {
       if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
+      // A busy page hears late of a glide: while the board still moves it is not at rest, and where it stops stands (D-561).
+      if (Math.abs(this.scroller.scrollLeft - from) > NEAR_PX) {
+        this.calm()
+        return
+      }
       this.keepTo(null)
       this.fence(null)
       const offset = this.offset()

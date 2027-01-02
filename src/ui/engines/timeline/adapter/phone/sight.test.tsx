@@ -107,6 +107,17 @@ describe('one finger on the board (D-561)', () => {
     expect(scroller.dataset['moves']).toBeUndefined()
   })
 
+  it('keeps where a swipe stops for as long as it glides, also when nothing was told of it for a while', () => {
+    finger('touchstart', 100, 300)
+    finger('touchmove', 140, 300)
+    finger('touchend', 0, 0)
+    scroller.scrollLeft -= 60
+    vi.advanceTimersToNextTimer()
+    expect(posts().some((post) => !post.hidden)).toBe(true)
+    vi.runAllTimers()
+    expect(posts().every((post) => post.hidden)).toBe(true)
+  })
+
   it('never moves the days from the names', () => {
     finger('touchstart', WIDTH - 20, 300)
     finger('touchmove', WIDTH - 90, 302)
