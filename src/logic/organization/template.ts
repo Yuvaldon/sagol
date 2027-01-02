@@ -268,7 +268,8 @@ export function templatePlan(base: TemplateBase, choices: TemplateChoices, names
           id: TagId.parse(crypto.randomUUID()),
           category_id: id,
           name: named(names.tags, tag.key),
-          color_key: tag.color,
+          color_key: null,
+          icon_key: tag.icon,
           sort_order: position,
         }
         steps.push({ stage: 'tags', input })

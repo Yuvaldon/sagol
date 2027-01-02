@@ -1,3 +1,4 @@
+import { TAG_ICONS, tagLookOf, type TagIconKey, type TagLook } from '@config'
 import {
   CreateTagCategoryInput,
   CreateTagInput,
@@ -42,9 +43,14 @@ export function tagSections(categories: readonly TagCategory[], tags: readonly T
   return liveCategories(categories).map((category) => ({ category, tags: tagsOfCategory(tags, category.id) }))
 }
 
-/** A tag's own color, else its category's (D-015). NULL when neither is known. */
+/** A tag's color is its category's (D-546). NULL when that is not known. */
 export function tagColorOf(tag: Tag, categories: readonly TagCategory[]): string | null {
-  return tag.color_key ?? categories.find((category) => category.id === tag.category_id)?.color_key ?? null
+  return categories.find((category) => category.id === tag.category_id)?.color_key ?? null
+}
+
+/** The icons the tags of a category may take (D-546): the set its look brings, in the order they are offered. */
+export function tagIconsOf(category: TagCategory | null): readonly TagIconKey[] {
+  return category === null ? [] : TAG_ICONS[tagLookOf(category.color_key)]
 }
 
 // ------------------------------------------------------------------ categories
@@ -109,21 +115,32 @@ export interface TagFormValues {
   readonly name: string
   /** NULL until one is picked; the schema then answers `required`. */
   readonly category_id: TagCategoryId | null
-  /** NULL inherits the category's color (D-015). */
-  readonly color_key: string | null
+  /** NULL for a tag without an icon. */
+  readonly icon_key: string | null
 }
 
 export function newTagValues(categoryId: TagCategoryId | null): TagFormValues {
-  return { name: '', category_id: categoryId, color_key: null }
+  return { name: '', category_id: categoryId, icon_key: null }
 }
 
 export function tagFormValues(tag: Tag): TagFormValues {
-  return { name: tag.name, category_id: tag.category_id, color_key: tag.color_key }
+  return { name: tag.name, category_id: tag.category_id, icon_key: tag.icon_key }
+}
+
+/** Another category: the icon goes with the one it belongs to (D-546). */
+export function inCategory(values: TagFormValues, category: TagCategory): TagFormValues {
+  const icons: readonly string[] = tagIconsOf(category)
+  return { ...values, category_id: category.id, icon_key: values.icon_key !== null && icons.includes(values.icon_key) ? values.icon_key : null }
+}
+
+/** A press on an icon takes it, and a second press lets it go (D-546). */
+export function withIcon(values: TagFormValues, icon: TagIconKey): TagFormValues {
+  return { ...values, icon_key: values.icon_key === icon ? null : icon }
 }
 
 function createTagInput(values: TagFormValues, tags: readonly Tag[]) {
   const siblings = values.category_id === null ? [] : tagsOfCategory(tags, values.category_id)
-  return { id: TagId.parse(crypto.randomUUID()), ...values, sort_order: nextSortOrder(siblings) }
+  return { id: TagId.parse(crypto.randomUUID()), ...values, color_key: null, sort_order: nextSortOrder(siblings) }
 }
 
 export function tagFormIssues(values: TagFormValues): Issue[] {
@@ -134,17 +151,40 @@ export function toCreateTagInput(values: TagFormValues, tags: readonly Tag[]): C
   return CreateTagInput.parse(createTagInput(values, tags))
 }
 
-/** The category is set at creation only; the name and the color change (D-130). */
+/** The category is set at creation only; the name and the icon change (D-130, D-546). */
 export function toUpdateTagInput(tag: Tag, openedVersion: number, values: TagFormValues): UpdateTagInput | null {
   const changes = {
     ...(values.name === tag.name ? {} : { name: values.name }),
-    ...(values.color_key === tag.color_key ? {} : { color_key: values.color_key }),
+    ...(values.icon_key === tag.icon_key ? {} : { icon_key: values.icon_key }),
   }
   if (Object.keys(changes).length === 0) return null
   return { id: tag.id, expected_version: openedVersion, changes }
 }
 
 // ------------------------------------------------------------- a soldier's tags
+
+/** A tag as a capsule shows it (D-546). */
+export interface ShownTag {
+  readonly id: TagId
+  readonly name: string
+  readonly icon: string | null
+  readonly look: TagLook
+}
+
+export function shownTag(tag: Tag, category: TagCategory | null): ShownTag {
+  return { id: tag.id, name: tag.name, icon: tag.icon_key, look: tagLookOf(category?.color_key ?? null) }
+}
+
+/** The live tags among those held, by their categories' order and then their own. */
+export function shownTags(held: readonly Tag[], categories: readonly TagCategory[]): ShownTag[] {
+  const live = held.filter((tag) => tag.archived_at === null)
+  return categories.toSorted(bySortOrder).flatMap((category) =>
+    live
+      .filter((tag) => tag.category_id === category.id)
+      .toSorted(bySortOrder)
+      .map((tag) => shownTag(tag, category)),
+  )
+}
 
 /** The tag ids each soldier holds. */
 export function tagsBySoldier(rows: readonly SoldierTag[]): ReadonlyMap<SoldierId, readonly TagId[]> {

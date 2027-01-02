@@ -3,17 +3,22 @@ import { describe, expect, it } from 'vitest'
 import {
   copiedRotationTags,
   heldInScopes,
+  inCategory,
   initialLifetimes,
+  newTagValues,
+  shownTags,
   soldierTagGroups,
   soldierTagScopes,
   tagCategoryFormIssues,
   tagColorOf,
   tagFormIssues,
+  tagIconsOf,
   tagSections,
   toScopedTagInputs,
   toUpdateTagCategoryInput,
   toUpdateTagInput,
   toggledTags,
+  withIcon,
 } from './tags'
 
 // Sample rows, test data only.
@@ -43,6 +48,7 @@ function tag(n: number, categoryN: number, name: string, overrides: Partial<Tag>
     category_id: TagCategoryId.parse(uuid(categoryN)),
     name,
     color_key: null,
+    icon_key: null,
     sort_order: n,
     ...audit,
     ...overrides,
@@ -82,8 +88,8 @@ describe('tag sections and colors (D-130)', () => {
     ])
   })
 
-  it("takes a tag's own color, else its category's (D-015)", () => {
-    expect(tagColorOf(DRIVER, CATEGORIES)).toBe('amber')
+  it("takes a tag's color from its category alone (D-546)", () => {
+    expect(tagColorOf(DRIVER, CATEGORIES)).toBe('teal')
     expect(tagColorOf(MEDIC, CATEGORIES)).toBe('teal')
   })
 })
@@ -93,7 +99,7 @@ describe('the tag forms', () => {
     expect(tagCategoryFormIssues({ name: '', selection_mode: 'multiple', default_lifetime: 'persistent', color_key: null })).toEqual(
       expect.arrayContaining([expect.objectContaining({ path: ['name'] }), expect.objectContaining({ path: ['color_key'] })]),
     )
-    expect(tagFormIssues({ name: 'x', category_id: null, color_key: null })).toEqual([
+    expect(tagFormIssues({ name: 'x', category_id: null, icon_key: null })).toEqual([
       expect.objectContaining({ path: ['category_id'] }),
     ])
   })
@@ -105,11 +111,38 @@ describe('the tag forms', () => {
       changes: { selection_mode: 'single', default_lifetime: 'rotation' },
     })
     expect(toUpdateTagCategoryInput(ROLE, 1, { name: 'תפקיד', selection_mode: 'multiple', default_lifetime: 'persistent', color_key: 'teal' })).toBeNull()
-    expect(toUpdateTagInput(MEDIC, 1, { name: 'חובש', category_id: MEDIC.category_id, color_key: 'red' })).toEqual({
+    expect(toUpdateTagInput(MEDIC, 1, { name: 'חובש', category_id: MEDIC.category_id, icon_key: 'medic' })).toEqual({
       id: MEDIC.id,
       expected_version: 1,
-      changes: { color_key: 'red' },
+      changes: { icon_key: 'medic' },
     })
+  })
+})
+
+describe('how a tag looks (D-546)', () => {
+  it('offers the icons of its category, and lets one go by a second press', () => {
+    expect(tagIconsOf(ROLE)).toContain('rifle')
+    expect(tagIconsOf(MARITAL)).toContain('ring')
+    expect(tagIconsOf(MARITAL)).not.toContain('rifle')
+    expect(tagIconsOf(null)).toEqual([])
+    const withRifle = withIcon(newTagValues(ROLE.id), 'rifle')
+    expect(withRifle.icon_key).toBe('rifle')
+    expect(withIcon(withRifle, 'rifle').icon_key).toBeNull()
+  })
+
+  it('lets an icon go with the category it belongs to, and keeps the name', () => {
+    const named = { ...withIcon(newTagValues(ROLE.id), 'rifle'), name: 'x' }
+    expect(inCategory(named, MARITAL)).toEqual({ name: 'x', category_id: MARITAL.id, icon_key: null })
+    expect(inCategory(named, ROLE)).toEqual(named)
+  })
+
+  it('shows the live tags held, by category and in order, with or without an icon', () => {
+    const medic = { ...MEDIC, icon_key: 'medic' }
+    expect(shownTags([MARRIED, RETIRED, DRIVER, medic], CATEGORIES)).toEqual([
+      { id: MEDIC.id, name: 'חובש', icon: 'medic', look: 'steel' },
+      { id: DRIVER.id, name: 'נהג', icon: null, look: 'steel' },
+      { id: MARRIED.id, name: 'נשוי', icon: null, look: 'sand' },
+    ])
   })
 })
 

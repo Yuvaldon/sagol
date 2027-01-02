@@ -498,6 +498,7 @@ describe('the rows of the board (D-105)', () => {
       category_id: ROLE,
       name,
       color_key: null,
+      icon_key: null,
       sort_order,
       ...audit,
     })

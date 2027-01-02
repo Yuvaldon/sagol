@@ -101,7 +101,7 @@ function membership(n: number, soldierN: number, unitId: UnitId): UnitMembership
 }
 
 function tag(id: TagId): Tag {
-  return { id, organization_id: ORGANIZATION, category_id: CATEGORY, name: id, color_key: null, sort_order: 0, ...audit }
+  return { id, organization_id: ORGANIZATION, category_id: CATEGORY, name: id, color_key: null, icon_key: null, sort_order: 0, ...audit }
 }
 
 const TYPE: LeaveType = {

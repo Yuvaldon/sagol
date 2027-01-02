@@ -12,7 +12,7 @@ const audit = { created_at: AT, created_by: null, updated_at: AT, updated_by: nu
 const SOLDIER: Soldier = { id: SoldierId.parse(uuid(50)), organization_id: ORGANIZATION, first_name: 'דנה', last_name: 'לוי', nickname: null, command_rank_id: null, status: 'active', properties: {}, ...audit, version: 3 }
 const ROW: SoldierPrivate = { soldier_id: SOLDIER.id, organization_id: ORGANIZATION, personal_id: '1234567', invite_email: null, phone: '0501234567', ...audit, version: 1 } as SoldierPrivate
 const ROLE: TagCategory = { id: TagCategoryId.parse(uuid(1)), organization_id: ORGANIZATION, name: 'תפקיד', selection_mode: 'multiple', default_lifetime: 'persistent', color_key: 'teal', sort_order: 1, ...audit, version: 1 }
-const MEDIC: Tag = { id: TagId.parse(uuid(11)), organization_id: ORGANIZATION, category_id: ROLE.id, name: 'חובש', color_key: null, sort_order: 1, ...audit, version: 1 }
+const MEDIC: Tag = { id: TagId.parse(uuid(11)), organization_id: ORGANIZATION, category_id: ROLE.id, name: 'חובש', color_key: null, icon_key: null, sort_order: 1, ...audit, version: 1 }
 const ALL: CardEditable = { profile: true, private: true, tags: true }
 
 describe('the card edit in place (OI-401, D-489)', () => {
