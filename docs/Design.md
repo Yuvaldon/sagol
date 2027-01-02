@@ -40,7 +40,7 @@ change that answers it, and what it replaces goes to the table of what was repla
 | S3 | Few reactions: many make people afraid to press. A press on a header, a name or a date never opens something by surprise. |
 | S4 | On every screen, what was pressed (a soldier, a day) is already filled in the form, and an existing leave or request opens. A rule: it lives in `logic`, not in `ui`. |
 | S5 | A decision that is not about the interface never sits in `src/ui` (rule 9, D-510): `check:layers`, and the diff read. |
-| S6 | A color carries a meaning. One brand color, on the main action. No neon, never one hue on the border, the background and the text of a component, no Material look, a plain even background. |
+| S6 | A color carries a meaning. One brand color, on the main action. No neon, never one hue on the border, the background and the text of a component, no Material look, a plain even background. In dark, what is chosen has a neutral gray ground, lighter than what it stands on, and purple is on its sign alone: `check:raw-values` fails on a tinted one (D-588). |
 | S7 | Text of one kind, names above all, has one size on a screen. A name is not cut and not shrunk. |
 | S8 | Nothing drifts sideways while the page scrolls. The tab bar stands at the inline start and "+" at the other end, the same on every screen. As a page scrolls down the bar folds where it stands to one circle with the icon of the place in sight, and "+" goes with it (D-530). |
 | S9 | The controls at the top keep one size (52), also on the way back up. Glass only where something passes under it. |

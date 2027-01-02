@@ -514,6 +514,7 @@ am = amends, ref = refines, ext = extends.
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
+| D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7869,3 +7870,14 @@ alone (whoever chose the other look would see the wrong one first).
   added as waiting, and the days given back apart from them. Until now they were only in words.
 - Who sees only their own calendar lands on the day there. A request to join has no place on the board, and no sign.
 **Why:** the owner: the dates in a list do not say enough; one wants to see the request in the view one likes, in the middle of it, and not filtered.
+
+## D-588 — In dark, what is chosen is gray, and purple is on its sign alone
+2027-01-02 · accepted · amends D-535 · decided by the owner
+- In light the chosen place is a white capsule with a purple sign, and in dark it was a purple capsule with a purple sign: a tone on a tone, as
+  Material has it. Both looks now say it the same way. Two tokens changed and no component: `tab-active`, and `action-soft`, which is also the ground of a
+  chosen day, of a condition that is on and of marked words.
+- Full purple stays on the main action, on a switch that is on and on today.
+- The chosen capsule is 2:1 on its bar and the purple sign on it 4:1. The number of a weekend that has passed is a little lighter in dark, so it is
+  read on a chosen day too.
+- `check:raw-values` fails when the ground of something chosen has a tint in the dark set.
+**Why:** the owner: purple on purple in dark looks odd; a gray ground and the sign in purple.

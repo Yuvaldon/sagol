@@ -346,7 +346,7 @@
     --color-text-muted: #a9a7b0;
     --color-text-faint: #7f7c88;
     --color-weekend: #c3a9d3;
-    --color-weekend-past: #aa91bb;
+    --color-weekend-past: #b199c2;
     --color-past: #77747f;
     --color-inner: #2a2a30;
     --color-toggle-off: #55555e;
@@ -356,7 +356,8 @@
     --color-on-tag-steel: #c3d1e2;
     --color-tag-sand: #3a3733;
     --color-on-tag-sand: #d9d4cb;
-    --color-action-soft: #372b41;
+    /* What is chosen has a gray ground here, as it has a white one in light: purple is the sign on it alone (D-588). */
+    --color-action-soft: #37373e;
     --color-on-action-soft: #ecdff5;
     --color-focus: #cdabe3;
     --color-status-pending-bg: #3a2e14;
@@ -400,7 +401,7 @@
     --color-absence: #8d897f;
     --color-absence-edge: #cfcbc2;
     --color-glass-bar: rgba(40, 40, 46, 0.62);
-    --color-tab-active: #46374f;
+    --color-tab-active: #4f4f57;
     --color-glass-card: rgba(40, 40, 46, 0.55);
     --color-glass-menu: rgba(40, 40, 46, 0.95);
     --color-glass-drawer: rgba(28, 28, 32, 0.95);
