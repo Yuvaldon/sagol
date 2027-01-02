@@ -1,14 +1,15 @@
 import type { CalendarDate, Leave } from '@contracts'
 import { MOTION } from '@config'
 import { t } from '@i18n'
-import { boardPeople, movementDays, movementsReach, reachWindow, useBoardDay, useDeclined, useRowActions, widerReach, type BoardModel, type Declined, type MovementsOfDay, type Reach } from '@logic'
+import { boardPeople, movementDays, movementsReach, reachWindow, useBoardDay, useBoardJump, useDeclined, useRowActions, widerReach, type BoardModel, type Declined, type MovementsOfDay, type Reach } from '@logic'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BoardEngine, Centered, type BoardFrame } from '../../../../board/BoardEngine'
-import { useComeUp } from '../../../../board/day/comeUp'
+import { BAR_PX, useComeUp } from '../../../../board/day/comeUp'
 import { DayGroups, type RowSource } from '../../../../board/day/DayGroups'
 import { dayText } from '../../../../board/day/dayText'
 import { RowListContext, useOpenRow } from '../../../../board/day/openRow'
 import { fadeDay, fadeUnder } from '../../../../board/day/reveal'
+import { SOUGHT_ATTRIBUTE, middleOf, topIn } from '../../../../board/day/sought'
 import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
@@ -122,8 +123,12 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
     const at = target === undefined ? null : element.querySelector<HTMLElement>(`[${DAY}="${target.day}"]`)
     jumped.current = jump.count
     if (at === null) return
-    makeRoom(at.offsetTop)
-    place(at.offsetTop)
+    // A request that was looked for stands in the middle, with the days around it (D-587).
+    const row = jump.count === 0 ? at.querySelector<HTMLElement>(`[${SOUGHT_ATTRIBUTE}]`) : null
+    const middle = row === null ? null : element.scrollTop + topIn(element, row) - middleOf(row.offsetHeight, { height: element.clientHeight, over: LINES_PX, under: BAR_PX })
+    const top = middle === null ? at.offsetTop : Math.max(0, middle)
+    makeRoom(top)
+    place(top)
   }, [jump, days, model.days, place, makeRoom])
 
   const read = useCallback(() => {
@@ -179,9 +184,11 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
 
 export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }) {
   const { day, select } = useBoardDay()
+  const sought = useBoardJump()
   const named = day ?? today
-  const [reach, setReach] = useState<Reach>(() => movementsReach(named))
-  const [jump, setJump] = useState<Jump>({ day: named, count: 0 })
+  const [opening] = useState(sought?.start_date ?? named)
+  const [reach, setReach] = useState<Reach>(() => movementsReach(opening))
+  const [jump, setJump] = useState<Jump>({ day: opening, count: 0 })
   const [sight, setSight] = useState<Reach>({ from: named, to: named })
   const at = sight.from
   const window = useMemo(() => reachWindow(reach, today), [reach, today])

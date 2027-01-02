@@ -33,6 +33,8 @@ export interface BoardLeave {
   /** NULL when the actor may not read the type. */
   readonly type: LeaveType | null
   readonly layer: LeaveLayer
+  /** Other days that are asked for, while it stands approved on its own (D-557). */
+  readonly asked?: Pick<Leave, 'start_date' | 'end_date'> | null
 }
 
 /**
@@ -56,6 +58,7 @@ export function boardLeaves(
       effect: effectiveEffect(leave, type ?? undefined),
       type,
       layer: layerOf(leave),
+      asked: leave.asked_change,
     }
     const own = bySoldier.get(leave.soldier_id)
     if (own === undefined) bySoldier.set(leave.soldier_id, [drawn])

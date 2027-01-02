@@ -2,6 +2,7 @@ import { ARCHIVE_ENTITY, PANEL_IDS, type PeopleListId } from '@config'
 import { t, type I18nKey } from '@i18n'
 import {
   archivedRows,
+  useListPlace,
   usePanel,
   usePeopleList,
   usePeopleLists,
@@ -143,13 +144,15 @@ export function PeopleScreen() {
     offerSearch(searched)
   }, [offerSearch, searched])
   // Leaving the screen lets the words go.
-  useEffect(
-    () => () => {
+  const came = useListPlace()
+  useEffect(() => {
+    // Back from the board, what was searched for is searched for still (D-587).
+    if (came !== null) seek(came.query)
+    return () => {
       offerSearch(false)
       seek('')
-    },
-    [offerSearch, seek],
-  )
+    }
+  }, [came, offerSearch, seek])
   const room: Room = { '--keyboard': `${String(keyboard)}px` }
   return (
     <PageFrame wide high>

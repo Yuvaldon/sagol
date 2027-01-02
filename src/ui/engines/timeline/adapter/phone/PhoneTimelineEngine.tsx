@@ -1,6 +1,6 @@
 import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
-import { datePressed, dayInSight, daysInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
+import { datePressed, dayInSight, daysInSight, jumpLead, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardJump, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
 import { t } from '@i18n'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
@@ -68,7 +68,8 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const { mark, toggle } = useBoardMark()
   const { size, set: setSize } = useRowSize()
   const focusMode = useFocusMode()
-  const [opening] = useState(() => openingDay(day ?? today))
+  const sought = useBoardJump()
+  const [opening] = useState(() => (sought === null ? openingDay(day ?? today) : jumpLead(sought, BOARD.phone.days)))
   // Upright and on its side the phone keeps a number of days of its own, so turning it and back changes nothing.
   const sideways = useIsSideways()
   const paired = useScreens() !== null

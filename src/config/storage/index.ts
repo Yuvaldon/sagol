@@ -37,6 +37,8 @@ export const DEVICE_KEYS = {
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
   /** The height of a row on a phone's timeline (D-511). */
   rowSize: `${STORAGE_PREFIX}.row-size`,
+  /** The view the board was last seen in, which a request opens it in (D-587). */
+  boardView: `${STORAGE_PREFIX}.board-view`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */
   installAnswered: `${STORAGE_PREFIX}.install-answered`,
   /** The invitation to notifications at entry was answered on this phone, by a yes or by "not now" (D-575). */

@@ -73,7 +73,12 @@ export function rowPresence(leaves: readonly BoardLeave[], moves: ReadonlyMap<Le
     }
     if (leave.status === 'approved') {
       absences.push(leave)
-      if (leave.layer === 'request') sign(leave, 'reason', leave)
+      const { asked = null } = leave
+      const both = asked === null ? null : shared(asked, leave)
+      // What stays on days of its own stands whole until it is answered; days that only narrow or stretch sign what changes.
+      if (leave.layer === 'request') sign(leave, 'reason', both ?? leave)
+      if (asked !== null) for (const dates of without(asked, both)) sign(leave, 'waiting', dates)
+      if (both !== null) for (const dates of without(leave, both)) sign(leave, 'given_back', dates)
       continue
     }
     const move = moves.get(leave.id)
@@ -83,6 +88,12 @@ export function rowPresence(leaves: readonly BoardLeave[], moves: ReadonlyMap<Le
     if (move !== undefined) for (const dates of without(move.from, kept)) sign(leave, 'given_back', dates)
   }
   return { absences: joined(absences), signs: signs.toSorted(byStart) }
+}
+
+/** The stretches of days a leave is pressed on: its own with those asked for instead, one where they meet. */
+export function leaveRuns(leave: BoardLeave): LeaveDates[] {
+  const own = { start_date: leave.start_date, end_date: leave.end_date }
+  return joined(leave.asked === undefined || leave.asked === null ? [own] : [own, leave.asked])
 }
 
 /** Whether an approved leave takes the soldier away on a day. */

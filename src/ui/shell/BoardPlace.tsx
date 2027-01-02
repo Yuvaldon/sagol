@@ -1,6 +1,7 @@
 import { FOCUS_MODE } from '@config'
-import { useStartView, useWorkspaceSearch } from '@logic'
+import { useKeepView, useStartView, useWorkspaceSearch } from '@logic'
 import { useEffect, useRef } from 'react'
+import { useBoardView } from '../board/views'
 import { useBoardShown } from './boardShown'
 import type { BuilderTarget } from './builderOpen'
 import { useFocusMode } from './focusMode'
@@ -80,6 +81,10 @@ export function BoardPlace({ name, started, onStarted, building, onBuilt }: Boar
   const boardShown = useBoardShown()
   useStartOnce(started, onStarted)
   useLandscapeFocus()
+  // One's own calendar is no view of the board.
+  const whose = useScreens()?.whose
+  const { view } = useBoardView()
+  useKeepView(whose === undefined || whose.who === 'me' || whose.person !== null ? null : view)
   return (
     <>
       <div className="absolute inset-safe">

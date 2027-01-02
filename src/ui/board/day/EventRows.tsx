@@ -14,9 +14,14 @@ export interface EventRowsProps {
   readonly actionsOf: (leaveId: LeaveId) => readonly RowAction[]
   /** Whose an event is, over everyone's calendar; NULL over one soldier's. */
   readonly soldierOf: ((event: CalendarEvent) => Soldier | null) | null
+  /** Opens the board on an event, from its open row (D-587). */
+  readonly onBoard?: (event: CalendarEvent, row: HTMLElement) => void
+  /** The one whose row opens by itself, and who hears that it has. */
+  readonly led?: LeaveId | null
+  readonly onLed?: () => void
 }
 
-export function EventRows({ events, today, actionsOf, soldierOf }: EventRowsProps) {
+export function EventRows({ events, today, actionsOf, soldierOf, onBoard, led = null, onLed }: EventRowsProps) {
   return (
     <ul className="flex flex-col divide-y divide-divider">
       {events.map((event) => {
@@ -33,6 +38,15 @@ export function EventRows({ events, today, actionsOf, soldierOf }: EventRowsProp
               today={today}
               actions={actionsOf(leave.id)}
               told
+              onBoard={
+                onBoard === undefined
+                  ? undefined
+                  : (row) => {
+                      onBoard(event, row)
+                    }
+              }
+              named={led === leave.id}
+              {...(onLed === undefined ? {} : { onLed })}
             />
           </li>
         )

@@ -1,17 +1,19 @@
 import type { Leave, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { standsAs, useGivenAnswers, useWaitsToBeSent, type RowAction, type RowStep } from '@logic'
-import { Check, Clock, CloudOff, X, type LucideIcon } from 'lucide-react'
+import { standsAs, useBoardJump, useGivenAnswers, useWaitsToBeSent, type RowAction, type RowStep } from '@logic'
+import { CalendarSearch, Check, Clock, CloudOff, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
 import { useScreens } from '../../shell/screens/screens'
 import { askedDaysText } from '../../modules/leaves/leaveText'
+import { CapsuleButton } from '../../shell/manage/CapsuleButton'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../../shell/today/requestActions'
 import { ACTION_LABELS } from './actionLabels'
 import { AnsweredRow } from './AnsweredRow'
 import { LeaveActions, LeaveFacts } from './LeaveFacts'
 import type { RowReason } from './reason'
 import { useRowList, useUnfolded } from './openRow'
+import { SOUGHT_ATTRIBUTE } from './sought'
 
 // A row of a leave or a request, one for every list of the app (D-517, D-537): who and why, and where it stands, which is a
 // stripe at its start and a sign at its end, yellow while it waits, green once settled and red when declined. A press opens it in its place, with its two dates and what may be done; with nothing to do, it is no control. A
@@ -41,6 +43,8 @@ export interface LeaveRowProps {
   readonly beside?: boolean
   /** An event of a day (D-536, D-537): no card, a stripe beside the words and the sign across from it. */
   readonly told?: boolean
+  /** Opens the board on it, from a list of requests (D-587): a sign beside its days, once it is open. */
+  readonly onBoard?: ((row: HTMLElement) => void) | undefined
   /** The row a link led to: it opens once by itself. */
   readonly named?: boolean
   /** Told once it has opened, for whoever may lead to it again. */
@@ -121,7 +125,7 @@ function Words({ leave, name, reason, note, inside, answered, told, unsent }: Wo
   )
 }
 
-export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, beside = false, told = false, named = false, onLed }: LeaveRowProps) {
+export function LeaveRow({ leave, name, reason, note = null, today, actions, inside = false, answered = false, beside = false, told = false, onBoard, named = false, onLed }: LeaveRowProps) {
   const id = useId()
   const panel = useId()
   const list = useRowList()
@@ -129,6 +133,8 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const given = useGivenAnswers().get(leave.id)
   const unsent = useWaitsToBeSent()(leave.id)
   const box = useRef<HTMLDivElement>(null)
+  // The one the board was opened on has the quiet ground of a marked row.
+  const sought = useBoardJump()?.leave_id === leave.id
   const open = list.open === id && actions.length > 0
   const { shown, folding } = useUnfolded(open)
   const { gone } = list
@@ -155,10 +161,11 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   }, [named, offers, open, toggle, unfolded, onLed, id])
   const row = `flex w-full min-w-none items-center gap-md ${told ? 'px-sm' : 'px-lg'} py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
   const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} unsent={unsent} />
-  const ground = beside || inside || told ? '' : 'rounded-card bg-surface'
+  const ground = sought ? 'rounded-card bg-board-mark' : beside || inside || told ? '' : 'rounded-card bg-surface'
+  const marked = sought ? { [SOUGHT_ATTRIBUTE]: '' } : {}
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   const line = beside ? `side-line ${SIDE_LINES[standsAs(leave)]}` : ''
-  if (actions.length === 0) return <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
+  if (actions.length === 0) return <div ref={box} {...marked} data-line={beside ? standsAs(leave) : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
   const answer = (action: RowStep): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
@@ -168,7 +175,7 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const yes = actions.find((action) => action === 'approve' || action === 'approveMove' || action === 'approveChange')
   const no = actions.find((action) => action === 'decline' || action === 'declineAsked' || action === 'declineChange')
   return (
-    <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${shown ? ground : ''} ${line}`}>
+    <div ref={box} {...marked} data-line={beside ? standsAs(leave) : undefined} className={`${shown ? ground : ''} ${line}`}>
       <SwipeRow
         // An open row is not swiped: its answers are in it.
         approve={open || yes === undefined ? null : answer(yes)}
@@ -189,7 +196,24 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
           <div>
             <div className={`flex flex-col gap-md pt-xs pb-lg ${told ? 'px-sm' : 'px-lg'}`}>
               {/* A row with no card has its days right above, by weekday and date. */}
-              {beside ? null : <LeaveFacts leave={leave} today={today} />}
+              {beside ? null : (
+                <div className="flex items-start justify-between gap-sm">
+                  <LeaveFacts leave={leave} today={today} />
+                  {onBoard === undefined ? null : (
+                    // Under the row's own sign.
+                    <span className="-me-md">
+                      <CapsuleButton
+                        labelKey="screens.viewOnBoard"
+                        onPress={() => {
+                          if (box.current !== null) onBoard(box.current)
+                        }}
+                      >
+                        <CalendarSearch aria-hidden size={SIGN} className="text-text-muted" />
+                      </CapsuleButton>
+                    </span>
+                  )}
+                </div>
+              )}
               <LeaveActions
                 leaveId={leave.id}
                 actions={actions}

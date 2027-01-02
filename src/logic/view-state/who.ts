@@ -5,6 +5,7 @@ import { NO_LEAVE_CONDITIONS } from './conditions'
 import { useViewFilter, type ReadRules } from './filter'
 import { useLeaveConditions, useSortRules } from './board'
 import { useChangeSearch, useWorkspaceSearch, type WorkspaceSearch } from './search'
+import { leftJump } from './jump'
 import type { BoardConditions } from '../board/hooks'
 
 // Whose calendar shows (D-536): the reader's own, or everyone's; and, over everyone's, one soldier alone. Who reads nobody
@@ -37,7 +38,7 @@ export function useBoardWho(commands: boolean): BoardWhoState {
   const { who, person } = whoseCalendar(search, commands)
   const choose = useCallback(
     (next: BoardWho) => {
-      change({ who: next === 'all' ? undefined : next, person: undefined })
+      change((current) => ({ ...leftJump(current), who: next === 'all' ? undefined : next, person: undefined }))
     },
     [change],
   )
@@ -52,7 +53,7 @@ export function useOpenPerson(): (person: SoldierId) => void {
   const change = useChangeSearch()
   return useCallback(
     (person) => {
-      change({ tab: undefined, page: undefined, people: undefined, view: 'calendar', who: undefined, day: undefined, person })
+      change((current) => ({ ...leftJump(current), tab: undefined, page: undefined, people: undefined, view: 'calendar', who: undefined, day: undefined, person }))
     },
     [change],
   )

@@ -513,6 +513,7 @@ am = amends, ref = refines, ext = extends.
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
+| D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7854,3 +7855,17 @@ alone (whoever chose the other look would see the wrong one first).
 - `docs/Design.md` says which part is for what. `scripts/old-parts.cjs` names the old parts and the files that still stand on them, and
   `check:layers` refuses them to any other file. A file leaves the list when its screen is rebuilt.
 **Why:** the owner: it makes no sense to go on adding in the old design and then to go over everything.
+
+## D-587 — From a request in its list to its place on the board, and back
+2027-01-02 · accepted · refines D-536, D-540, D-552, D-557 · decided by the owner
+- An open request in "בקשות" has the sign of a soldier's "צפייה ביומן" beside its days, with no word. It opens the board in the view it was last
+  seen in on this phone, on everyone and with no filter, on the request.
+- **Where it lands is the logic's** (`view-state/jump.ts`). The timeline has the request in the middle of its days and its soldier in the middle of the
+  rows, marked as any row is, with a line around the request; one that is longer than what is in sight starts with its first day. The calendar
+  opens on its first day, and the movements have it in the middle. In a list its row has the ground of a marked row.
+- **It is a place of its own in the history.** One press of the phone's back returns to the list: the request is open, as high as it stood, with
+  what was searched for. What was set on the board waits beside the address (`jump.aside`), and is back once the board is opened any other way.
+- **Other days that are asked for** on an approved leave are on the timeline too, as a moved turn's are: the days that stand in green, the days
+  added as waiting, and the days given back apart from them. Until now they were only in words.
+- Who sees only their own calendar lands on the day there. A request to join has no place on the board, and no sign.
+**Why:** the owner: the dates in a list do not say enough; one wants to see the request in the view one likes, in the middle of it, and not filtered.

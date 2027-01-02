@@ -3,6 +3,7 @@ import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
   boardPress,
+  useBoardJump,
   useBoardMark,
   useLeaveCreation,
   useMayAct,
@@ -12,8 +13,10 @@ import {
   type BoardLeave,
   type BoardPress,
 } from '@logic'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { BoardFrame } from '../../../../board/BoardEngine'
+import { BAR_PX } from '../../../../board/day/comeUp'
+import { middleOf, putAt, useOnceSought } from '../../../../board/day/sought'
 import { headingLabel } from '../../../../board/labels'
 import { useShellChrome } from '../../../../shell/chrome'
 import { DayHead, DayLines, DayTints } from './PhoneDays'
@@ -83,10 +86,12 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
   const { openLeave } = frame
   const panel = usePanel()
   const { mark, toggle } = useBoardMark()
-  const { bindScroller: bindToShell, onScroll } = useShellChrome()
+  const sought = useBoardJump()
+  const { bindScroller: bindToShell, onScroll, settle } = useShellChrome()
   const [scroller, setScroller] = useState<HTMLElement | null>(null)
   const [list, setList] = useState<HTMLElement | null>(null)
   const screenPx = useWidth(scroller)
+  const head = useRef<HTMLDivElement>(null)
   const bindScroller = useCallback(
     (element: HTMLElement | null) => {
       setScroller(element)
@@ -103,6 +108,15 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
       bind(null)
     }
   }, [bind, sight])
+
+  // The soldier whose request was looked for stands in the middle of the rows (D-587).
+  useOnceSought(sought !== null, () => {
+    const row = scroller?.querySelector<HTMLElement>(`[data-soldier="${sought?.soldier_id ?? ''}"]`) ?? null
+    if (scroller === null || row === null || screenPx === 0) return false
+    putAt(scroller, row, middleOf(row.offsetHeight, { height: scroller.clientHeight, over: head.current?.offsetHeight ?? 0, under: BAR_PX }))
+    settle(scroller.scrollTop)
+    return true
+  })
 
   const stored = useMemo(() => [...frame.stored.values()], [frame.stored])
   const moves = useRoundMoves(stored)
@@ -166,7 +180,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
       className="board-days group/board isolate h-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-focus -outline-offset-2 focus-visible:outline-2"
     >
       <div className="relative flex min-h-full flex-col" style={{ width: `calc(var(${NAMES}) + var(${DAY}) * ${String(days.length)})` }}>
-        <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar shrink-0 bg-canvas">
+        <div ref={head} role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar shrink-0 bg-canvas">
           <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
           {/* Over the first days as they pass under the names. */}
           <div className="sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
@@ -203,6 +217,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
                     first={first}
                     last={first + rest.count - 1}
                     marked={mark?.soldier_id === item.soldier.id}
+                    sought={sought?.soldier_id === item.soldier.id ? sought.leave_id : null}
                     crossed={mark?.soldier_id === item.soldier.id && markedIndex >= 0 ? markedIndex : null}
                     onMark={markRow.get(item.soldier.id) ?? NOTHING}
                     pressOf={pressOf.get(item.soldier.id) ?? NO_PRESS}
