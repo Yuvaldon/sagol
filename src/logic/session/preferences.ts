@@ -1,3 +1,4 @@
+import { DEVICE_KEYS, WHOLE_DEVICE } from '@config'
 import {
   Appearance,
   SoldierPreferences,
@@ -5,11 +6,13 @@ import {
   type SoldierPreferencesRecord,
 } from '@contracts'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
 import { QUERY_KEYS } from '../queries/client'
 import { useCommand } from '../queries/command'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
+import { useIsViewing } from './viewed'
 
 // The signed-in soldier's own preferences (D-041, D-121). No row means the defaults, which the contract fills in.
 
@@ -93,23 +96,47 @@ export function useUpdateMyPreferences() {
 export type PreferenceSaved = Result<SoldierPreferencesRecord>
 
 export interface AppearancePreference {
-  /** Light until the preferences are read: a soldier who chose dark sees light first, never dark and back (D-181). */
+  /** As this device last showed it until the preferences are read, and the device's own where it never did (D-581). */
   readonly appearance: Appearance
   /** FALSE while the preferences cannot be read, so the choice is not offered (D-076). */
   readonly editable: boolean
   setAppearance(appearance: Appearance): Promise<PreferenceSaved>
 }
 
+/** How this device last showed the app, for what is seen before a soldier is known; the device's own where it never did (D-581). */
+export function useDeviceAppearance(): Appearance {
+  const { device } = usePorts()
+  return useMemo(() => {
+    const kept = Appearance.safeParse(device.local.read(DEVICE_KEYS.appearance, WHOLE_DEVICE))
+    return kept.success ? kept.data : Appearance.enum.system
+  }, [device])
+}
+
 /** The soldier's color scheme (D-181), kept in their own preferences so every device has it. */
 export function useAppearance(): AppearancePreference {
   const preferences = useMyPreferences()
   const save = useUpdateMyPreferences()
+  const onDevice = useDeviceAppearance()
   const value = preferences.status === 'ready' ? preferences.value : null
   return {
-    appearance: value?.appearance ?? Appearance.enum.light,
+    appearance: value?.appearance ?? onDevice,
     editable: value !== null,
     setAppearance(appearance) {
       return save.run({ appearance })
     },
   }
+}
+
+/**
+ * The appearance the workspace is shown in, kept on this device so the next opening starts in it (D-581). What is looked at
+ * as another soldier is theirs, and is not kept.
+ */
+export function useKnownAppearance(): Appearance {
+  const { device } = usePorts()
+  const { appearance, editable } = useAppearance()
+  const viewing = useIsViewing()
+  useEffect(() => {
+    if (editable && !viewing) device.local.write(DEVICE_KEYS.appearance, WHOLE_DEVICE, appearance)
+  }, [device, appearance, editable, viewing])
+  return appearance
 }

@@ -1,3 +1,4 @@
+import { DEVICE_KEYS, WHOLE_DEVICE } from '@config'
 import {
   OrganizationId,
   SoldierId,
@@ -9,7 +10,7 @@ import {
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { allowEverything, fakePorts, wrapperOf } from '../testing/ports'
-import { useAppearance } from './preferences'
+import { useAppearance, useKnownAppearance } from './preferences'
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const ORGANIZATION = OrganizationId.parse(uuid(900))
@@ -89,10 +90,10 @@ describe('preference saves (D-187)', () => {
 })
 
 describe('appearance (D-181)', () => {
-  it('is light until chosen, and keeps the choice with the other preferences', async () => {
+  it('is the device’s until chosen, and keeps the choice with the other preferences', async () => {
     const { ports, updateMyPreferences } = storeOf()
     const { result } = renderHook(() => useAppearance(), { wrapper: wrapperOf(ports) })
-    expect(result.current.appearance).toBe('light')
+    expect(result.current.appearance).toBe('system')
     expect(result.current.editable).toBe(false)
     await waitFor(() => {
       expect(result.current.editable).toBe(true)
@@ -106,5 +107,25 @@ describe('appearance (D-181)', () => {
     expect(updateMyPreferences).toHaveBeenCalledWith(
       expect.objectContaining({ preferences: expect.objectContaining({ appearance: 'dark', create_leaves_as_approved: false }) }),
     )
+  })
+
+  it('opens as this device last showed it, and keeps what the preferences say for the next time', async () => {
+    const { ports, elsewhere } = storeOf()
+    elsewhere({ appearance: 'dark' })
+    const kept = () => ports.device.local.read(DEVICE_KEYS.appearance, WHOLE_DEVICE)
+    ports.device.local.write(DEVICE_KEYS.appearance, WHOLE_DEVICE, 'light')
+    const { result } = renderHook(() => useKnownAppearance(), { wrapper: wrapperOf(ports) })
+    expect(result.current).toBe('light')
+    await waitFor(() => {
+      expect(result.current).toBe('dark')
+    })
+    expect(kept()).toBe('dark')
+  })
+
+  it('reads something else that was kept as the device’s', () => {
+    const { ports } = storeOf()
+    ports.device.local.write(DEVICE_KEYS.appearance, WHOLE_DEVICE, 'purple')
+    const { result } = renderHook(() => useKnownAppearance(), { wrapper: wrapperOf(ports) })
+    expect(result.current).toBe('system')
   })
 })
