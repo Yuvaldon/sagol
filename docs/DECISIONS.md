@@ -373,7 +373,7 @@ am = amends, ref = refines, ext = extends.
 | D-444 | The D-183 update flow is walked in a browser by changing the built worker on disk | tooling | |
 | D-445 | Join linking auto-links on either detail: the invite email, or the personal id with a close name | contracts, domain, data, backend || ref D-451; ref D-548 |
 | D-446 | Names compare leniently: light typos per name part | domain, config, data | |
-| D-447 | Every pending join request carries a derived readiness and, when it needs review, the reason | contracts, domain, data, logic || ref D-451 |
+| D-447 | Every pending join request carries a derived readiness and, when it needs review, the reason | contracts, domain, data, logic || ref D-451; ref D-549 |
 | D-448 | Bulk approval links every `ready` request | logic | |
 | D-449 | Approval fills the soldier's missing invite email too | domain, data || ref D-451 |
 | D-450 | The reviewer of a join request is who approves over its best candidate; platoon commanders review | domain, config, data | ref D-451 |
@@ -408,7 +408,7 @@ am = amends, ref = refines, ext = extends.
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
 | D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
-| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505 |
+| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
@@ -424,7 +424,7 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516 |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -475,6 +475,7 @@ am = amends, ref = refines, ext = extends.
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
 | D-548 | A first entry: the emblem, one question, and in | config, contracts, domain, data, logic, ui, app | |
+| D-549 | A request to join is answered in its row | logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7419,3 +7420,16 @@ One who came to the app for the first time met two forms on a card: a sentence a
 - All of it in the pilot's two screens; the forms of before stay for the rest.
 
 **Why:** the owner: the first moment of a soldier in the app is an entry and not a form, and nobody waits for an approval that their own number can give.
+
+## D-549 — A request to join is answered in its row
+2027-01-02 · accepted · refines D-447, D-450, D-482, D-498, D-536
+A request to join opened a drawer with a question, a block of values and four buttons, and a swipe could let someone in.
+- **In place.** The row stands first among what waits, with a purple stripe and the sign of a person joining where the others have a clock. A press opens the question under it.
+- **Only what does not match**, in words (`joinDifferences`): a personal number that differs, digit beside digit; an address or a name that differs; a list with no number, which
+  the answer fills. Nothing is said of what agrees. What the list holds is never changed by an answer (D-451).
+- **One main answer.** "זה איתי", or "להוסיף ל…" for one the unit does not know: the commander's own unit, else the one with the most people (`joinUnit`). Among several who may be
+  the one, a person marks one first. "מישהו אחר" opens the names with no account, and a name chosen there takes the place of the question, which says again what does not match.
+- **A refusal** is the row's swipe, and asks first. An approval is never a swipe.
+- The drawer and the page of before stay for the rest of the app.
+
+**Why:** the owner: a commander answers who this is, and does not compare two cards.
