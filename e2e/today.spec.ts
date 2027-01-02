@@ -80,8 +80,8 @@ test('a soldier asks for days from the month, and the commander answers on "הי
     await expect(details).toContainText('שני 23.11 - שלישי 24.11')
     await expect(details).toContainText(`${TYPE} · 2 ${he.leaves.days}`)
     await expect(details.getByText(he.leaves.badgePending, { exact: true })).toBeVisible()
-    // Her role may neither edit nor cancel, so the card offers no action.
-    await expect(card.getByRole('group', { name: he.leaves.actionsLabel }).getByRole('button')).toHaveCount(0)
+    // Her role may not edit; the request is her own and waits, so she may take it back, and nothing else (D-555).
+    await expect(card.getByRole('group', { name: he.leaves.actionsLabel }).getByRole('button')).toHaveText([he.leaves.cancel])
     await expectNoAxeViolations(page)
     await card.getByRole('button', { name: he.common.close }).click()
     await expect(card).toHaveCount(0)

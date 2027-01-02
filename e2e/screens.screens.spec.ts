@@ -107,7 +107,10 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await page.getByRole('textbox', { name: he.screens.reason }).fill('תור לרופא')
     await page.getByRole('button', { name: he.leaves.submit, exact: true }).tap()
     await expect(main(page).locator('[data-event="pending"]')).toHaveCount(2)
-    await openDay(page, '2026-11-25')
+    await waitForSettledScreen(page)
+    await day(page, '2026-11-25').tap()
+    await expect(panel(page)).toBeVisible()
+    await waitForSettledScreen(page)
     await panel(page).locator('[data-request]').tap()
     await waitForSettledScreen(page)
     await expectNoAxeViolations(page)
@@ -261,6 +264,38 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await openDay(page, ASKED)
     await expect(panel(page)).toContainText(REASON)
     await expect(panel(page)).toContainText(he.leaves.badgeApproved)
+  })
+
+  const asked = (scope: Locator) => scope.locator('[data-request]').filter({ hasText: he.leaves.changeAsked.trim() })
+
+  await test.step('and asks for one day more, while the leave stays on its own days (D-557)', async () => {
+    await panel(page).locator('[data-request]').filter({ hasText: REASON }).tap()
+    await waitForSettledScreen(page)
+    await panel(page).getByRole('button', { name: he.leaves.requestChange, exact: true }).tap()
+    const form = page.getByRole('dialog', { name: he.leaves.requestChange })
+    // The days it has are no change.
+    await expect(form.getByRole('button', { name: he.leaves.submit, exact: true })).toBeDisabled()
+    await form.getByRole('button', { name: new RegExp(`^${he.request.lastDay}`) }).tap()
+    await form.getByRole('gridcell', { name: /19 בנובמבר/ }).tap()
+    await expectNoAxeViolations(page)
+    await form.getByRole('button', { name: he.leaves.submit, exact: true }).tap()
+    await expect(form).toHaveCount(0)
+    await expect(asked(panel(page))).toContainText('19.11')
+    await expect(panel(page)).toContainText(he.board.waits)
+    await expectNoAxeViolations(page)
+  })
+
+  await signOut(page)
+  await signIn(page, COMMANDER.email)
+
+  await test.step('their commander answers it where every request is answered, and the leave moves', async () => {
+    await page.goto('/')
+    await goTo(page, he.screens.people)
+    await expect(asked(main(page))).toHaveCount(1)
+    await answer(page, NAME, he.leaves.approve)
+    await expect(page.getByRole('status').filter({ hasText: he.today.changeApproved })).toBeVisible()
+    await expect(asked(main(page))).toHaveCount(0)
+    await expectNoAxeViolations(page)
   })
 })
 
