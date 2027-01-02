@@ -19,3 +19,9 @@ export const DOM = {
   /** A drawer that floats over the foot of a phone's screen (D-521). */
   floatingSheet: '[data-floating-sheet]',
 } as const
+
+/** Code that is fetched as it is needed (D-210, D-543). */
+export const DEFERRED = {
+  /** How long after code did not arrive it may be asked for again: whoever opened it is told first. */
+  againMs: 1000,
+} as const
