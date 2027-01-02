@@ -66,7 +66,15 @@ const LIMIT = 'font-bold text-action-solid ring-2 ring-action-solid'
 
 function rangeLook({ starts, ends, follows }: InRange): string {
   if (!starts && !ends) return 'text-text'
-  return follows ? 'bg-action-soft font-bold text-on-action-soft' : 'bg-action-solid font-bold text-on-action'
+  if (!follows) return 'bg-action-solid font-bold text-on-action'
+  return `font-bold text-on-action-soft ${starts && ends ? 'bg-action-soft' : ''}`
+}
+
+/** The ground under a range: it runs to the middle of a full end, and is itself the rounded end of one that follows. */
+function rangeGround({ starts, ends, follows }: InRange): string {
+  const first = follows ? 'start-xs rounded-s-full' : 'start-half'
+  const last = follows ? 'end-xs rounded-e-full' : 'end-half'
+  return `absolute inset-y-snug bg-action-soft ${starts ? first : 'start-none'} ${ends ? last : 'end-none'}`
 }
 
 function nameOf(day: MonthDay): string {
@@ -105,7 +113,7 @@ function Day({
   return (
     <>
       {range === null || (range.starts && range.ends) ? null : (
-        <span aria-hidden className={`absolute inset-y-xs bg-action-soft ${range.starts ? 'start-half' : 'start-none'} ${range.ends ? 'end-half' : 'end-none'}`} />
+        <span aria-hidden className={rangeGround(range)} />
       )}
       {run === 0 || day.state === undefined || day.state === 'round' ? null : (
         <span aria-hidden style={{ inlineSize: runWidth(run) }} className={`absolute inset-y-xs start-none rounded-full ${DAY_LOOKS[day.state]}`} />

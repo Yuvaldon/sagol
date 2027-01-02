@@ -172,9 +172,10 @@ function RepeatRows({ values, until, part, onValues, onPart }: RepeatRowsProps) 
 
 /** Its days as a line of text, each pressed to choose it on the month. */
 function DaysLine({ values, part, onPart }: { readonly values: RequestValues; readonly part: RequestDayPart | null; readonly onPart: (part: RequestDayPart | null) => void }) {
+  // Each is named by what it is and then by what is written on it, so whoever speaks to the phone may say either.
   const side = (which: 'start' | 'end', text: string, label: string, quiet: boolean) => (
     <AriaButton
-      aria-label={label}
+      aria-label={[label, text].join(WORD)}
       aria-expanded={part === which}
       onPress={() => {
         onPart(part === which ? null : which)
@@ -189,11 +190,11 @@ function DaysLine({ values, part, onPart }: { readonly values: RequestValues; re
   return (
     <div className="flex min-w-none flex-1 items-center gap-2xs ps-md">
       <CalendarDays aria-hidden size={ICON} className="me-2xs shrink-0 text-text" />
-      {side('start', first, [t('request.firstDay'), first].join(WORD), false)}
+      {side('start', first, t('request.firstDay'), false)}
       {side(
         'end',
         last === null ? t('request.untilAsk') : [t('request.until'), last].join(WORD),
-        last === null ? t('request.lastDay') : [t('request.lastDay'), last].join(WORD),
+        t('request.lastDay'),
         last === null,
       )}
     </div>
@@ -311,7 +312,8 @@ export function RequestSheet({
           {note}
         </p>
       )}
-      <div className="flex items-center gap-xs">
+      {/* Stays in sight where the month is taller than the screen. */}
+      <div className="sticky -bottom-md -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
         <DaysLine values={values} part={part} onPart={setPart} />
         <AriaButton
           type="submit"
