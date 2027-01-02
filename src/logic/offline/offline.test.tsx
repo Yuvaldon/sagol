@@ -10,7 +10,7 @@ import { useSoldierPrivate } from '../roster/hooks'
 import { LogicProvider } from '../runtime/LogicProvider'
 import { TEST_NOW, allowEverything, fakePorts, organizationIn } from '../testing/ports'
 import { useConnection, useRefusals, useUnsent, useWaitsToBeSent } from './hooks'
-import { opensWithoutNetwork } from './opening'
+import { openingCache, opensWithoutNetwork } from './opening'
 import { EVERY_LEAVE, EVERY_SOLDIER } from './reads'
 
 // The app with no connection, from the ports in (D-578, D-579). Test data only (iron rule 4).
@@ -58,9 +58,9 @@ function record() {
 }
 
 function opened({ kept = record(), connected = false, acts = [] }: { kept?: unknown; connected?: boolean; acts?: unknown[] } = {}) {
-  const state = { connected, stored: LEAVE }
+  const state: { connected: boolean; stored: Leave; heardAt: string | null } = { connected, stored: LEAVE, heardAt: null }
   const listeners = new Set<() => void>()
-  const device = new Map<string, unknown>()
+  const device = new Map<string, unknown>(acts.map((one) => [(one as { id: string }).id, one]))
   const reached = <T,>(answer: () => Result<T>): Promise<Result<T>> => Promise.resolve(state.connected ? answer() : { ok: false, error: { code: 'unavailable' } })
   const transition = vi.fn((input: { expected_version: number }) =>
     reached<Leave>(() => {
@@ -72,7 +72,7 @@ function opened({ kept = record(), connected = false, acts = [] }: { kept?: unkn
   const list = vi.fn((query: LeaveQuery) => reached<Leave[]>(() => ({ ok: true, value: [state.stored].filter((leave) => listHolds(query, leave)) })))
   const ports = {
     ...fakePorts({
-      auth: { mode: 'google', current: () => identity },
+      auth: { mode: 'google', current: () => identity, subscribe: () => () => undefined },
       session: { current: () => reached(() => ({ ok: true, value: linked })), can: (checks: never) => (state.connected ? allowEverything(checks) : reached(() => ({ ok: true, value: [] }))) },
       repositories: {
         organizations: { current: () => (state.connected ? organizationIn().current() : reached(() => ({ ok: true, value: null }))) },
@@ -86,7 +86,8 @@ function opened({ kept = record(), connected = false, acts = [] }: { kept?: unkn
     lastKnown: { kept, build: BUILD, keep: vi.fn(() => Promise.resolve()), forget: vi.fn(() => Promise.resolve()) },
     connection: {
       current: () => state.connected,
-      heardAt: () => null,
+      heardAt: () => state.heardAt,
+      serverDown: () => false,
       subscribe: (listener: () => void) => {
         listeners.add(listener)
         return () => void listeners.delete(listener)
@@ -94,6 +95,7 @@ function opened({ kept = record(), connected = false, acts = [] }: { kept?: unkn
     },
     outbox: {
       kept: acts,
+      read: () => Promise.resolve([...device.values()]),
       keep: (id: string, one: unknown) => Promise.resolve(void device.set(id, one)),
       drop: (id: string) => Promise.resolve(void device.delete(id)),
       forget: () => Promise.resolve(device.clear()),
@@ -227,5 +229,23 @@ describe('the app with no connection (D-578, D-579)', () => {
     await waitFor(() => {
       expect(shown('leave')).toBe('approved a wedding waits')
     })
+  })
+
+  it('still has after an hour what was not on the screen', async () => {
+    const { ports } = opened()
+    const view = show(ports)
+    await waitFor(() => {
+      expect(shown('phone')).toBe('050-0000000')
+    })
+    const { client } = openingCache(ports as never)
+    vi.useFakeTimers()
+    try {
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1_000)
+      expect(client.getQueryData([...QUERY_KEYS.soldierPrivate, EVERY_SOLDIER])).toBeDefined()
+      expect(client.getQueryData(leaveListKey(EVERY_LEAVE))).toBeDefined()
+    } finally {
+      vi.useRealTimers()
+    }
+    view.unmount()
   })
 })

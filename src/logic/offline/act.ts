@@ -26,6 +26,8 @@ export const WaitingAct = z.object({
   user: z.string(),
   at: Timestamp,
   act: z.discriminatedUnion('kind', [RequestAct, AnswerAct]),
+  /** It left the phone once: the server may already hold it, whatever became of its answer. */
+  tried: z.boolean(),
   /** What the server said no with; NULL while the act waits. It stays until its person read it. */
   refused: AppError.nullable(),
 })

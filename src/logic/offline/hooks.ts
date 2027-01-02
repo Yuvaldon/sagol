@@ -27,6 +27,8 @@ export interface ConnectionShown {
   readonly updatedAt: Timestamp | null
   /** Whether that was today. */
   readonly fromToday: boolean
+  /** The phone has a network, and the server does not answer. */
+  readonly serverDown: boolean
 }
 
 export function useConnection(): ConnectionShown {
@@ -36,7 +38,7 @@ export function useConnection(): ConnectionShown {
   const timezone = useTimezone()
   const today = useToday()
   const updatedAt = connected ? null : (connection?.heardAt() ?? openedOn)
-  return { connected, updatedAt, fromToday: updatedAt !== null && timezone !== null && todayIn(timezone, updatedAt) === today }
+  return { connected, updatedAt, serverDown: connection?.serverDown() ?? false, fromToday: updatedAt !== null && timezone !== null && todayIn(timezone, updatedAt) === today }
 }
 
 function useActs(): readonly WaitingAct[] {

@@ -1,4 +1,4 @@
-import { OUTBOX, REMOTE } from '@config'
+import { OUTBOX } from '@config'
 import { LeaveId, SoldierId, type AppError, type Leave, type Result } from '@contracts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TEST_NOW } from '../testing/ports'
@@ -57,13 +57,15 @@ interface World {
 
 function world({ connected = true, kept = [], stored = [], viewing = false }: World = {}) {
   const rows = new Map(stored.map((row) => [row.id, row]))
-  const state = { connected, answers: true, reaches: true, late: 0 }
+  const state = { connected, answers: true, reaches: true, late: 0, viewing, user: USER as string | null, known: true }
+  const identities = new Set<() => void>()
   const calls: string[] = []
   const listeners = new Set<() => void>()
   const carried = async <T>(name: string, work: () => Result<T>): Promise<Result<T>> => {
     calls.push(name)
     if (state.late > 0) await new Promise((done) => setTimeout(done, state.late))
     if (!state.connected || !state.reaches) return UNAVAILABLE
+    if (!state.known) return failed({ code: 'unauthenticated' })
     const result = work()
     return state.answers ? result : UNAVAILABLE
   }
@@ -91,18 +93,25 @@ function world({ connected = true, kept = [], stored = [], viewing = false }: Wo
       const held = rows.get(id)
       return held === undefined ? failed({ code: 'not_found' }) : { ok: true, value: held }
     })
-  const device = new Map<string, unknown>()
+  const device = new Map<string, unknown>(kept.map((one, index) => [(one as { id?: string }).id ?? String(index), one]))
   const onSettled = vi.fn()
   const onUndone = vi.fn()
   const outbox = createOutbox({
     ports: {
       data: { commands: { leaves: commands }, repositories: { leaves: { get } } },
-      auth: { current: () => ({ auth_user_id: USER }) },
+      auth: {
+        current: () => (state.user === null ? null : { auth_user_id: state.user }),
+        subscribe: (listener: () => void) => {
+          identities.add(listener)
+          return () => identities.delete(listener)
+        },
+      },
       time: { now: () => TEST_NOW },
-      ...(viewing ? { viewAs: { current: () => OTHER } } : {}),
+      viewAs: { current: () => (state.viewing ? OTHER : null) },
       connection: {
         current: () => state.connected,
         heardAt: () => null,
+        serverDown: () => false,
         subscribe: (listener: () => void) => {
           listeners.add(listener)
           return () => listeners.delete(listener)
@@ -110,6 +119,7 @@ function world({ connected = true, kept = [], stored = [], viewing = false }: Wo
       },
       outbox: {
         kept,
+        read: () => Promise.resolve([...device.values()]),
         keep: (id: string, act: unknown) => Promise.resolve(void device.set(id, structuredClone(act))),
         drop: (id: string) => Promise.resolve(void device.delete(id)),
         forget: () => Promise.resolve(device.clear()),
@@ -119,7 +129,11 @@ function world({ connected = true, kept = [], stored = [], viewing = false }: Wo
     onSettled,
     onUndone,
   })
-  return { outbox, state, calls, rows, device, onSettled, onUndone }
+  const signIn = (user: string | null) => {
+    state.user = user
+    for (const listener of identities) listener()
+  }
+  return { outbox, state, calls, rows, device, onSettled, onUndone, signIn }
 }
 
 describe('acts with a connection (D-579)', () => {
@@ -222,6 +236,91 @@ describe('acts without one (D-579)', () => {
   })
 })
 
+describe('what may already be on the server (D-579)', () => {
+  it('is not taken back on the phone alone: with no connection it says so, and with one the server takes it back', async () => {
+    const { outbox, state, rows } = world({ connected: false, stored: [leave(1)] })
+    const given = await outbox.step(leave(1), step(leave(1), 'approve') as never)
+    if (!given.ok) throw new Error('refused')
+    // It arrived, and its answer was lost; then the phone lost its connection.
+    state.connected = true
+    state.answers = false
+    await outbox.flush()
+    state.connected = false
+    expect(await outbox.step(given.value, step(given.value, 'reopen') as never)).toEqual(UNAVAILABLE)
+    expect(outbox.acts().filter(waits)).toHaveLength(1)
+    state.connected = true
+    state.answers = true
+    expect(await outbox.step(given.value, step(given.value, 'reopen') as never)).toMatchObject({ ok: true, value: { status: 'pending', version: 3 } })
+    expect(rows.get(leave(1).id)?.status).toBe('pending')
+    expect(outbox.acts()).toEqual([])
+  })
+
+  it('is kept from the moment it leaves, and shows as waiting only when it is late', async () => {
+    const { outbox, state, device } = world({ stored: [leave(1)] })
+    state.late = 20
+    const given = outbox.step(leave(1), step(leave(1), 'approve') as never)
+    expect(device.size).toBe(1)
+    expect(outbox.acts()).toEqual([])
+    expect(await given).toMatchObject({ ok: true })
+    expect(device.size).toBe(0)
+  })
+
+  it('waits while the server does not know who asks, and is not refused for it', async () => {
+    const { outbox, state } = world({ connected: false, stored: [leave(1)] })
+    await outbox.step(leave(1), step(leave(1), 'approve') as never)
+    state.connected = true
+    state.known = false
+    await outbox.flush()
+    expect(outbox.acts().filter(waits)).toHaveLength(1)
+    state.known = true
+    await outbox.flush()
+    expect(outbox.acts()).toEqual([])
+  })
+})
+
+describe('two windows, and two people (D-579)', () => {
+  it('what another window took back is not sent by this one', async () => {
+    const { outbox, state, device, calls } = world({ connected: false, stored: [leave(1)] })
+    await outbox.step(leave(1), step(leave(1), 'approve') as never)
+    device.clear()
+    state.connected = true
+    await outbox.flush()
+    expect(calls).toEqual([])
+    expect(outbox.acts()).toEqual([])
+  })
+
+  it('what one did is neither shown to the next nor sent as them, and waits for its own', async () => {
+    const { outbox, state, calls, signIn } = world({ connected: false, stored: [leave(1)] })
+    const stop = outbox.start()
+    await outbox.step(leave(1), step(leave(1), 'approve') as never)
+    signIn('user-2')
+    await Promise.resolve()
+    expect(outbox.acts()).toEqual([])
+    state.connected = true
+    await outbox.flush()
+    expect(calls).toEqual([])
+    signIn(USER)
+    await vi.waitFor(() => {
+      expect(outbox.acts()).toHaveLength(1)
+    })
+    await outbox.flush()
+    expect(calls).toEqual(['approve 101'])
+    stop()
+  })
+
+  it('nothing is sent while an administrator looks as another soldier (D-507)', async () => {
+    const { outbox, state, calls } = world({ connected: false, stored: [leave(1)] })
+    await outbox.step(leave(1), step(leave(1), 'approve') as never)
+    state.connected = true
+    state.viewing = true
+    await outbox.flush()
+    expect(calls).toEqual([])
+    state.viewing = false
+    await outbox.flush()
+    expect(calls).toEqual(['approve 101'])
+  })
+})
+
 describe('over a reload and a slow line (D-579)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -235,7 +334,7 @@ describe('over a reload and a slow line (D-579)', () => {
     await first.outbox.step(leave(1), step(leave(1), 'approve') as never)
     await first.outbox.step(leave(2), step(leave(2), 'approve') as never)
     const kept = [...first.device.values()]
-    const again = world({ kept: [...kept, { ...(kept[0] as object), user: 'user-2' }, { nonsense: true }], stored: [leave(1), leave(2)] })
+    const again = world({ kept: [...kept, { ...(kept[0] as object), id: uuid(900), user: 'user-2' }, { nonsense: true }], stored: [leave(1), leave(2)] })
     expect(again.outbox.acts()).toHaveLength(2)
     await again.outbox.flush()
     expect(again.calls).toEqual(['approve 101', 'approve 102'])
@@ -260,7 +359,7 @@ describe('over a reload and a slow line (D-579)', () => {
     await outbox.flush()
     expect(calls).toEqual(['approve 101'])
     state.reaches = true
-    await vi.advanceTimersByTimeAsync(REMOTE.askAgainMs)
+    await vi.advanceTimersByTimeAsync(OUTBOX.againMs)
     expect(outbox.acts()).toEqual([])
   })
 })

@@ -1,4 +1,4 @@
-import { OUTBOX, REMOTE } from '@config'
+import { OUTBOX } from '@config'
 import type {
   AppError,
   CreateLeavesForSoldiersInput,
@@ -35,7 +35,8 @@ export interface Outbox {
   readonly flush: () => Promise<void>
   /** Its person read the refusal. */
   readonly dismiss: (id: string) => void
-  readonly stop: () => void
+  /** Sends what waited since the app was last open, and follows who is signed in, until it is stopped. */
+  readonly start: () => Unsubscribe
 }
 
 export interface OutboxDependencies {
@@ -50,16 +51,20 @@ export interface OutboxDependencies {
 
 type Sent = Result<Leave | Leave[]>
 const LATE = 'late'
-const isUnavailable = (result: Sent): boolean => !result.ok && result.error.code === 'unavailable'
+const UNREACHED: Result<never> = { ok: false, error: { code: 'unavailable' } }
+/** The server did not decide: it was not reached, or could not say who asks. The act stands as it was. */
+const isUndecided = (result: Sent): boolean => !result.ok && (result.error.code === 'unavailable' || result.error.code === 'unauthenticated')
 
 export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDependencies): Outbox {
   const { data, auth, time, viewAs, connection, outbox: kept } = ports
   const commands = data.commands.leaves
   const user = (): string | null => auth.current()?.auth_user_id ?? null
+  const isViewing = () => (viewAs?.current() ?? null) !== null
   const listeners = new Set<() => void>()
-  let acts = readActs(kept.kept, user())
-  /** The act on its way now; while there is one, nothing else is sent. */
-  let sending: { readonly id: string; readonly done: Promise<void> } | null = null
+  let whose = user()
+  let acts = readActs(kept.kept, whose)
+  /** The acts on their way now, each with the moment it is answered; while there is one, nothing that waited is sent. */
+  const onTheWay = new Map<string, Promise<unknown>>()
   let again: ReturnType<typeof setTimeout> | null = null
 
   function change(next: readonly WaitingAct[]): void {
@@ -74,21 +79,47 @@ export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDepend
     change(acts.filter((act) => act.id !== id))
     void kept.drop(id)
   }
+  /** What this phone holds, of who is signed in now: another window may have sent it, taken it back or added to it. */
+  async function readAgain(): Promise<void> {
+    const before = acts
+    const stored = await kept.read()
+    // What happened here meanwhile is newer than what was read.
+    if (stored === null || acts !== before) return
+    const held = readActs(stored, user()).filter(({ id }) => !onTheWay.has(id))
+    const next = [...before.filter(({ id }) => onTheWay.has(id)), ...held]
+    if (JSON.stringify(next) !== JSON.stringify(before)) change(next)
+  }
+  /** Another person signed in, here or in another window: what the one before did is not theirs to see or to send. */
+  function onIdentity(): void {
+    if (user() === whose) return
+    whose = user()
+    change([])
+    void readAgain()
+  }
 
   const send = ({ act }: WaitingAct): Promise<Sent> => (act.kind === 'request' ? commands.createForSoldiers(act.input) : commands.transition(act.input))
+
+  /** An act on its way, known as such until `work` is over. */
+  function track<T>(id: string, work: Promise<T>): Promise<T> {
+    onTheWay.set(id, work)
+    void work.finally(() => {
+      if (onTheWay.get(id) === work) onTheWay.delete(id)
+    })
+    return work
+  }
 
   /** Whether the server already holds what the act asked for: an answer that was lost on its way back, not a refusal. */
   async function landed({ act }: WaitingAct): Promise<boolean | null> {
     const [shown] = act.shown
     if (shown === undefined) return false
     const stored = await data.repositories.leaves.get(shown.id)
-    if (!stored.ok) return isUnavailable(stored) ? null : false
+    if (!stored.ok) return isUndecided(stored) ? null : false
     return act.kind === 'request' || (stored.value.status === shown.status && stored.value.reviewed_by === shown.reviewed_by)
   }
 
   /** What an answer does to an act; FALSE when the rest has to wait. */
   async function settle(act: WaitingAct, result: Sent): Promise<boolean> {
-    if (isUnavailable(result)) return false
+    if (isUndecided(result)) return false
     const refusal: AppError | null = result.ok ? null : result.error
     const stands = refusal === null ? true : await landed(act)
     if (stands === null) return false
@@ -98,38 +129,40 @@ export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDepend
   }
 
   function askLater(): void {
-    // The server itself doesn't answer, though there is a connection: once more, a little later.
+    // The server itself did not decide, though there is a connection: once more, a little later.
     if (!connection.current() || again !== null) return
     again = setTimeout(() => {
       again = null
       void flush()
-    }, REMOTE.askAgainMs)
+    }, OUTBOX.againMs)
   }
 
-  async function flush(): Promise<void> {
+  let flushing: Promise<void> | null = null
+  /** One round at a time; whoever asks meanwhile waits for the one under way. */
+  function flush(): Promise<void> {
+    flushing ??= sendWaiting().finally(() => {
+      flushing = null
+    })
+    return flushing
+  }
+
+  async function sendWaiting(): Promise<void> {
     let settled = false
-    while (sending === null && connection.current()) {
+    await Promise.all(onTheWay.values())
+    // Whoever looks as another soldier would send them as that soldier (D-507): they wait until the looking is over.
+    while (connection.current() && !isViewing()) {
+      await readAgain()
       const next = acts.find(waits)
-      if (next?.user !== user() || next === undefined) break
-      const went = await sendOne(next, send(next))
-      if (!went) break
+      if (next === undefined || next.user !== user()) break
+      const act = { ...next, tried: true }
+      put(act)
+      if (!(await track(act.id, send(act).then((answer) => settle(act, answer))))) {
+        askLater()
+        break
+      }
       settled = true
     }
     if (settled) onSettled()
-  }
-
-  /** One act on its way: nothing else goes until it is answered. */
-  async function sendOne(act: WaitingAct, answer: Promise<Sent>): Promise<boolean> {
-    let free: () => void = () => undefined
-    sending = { id: act.id, done: new Promise((done) => (free = done)) }
-    try {
-      const went = await settle(act, await answer)
-      if (!went) askLater()
-      return went
-    } finally {
-      sending = null
-      free()
-    }
   }
 
   async function deliver(act: WaitingAct): Promise<Sent | typeof LATE> {
@@ -138,47 +171,55 @@ export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDepend
       void flush()
       return LATE
     }
-    const answer = send(act)
+    const tried = { ...act, tried: true }
+    // Kept before it is sent: an app that is closed on the way still knows of it. It shows as waiting only once it is late.
+    void kept.keep(tried.id, tried)
+    const answer = track(tried.id, send(tried))
     const first = await Promise.race([answer, new Promise<typeof LATE>((late) => setTimeout(late, OUTBOX.patienceMs, LATE))])
     if (first !== LATE) {
-      if (!isUnavailable(first) || connection.current()) return first
-      put(act)
+      if (!isUndecided(first) || connection.current()) {
+        void kept.drop(tried.id)
+        return first
+      }
+      put(tried)
       return LATE
     }
-    put(act)
-    void sendOne(act, answer).then((went) => {
-      if (!went) return
+    put(tried)
+    void track(tried.id, answer.then((late) => settle(tried, late))).then((went) => {
+      if (!went) {
+        askLater()
+        return
+      }
       onSettled()
       void flush()
     })
     return LATE
   }
 
-  const isViewing = () => (viewAs?.current() ?? null) !== null
   const wrap = (act: WaitingAct['act']): WaitingAct | null => {
     const who = user()
-    return who === null ? null : { id: crypto.randomUUID(), user: who, at: time.now(), act, refused: null }
+    return who === null ? null : { id: crypto.randomUUID(), user: who, at: time.now(), act, tried: false, refused: null }
   }
 
-  /** Takes back what still waits and was not sent; NULL when there is nothing of the kind. */
-  function undo(leave: Leave, transition: TransitionLeaveInput['transition']): Leave | null {
-    for (const waiting of acts) {
-      if (!waits(waiting) || waiting.id === sending?.id || !waiting.act.shown.some(({ id }) => id === leave.id)) continue
-      const { act } = waiting
-      if (act.kind === 'answer' && transition === 'reopen') {
-        drop(waiting.id)
-        onUndone(leave.id, act.before)
-        return act.before
-      }
-      if (act.kind === 'request' && transition === 'cancel') {
-        const shown = act.shown.filter(({ id }) => id !== leave.id)
-        if (shown.length === 0) drop(waiting.id)
-        else put({ ...waiting, act: { ...act, shown, input: { ...act.input, leaves: act.input.leaves.filter(({ id }) => id !== leave.id) } } })
-        onUndone(leave.id, null)
-        return { ...leave, status: 'cancelled' }
-      }
+  /** The act that still waits on this phone and made the leave what the step would take back. */
+  function undoable(leave: Leave, transition: TransitionLeaveInput['transition']): WaitingAct | undefined {
+    const kind = transition === 'reopen' ? 'answer' : transition === 'cancel' ? 'request' : null
+    return acts.find((waiting) => waits(waiting) && waiting.act.kind === kind && waiting.act.shown.some(({ id }) => id === leave.id))
+  }
+
+  /** Takes back what never left the phone. */
+  function undo(leave: Leave, waiting: WaitingAct): Leave {
+    const { act } = waiting
+    if (act.kind === 'answer') {
+      drop(waiting.id)
+      onUndone(leave.id, act.before)
+      return act.before
     }
-    return null
+    const shown = act.shown.filter(({ id }) => id !== leave.id)
+    if (shown.length === 0) drop(waiting.id)
+    else put({ ...waiting, act: { ...act, shown, input: { ...act.input, leaves: act.input.leaves.filter(({ id }) => id !== leave.id) } } })
+    onUndone(leave.id, null)
+    return { ...leave, status: 'cancelled' }
   }
 
   return {
@@ -199,15 +240,20 @@ export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDepend
       return answer === LATE ? { ok: true, value: shown } : answer.ok ? { ok: true, value: [answer.value].flat() } : answer
     },
     async step(leave, input) {
-      const undone = undo(leave, input.transition)
-      if (undone !== null) return { ok: true, value: undone }
+      const undone = undoable(leave, input.transition)
+      if (undone?.tried === false) return { ok: true, value: undo(leave, undone) }
+      if (undone !== undefined) {
+        // The server may already hold it: what became of it comes first, and only then is it taken back there.
+        await flush()
+        if (undoable(leave, input.transition) !== undefined) return UNREACHED
+      }
       const by = actor()
       const answers = input.transition === 'approve' || input.transition === 'reject'
       const shown = by === null || !answers ? null : leaveAfterStep(leave, input.transition, by.soldier_id, time.now())
       const act = shown === null || isViewing() ? null : wrap({ kind: 'answer', input, before: leave, shown: [shown] })
       if (act === null || shown === null) {
         // What is on its way may be this leave's own: the server hears them in the order they were done.
-        await sending?.done
+        await Promise.all(onTheWay.values())
         return commands.transition(input)
       }
       const answer = await deliver(act)
@@ -216,9 +262,14 @@ export function createOutbox({ ports, actor, onSettled, onUndone }: OutboxDepend
     },
     flush,
     dismiss: drop,
-    stop() {
-      if (again !== null) clearTimeout(again)
-      again = null
+    start() {
+      const stopAuth = auth.subscribe(onIdentity)
+      void flush()
+      return () => {
+        stopAuth()
+        if (again !== null) clearTimeout(again)
+        again = null
+      }
     },
   }
 }

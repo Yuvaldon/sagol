@@ -40,6 +40,7 @@ export function readsWithoutNetwork({ data, client, connection, acts }: OfflineR
     return value === null ? result : { ok: true, value }
   }
   const everyLeave = () => client.getQueryData<readonly Leave[]>(leaveListKey(EVERY_LEAVE))
+  const answeredAt = (query: LeaveQuery) => client.getQueryState(leaveListKey(query))?.dataUpdatedAt ?? 0
 
   return {
     ...data,
@@ -54,8 +55,10 @@ export function readsWithoutNetwork({ data, client, connection, acts }: OfflineR
       leaves: {
         async list(query) {
           const result = await orKnown(repositories.leaves.list(query), () => {
+            // The list itself, or every leave where they were read after it.
             const own = client.getQueryData<readonly Leave[]>(leaveListKey(query))
-            return own === undefined ? everyLeave()?.filter((leave) => listHolds(query, leave)) : [...own]
+            const every = everyLeave()
+            return every !== undefined && (own === undefined || answeredAt(EVERY_LEAVE) > answeredAt(query)) ? every.filter((leave) => listHolds(query, leave)) : own && [...own]
           })
           return result.ok ? { ok: true, value: withWaiting(result.value, query, acts()) } : result
         },

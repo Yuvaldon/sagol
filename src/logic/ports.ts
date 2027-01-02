@@ -167,14 +167,18 @@ export interface LastKnownPort {
 /** Whether the server is reached from this device (D-578), as its calls tell. */
 export interface ConnectionPort {
   readonly current: () => boolean
-  /** When the server last answered since the app opened; NULL until it did. */
+  /** When the server last answered with data since the app opened; NULL until it did. */
   readonly heardAt: () => Timestamp | null
+  /** With no connection: whether the server itself is what does not work. */
+  readonly serverDown: () => boolean
   readonly subscribe: (listener: () => void) => Unsubscribe
 }
 
 /** What was done with no connection and waits on this device to be sent (D-579). `kept` is read before the app is drawn. */
 export interface OutboxPort {
   readonly kept: readonly unknown[]
+  /** What it holds now, which another window of the app may have changed; NULL where the device could not say. */
+  readonly read: () => Promise<readonly unknown[] | null>
   readonly keep: (id: string, act: unknown) => Promise<void>
   readonly drop: (id: string) => Promise<void>
   readonly forget: () => Promise<void>

@@ -3,7 +3,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { showLeave } from '../leaves/cache'
 import type { LogicPorts } from '../ports'
 import { createQueryClient } from '../queries/client'
-import { readKept, restoreKept } from '../queries/lastKnown'
+import { holdKept, readKept, restoreKept } from '../queries/lastKnown'
 import { readActs, shownLeaves } from './act'
 
 // What the app opens on, before the server has answered anything (D-543, D-578).
@@ -25,6 +25,7 @@ export function opensWithoutNetwork(ports: LogicPorts): boolean {
  */
 export function openingCache(ports: LogicPorts): { readonly client: QueryClient; readonly openedOn: Timestamp | null } {
   const client = createQueryClient()
+  if (ports.connection !== undefined) holdKept(client)
   const record = keptFor(ports)
   if (record === null) return { client, openedOn: null }
   restoreKept(client, record, ports.time.now())

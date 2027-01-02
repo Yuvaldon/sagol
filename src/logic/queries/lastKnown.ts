@@ -46,7 +46,8 @@ const KeptRecord = z.object({
   /** The signed-in user it was kept for. */
   user: z.string(),
   at: Timestamp,
-  entries: z.array(z.tuple([z.array(z.unknown()), z.unknown()])),
+  /** The key of each answer, what it was, and when it was given. */
+  entries: z.array(z.tuple([z.array(z.unknown()), z.unknown(), z.number()])),
 })
 type KeptRecord = z.infer<typeof KeptRecord>
 
@@ -66,15 +67,26 @@ function isKept(key: QueryKey): boolean {
   return scope === QUERY_KEYS.organization[0] && KEPT_TABLES.has(table)
 }
 
+/**
+ * What may be needed with no connection is never let go of for not being on the screen (D-578): a list that was read an hour
+ * ago is still the one to show when its screen is opened.
+ */
+export function holdKept(client: QueryClient): void {
+  const scopes: readonly QueryKey[] = [QUERY_KEYS.session, QUERY_KEYS.can, ...[...KEPT_TABLES].map((table) => [QUERY_KEYS.organization[0], table])]
+  for (const scope of scopes) client.setQueryDefaults(scope, { gcTime: Infinity })
+}
+
 /** What to keep of the cache now; NULL when nothing may be kept: no one linked, or an administrator looks as another. */
 export function keptOf(client: QueryClient, { build, now }: KeepingContext): KeptRecord | null {
   const session = client.getQueryData<Session>(QUERY_KEYS.session)
   if (session?.status !== 'linked' || viewedSoldierOf(session) !== null) return null
+  // An answer that was not asked again for so long says nothing of who is where, even in a record of today.
+  const oldest = Date.parse(now) - LAST_KNOWN.maxAgeMs
   const entries = client
     .getQueryCache()
     .getAll()
-    .filter((query) => stands(query) && isKept(query.queryKey))
-    .map((query): [unknown[], unknown] => [[...query.queryKey], query.state.data])
+    .filter((query) => stands(query) && isKept(query.queryKey) && query.state.dataUpdatedAt > oldest)
+    .map((query): [unknown[], unknown, number] => [[...query.queryKey], query.state.data, query.state.dataUpdatedAt])
   return { build, user: session.identity.auth_user_id, at: now, entries }
 }
 
@@ -91,12 +103,12 @@ export function readKept(raw: unknown, user: string | null, { build, now }: Keep
  * actor may do are asked per day (D-107): yesterday's stand for today's until today's arrive.
  */
 export function restoreKept(client: QueryClient, record: KeptRecord, now: KeepingContext['now']): void {
-  for (const [key, data] of record.entries) client.setQueryData(key, data)
+  for (const [key, data, updatedAt] of record.entries) client.setQueryData(key, data, { updatedAt })
   const timezone = client.getQueryData<Organization | null>(QUERY_KEYS.organization)?.timezone
   if (timezone !== undefined) {
     const today = todayIn(timezone, now)
-    for (const [key, data] of record.entries) {
-      if (key[0] === QUERY_KEYS.can[0] && key[1] !== today) client.setQueryData([key[0], today, ...key.slice(2)], data)
+    for (const [key, data, updatedAt] of record.entries) {
+      if (key[0] === QUERY_KEYS.can[0] && key[1] !== today) client.setQueryData([key[0], today, ...key.slice(2)], data, { updatedAt })
     }
   }
   void client.invalidateQueries({ refetchType: 'none' })

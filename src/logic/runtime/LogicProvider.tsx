@@ -124,11 +124,11 @@ export function LogicProvider({ ports: given, children }: { ports: LogicPorts; c
         })
       }
     }
-    void outbox.flush()
+    const stopOutbox = outbox.start()
     const stopConnection = ports.connection?.subscribe(reached)
     return () => {
       stopConnection?.()
-      outbox.stop()
+      stopOutbox()
     }
   }, [client, ports, outbox])
 
