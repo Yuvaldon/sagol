@@ -19,6 +19,7 @@ import { NOTIFICATIONS } from '@config'
 import {
   isAnswer,
   isRotationLeaveType,
+  isClosedRotation,
   pushPayloadOf,
   pushRecipients,
   readersOf,
@@ -87,6 +88,7 @@ const READ_TABLES: readonly TableName[] = [
   'units',
   'soldiers',
   'command_ranks',
+  'deployments',
   'seniority_overrides',
   'unit_memberships',
   'soldier_accounts',
@@ -287,7 +289,12 @@ async function summariesOf(store: Store, now: Timestamp): Promise<Delivery[]> {
     if (sent.some((row) => row.day === day)) continue
     await tableOf(store, 'push_summaries').add(parsedRow('push_summaries', { id: crypto.randomUUID(), organization_id: id, day, sent_at: now }))
     const rows = await tableOf(store, 'leaves').where('organization_id').equals(id).toArray()
-    const waiting = rows.map((row) => parsedRow('leaves', row)).filter(waitsForAnswer)
+    const soldiers = await tableOf(store, 'soldiers').where('organization_id').equals(id).toArray()
+    const rotations = await tableOf(store, 'deployments').where('organization_id').equals(id).toArray()
+    // What nobody can answer any more is not asked for every evening: a soldier who left, and a rotation that was closed.
+    const gone = new Set(soldiers.map((row) => parsedRow('soldiers', row)).filter(({ archived_at }) => archived_at !== null).map((soldier) => soldier.id))
+    const closed = new Set(rotations.map((row) => parsedRow('deployments', row)).filter(isClosedRotation).map((rotation) => rotation.id))
+    const waiting = rows.map((row) => parsedRow('leaves', row)).filter((leave) => waitsForAnswer(leave) && !gone.has(leave.soldier_id) && !closed.has(leave.deployment_id))
     if (waiting.length === 0) continue
     const installs = await installsOf(store, id, now)
     const recipients = await chosen(store, installs, (audience) => summaryRecipients(waiting, audience))
