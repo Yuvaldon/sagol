@@ -7698,6 +7698,7 @@ A swipe over the month only changed it once the finger had left, so nothing said
   only after a yes, since a phone asks once. The sentence speaks of the home screen to everyone but who
   opened the app from there. On Android a yes first offers the home screen where the browser can; on an iPhone outside the
   installed app it shows how to add it, and the installed app, which is another store, asks again.
+- It stands over the two screens alone, and not over a tool's page.
 - "Not now", and a phone that answered no, are told once that it stays in the profile. Who answers others is told how it comes
   (D-571).
 - It takes the place of the install offer of D-274 there; the row in the profile stays.
