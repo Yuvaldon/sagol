@@ -20,9 +20,10 @@ export function OwnDays({ days, rest, open, written, turns, children }: OwnDaysP
   const turn = turns ? place : null
   const [left, setLeft] = useState(() => turn?.leftFor(open) ?? null)
   useEffect(() => {
+    // Once the movement is over, and not in its last frames: what it leaves is drawn anew.
     const over = setTimeout(() => {
       setLeft(null)
-    }, MOTION.rollMs)
+    }, MOTION.rollMs + MOTION.uiMs)
     return () => {
       clearTimeout(over)
     }

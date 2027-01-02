@@ -69,7 +69,7 @@ test('one’s own days rest over everyone’s calendar, and open into one’s ow
     const places = page.getByRole('radiogroup', { name: he.board.ownRest })
     await expect(places.getByRole('radio')).toHaveCount(3)
     await expectNoAxeViolations(page)
-    await places.getByRole('radio', { name: he.board.ownRests.under }).tap()
+    await places.locator('label').nth(1).tap()
     await expect(own(page)).toHaveAttribute('data-own-day', 'under')
     await page.reload()
     await waitForSettledScreen(page)
