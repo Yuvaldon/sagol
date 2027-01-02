@@ -8,7 +8,8 @@ import { useDrawerTitle } from './drawerFoot'
 import { FailureNotice } from './Notices'
 
 // The frame of every form in a drawer (D-024): a title, the fields, the refusal if there is one, and
-// the actions. In a drawer the title is the drawer's own, the one action stands at its foot, and ✕ is what leaves it (D-545); anywhere else "ביטול" stands
+// the actions. In a drawer the title is the drawer's own, the one action stands at its foot, and what leaves it is the way back to the list it was opened from, or
+// ✕ where there is none (D-545); anywhere else "ביטול" stands
 // beside it. Each form brings its fields, and `forms.ts` connects them to the field codes (D-068).
 
 export interface EntityFormProps {
@@ -21,6 +22,8 @@ export interface EntityFormProps {
   readonly onReload?: (() => void) | undefined
   readonly onSubmit: () => void
   readonly onCancel: () => void
+  /** Leaving the form closes its whole drawer, as ✕ does, so there is no way back to show. */
+  readonly closes?: boolean
   readonly children: ReactNode
 }
 
@@ -32,11 +35,12 @@ export function EntityForm({
   onReload,
   onSubmit,
   onCancel,
+  closes = false,
   children,
 }: EntityFormProps) {
   const id = useId()
   const title = titleKey === null ? null : t(titleKey)
-  const inDrawer = useDrawerTitle(title)
+  const inDrawer = useDrawerTitle(title, closes ? null : onCancel)
   return (
     <form
       id={id}

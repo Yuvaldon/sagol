@@ -66,6 +66,8 @@ function Panel() {
   const small = useFeature(FEATURE_IDS.twoScreens)
   if (panel.panel !== PANEL_IDS.leaves) return null
   if (panel.entity === ROUND_ENTITY) {
+    // Without the planner, a turn for several soldiers is entered here in the two screens only: elsewhere the form of a new leave still does it.
+    if (!plans && !small) return null
     return (
       <StopDrawer inUrl title={t(plans ? 'manage.round.title' : 'deployments.addTurn')} opensAt="full" onClose={panel.close}>
         <Body />

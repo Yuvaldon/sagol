@@ -98,6 +98,7 @@ export function SoldierCreateForm({
       submitKey="common.create"
       isPending={create.isPending}
       failure={state.failure}
+      closes
       onCancel={panel.close}
       onSubmit={() => {
         void form.handleSubmit()

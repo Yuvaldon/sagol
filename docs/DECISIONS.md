@@ -7362,7 +7362,8 @@ The forms of before stay for the full product (D-502).
 2027-01-02 · accepted · refines D-024, D-454, D-521
 Drawers ended in two small buttons at a corner, some in a wide one, and a card could show two saves.
 - **One main action**, as wide as the drawer, at its foot and always in sight, also over the phone's keyboard (`DrawerAction`). **✕ leaves the drawer**, and there is no
-  "ביטול" beside the action. A form opened from a list inside a drawer goes back to it with the phone's own back.
+  "ביטול" beside the action. A form opened from a list inside a drawer has an arrow back to that list
+  before its title, since ✕ and the phone's back both leave the whole drawer (D-332).
 - **One frame** for what every drawer holds (`DrawerFrame`): its title, its tools beside ✕, the body that scrolls and the foot. The sheet of stops and the modules' drawer
   both draw it.
 - A form opened in a drawer takes the drawer's title for as long as it is there, so nothing is named twice. Every field is a filled capsule with no line around it, its name

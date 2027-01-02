@@ -261,6 +261,7 @@ export function RuleForm({ rule, units, levels, categories, tags, ranks, deploym
       isPending={create.isPending || update.isPending}
       failure={state.failure}
       onReload={onReload}
+      closes={opened === null}
       onCancel={backToList}
       onSubmit={() => {
         void form.handleSubmit()

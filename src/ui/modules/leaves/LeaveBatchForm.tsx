@@ -83,6 +83,7 @@ export function LeaveBatchForm({
       submitKey="leaves.batchSubmit"
       isPending={createBatch.isPending}
       failure={state.failure}
+      closes
       onCancel={panel.close}
       onSubmit={() => {
         void form.handleSubmit()
