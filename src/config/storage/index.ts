@@ -59,4 +59,14 @@ export const LAST_KNOWN = {
   keepAfterMs: 1_500,
   /** Older than this it is not shown: what it says of who is where would mislead. */
   maxAgeMs: 7 * 24 * 60 * 60 * 1_000,
+  /** How often at most the lists a phone keeps whole are read again while the app is open (D-577). */
+  rereadAfterMs: 10 * 60 * 1_000,
+} as const
+
+/** What was done with no connection and waits on this phone to be sent (D-578). In a database of its own, gone at sign-out. */
+export const OUTBOX = {
+  database: `${STORAGE_PREFIX}.outbox`,
+  store: 'outbox',
+  /** An act the server hasn't answered by then goes on by itself, and the screen doesn't wait for it. */
+  patienceMs: 4_000,
 } as const
