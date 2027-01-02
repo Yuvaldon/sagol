@@ -1,5 +1,6 @@
 import { REMOTE, STORAGE_KEYS } from '@config'
 import type { AsyncResult, AuthIdentity, GoogleAuthProvider, Result } from '@contracts'
+import { browserKeptUser } from '../device/keptUser'
 import { identityOfSupabaseUser } from '../server/supabaseIdentity'
 
 // Google sign-in through Supabase Auth (D-207). The auth client keeps the session, refreshes its
@@ -24,16 +25,27 @@ export interface SupabaseAuthClient {
 
 export interface GoogleAuth {
   readonly provider: GoogleAuthProvider
-  /** The access token of the current session, refreshed by the client; null when signed out. */
+  /**
+   * The access token of the current session, renewed by the client; null when signed out. Rejects while someone is signed
+   * in and the client cannot vouch for a token: the call then fails as `unavailable`, never as made by no one (D-543).
+   */
   accessToken(): Promise<string | null>
 }
 
 export interface GoogleAuthOptions {
   /** Where the OAuth redirect returns: the app's own origin. */
   readonly redirectTo: string
+  /**
+   * The user of the session the auth client keeps on this device, read without waiting for it (D-543); `null` when it
+   * keeps none. Absent, the provider waits until the client has read its session.
+   */
+  readonly keptUser?: () => unknown
 }
 
 const UNAVAILABLE: Result<never> = { ok: false, error: { code: 'unavailable' } }
+
+/** The event the auth client tells a new listener the session it starts with. */
+const INITIAL_SESSION = 'INITIAL_SESSION'
 
 function sameIdentity(left: AuthIdentity | null, right: AuthIdentity | null): boolean {
   return JSON.stringify(left) === JSON.stringify(right)
@@ -42,8 +54,10 @@ function sameIdentity(left: AuthIdentity | null, right: AuthIdentity | null): bo
 /**
  * Builds the provider once the client has read its session, which includes exchanging the code of
  * a returning redirect. A session whose user is not a Google identity is ended, never shown.
+ * Who signed in on this device before is known at once from the session it keeps (D-543): the client renews its token
+ * beside the app, not before it, and every request still waits for a token the client vouches for.
  */
-export async function createGoogleAuthProvider(client: SupabaseAuthClient, { redirectTo }: GoogleAuthOptions): Promise<GoogleAuth> {
+export async function createGoogleAuthProvider(client: SupabaseAuthClient, { redirectTo, keptUser }: GoogleAuthOptions): Promise<GoogleAuth> {
   const listeners = new Set<(identity: AuthIdentity | null) => void>()
   let identity: AuthIdentity | null = null
 
@@ -56,9 +70,16 @@ export async function createGoogleAuthProvider(client: SupabaseAuthClient, { red
     for (const listener of [...listeners]) listener(next)
   }
 
-  const initial = await client.getSession().catch(() => null)
-  accept(initial?.data.session ?? null)
-  client.onAuthStateChange((_event, session) => {
+  const kept = keptUser === undefined ? null : identityOfSupabaseUser(keptUser())
+  if (kept === null) {
+    const initial = await client.getSession().catch(() => null)
+    accept(initial?.data.session ?? null)
+  } else {
+    identity = kept
+  }
+  client.onAuthStateChange((event, session) => {
+    // A token that could not be renewed just now is no sign-out: the client still keeps the session, and tries again.
+    if (session === null && event === INITIAL_SESSION && kept !== null && identityOfSupabaseUser(keptUser?.()) !== null) return
     accept(session)
   })
 
@@ -92,8 +113,11 @@ export async function createGoogleAuthProvider(client: SupabaseAuthClient, { red
     provider,
     async accessToken() {
       if (identity === null) return null
-      const current = await client.getSession().catch(() => null)
-      return current?.data.session?.access_token ?? null
+      const { data } = await client.getSession()
+      if (data.session !== null) return data.session.access_token
+      // Signed out while the client read it, or a token that could not be renewed just now.
+      if (provider.current() === null) return null
+      throw new Error('no access token')
     },
   }
 }
@@ -120,5 +144,5 @@ export async function loadGoogleAuth({ url, apiKey }: SupabaseAuthServerAddress,
     autoRefreshToken: true,
     detectSessionInUrl: true,
   })
-  return createGoogleAuthProvider(client, options)
+  return createGoogleAuthProvider(client, { keptUser: browserKeptUser, ...options })
 }

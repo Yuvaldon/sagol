@@ -81,6 +81,47 @@ describe('Google auth provider (D-207)', () => {
     expect(await accessToken()).toBeNull()
   })
 
+  it('opens for who the device keeps, without waiting for the client to renew the token (D-543)', async () => {
+    const fake = fakeClient(null)
+    let renewed: () => void = () => undefined
+    const session = { access_token: 'token-2', user: googleUser() }
+    const client: SupabaseAuthClient = {
+      ...fake.client,
+      getSession: () =>
+        new Promise((resolve) => {
+          renewed = () => {
+            resolve({ data: { session }, error: null })
+          }
+        }),
+    }
+    const { provider, accessToken } = await createGoogleAuthProvider(client, { ...OPTIONS, keptUser: () => googleUser() })
+    expect(provider.current()?.auth_user_id).toBe(USER_ID)
+    const token = accessToken()
+    renewed()
+    expect(await token).toBe('token-2')
+  })
+
+  it('stays signed in while the token cannot be renewed, and never calls as no one; a real sign-out ends it', async () => {
+    const fake = fakeClient(null)
+    let kept: unknown = googleUser()
+    const { provider, accessToken } = await createGoogleAuthProvider(fake.client, { ...OPTIONS, keptUser: () => kept })
+    const heard: unknown[] = []
+    provider.subscribe((identity) => heard.push(identity))
+    fake.emit('INITIAL_SESSION', null)
+    expect(provider.current()?.auth_user_id).toBe(USER_ID)
+    await expect(accessToken()).rejects.toThrow()
+    kept = null
+    fake.emit('SIGNED_OUT', null)
+    expect(heard).toEqual([null])
+    expect(await accessToken()).toBeNull()
+  })
+
+  it('waits for the client where the device keeps no one', async () => {
+    const { client } = fakeClient({ access_token: 'token-1', user: googleUser() })
+    const { provider } = await createGoogleAuthProvider(client, { ...OPTIONS, keptUser: () => null })
+    expect(provider.current()?.auth_user_id).toBe(USER_ID)
+  })
+
   it('ends a session whose user is not a Google identity', async () => {
     const user = { ...googleUser(), app_metadata: { provider: 'email' } }
     const fake = fakeClient({ access_token: 'token-1', user })
