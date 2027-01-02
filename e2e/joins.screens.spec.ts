@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { drawer } from './support/leaves.ts'
 import { setUpPlatoon } from './support/platoon.ts'
-import { ORGANIZATION, OWNER, capsule, expectNoAxeViolations, navigation, openModule, openProfile, signIn, signOut, waitForSettledScreen } from './support/workspace.ts'
+import { ORGANIZATION, OWNER, capsule, expectNoAxeViolations, navigation, openModule, openTab, signIn, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // Who wants to join, answered in the row (D-549), from the entry that asked (D-548).
 
@@ -69,7 +69,7 @@ test('one who asks to join is answered where the request stands, by what does no
   })
 
   await test.step('the tools have no second door to what waits, and the linked accounts are among the settings', async () => {
-    await (await openProfile(page)).getByRole('button', { name: he.navigation.tab, exact: true }).tap()
+    await openTab(page, 'manage')
     const tool = (name: string) => main(page).getByRole('button', { name, exact: true })
     await expect(tool(he.soldiers.open)).toBeVisible()
     await expect(tool(he.inbox.open)).toHaveCount(0)
