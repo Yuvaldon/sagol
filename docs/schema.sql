@@ -50,6 +50,9 @@
 -- Revision 3.5 changes vs revision 3.4
 --   + announcements, announcement_reads: a message of an administrator, read once (D-576)
 --   + push_summaries: the days whose summary went out (D-572)
+--
+-- Revision 3.6 changes vs revision 3.5
+--   + sheet_links, sheet_people, sheet_rows: the sync to the company's sheet (D-600)
 -- =============================================================================
 
 -- Extensions live outside the app's schema (D-188).
@@ -795,6 +798,59 @@ CREATE TABLE IF NOT EXISTS "push_summaries" (
 	"sent_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	PRIMARY KEY("id"),
 	CONSTRAINT "push_summaries_day_key" UNIQUE ("organization_id", "day")
+);
+
+-- -----------------------------------------------------------------------------
+-- The sync to the company's sheet (D-600)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS "sheet_links" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"sheet_id" VARCHAR(100) NOT NULL,
+	"is_active" BOOLEAN NOT NULL,
+	"started_at" TIMESTAMPTZ,
+	"names" JSONB NOT NULL,
+	"steps" JSONB NOT NULL,
+	"differences" JSONB NOT NULL,
+	"failure" VARCHAR(20),
+	"failing_since" TIMESTAMPTZ,
+	"checked_at" TIMESTAMPTZ,
+	"equal_at" TIMESTAMPTZ,
+	"asked_at" TIMESTAMPTZ,
+	"leased_until" TIMESTAMPTZ,
+	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"created_by" UUID NOT NULL REFERENCES "soldiers"("id"),
+	"changed_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"changed_by" UUID NOT NULL REFERENCES "soldiers"("id"),
+	PRIMARY KEY("id"),
+	CONSTRAINT "sheet_links_organization_key" UNIQUE ("organization_id"),
+	CONSTRAINT "sheet_links_failure_check" CHECK ("failure" IS NULL OR "failure" IN ('unreachable', 'refused', 'layout', 'full', 'other_file', 'internal'))
+);
+
+CREATE TABLE IF NOT EXISTS "sheet_people" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"soldier_id" UUID NOT NULL REFERENCES "soldiers"("id"),
+	"sheet_name" VARCHAR(200),
+	"is_marked" BOOLEAN NOT NULL,
+	"is_overruled" BOOLEAN NOT NULL,
+	PRIMARY KEY("id"),
+	CONSTRAINT "sheet_people_soldier_key" UNIQUE ("soldier_id"),
+	CONSTRAINT "sheet_people_name_key" UNIQUE ("organization_id", "sheet_name")
+);
+
+CREATE TABLE IF NOT EXISTS "sheet_rows" (
+	"leave_id" UUID NOT NULL REFERENCES "leaves"("id"),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"sheet_name" VARCHAR(200) NOT NULL,
+	"start_date" DATE NOT NULL,
+	"end_date" DATE NOT NULL,
+	"status" VARCHAR(20) NOT NULL,
+	"written_at" TIMESTAMPTZ NOT NULL,
+	"sending" JSONB,
+	PRIMARY KEY("leave_id"),
+	CONSTRAINT "sheet_rows_status_check" CHECK ("status" IN ('approved', 'rejected', 'other'))
 );
 
 -- -----------------------------------------------------------------------------

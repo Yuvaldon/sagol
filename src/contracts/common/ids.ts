@@ -77,6 +77,13 @@ export type AnnouncementReadId = z.infer<typeof AnnouncementReadId>
 export const PushSummaryId = z.uuid().brand<'PushSummaryId'>()
 export type PushSummaryId = z.infer<typeof PushSummaryId>
 
+/** The organization's link to the company's sheet (D-600). */
+export const SheetLinkId = z.uuid().brand<'SheetLinkId'>()
+export type SheetLinkId = z.infer<typeof SheetLinkId>
+
+export const SheetPersonId = z.uuid().brand<'SheetPersonId'>()
+export type SheetPersonId = z.infer<typeof SheetPersonId>
+
 /** One person's note to themself on a leave (D-534). */
 export const LeaveNoteId = z.uuid().brand<'LeaveNoteId'>()
 export type LeaveNoteId = z.infer<typeof LeaveNoteId>
