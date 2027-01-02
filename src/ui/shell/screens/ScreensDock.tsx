@@ -10,6 +10,9 @@ import { useBoardView } from '../../board/views'
 import { useShellChrome } from '../chrome'
 import { AddCapsule } from './AddCapsule'
 import { useAskedHere } from './askedHere'
+import { useLongPress } from '../../board/gestures'
+import { useState } from 'react'
+import { PeopleColumn } from './PeopleColumn'
 import { useHeldTab } from './heldTab'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
@@ -48,6 +51,10 @@ function Pair({ current }: { readonly current: Destination }) {
   const openView = useOpenView()
   const held = useHeldTab(views, openView)
   const { hold } = held
+  const [lists, setLists] = useState(false)
+  const people = useLongPress(() => {
+    setLists(true)
+  })
   return (
     <>
     {held.open ? (
@@ -64,6 +71,7 @@ function Pair({ current }: { readonly current: Destination }) {
         onOutside={held.pressedOutside}
       />
     ) : null}
+    {lists ? <PeopleColumn /> : null}
     <div className="pair-nav glass-bar pointer-events-auto flex items-center rounded-full">
       <span aria-hidden className="pair-place absolute rounded-full bg-dock-active shadow-rim" style={where} />
       {TWO_SCREENS.tabs.map((tab) => {
@@ -76,12 +84,13 @@ function Pair({ current }: { readonly current: Destination }) {
             <AriaButton
               {...(tab === TWO_SCREENS.home
                 ? { ref: held.bindTab, onPointerDownCapture: hold.onPointerDown, onPointerMove: hold.onPointerMove, onPointerUpCapture: hold.onPointerUp, onPointerCancel: hold.onPointerCancel }
-                : {})}
+                : { onPointerDownCapture: people.onPointerDown, onPointerMove: people.onPointerMove, onPointerUpCapture: people.onPointerUp, onPointerCancel: people.onPointerCancel })}
               aria-label={dot ? [label, String(waiting), t('navigation.waiting')].join(WORD) : label}
               aria-current={active ? 'page' : false}
               onPress={() => {
                 // A press that was held opened the views.
                 if (tab === TWO_SCREENS.home && hold.consumed()) return
+                if (tab === 'manage' && people.consumed()) return
                 place.openTab(tab)
                 if (!active) return
                 chrome.toTop()

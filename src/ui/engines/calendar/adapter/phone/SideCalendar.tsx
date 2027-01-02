@@ -82,7 +82,7 @@ export function SideCalendar(calendar: CalendarProps) {
   return (
     <div className="flex h-full">
       {/* The circle that holds the head and the bar stands beside the month, not over its days. */}
-      <div className="flex h-full min-w-none flex-1 flex-col ps-above-bottom-bar">
+      <div className="flex h-full min-w-none flex-1 flex-col ps-above-bottom-bar pt-xs">
         <WeekdayLetters week={week ?? NONE} />
         <div ref={bind} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
           <div className="side-track absolute inset-none">
@@ -92,7 +92,7 @@ export function SideCalendar(calendar: CalendarProps) {
           </div>
         </div>
       </div>
-      <section aria-label={t('board.dayPanel')} className="flex h-full min-w-none flex-1 flex-col">
+      <section aria-label={t('board.dayPanel')} className="flex h-full shrink-0 flex-col" style={{ width: '36%' }}>
         <DayTrack day={day} sheet={still} stop={null} aside={aside} dayOf={dayOf} onDay={onDayBeside} />
       </section>
     </div>

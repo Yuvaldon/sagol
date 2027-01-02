@@ -298,6 +298,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
     setChosen(to)
     setMonth((held) => monthHolding(held, to))
   }, [])
+  const side = useSideBoard()
   const state: MonthState = {
     month,
     today,
@@ -318,6 +319,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       plain={plain}
       options={soldierId === undefined ? <OwnChoice /> : undefined}
       sight={monthSight(month)}
+      corner={side}
       title={
         <YearTitle
           month={month}
@@ -334,6 +336,19 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
         go(today)
       }}
     >
+      {side ? (
+        <div className="absolute start-none top-none z-1 flex w-above-bottom-bar justify-center">
+          <YearTitle
+            small
+            month={month}
+            today={today}
+            open={year}
+            onOpen={() => {
+              setYear(!year)
+            }}
+          />
+        </div>
+      ) : null}
       {year ? (
         <YearJump month={month} today={today} onMonth={go} />
       ) : (

@@ -45,7 +45,7 @@ function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfte
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
   reason: 'bg-leave-solid text-text-muted',
-  waiting: 'gantt-waits bg-leave-solid text-text-muted',
+  waiting: 'gantt-waits text-text-muted',
   given_back: 'bg-leave-solid',
   duty: 'text-text-muted',
 }

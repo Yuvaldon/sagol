@@ -165,7 +165,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     <MonthJump
       month={month}
       today={today}
-      note={rangeWords(sight.count)}
+      {...(small ? { note: rangeWords(sight.count) } : {})}
       small={small}
       onDay={(to) => {
         go(to, true)
@@ -205,7 +205,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             onClose={onClose}
             bindClose={bindClose}
             onDate={paired ? onDate : undefined}
-            corner={side ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : null}
+            corner={side ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : <span className="self-end pb-sm text-small font-medium text-text-muted">{rangeWords(sight.count)}</span>}
             rest={rest}
             onSight={setSight}
             onRest={onRest}

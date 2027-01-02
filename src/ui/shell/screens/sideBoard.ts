@@ -9,6 +9,6 @@ import { useScreens } from './screens'
 export function useSideBoard(): boolean {
   const screens = useScreens()
   const sideways = useIsSideways()
-  const { view, phone } = useBoardView()
-  return screens !== null && phone && sideways && (screens.whose.who === 'me' || screens.whose.person !== null || view !== 'list')
+  const { phone } = useBoardView()
+  return screens !== null && phone && sideways
 }

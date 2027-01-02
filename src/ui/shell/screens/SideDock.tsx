@@ -2,7 +2,7 @@ import { FOCUS_MODE, SHELL } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { useOverlayLayer, useShellPlace } from '@logic'
-import { Calendar, Users } from 'lucide-react'
+import { Calendar, Plus, Users } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { useEscape } from '../../board/escape'
@@ -17,6 +17,7 @@ import type { Screens } from './screens'
 
 const TODAY_ICON = 24
 const WORD = ' '
+const CAPSULE = 'pointer-events-auto flex items-center rounded-full bg-surface shadow-float'
 const BUTTON = 'inline-flex size-tab shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2'
 
 export interface SideDockProps {
@@ -31,6 +32,7 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
   const place = useShellPlace()
   const asked = useAskedHere()
   const [open, setOpen] = useState(false)
+  const ranged = asked !== null && asked.days.start_date !== asked.days.end_date
   const bar = useRef<HTMLElement>(null)
   const fold = useCallback(() => {
     setOpen(false)
@@ -53,50 +55,63 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
   }, [open])
   return (
     <div className="pointer-events-none absolute inset-safe z-5">
-      <nav ref={bar} aria-label={t('workspace.navigation')} className="pointer-events-auto absolute start-lg bottom-lg flex items-center rounded-full bg-surface shadow-float">
+      <nav ref={bar} aria-label={t('workspace.navigation')} className="pointer-events-none absolute start-lg bottom-lg flex flex-col items-start gap-sm">
+        {/* A range was picked: the way to ask for it stands at hand, over the circle and over no day. */}
+        {ranged && !open && asked !== null && screens.requests ? (
+          <span className="pointer-events-auto relative inline-flex rounded-full bg-action-solid text-on-action shadow-float">
+            <AddCapsule {...asked} plain className="size-tab shrink-0 opacity-0" />
+            <Plus aria-hidden size={24} strokeWidth={SHELL.tabStroke.action} className="pointer-events-none absolute inset-none m-auto" />
+          </span>
+        ) : null}
         {open ? (
-          <>
-            <AriaButton autoFocus aria-label={t('workspace.board')} aria-current="page" onPress={fold} className={`${BUTTON} bg-action-soft text-action-solid`}>
+          <span className="flex items-center gap-sm">
+            <span className={CAPSULE}>
+              <AriaButton autoFocus aria-label={t('workspace.board')} aria-current="page" onPress={fold} className={`${BUTTON} bg-dock-active text-action-solid`}>
+                <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
+              </AriaButton>
+              {screens.whose.both ? (
+                <AriaButton
+                  aria-label={t('screens.people')}
+                  onPress={() => {
+                    place.openTab('manage')
+                  }}
+                  className={`${BUTTON} text-text-muted`}
+                >
+                  <Users aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.idle} />
+                </AriaButton>
+              ) : null}
+            </span>
+            <span className={CAPSULE}>
+              {asked === null || !screens.requests ? null : <AddCapsule {...asked} plain className="size-tab shrink-0" />}
+              {onToday === null ? null : (
+                <AriaButton
+                  // The number on the icon is part of its name, so what is seen can be said (WCAG 2.5.3).
+                  aria-label={[t('workspace.today'), formatDate(today, 'day')].join(WORD)}
+                  onPress={() => {
+                    onToday()
+                    fold()
+                  }}
+                  className={`${BUTTON} text-text`}
+                >
+                  <TodayIcon today={today} size={TODAY_ICON} />
+                </AriaButton>
+              )}
+              {options}
+            </span>
+          </span>
+        ) : (
+          <span className={CAPSULE}>
+            <AriaButton
+              aria-label={t('screens.openBar')}
+              aria-expanded={false}
+              onPress={() => {
+                setOpen(true)
+              }}
+              className={`${BUTTON} text-action-solid`}
+            >
               <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
             </AriaButton>
-            {screens.whose.both ? (
-              <AriaButton
-                aria-label={t('screens.people')}
-                onPress={() => {
-                  place.openTab('manage')
-                }}
-                className={`${BUTTON} text-text-muted`}
-              >
-                <Users aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.idle} />
-              </AriaButton>
-            ) : null}
-            {asked === null || !screens.requests ? null : <AddCapsule {...asked} plain className="size-tab shrink-0" />}
-            {onToday === null ? null : (
-              <AriaButton
-                // The number on the icon is part of its name, so what is seen can be said (WCAG 2.5.3).
-                aria-label={[t('workspace.today'), formatDate(today, 'day')].join(WORD)}
-                onPress={() => {
-                  onToday()
-                  fold()
-                }}
-                className={`${BUTTON} text-text`}
-              >
-                <TodayIcon today={today} size={TODAY_ICON} />
-              </AriaButton>
-            )}
-            {options}
-          </>
-        ) : (
-          <AriaButton
-            aria-label={t('screens.openBar')}
-            aria-expanded={false}
-            onPress={() => {
-              setOpen(true)
-            }}
-            className={`${BUTTON} text-action-solid`}
-          >
-            <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
-          </AriaButton>
+          </span>
         )}
       </nav>
     </div>

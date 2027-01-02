@@ -925,9 +925,7 @@
 
 /* What waits, on the bar: a cut in it, or, for the other picture, the bar at half its strength. */
 @utility gantt-waits {
-  :root[data-gantt='b'] & {
-    background-color: color-mix(in srgb, var(--color-present) 50%, var(--color-canvas));
-  }
+  background-color: color-mix(in srgb, var(--color-present) 50%, var(--color-canvas));
 }
 
 /*
@@ -1176,6 +1174,32 @@
   @media (prefers-reduced-motion: no-preference) {
     animation: scrim-in var(--transition-duration-ui) var(--ease-standard);
   }
+}
+
+@utility people-column {
+  inset-inline-start: calc(var(--pair-pad) + var(--pair-tab) * 1.5);
+}
+
+/* The divider between a board and its day, and the fine handle it is dragged by. */
+@utility split-handle {
+  position: absolute;
+  z-index: 3;
+  border-radius: 9999px;
+  background: var(--color-toggle-off);
+}
+
+@utility split-handle-beside {
+  inset-inline-start: -2.5px;
+  top: calc(50% - 18px);
+  width: 4px;
+  height: 36px;
+}
+
+@utility split-handle-under {
+  top: -2.5px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
 }
 
 @utility view-row {
