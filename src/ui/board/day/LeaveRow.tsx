@@ -1,10 +1,11 @@
 import type { Leave, LeaveStatus } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { useGivenAnswers, type RowAction, type RowStep } from '@logic'
+import { standsAs, useGivenAnswers, type RowAction, type RowStep } from '@logic'
 import { Check, Clock, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { SwipeRow, type SwipeAnswer } from '../../patterns/SwipeRow'
 import { useScreens } from '../../shell/screens/screens'
+import { askedDaysText } from '../../modules/leaves/leaveText'
 import { REQUEST_ATTRIBUTE, useRequestActions } from '../../shell/today/requestActions'
 import { ACTION_LABELS } from './actionLabels'
 import { AnsweredRow } from './AnsweredRow'
@@ -82,11 +83,13 @@ function Words({ leave, name, reason, note, inside, answered, told, swiped = fal
   // In the pilot's two screens the headings carry the weight, and the names are plain (D-536).
   const weight = useScreens() === null ? 'font-semibold' : 'font-normal'
   // What was declined is there to be read and not to stand out.
+  const stands = standsAs(leave)
+  const asked = askedDaysText(leave)
   const faded = told === true && leave.status === 'rejected'
   const sub = reason !== null || (note !== null && note !== undefined)
   return (
     <>
-      {told === true ? <span aria-hidden data-stripe={leave.status} className={`h-2xl w-xs shrink-0 rounded-full ${STANDS[leave.status].stripe}`} /> : null}
+      {told === true ? <span aria-hidden data-stripe={stands} className={`h-2xl w-xs shrink-0 rounded-full ${STANDS[stands].stripe}`} /> : null}
       <span className="flex min-w-none flex-1 flex-col">
         <span className={`truncate text-heading ${weight} ${faded ? 'text-text-muted' : ''}`}>{name}</span>
         {sub && inside !== true ? (
@@ -100,8 +103,9 @@ function Words({ leave, name, reason, note, inside, answered, told, swiped = fal
             {note === null || note === undefined ? null : <span className="shrink-0">{note}</span>}
           </span>
         ) : null}
+        {asked === null || inside === true ? null : <span className="truncate text-small text-status-pending-text tabular-nums">{asked}</span>}
       </span>
-      <End status={leave.status} shown={told === true || answered === true} />
+      <End status={stands} shown={told === true || answered === true} />
     </>
   )
 }
@@ -141,18 +145,18 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
   const words = (swiped: boolean) => <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} swiped={swiped} />
   const ground = beside || inside || told ? '' : 'rounded-card bg-surface'
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
-  const line = beside ? `side-line ${SIDE_LINES[leave.status]}` : ''
-  if (actions.length === 0) return <div ref={box} data-line={beside ? leave.status : undefined} className={`${row} ${ground} ${line}`}>{words(false)}</div>
+  const line = beside ? `side-line ${SIDE_LINES[standsAs(leave)]}` : ''
+  if (actions.length === 0) return <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${row} ${ground} ${line}`}>{words(false)}</div>
   const answer = (action: RowStep): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
       run(action, leave, true)
     },
   })
-  const yes = actions.find((action) => action === 'approve' || action === 'approveMove')
-  const no = actions.find((action) => action === 'decline' || action === 'declineAsked')
+  const yes = actions.find((action) => action === 'approve' || action === 'approveMove' || action === 'approveChange')
+  const no = actions.find((action) => action === 'decline' || action === 'declineAsked' || action === 'declineChange')
   return (
-    <div ref={box} data-line={beside ? leave.status : undefined} className={`${shown ? ground : ''} ${line}`}>
+    <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${shown ? ground : ''} ${line}`}>
       <SwipeRow
         // An open row is not swiped: its answers are in it.
         approve={open || yes === undefined ? null : answer(yes)}
