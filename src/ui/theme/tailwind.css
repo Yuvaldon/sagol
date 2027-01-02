@@ -746,6 +746,11 @@
  * A phone's calendar (D-518). Every height on it is a number its one movement writes (`place`), so the month, a leave in
  * a cell and the day that rises over them move together, with no render.
  */
+/* The months of a phone's calendar side by side (D-556), moved by one number as a finger goes sideways. */
+@utility month-track {
+  transform: translateX(var(--slide, 0px));
+}
+
 @utility cal-week {
   height: var(--week);
 }

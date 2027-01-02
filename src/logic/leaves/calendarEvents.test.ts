@@ -31,6 +31,7 @@ function leave(n: number, start: string, end: string, more: Partial<Leave> = {})
     reason: null,
     properties: {},
     reviewed_at: null,
+    asked_change: null,
     reviewed_by: null,
     created_at: AT,
     created_by: YAEL,

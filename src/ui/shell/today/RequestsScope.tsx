@@ -1,7 +1,7 @@
 import { FEATURE_IDS, SHELL } from '@config'
-import type { AppError, Leave, LeaveId } from '@contracts'
+import type { AppError, ChangeAnswer, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
+import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveChange, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
@@ -22,10 +22,20 @@ import { REQUEST_ATTRIBUTE, RequestActionsContext, type RequestActions } from '.
 
 interface Done {
   readonly leave: Leave
-  readonly step: 'approve' | 'reject' | 'cancel'
+  readonly step: 'approve' | 'reject' | 'cancel' | `change_${ChangeAnswer}`
 }
 
-const DONE_KEYS = { approve: 'today.approved', reject: 'today.rejected', cancel: 'today.cancelled' } as const
+const DONE_KEYS = {
+  approve: 'today.approved',
+  reject: 'today.rejected',
+  cancel: 'today.cancelled',
+  change_approve: 'today.changeApproved',
+  change_decline: 'today.changeDeclined',
+  change_withdraw: 'today.changeWithdrawn',
+} as const
+
+/** The answers a press takes back by asking again (D-063). An answered change stands: its days are changed as any leave's. */
+const REOPENED: ReadonlySet<Done['step']> = new Set(['approve', 'reject'])
 
 type Shown = { readonly kind: 'done'; readonly done: Done } | { readonly kind: 'failed'; readonly error: AppError }
 
@@ -70,7 +80,7 @@ function DoneToast({ done, onClear, onFailure }: { readonly done: Done; readonly
     <>
       <Toast
         message={t(DONE_KEYS[done.step])}
-        {...(actions.reopen && done.step !== 'cancel'
+        {...(actions.reopen && REOPENED.has(done.step)
           ? {
               actionKey: 'common.cancel' as const,
               onAction: () => {
@@ -93,8 +103,9 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   const chrome = useShellChrome()
   const small = useFeature(FEATURE_IDS.twoScreens)
   const [closing, setClosing] = useState<{ readonly leave: Leave; readonly step: ClosingStep } | null>(null)
-  const [editing, setEditing] = useState<Leave | null>(null)
+  const [editing, setEditing] = useState<{ readonly leave: Leave; readonly asks: boolean } | null>(null)
   const keep = useKeepRoundDates()
+  const change = useLeaveChange()
   const [shown, setShown] = useState<Shown | null>(null)
   /** The place among the rows of the request being answered: the row that takes it gets the keyboard. */
   const answered = useRef<number | null>(null)
@@ -114,7 +125,8 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     answered.current = rowButtons().findIndex((button) => button.getAttribute(REQUEST_ATTRIBUTE) === leave.id)
   }, [])
   const { run: keepDates } = keep
-  const busy = transition.isPending || keep.isPending
+  const { answer: answerChange } = change
+  const busy = transition.isPending || keep.isPending || change.isPending
   const { given, give, stand, hold, settle } = useAnswersGiven()
   // The answered row is gone, and with it the button that held the keyboard: the row now in its place takes it, or
   // the one before it, or the page's heading. The keyboard is never left on nothing.
@@ -194,7 +206,26 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
     },
     [busy, run, keepDates, note, fail],
   )
+  /** What becomes of other days that were asked for (D-557). */
+  const settleChange = useCallback(
+    (leave: Leave, kind: ChangeAnswer) => {
+      if (busy) return
+      setShown(null)
+      note(leave)
+      void run(
+        (acknowledged) => answerChange(leave, kind, acknowledged),
+        (result) => {
+          if (result.ok) setShown({ kind: 'done', done: { leave: result.value, step: `change_${kind}` } })
+          else fail(result.error)
+        },
+      )
+    },
+    [busy, run, answerChange, note, fail],
+  )
   const actions = useMemo<RequestActions>(() => {
+    const edits = (leave: Leave) => {
+      setEditing({ leave, asks: false })
+    }
     const approve = (leave: Leave, inRow = false) => {
       answer(leave, 'approve', inRow)
     }
@@ -208,8 +239,20 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
       declineAsked: (leave) => {
         close(leave, 'reject')
       },
-      edit: setEditing,
-      askMove: setEditing,
+      edit: edits,
+      askMove: edits,
+      askChange: (leave) => {
+        setEditing({ leave, asks: true })
+      },
+      withdrawChange: (leave) => {
+        settleChange(leave, 'withdraw')
+      },
+      approveChange: (leave) => {
+        settleChange(leave, 'approve')
+      },
+      declineChange: (leave) => {
+        settleChange(leave, 'decline')
+      },
       withdraw: (leave) => {
         close(leave, 'cancel')
       },
@@ -225,7 +268,7 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
       takeBack,
       hold,
     }
-  }, [answer, keepOriginal, close, takeBack, hold])
+  }, [answer, keepOriginal, settleChange, close, takeBack, hold])
 
   useEffect(() => {
     if (shown?.kind === 'done') moveOn()
@@ -262,16 +305,17 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
           }}
         />
       )}
-      {editing === null ? null : small ? (
+      {editing === null ? null : small || editing.asks ? (
         <ChangeRequest
-          id={editing.id}
+          id={editing.leave.id}
+          asks={editing.asks}
           onClose={() => {
             setEditing(null)
           }}
         />
       ) : (
         <LeaveEditDrawer
-          leave={editing}
+          leave={editing.leave}
           onClose={() => {
             setEditing(null)
           }}

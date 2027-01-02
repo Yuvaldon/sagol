@@ -10,13 +10,19 @@ import {
   type SoldierId,
   type Timestamp,
 } from '@contracts'
+import { changeStepOf } from '../leaves'
 import { compareInstants } from '../time'
 
 // What is news to a soldier (D-352): what others did on their own leaves, derived from the events and the shared
 // comments, never stored. Only the time the soldier last looked is stored, in their preferences.
 
-/** What happened in one update: an event of the leave's history, or a shared comment. */
-export type UpdateKind = LeaveEventType | 'comment'
+/** What happened in one update: an event of the leave's history, an answer to a change that was asked for, or a shared comment. */
+export type UpdateKind = LeaveEventType | 'change_approved' | 'change_declined' | 'comment'
+
+function kindOf(event: LeaveEvent, soldierId: SoldierId): UpdateKind {
+  const step = changeStepOf(event, soldierId)
+  return step === 'approved' ? 'change_approved' : step === 'declined' ? 'change_declined' : event.event_type
+}
 
 export interface LeaveUpdate {
   /** The event's or the comment's id. */
@@ -46,7 +52,7 @@ export function updatesFor(soldierId: SoldierId, sources: UpdateSources, since: 
       id: event.id,
       leave_id: event.leave_id,
       actor_id: event.actor_id,
-      kind: event.event_type,
+      kind: kindOf(event, soldierId),
       created_at: event.created_at,
     })
   }

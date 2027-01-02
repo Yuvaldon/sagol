@@ -81,6 +81,7 @@ function leave(n: number, overrides: Partial<Leave> = {}): Leave {
     reason: null,
     reviewed_by: null,
     reviewed_at: null,
+    asked_change: null,
     properties: {},
     created_at: AT,
     created_by: ACTOR,

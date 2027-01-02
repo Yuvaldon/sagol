@@ -124,6 +124,7 @@ export function describePresenceContract(
           reason: 'Private',
           reviewed_by: null,
           reviewed_at: null,
+          asked_change: null,
           properties: {},
           ...audit,
           ...overrides,

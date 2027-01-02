@@ -21,6 +21,8 @@ const ONE: Readonly<Record<PushOutcome, I18nKey>> = {
   rescheduled: 'notifications.push.rescheduled',
   reopened: 'notifications.push.reopened',
   comment: 'notifications.push.comment',
+  change_approved: 'notifications.push.change_approved',
+  change_declined: 'notifications.push.change_declined',
 }
 const MANY: Readonly<Record<PushOutcome, I18nKey>> = {
   created: 'notifications.push.createdMany',
@@ -30,6 +32,8 @@ const MANY: Readonly<Record<PushOutcome, I18nKey>> = {
   rescheduled: 'notifications.push.rescheduledMany',
   reopened: 'notifications.push.reopenedMany',
   comment: 'notifications.push.commentMany',
+  change_approved: 'notifications.push.change_approvedMany',
+  change_declined: 'notifications.push.change_declinedMany',
 }
 
 export interface PushNotice {

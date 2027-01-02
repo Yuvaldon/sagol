@@ -1,5 +1,5 @@
 import type { CalendarDate, Leave, LeaveStatus, LeaveType, LeaveTypeGroup } from '@contracts'
-import { isRotationLeaveType } from '@domain'
+import { isRotationLeaveType, waitsForAnswer } from '@domain'
 
 // What a calendar writes in its days (D-536): the leaves of one soldier or of many, each a request or a turn at home. A
 // request is written in the cells of the month and listed on its days, whatever became of it; a turn is the regular state,
@@ -35,11 +35,13 @@ function covers(event: CalendarEvent, day: CalendarDate): boolean {
 
 const PLACE: Readonly<Record<LeaveStatus, number>> = { pending: 0, approved: 1, rejected: 2, cancelled: 3 }
 
+const placeOf = ({ leave }: CalendarEvent) => (waitsForAnswer(leave) ? PLACE.pending : PLACE[leave.status])
+
 /** A day's events, in the order they ask for its reader: what waits, what was approved, what was declined; a turn last. */
 export function eventsOnDay(events: readonly CalendarEvent[], day: CalendarDate): CalendarEvent[] {
   return events
     .filter((event) => covers(event, day))
-    .toSorted((a, b) => Number(b.request) - Number(a.request) || PLACE[a.leave.status] - PLACE[b.leave.status] || byStart(a, b))
+    .toSorted((a, b) => Number(b.request) - Number(a.request) || placeOf(a) - placeOf(b) || byStart(a, b))
 }
 
 /** A request over the days of one week, and the line it takes there. */

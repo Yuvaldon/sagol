@@ -22,6 +22,7 @@ import {
   leaveReasonIssues,
   rotationLeaveReasonIssues,
   soldierTarget,
+  waitsForAnswer,
   type RuleData,
 } from '@domain'
 import { holds, loadActorScope, type ActorScope } from './actor'
@@ -180,6 +181,7 @@ export function createLeaveRepository(dependencies: LocalDependencies): DataRepo
             )
             .filter((row) => query.soldier_ids === null || query.soldier_ids.includes(row.soldier_id))
             .filter((row) => query.statuses === null || query.statuses.includes(row.status))
+            .filter((row) => query.waiting !== true || waitsForAnswer(row))
             .filter((row) => canView(scope, row))
             .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.id.localeCompare(b.id))
             .map((row) => parsedRow('leaves', row))

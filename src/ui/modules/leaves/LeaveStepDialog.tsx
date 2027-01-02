@@ -1,5 +1,6 @@
+import { FEATURE_IDS } from '@config'
 import type { AppError, Leave } from '@contracts'
-import { useLeaveActions, useLeaveTransition } from '@logic'
+import { useFeature, useLeaveActions, useLeaveTransition } from '@logic'
 import { useState } from 'react'
 import { SmallDialog } from '../../patterns/Dialogs'
 import { FailureNotice } from '../../patterns/Notices'
@@ -30,6 +31,8 @@ export function LeaveStepDialog({
   const actions = useLeaveActions(leave)
   const transition = useLeaveTransition()
   const gate = useRuleGate()
+  // In the pilot's two screens a closed request has no page to be opened again from.
+  const paired = useFeature(FEATURE_IDS.twoScreens)
   const [note, setNote] = useState('')
   const [failure, setFailure] = useState<AppError | null>(null)
 
@@ -52,7 +55,7 @@ export function LeaveStepDialog({
   return (
     <SmallDialog
       titleKey={TITLES[step]}
-      hintKey="leaves.closeHint"
+      hintKey={paired ? 'leaves.closeHintScreens' : 'leaves.closeHint'}
       confirmKey={CONFIRMS[step]}
       isPending={transition.isPending}
       onCancel={onClose}

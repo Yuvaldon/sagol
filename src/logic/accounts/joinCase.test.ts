@@ -69,4 +69,9 @@ describe('whom else it may be', () => {
     ]
     expect(joinableSoldiers(all, accounts).map((one) => one.id)).toEqual(['free', 'unlinked'])
   })
+
+  it('offers them by their names, as every list of people is', () => {
+    const named = (id: string, last_name: string) => ({ id, first_name: 'דן', last_name, archived_at: null }) as unknown as Soldier
+    expect(joinableSoldiers([named('b', 'שגיא'), named('a', 'אבן'), named('c', 'כהן')], []).map((one) => one.id)).toEqual(['a', 'c', 'b'])
+  })
 })

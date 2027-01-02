@@ -597,6 +597,7 @@ CREATE TABLE IF NOT EXISTS "leaves" (
 	"reviewed_by" UUID REFERENCES "soldiers"("id"),
 	"reviewed_at" TIMESTAMPTZ,
 	"properties" JSONB NOT NULL DEFAULT '{}',
+	"asked_change" JSONB,                            -- the days its soldier asks for instead, until answered (D-557)
 	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"created_by" UUID REFERENCES "soldiers"("id"),
 	"updated_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

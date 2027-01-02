@@ -1,7 +1,7 @@
 import type { Leave, LeaveType, Soldier } from '@contracts'
 import { FEATURE_IDS } from '@config'
 import { t } from '@i18n'
-import { useFeature, useLeave, useLeaveMove, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowStep } from '@logic'
+import { standsAs, useFeature, useLeave, useLeaveMove, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowStep } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Fold } from '../../board/day/DayGroups'
@@ -11,7 +11,7 @@ import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { useRequestActions } from '../../shell/today/requestActions'
 import { iconOf } from '../../theme/icons'
 import { LeaveThread } from './LeaveThread'
-import { leaveDatesText, personNames, typeNameOf } from './leaveText'
+import { askedDaysText, leaveDatesText, personNames, typeNameOf } from './leaveText'
 
 // The leave a press on the gantt opens (D-521): whose it is, its dates, why, and what may be done, which is what the rows
 // of every list offer (D-517). An action closes it first, and its form, its question or its toast stands over the board. What happened to the leave and what was written about it are folded.
@@ -37,6 +37,7 @@ function Card({ leave, types, soldiers, onAction }: CardProps) {
   const move = useLeaveMove(leave)
   const moved = move.status === 'ready' ? move.value : null
   const type = types.find((one) => one.id === leave.leave_type_id) ?? null
+  const asked = askedDaysText(leave)
   const sign: { readonly Icon: LucideIcon | null } = { Icon: iconOf(type?.icon_key ?? null) }
   if (today === null) return <LoadingNotice />
   return (
@@ -45,13 +46,14 @@ function Card({ leave, types, soldiers, onAction }: CardProps) {
       <p className="flex items-center gap-sm text-body">
         {sign.Icon === null ? null : <sign.Icon aria-hidden size={ICON} strokeWidth={STROKE} className="shrink-0 text-text-muted" />}
         <span className="min-w-none flex-1 break-words">{[typeNameOf(type), ...(leave.reason === null ? [] : [leave.reason])].join(SEPARATOR)}</span>
-        {leave.status === 'pending' ? (
+        {standsAs(leave) === 'pending' ? (
           <span className="shrink-0 text-status-pending-text">
             <Clock aria-hidden size={CLOCK} strokeWidth={STROKE} />
             <span className="sr-only">{t('board.waits')}</span>
           </span>
         ) : null}
       </p>
+      {asked === null ? null : <p className="text-small text-status-pending-text tabular-nums">{asked}</p>}
       {moved === null ? null : (
         <p className="text-small text-text-muted tabular-nums">{[t('leaves.movedFrom'), leaveDatesText(moved.from), WORD, t('leaves.movedTo'), leaveDatesText(moved.to)].join('')}</p>
       )}

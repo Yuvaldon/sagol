@@ -4,6 +4,7 @@ import { namesClose, normalizeEmail, normalizePersonalId, primaryUnitOn } from '
 import { useMemo } from 'react'
 import { useSoldierAccounts } from '../access/hooks'
 import { useActor } from '../leaves/workflowHooks'
+import { byName } from '../roster/roster'
 import { useMemberships, useSoldierPrivate, useSoldiers } from '../roster/hooks'
 import { useToday } from '../session/today'
 import { useUnits } from '../units/hooks'
@@ -76,7 +77,7 @@ export function joinUnit(placeable: readonly Unit[], unitOf: ReadonlyMap<Soldier
 /** The soldiers a request may be linked to by hand: live, and with no account of their own. */
 export function joinableSoldiers(soldiers: readonly Soldier[], accounts: readonly Pick<SoldierAccount, 'soldier_id' | 'revoked_at'>[]): Soldier[] {
   const linked = new Set(accounts.filter((account) => account.revoked_at === null).map((account) => account.soldier_id))
-  return soldiers.filter((soldier) => soldier.archived_at === null && !linked.has(soldier.id))
+  return soldiers.filter((soldier) => soldier.archived_at === null && !linked.has(soldier.id)).toSorted(byName)
 }
 
 export type JoinQuestion =

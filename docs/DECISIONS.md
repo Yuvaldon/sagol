@@ -79,7 +79,7 @@ am = amends, ref = refines, ext = extends.
 | D-060 | No privilege escalation | domain, data, backend | ext D-156 |
 | D-061 | domain tests may import vitest | domain, tooling | ext D-074 |
 | D-062 | Decision index; read rule unchanged | docs | sup D-081 (read rule); sup D-128 (the rest) |
-| D-063 | Leave state machine and its permissions | domain, data, logic, ui, backend | ref D-114; ref D-117, D-118; ref D-124 |
+| D-063 | Leave state machine and its permissions | domain, data, logic, ui, backend | ref D-114; ref D-117, D-118; ref D-124; am D-555 |
 | D-064 | Editing a leave and its approval | domain, data, logic, ui, backend | ref D-117, D-119; ref D-123 |
 | D-065 | Property values, options and tag selection | domain, data, logic, ui, backend | ref D-130; ref D-176; ref D-186 |
 | D-066 | Account-link matching and personal ids | domain, data, ui, backend | ref D-069; ref D-149; sup D-445; ref D-446 |
@@ -133,13 +133,13 @@ am = amends, ref = refines, ext = extends.
 | D-114 | Creating a leave: permissions, order of checks, rules, reads | data, logic, backend | ref D-117; ref D-125; ref D-138 |
 | D-115 | The new-leave form and its floating button | config, logic, ui | ref D-119, D-121; ref D-125, D-129; ref D-143; sup D-255 (floating "+"); ref D-267 |
 | D-116 | Module buttons on a phone show their icon | ui | ref D-120; ref D-154; ref D-173; sup D-189 (bars); ref D-252 |
-| D-117 | The leave commands after creation: transition, update, reschedule | data, logic, backend | am D-123; ref D-124 |
+| D-117 | The leave commands after creation: transition, update, reschedule | data, logic, backend | am D-123; ref D-124; am D-555 |
 | D-118 | Leave comments: who reads, who writes | data, logic, ui, backend | |
-| D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476 |
-| D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474 |
+| D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476; am D-557 |
+| D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474; am D-557 |
 | D-121 | The "approve now" default lives in the user menu | data, logic, ui, backend | ref D-173; ext D-181; sup D-253 (place); ref D-255; ext D-352, D-358 |
 | D-122 | The board waits for the permission hints | logic, ui | |
-| D-123 | Editing a leave is one command | contracts, domain, data, logic, ui, backend | |
+| D-123 | Editing a leave is one command | contracts, domain, data, logic, ui, backend | am D-557 |
 | D-124 | A leave of an archived soldier can only be cancelled | domain, data, logic, ui, backend | |
 | D-125 | The new-leave form offers active soldiers only, until V6 | logic, ui | ref D-136 |
 | D-126 | A slice is done when it is merged with CI green | docs, tooling | ref D-154 |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -481,6 +481,9 @@ am = amends, ref = refines, ext = extends.
 | D-552 | The way back to today is there once today is not | logic, ui | |
 | D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
+| D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
+| D-556 | The month follows a finger sideways | logic, ui | |
+| D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7487,3 +7490,42 @@ are tokens (`weekend`, `weekend-past`), at 4.5 to 1 or more on the grounds they 
 day's ink is chosen is one place, `dayInk.ts`. The timeline keeps its light strip behind the weekend.
 
 **Why:** the owner: the weekend is seen at a glance and not by a ground behind it, as a phone's own calendar has it.
+
+## D-555 — One takes back their own request while it waits
+2027-01-02 · accepted · amends D-063, D-117 · refines D-517
+A soldier whose role holds only the right to ask (`leaves:create`) could do nothing with a request of their own: taking it back needed `leaves:delete`, which would also let them
+cancel what was approved.
+- **Taking back one's own request while it waits needs `leaves:create` alone**: who may ask may take back what nobody answered yet. The state machine decides it
+  (`isOwnWaitingRequest`), so the command and every row say the same, and no role changes.
+- **All the rest is as it was.** Another's request, and one's own once it is approved, are cancelled by `leaves:delete`. So is a turn of the round, which was given and not
+  asked for.
+- On one's own request that was approved a soldier will ask for a change, a decision of its own.
+
+**Alternatives rejected:** `leaves:delete` for soldiers (an approved leave would go without its commander); a rule in the row alone (the command would not hold it).
+**Why:** the owner, looking as a soldier: a request that was sent and still waits could not be taken back.
+
+## D-556 — The month follows a finger sideways
+2027-01-02 · accepted · refines D-536, D-518
+A swipe over the month only changed it once the finger had left, so nothing said where one was going.
+- **The month follows the finger**, one to one, with the month that comes next beside it, already written. Let go, it goes on once a third of the next one is in, or with a quick
+  finger however little it moved, and otherwise goes back (`sideLanding`). A finger that lands while a month is still on its way finds it there, so quick swipes each bring one.
+- **One way at a time.** Whichever way the finger goes first, sideways over the months or up to the day, it goes until it lifts.
+- **The months beside are drawn only under a finger.** Their leaves are read ahead, each month by itself and only once the one in sight is here (`useMonthsLeaves`), so going on finds
+  them written and the month in sight never waits for them.
+- Who asked the phone for less motion gets the next month in its place, with no movement.
+- In the pilot's two screens; the other calendars are as they were.
+
+**Why:** the owner: a flowing swipe between the months, as a phone's own calendar has it.
+
+## D-557 — A soldier asks for other days on an approved leave
+2027-01-02 · accepted · amends D-119, D-120, D-123
+
+- A soldier asks for other days on a leave of their own that was approved, until its last day passes. It takes `leaves:create`, the right by which the leave itself was asked for; who holds `leaves:update` over it changes the leave itself and has nothing to ask for.
+- The days asked for are kept beside the leave, in `leaves.asked_change` (`{start_date, end_date}`, NULL when nothing is asked). The leave stays approved on its own days until an answer, so every board, report and rule counts those. Asked again, the later days take the place of the first.
+- An approver answers: approved, the leave moves to the days asked for, through the rules' gate, and the approver is its reviewer; declined, nothing of it changes. Its asker may take it back. Any step of the leave, and an edit that moves it or changes its type, ends what was asked.
+- Commands `leaves.askChange` and `leaves.answerChange`; the plans are in `domain/leaves/change.ts`. Events keep their types: `updated` while it is asked, declined or taken back, `rescheduled` once approved, with `asked_change` among the changes; `changeStepOf` reads which.
+- `LeaveQuery.waiting` is what waits for an answer: a pending request, or a change asked for. The list of requests, its count and the soldier's own waiting ones read it. Such a row is yellow with the clock, and says the days asked for under its own.
+- A push: to who may approve, as for a request; to the soldier with the answer.
+- Cancelling an approved leave altogether stays with `leaves:delete`.
+
+**Why:** the days of an approved leave change for a soldier more often than the leave falls away, and a request that first loses its approval would take a soldier's place at home before anyone answered.

@@ -1,4 +1,4 @@
-import { BOARD } from '@config'
+import { BOARD, GESTURE } from '@config'
 
 // Where everything on a phone's calendar stands (D-518). One number places it all: 0 is the month, 1 the month above
 // half a screen of the day, 2 the whole day under its own week. A finger moves that number and nothing else, so no two
@@ -99,6 +99,41 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
   const stop = (value: number): Stop => (value <= 0 ? 0 : value >= 2 ? 2 : 1)
   if (Math.abs(velocity) <= BOARD.calendar.flickPxPerMs) return stop(Math.round(at))
   return velocity < 0 ? stop(Math.max(from + 1, Math.ceil(at))) : stop(Math.min(from - 1, Math.floor(at)))
+}
+
+/** What the page writes of a place, each as a custom property its parts are drawn by. */
+export function placeVars(at: Placed): Readonly<Record<`--${string}`, string>> {
+  const px = (value: number) => `${value.toFixed(2)}px`
+  return {
+    '--week': px(at.weekPx),
+    '--month': px(at.monthPx),
+    '--rise': px(at.risePx),
+    '--day-top': px(at.dayTopPx),
+    '--day-height': px(at.dayPx),
+    '--air': px(at.airPx),
+    '--pill-top': px(at.pillTopPx),
+    '--pill-step': px(at.pillStepPx),
+    '--pill': px(at.pillPx),
+    '--words': at.words.toFixed(3),
+    '--thin': at.thin.toFixed(3),
+    '--lines': at.lines.toFixed(3),
+  }
+}
+
+/** The month a finger that moved `dx` sideways leaves in sight: the next one, the one before, or the same. */
+export type MonthStep = -1 | 0 | 1
+
+/** How much of a month has to come in before a finger that rests leaves it there. */
+const COMES_IN = 1 / 3
+
+/**
+ * Where a month let go sideways lands (D-556). The months run right to left, so a finger moving right brings the next one in. A
+ * quick finger goes its way however little it moved, and stays when it turned back; a slow one goes once a third is in.
+ */
+export function sideLanding(dx: number, width: number, velocity: number): MonthStep {
+  const way: MonthStep = dx > 0 ? 1 : dx < 0 ? -1 : 0
+  if (Math.abs(velocity) >= GESTURE.flingPxPerMs) return Math.sign(velocity) === way ? way : 0
+  return Math.abs(dx) >= width * COMES_IN ? way : 0
 }
 
 /** How many leaves a cell names, when some day of the week has `most`: never one cut in half, with room for the count. */

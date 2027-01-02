@@ -77,6 +77,8 @@ export const LeaveQuery = z.strictObject({
   window: DateWindow.nullable(),
   soldier_ids: z.array(SoldierId).nullable(),
   statuses: z.array(LeaveStatus).nullable(),
+  /** Only what waits for an answer: a request, or a change asked for on an approved leave (D-557). */
+  waiting: z.literal(true).optional(),
 })
 export type LeaveQuery = z.infer<typeof LeaveQuery>
 

@@ -1,5 +1,5 @@
 import { LeaveQuery, type Leave, type LeaveId } from '@contracts'
-import { compareDates } from '@domain'
+import { compareDates, waitsForAnswer } from '@domain'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { QUERY_KEYS } from '../queries/client'
 
@@ -29,7 +29,8 @@ function listHolds(query: LeaveQuery, leave: Leave): boolean {
   return (
     inWindow &&
     (query.soldier_ids === null || query.soldier_ids.includes(leave.soldier_id)) &&
-    (query.statuses === null || query.statuses.includes(leave.status))
+    (query.statuses === null || query.statuses.includes(leave.status)) &&
+    (query.waiting !== true || waitsForAnswer(leave))
   )
 }
 

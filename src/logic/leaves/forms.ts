@@ -29,6 +29,7 @@ export function optimisticLeave(
     availability_effect_override: input.availability_effect_override,
     reason: optionalText(input.reason),
     properties: input.properties,
+    asked_change: null,
     created_at: now,
     created_by: actor.soldier_id,
     updated_at: now,

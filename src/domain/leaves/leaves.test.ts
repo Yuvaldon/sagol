@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  LeaveBatchId,
   LeaveStatus,
   LeaveTransition,
   LeaveTypeGroupId,
@@ -26,6 +27,7 @@ import {
   planLeaveCreation,
   planLeaveEdit,
   planLeaveTransition,
+  type LeaveInWorkflow,
   type LeaveReviewState,
   type LeaveWorkflowPlan,
   type LeaveWorkflowStep,
@@ -45,6 +47,11 @@ function stateOf(status: LeaveStatus): LeaveReviewState {
     reviewed_by: reviewed ? EARLIER_REVIEWER : null,
     reviewed_at: reviewed ? EARLIER : null,
   }
+}
+
+/** A leave of a soldier other than the actor. */
+function othersLeave(status: LeaveStatus): LeaveInWorkflow {
+  return { ...stateOf(status), soldier_id: SoldierId.parse(uuid(3)), batch_id: null }
 }
 
 function step(plan: LeaveWorkflowPlan): LeaveWorkflowStep {
@@ -81,7 +88,7 @@ describe('planLeaveTransition', () => {
     for (const transition of LeaveTransition.options) {
       const expected = EXPECTED[from][transition]
       it(`${from} --${transition}--> ${expected}`, () => {
-        const plan = planLeaveTransition(stateOf(from), transition, ACTOR, NOW)
+        const plan = planLeaveTransition(othersLeave(from), transition, ACTOR, NOW)
         if (expected === 'invalid_transition' || expected === 'archived') {
           expect(plan).toEqual({ allowed: false, issues: [{ path: ['transition'], code: expected }] })
           return
@@ -100,19 +107,29 @@ describe('planLeaveTransition', () => {
 
   it('approve and reject record the actor as reviewer', () => {
     for (const transition of ['approve', 'reject'] as const) {
-      const allowed = step(planLeaveTransition(stateOf('pending'), transition, ACTOR, NOW))
+      const allowed = step(planLeaveTransition(othersLeave('pending'), transition, ACTOR, NOW))
       expect(allowed.next).toMatchObject({ reviewed_by: ACTOR, reviewed_at: NOW })
     }
-    const rejectApproved = step(planLeaveTransition(stateOf('approved'), 'reject', ACTOR, NOW))
+    const rejectApproved = step(planLeaveTransition(othersLeave('approved'), 'reject', ACTOR, NOW))
     expect(rejectApproved.next).toEqual({ status: 'rejected', reviewed_by: ACTOR, reviewed_at: NOW })
+  })
+
+  it('one takes back their own request while it waits by the right to ask, and nothing else of theirs (D-555)', () => {
+    const own = (status: LeaveStatus): LeaveInWorkflow => ({ ...othersLeave(status), soldier_id: ACTOR })
+    const needs = (leave: LeaveInWorkflow) => step(planLeaveTransition(leave, 'cancel', ACTOR, NOW)).permissions
+    expect(needs(own('pending'))).toEqual([LEAVE_PERMISSIONS.create])
+    expect(needs(own('approved'))).toEqual([LEAVE_PERMISSIONS.cancel])
+    expect(needs(othersLeave('pending'))).toEqual([LEAVE_PERMISSIONS.cancel])
+    // A turn of the round was not asked for, so it is not theirs to take back.
+    expect(needs({ ...own('pending'), batch_id: LeaveBatchId.parse(uuid(9)) })).toEqual([LEAVE_PERMISSIONS.cancel])
   })
 
   it('reopen clears the review; cancel keeps it', () => {
     for (const from of ['approved', 'rejected', 'cancelled'] as const) {
-      const allowed = step(planLeaveTransition(stateOf(from), 'reopen', ACTOR, NOW))
+      const allowed = step(planLeaveTransition(othersLeave(from), 'reopen', ACTOR, NOW))
       expect(allowed.next).toEqual({ status: 'pending', reviewed_by: null, reviewed_at: null })
     }
-    const cancelled = step(planLeaveTransition(stateOf('approved'), 'cancel', ACTOR, NOW))
+    const cancelled = step(planLeaveTransition(othersLeave('approved'), 'cancel', ACTOR, NOW))
     expect(cancelled.next).toEqual({ status: 'cancelled', reviewed_by: EARLIER_REVIEWER, reviewed_at: EARLIER })
   })
 })

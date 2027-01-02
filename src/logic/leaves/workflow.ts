@@ -36,6 +36,7 @@ import {
   optionalText,
   planLeaveEdit,
   planLeaveTransition,
+  waitsForAnswer,
   APPROVED_ONLY,
   createAvailabilityContext,
   type AvailabilityLeave,
@@ -91,7 +92,7 @@ export function leaveAfterStep(leave: Leave, transition: LeaveTransition, actorI
   const plan = planLeaveTransition(leave, transition, actorId, now)
   if (!plan.allowed) return null
   const { status, reviewed_by, reviewed_at } = plan.next
-  return { ...leave, status, reviewed_by, reviewed_at, updated_at: now, updated_by: actorId, version: leave.version + 1 }
+  return { ...leave, status, reviewed_by, reviewed_at, asked_change: null, updated_at: now, updated_by: actorId, version: leave.version + 1 }
 }
 
 /** A blank note sends no comment. A note written with a step is shared (D-119). `acknowledged` follow D-047. */
@@ -237,12 +238,13 @@ export function leaveThread(events: readonly LeaveEvent[], comments: readonly Le
 
 // ----------------------------------------------------------------------- inbox
 
-/** Any dates (D-120): a pending leave leaves the list once it is answered. */
+/** Any dates (D-120): what waits leaves the list once it is answered, a change asked for on an approved leave too (D-557). */
 export const PENDING_QUERY: LeaveQuery = {
   ids: null,
   window: null,
   soldier_ids: null,
-  statuses: [LeaveStatus.enum.pending],
+  statuses: null,
+  waiting: true,
 }
 
 /** The closed leaves near today (D-205): the list only grows, so it reads a bounded span of dates. */
@@ -255,10 +257,10 @@ export function closedQuery(today: CalendarDate): LeaveQuery {
   }
 }
 
-/** The pending leaves the actor may approve, the earliest first (D-120). */
+/** What waits for an answer the actor may give, the earliest first (D-120). */
 export function pendingRequests(leaves: readonly Leave[], mayApprove: (soldierId: SoldierId) => boolean): Leave[] {
   return leaves
-    .filter((leave) => leave.status === LeaveStatus.enum.pending && mayApprove(leave.soldier_id))
+    .filter((leave) => waitsForAnswer(leave) && mayApprove(leave.soldier_id))
     .toSorted((a, b) => compareDates(a.start_date, b.start_date) || a.id.localeCompare(b.id))
 }
 
@@ -309,7 +311,7 @@ export function myLeaveGroups(all: readonly Leave[], today: CalendarDate, isRequ
     .toSorted((a, b) => compareInstants(b.updated_at, a.updated_at) || a.id.localeCompare(b.id))
   return {
     open,
-    waiting: open.filter((leave) => leave.status === LeaveStatus.enum.pending),
+    waiting: open.filter(waitsForAnswer),
     // One that was cancelled is no longer asked for.
     current: leaves.filter((leave) => leave.status !== LeaveStatus.enum.cancelled && compareDates(leave.end_date, today) >= 0).toSorted(byStart),
     history,

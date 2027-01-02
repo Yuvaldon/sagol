@@ -68,6 +68,7 @@ describe('duplicating a leave (D-049, D-179)', () => {
     end_date: '2026-11-22',
     status: 'approved',
     reviewed_at: AT,
+    asked_change: null,
     reviewed_by: null,
     availability_effect_override: null,
     reason: null,
