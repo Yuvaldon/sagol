@@ -21,7 +21,7 @@ export function useNavigationEntries(): ReadonlyMap<WorkModule, ModuleEntry> {
   const place = useShellPlace()
   const links = useLinkReviewAccess()
   const grants = useGrantsAccess()
-  // Where the centre of permissions stands, the screens it stands in place of have no door (D-611).
+  // Where the centre of permissions stands, the screens it stands in place of have no door (D-612).
   const raw = useFeature(FEATURE_IDS.rawAccess)
   const opener = (target: Parameters<typeof panel.open>[0]) => () => {
     panel.open(target)

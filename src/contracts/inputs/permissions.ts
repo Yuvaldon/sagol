@@ -24,9 +24,12 @@ const roleContent = {
   permissions: PermissionSet,
 }
 
-export const CreateRoleInput = z.strictObject({ id: RoleId, ...roleContent }).superRefine((input, ctx) => {
-  checkReach(ctx, input)
-})
+/** Files written before a role could be a template say nothing of its reach (D-611): it is not one yet. */
+export const CreateRoleInput = z
+  .strictObject({ id: RoleId, ...roleContent, reach: roleContent.reach.default(null), reach_level_id: roleContent.reach_level_id.default(null) })
+  .superRefine((input, ctx) => {
+    checkReach(ctx, input)
+  })
 export type CreateRoleInput = z.infer<typeof CreateRoleInput>
 
 /** The reach and its level are checked on the merged row (D-045). */

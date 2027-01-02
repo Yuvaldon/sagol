@@ -26,7 +26,7 @@ import { useNotices } from '../../notices'
 import { ChoiceCapsules } from './ChoiceCapsules'
 import { untilText } from './words'
 
-// Giving a permission (D-611), written as a request is (D-544): for whom, which template, for good or until a day, and one round
+// Giving a permission (D-612), written as a request is (D-544): for whom, which template, for good or until a day, and one round
 // button. Before it is pressed one line says what it takes the place of, by name where it is not the same for everyone chosen.
 
 const ICON = 20

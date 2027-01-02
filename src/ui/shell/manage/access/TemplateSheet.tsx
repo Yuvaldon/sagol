@@ -8,7 +8,7 @@ import { FormSheet, RoundSend } from '../../../patterns/FormSheet'
 import { useNotices } from '../../notices'
 import { ChoiceCapsules } from './ChoiceCapsules'
 
-// A template's name (D-611): a new one is a name on top of one that exists, and a rename is the name alone.
+// A template's name (D-612): a new one is a name on top of one that exists, and a rename is the name alone.
 
 const ICON = 20
 /** `roles.name` in the schema. */

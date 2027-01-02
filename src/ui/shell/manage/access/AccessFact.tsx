@@ -7,7 +7,7 @@ import { Fact } from '../../people/Fact'
 import { GiveSheet } from './GiveSheet'
 import { untilText } from './words'
 
-// What a soldier holds, in their card (D-611): the template's name, and under it what was added until a day. A press gives another.
+// What a soldier holds, in their card (D-612): the template's name, and under it what was added until a day. A press gives another.
 
 const ICON = 18
 const WORD = ' '

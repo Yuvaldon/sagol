@@ -28,7 +28,7 @@ import {
   type TemplateDraft,
 } from './templates'
 
-// The centre of permissions (D-611): what there is to show, what the actor may do there, and doing it.
+// The centre of permissions (D-612): what there is to show, what the actor may do there, and doing it.
 
 const ORGANIZATION: PolicyTarget = { kind: 'organization' }
 const VIEW_ROLES: Permission = { resource: 'roles', action: 'view' }

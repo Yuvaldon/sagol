@@ -27,7 +27,7 @@ export interface PeoplePickerProps {
   readonly chosen: readonly SoldierId[]
   readonly onChange: (chosen: readonly SoldierId[]) => void
   readonly onDone: () => void
-  /** Where people are chosen by what they do (D-611): each one's rank beside the name, and a line that leaves one rank in sight. */
+  /** Where people are chosen by what they do (D-612): each one's rank beside the name, and a line that leaves one rank in sight. */
   readonly ranks?: readonly CommandRank[]
 }
 

@@ -20,7 +20,7 @@ import { PeopleAccess } from './PeopleAccess'
 import { TemplatePage } from './TemplatePage'
 import { TemplateSheet } from './TemplateSheet'
 
-// "הרשאות" (D-611): two lists with their names on top, as the people's screen has (D-540): who holds what, and the templates they hold
+// "הרשאות" (D-612): two lists with their names on top, as the people's screen has (D-540): who holds what, and the templates they hold
 // it by. Each list's own capsule at the foot adds to it.
 
 const ICON = 20

@@ -17,7 +17,7 @@ import { OpeningRow } from './OpeningRow'
 import { TemplateSheet } from './TemplateSheet'
 import { AREA_KEYS, STEP_KEYS, reachText } from './words'
 
-// One template (D-611): over whom it is, and the step of each area, each row opening in its place to the one scale. Nothing is saved
+// One template (D-612): over whom it is, and the step of each area, each row opening in its place to the one scale. Nothing is saved
 // until the capsule at the foot is pressed, which says how many people it changes. Whoever may not change it reads it.
 
 const SEPARATOR = ' · '

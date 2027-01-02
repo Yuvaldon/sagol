@@ -14,7 +14,7 @@ export const DEFAULT_TAB: TabId = 'today'
 /**
  * A page a destination opens over itself: the index of the tools, which only the two screens name (D-536); "בקשות לאישור" of "היום" (D-459); "הגדרות" of "ניהול" (D-456), and its designed
  * tools, "חיילים", "הצטרפות", "כללי נוכחות" and "הוספת חיילים" (D-482); "הסבב שלי", "כל הבקשות" and "העדפות" of "אני"
- * (D-488); the sync to the company's sheet, of "ניהול" too (D-600); the permissions, of "ניהול" too (D-611); and the notifications of "היום", which its bell opens on a phone (D-523).
+ * (D-488); the sync to the company's sheet, of "ניהול" too (D-600); the permissions, of "ניהול" too (D-612); and the notifications of "היום", which its bell opens on a phone (D-523).
  */
 export const PAGE_IDS = ['requests', 'tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications', 'sheet', 'access'] as const
 export const PageId = z.enum(PAGE_IDS)

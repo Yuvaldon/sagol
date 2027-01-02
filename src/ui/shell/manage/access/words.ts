@@ -3,7 +3,7 @@ import { t, type I18nKey } from '@i18n'
 import type { ReachChoice } from '@logic'
 import { dayText } from '../../../patterns/dates'
 
-// The words of permissions (D-611): one scale for every area, and "על מי" in the unit's own names for its levels.
+// The words of permissions (D-612): one scale for every area, and "על מי" in the unit's own names for its levels.
 
 export const AREA_KEYS: Readonly<Record<AccessArea, I18nKey>> = {
   requests: 'access.areas.requests',

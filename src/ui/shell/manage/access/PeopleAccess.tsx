@@ -10,7 +10,7 @@ import { useNotices } from '../../notices'
 import { OpeningRow } from './OpeningRow'
 import { AREA_KEYS, STEP_KEYS, reachText, untilText } from './words'
 
-// The people and what each holds (D-611): one list, whoever was given something, and a small date beside who holds something until
+// The people and what each holds (D-612): one list, whoever was given something, and a small date beside who holds something until
 // a day. A row opens in its place to what it includes, its switch, and what may be done with it.
 
 type Held = PersonAccess['held'][number]

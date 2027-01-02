@@ -3,7 +3,7 @@ import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { NAMES, PLATOON_UNIT, setUpPlatoon } from './support/platoon.ts'
 import { OWNER, expectNoAxeViolations, navigation, openTab, waitForSettledScreen } from './support/workspace.ts'
 
-// Permissions (D-611): the templates, who holds them, until when, and the switch of each, from "ניהול" and from a soldier's card.
+// Permissions (D-612): the templates, who holds them, until when, and the switch of each, from "ניהול" and from a soldier's card.
 test.use({ actionTimeout: 6_000 })
 
 const SOLDIER = 'חייל'
@@ -162,7 +162,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
   await step(page, 'the last one who runs the permissions cannot switch themself off', async () => {
     await person(page, OWNER.name).tap()
     await label(main(page), page, 'switch', he.access.on).tap()
-    await expect(page.getByRole('alert').or(page.getByRole('status')).filter({ hasText: /./ }).first()).toBeVisible()
+    await expect(page.getByText(he.issues.lastAccessManager)).toBeVisible()
     await expect(main(page).getByRole('switch', { name: he.access.on })).toBeChecked()
     await looks(page)
     await person(page, OWNER.name).tap()

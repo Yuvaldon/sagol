@@ -1986,7 +1986,7 @@ export const dictionary = {
     reportNotYet: 'לא אושר',
     reportChanged: 'השתנה מאז',
   },
-  /* Permissions (D-611): the people and what each holds, and the templates they hold it by. One scale of words for every area. */
+  /* Permissions (D-612): the people and what each holds, and the templates they hold it by. One scale of words for every area. */
   access: {
     title: 'הרשאות',
     templates: 'תבניות',

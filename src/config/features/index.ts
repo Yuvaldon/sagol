@@ -30,7 +30,7 @@ export const FEATURE_IDS = {
   ruleBuilder: 'rule_builder',
   /** The switch of who approves, whether what they enter is approved at once. Where it is hidden, it is (D-589). */
   approveChoice: 'approve_choice',
-  /** "הרשאות" of "ניהול" (D-611): the people and what each holds, and the templates they hold it by. */
+  /** "הרשאות" of "ניהול" (D-612): the people and what each holds, and the templates they hold it by. */
   accessCentre: 'access_centre',
   /** The screens of roles and of personal grants it stands in place of, pair by pair (D-165). */
   rawAccess: 'raw_access',

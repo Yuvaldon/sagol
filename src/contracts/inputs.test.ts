@@ -28,6 +28,7 @@ import {
   UpdateUnitInput,
   type DataRepositories,
   type TableName,
+  UpdateRoleInput,
 } from './index'
 
 // Fixed sample ids, test data only.
@@ -410,6 +411,10 @@ describe('row checks on inputs', () => {
     const role = { id: ID.a, name: 'role', description: null, color_key: null, reach: null, reach_level_id: null }
     const approve = { resource: 'leaves', action: 'approve' }
     expect(CreateRoleInput.safeParse({ ...role, permissions: [approve] }).success).toBe(true)
+    // A file written before roles had a reach makes a role that is not a template yet, and an edit without one leaves it as it is.
+    const { reach, reach_level_id, ...older } = role
+    expect(CreateRoleInput.parse({ ...older, permissions: [approve] })).toMatchObject({ reach, reach_level_id })
+    expect(UpdateRoleInput.parse({ id: ID.a, expected_version: 1, changes: { name: 'role' } }).changes).toEqual({ name: 'role' })
     expect(
       CreateRoleInput.safeParse({ ...role, permissions: [{ resource: 'tags', action: 'approve' }] })
         .success,
