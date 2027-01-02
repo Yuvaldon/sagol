@@ -137,7 +137,7 @@ am = amends, ref = refines, ext = extends.
 | D-118 | Leave comments: who reads, who writes | data, logic, ui, backend | |
 | D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476; am D-557 |
 | D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474; am D-557 |
-| D-121 | The "approve now" default lives in the user menu | data, logic, ui, backend | ref D-173; ext D-181; sup D-253 (place); ref D-255; ext D-352, D-358 |
+| D-121 | The "approve now" default lives in the user menu | data, logic, ui, backend | ref D-173; ext D-181; sup D-253 (place); ref D-255; ext D-352, D-358; am D-589 |
 | D-122 | The board waits for the permission hints | logic, ui | |
 | D-123 | Editing a leave is one command | contracts, domain, data, logic, ui, backend | am D-557 |
 | D-124 | A leave of an archived soldier can only be cancelled | domain, data, logic, ui, backend | |
@@ -281,7 +281,7 @@ am = amends, ref = refines, ext = extends.
 | D-296 | Routine's quick action is "פתיחת סבב" in the strip; the routine band only states the mode | logic, ui | ref D-339; sup D-469 |
 | D-297 | The setup checklist lives only in "הגדרות היחידה"; the setup drawer holds only the template wizard | ui | |
 | D-298 | Quick entry of soldiers as built: the unit is required, paste goes in its own box | ui | |
-| D-299 | "בקשות" for who approves another soldier; "אשר עכשיו" for who approves their own requests | logic, ui | ref D-488 |
+| D-299 | "בקשות" for who approves another soldier; "אשר עכשיו" for who approves their own requests | logic, ui | ref D-488; am D-589 |
 | D-300 | The staging deploy is marked: a black band, its own title, a black installed icon | config, i18n, ui, app, tooling | am D-506; ref D-507 |
 | D-301 | Focus mode | config, i18n, ui, e2e | am D-480 |
 | D-302 | A leave batch, a set of copies and a report's window are bounded by config, checked in the command | config, data, logic | |
@@ -331,7 +331,7 @@ am = amends, ref = refines, ext = extends.
 | D-355 | Who gets a push: one push per recipient per command, decided by the policy at send time | domain, data | sup D-401; am D-571; am D-573 |
 | D-356 | The screens: "עדכונים" on שלי with its badge, and the "התראות" group in the profile | logic, ui | ext D-359; am D-575 |
 | D-357 | A push payload carries facts only: no leave type, reason, comment or personal id | contracts, app | ext D-359; ref D-576 |
-| D-358 | Notifications are on per device and chosen per person; sign-out, revoke and archive end them | contracts, data, logic, app | ref D-433, D-434; am D-571 |
+| D-358 | Notifications are on per device and chosen per person; sign-out, revoke and archive end them | contracts, data, logic, app | ref D-433, D-434; am D-571; am D-589 |
 | D-359 | The app's own service worker shows the notifications, and `app` and `i18n` may share a commit | app, i18n, tooling | |
 | D-360 | The dashboard is built now, for 1.0, as an R3 item under OI-222 | docs | |
 | D-361 | The stored board reads leniently and writes strictly; the plan reads its own leaves' events | contracts | |
@@ -497,7 +497,7 @@ am = amends, ref = refines, ext = extends.
 | D-568 | The quick answers come in with the finger | ui | |
 | D-569 | A row with room opens where it stands | ui | |
 | D-570 | The report takes the whole screen | ui | |
-| D-571 | What awaits an answer is told by its day | contracts, config, domain, data, logic, i18n, ui | |
+| D-571 | What awaits an answer is told by its day | contracts, config, domain, data, logic, i18n, ui | am D-589 |
 | D-572 | One summary a day of what still waits | contracts, config, domain, data, supabase, ci | |
 | D-573 | A turn of a rotation is no push as it is put in | domain, data | |
 | D-574 | The app asks the server for its push key | contracts, data, app, supabase, ci | |
@@ -515,6 +515,7 @@ am = amends, ref = refines, ext = extends.
 | D-586 | New work is built of the current parts | tooling, docs | |
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 | D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
+| D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7839,8 +7840,8 @@ alone (whoever chose the other look would see the wrong one first).
 ## D-585 — A message is written as a request is, and goes to several too
 2027-01-02 · accepted · amends D-576 · decided by the owner
 - **The same form.** "הודעה לחיילים" is made of the parts of a request (D-544): whom it is for is a line of text above the words, a press on it
-  lists the people in the form's own place, and one round button sends it. It opens to everyone, as most messages are, and not
-  with the keyboard, since what was sent stands under it.
+  lists the people in the form's own place, and one round button sends it. It opens on "אל מי?",
+  as a request does on "עבור מי?", with everyone one press away in the list, and not with the keyboard, since what was sent stands under it.
 - **To one, to several, or to everyone.** `announcements.soldier_ids` names several; NULL beside a NULL `soldier_id` is everyone, as for every message
   sent before. Choosing every name is everyone, so who joins before reading it is told too; who was named is told also when they
   joined after it. The server checks each name and who may send. "ראו X מתוך Y" counts those it was for.
@@ -7881,3 +7882,19 @@ alone (whoever chose the other look would see the wrong one first).
   read on a chosen day too.
 - `check:raw-values` fails when the ground of something chosen has a tint in the dark set.
 **Why:** the owner: purple on purple in dark looks odd; a gray ground and the sign in purple.
+
+## D-589 — A lighter menu: one switch of notifications, and what one may approve enters approved
+2027-01-02 · accepted · amends D-121, D-299, D-358, D-571 · decided by the owner
+- **One switch, "התראות".** It is this phone's, as before. The switch of "עדכונים על הבקשות שלי" is gone: whoever has notifications on hears the
+  answers to their own requests. Under it, only for who answers others and only while it is on, one choice of how that is told: each one, or
+  dynamic, with a line that says what the choice does. "Off" left it, since the switch above is off.
+- **What is entered by who may approve it is approved.** One rule with no exception: every soldier in it is one they may approve, themself too
+  where their permissions say so. One they may not approve makes all of it wait, as one. `domain` holds the rule (`entersApproved`), and the command checks
+  the permission as before (D-013). The default was the other way (D-121).
+- **The choice is hidden, not deleted.** "לאשר מיד בקשות שאני יוצר" is the feature `approve_choice`, hidden in the pilot's two screens, and the kinds are
+  `NOTIFICATIONS.perKind`. Saved values stay as they were: `heardKinds` and `entersApproved` read past them while the choice is not offered,
+  and read them again once it is. A full form that has the switch in it opens with it on there.
+- **For the expansion, not built:** a "plan mode". A draft opened from the board, in which several moves are seen together and approved at once, and soldiers
+  see none of it until then. It is what the switch was meant to give.
+**Why:** the owner: two switches that both turn notifications off say nothing, and approving at once is the better default for who enters
+for others.
