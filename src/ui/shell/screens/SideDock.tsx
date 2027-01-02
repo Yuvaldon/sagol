@@ -45,9 +45,10 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
       if (bar.current?.contains(event.target) === true || event.target.closest(FOCUS_MODE.overlay) !== null || document.querySelector(FOCUS_MODE.overlay) !== null) return
       setOpen(false)
     }
-    document.addEventListener('pointerdown', outside)
+    // On its way down: a button keeps a press to itself on its way up.
+    document.addEventListener('pointerdown', outside, true)
     return () => {
-      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('pointerdown', outside, true)
     }
   }, [open])
   return (
