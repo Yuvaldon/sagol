@@ -34,8 +34,10 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
   const connection = watchConnection({
     fetch: (input, init) => fetch(input, init),
     time: systemTime,
-    ask: (call) => call(new URL(REMOTE.healthPath, url), { headers: { apikey: anonKey }, signal: AbortSignal.timeout(REMOTE.requestTimeoutMs) }),
+    // The function that serves the data, asked for what it tells anyone (D-574).
+    ask: (call) => call(new URL(REMOTE.commandsPath, url), { headers: { apikey: anonKey }, signal: AbortSignal.timeout(REMOTE.requestTimeoutMs) }),
     askAgainMs: REMOTE.askAgainMs,
+    atMostMs: REMOTE.askAtMostMs,
     browser: browserOnline(),
   })
   // What the phone kept of the last time, and what waits on it to be sent, are read beside the code that replaces them (D-543, D-579).
@@ -43,8 +45,8 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
   const acts = browserKeptActs()
   const [{ createRemoteDataAdapter, loadGoogleAuth }, kept, waiting] = await Promise.all([loadRemoteData(), record.read(), acts.read()])
   const lastKnown = env.version === null ? {} : { lastKnown: { kept, build: env.version, keep: record.keep, forget: record.forget } }
-  const outbox = { kept: waiting, keep: acts.keep, drop: acts.drop, forget: acts.forget }
-  const google = await loadGoogleAuth({ url, apiKey: anonKey, fetch: connection.fetch }, { redirectTo: origin })
+  const outbox = { kept: waiting ?? [], read: acts.read, keep: acts.keep, drop: acts.drop, forget: acts.forget }
+  const google = await loadGoogleAuth({ url, apiKey: anonKey, fetch: connection.fetchAside }, { redirectTo: origin })
   const data = createRemoteDataAdapter({
     url,
     apiKey: anonKey,
@@ -58,6 +60,6 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
     fetch: connection.fetch,
     ...viewing,
   })
-  const askKey = () => (env.pushPublicKey === null ? askPushKey({ url, apiKey: anonKey, fetch: connection.fetch }) : Promise.resolve(env.pushPublicKey))
+  const askKey = () => (env.pushPublicKey === null ? askPushKey({ url, apiKey: anonKey, fetch: connection.fetchAside }) : Promise.resolve(env.pushPublicKey))
   return { auth: google.provider, data, time: systemTime, shell, push: createBrowserPush(askKey), device: browserDeviceStores(), hidden, connection, outbox, ...lastKnown, ...testing }
 }
