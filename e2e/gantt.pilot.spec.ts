@@ -191,6 +191,71 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     await expectNothingPressed(page)
   })
 
+  await test.step('a swipe glides and never goes past as many days as are in sight, moves one way alone, and not at all from the names (D-561)', async () => {
+    const { x, y } = await middle(page)
+    await pinch(page, { x, y }, 60, 320)
+    await pinch(page, { x, y }, 240, 110)
+    await openTimeline(page)
+    const inDays = async () => {
+      const at = await expectWholeDays(page)
+      return { first: Math.round(at.offset / at.day), count: Math.round(at.count), top: at.top }
+    }
+    const box = await board(page).boundingBox()
+    if (box === null) throw new Error('no board')
+    const swipe = (from: number, to: number) => drag(page, { x: box.x + box.width * from, y }, { x: box.x + box.width * to, y }, { steps: 4 })
+    await page.getByRole('button', { name: he.board.options, exact: true }).tap()
+    await page.getByText(he.workspace.ranges.week, { exact: true }).tap()
+    await page.keyboard.press('Escape')
+    await waitForSettledScreen(page)
+    const start = await inDays()
+    expect(start.count).toBe(7)
+    await swipe(0.05, 0.62)
+    const far = await inDays()
+    expect(far.first - start.first).toBeGreaterThan(3)
+    expect(far.first - start.first).toBeLessThanOrEqual(7)
+    await swipe(0.62, 0.05)
+    await swipe(0.62, 0.05)
+    const back = await inDays()
+    expect(far.first - back.first).toBeGreaterThan(3)
+    expect(far.first - back.first).toBeLessThanOrEqual(14)
+    // Mostly up, and a good way sideways: only the list moves.
+    await page.setViewportSize({ width: 360, height: 640 })
+    await openTimeline(page)
+    const before = await inDays()
+    await drag(page, { x: 60, y: 480 }, { x: 150, y: 250 }, { hold: 120 })
+    const down = await inDays()
+    expect(down.first).toBe(before.first)
+    expect(down.top).toBeGreaterThan(100)
+    // Mostly sideways: only the days.
+    await drag(page, { x: 30, y: 300 }, { x: 200, y: 360 }, { hold: 120 })
+    const across = await inDays()
+    expect(across.top).toBe(down.top)
+    expect(across.first).toBeGreaterThan(down.first)
+    // A finger that came down on a name.
+    await drag(page, { x: 340, y: 300 }, { x: 120, y: 310 }, { hold: 120 })
+    expect(await inDays()).toEqual(across)
+    await expectNothingPressed(page)
+    await page.setViewportSize({ width: 430, height: 932 })
+    await openTimeline(page)
+  })
+
+  await test.step('the head says how many days are in sight, while two fingers still move them (D-563)', async () => {
+    const title = page.getByRole('button', { name: new RegExp(`${he.board.jump}$`) })
+    await expect(title).toContainText(he.workspace.ranges.two_weeks)
+    const { x, y } = await middle(page)
+    const session = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', wide: number) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x - wide, y, id: 0 }, { x: x + wide, y, id: 1 }] })
+    await touch('touchStart', 40)
+    for (const wide of [44, 50, 56, 62]) await touch('touchMove', wide)
+    await expect(title).toContainText(/^.*(9|10) ימים$/)
+    await touch('touchEnd', 0)
+    await session.detach()
+    const { count } = await expectWholeDays(page)
+    await expect(title).toContainText(`${String(Math.round(count))} ימים`)
+    await openTimeline(page)
+  })
+
   await test.step('two fingers: any number of whole days, from three to two weeks, and nothing opens (D-539)', async () => {
     const at = await middle(page)
     await pinch(page, at, 60, 320)
