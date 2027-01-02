@@ -56,7 +56,6 @@ export const BOARD = {
     sidewaysDays: 28,
     closestDays: 3,
     rows: { dense: { rowPx: 28, barPx: 14 }, regular: { rowPx: 36, barPx: 16 }, roomy: { rowPx: 44, barPx: 18 } },
-    waitingInsetPx: 2,
     restMs: 140,
   },
   /**
@@ -88,7 +87,7 @@ export const BOARD = {
       airPx: { month: 6, day: 5 },
       name: { topPx: 38, stepPx: 21, heightPx: 18 },
       words: { topPx: 38, stepPx: 35, heightPx: 32 },
-      line: { topPx: 34, stepPx: 5, heightPx: 3 },
+      line: { topPx: 31, stepPx: 4, heightPx: 3 },
       most: 5,
       /** How many thin lines a low week holds; the rest go with the words. */
       low: 3,
@@ -128,6 +127,14 @@ export const DEFAULT_RANGE_KIND = 'week' satisfies RangeKind
 export const ROW_SIZES = ['dense', 'regular', 'roomy'] as const
 export const RowSize = z.enum(ROW_SIZES)
 export type RowSize = z.infer<typeof RowSize>
+
+/**
+ * Where one's own presence rests on a day of everyone's calendar, the one it rests in first (D-592): a strip at the top of the day, one under its
+ * number, or the head of the day, which fades.
+ */
+export const OWN_RESTS = ['strip', 'under', 'head'] as const
+export const OwnRest = z.enum(OWN_RESTS)
+export type OwnRest = z.infer<typeof OwnRest>
 
 /**
  * What the board's rows can be sorted by (D-214): the name, the command rank, the seniority on the window's first day,

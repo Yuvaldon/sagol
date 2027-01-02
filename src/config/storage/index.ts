@@ -37,6 +37,8 @@ export const DEVICE_KEYS = {
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
   /** The height of a row on a phone's timeline (D-511). */
   rowSize: `${STORAGE_PREFIX}.row-size`,
+  /** Where one's own presence rests on everyone's calendar (D-592). */
+  ownRest: `${STORAGE_PREFIX}.own-rest`,
   /** The view the board was last seen in, which a request opens it in (D-587). */
   boardView: `${STORAGE_PREFIX}.board-view`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */

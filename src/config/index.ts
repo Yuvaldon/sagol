@@ -43,6 +43,8 @@ export {
   BOARD,
   BOARD_GROUP_KEYS,
   BOARD_SORT_KEYS,
+  OWN_RESTS,
+  OwnRest,
   ROW_SIZES,
   RowSize,
   BoardGroupKey,
