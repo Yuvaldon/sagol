@@ -59,6 +59,7 @@ export const RANK_CONSTRAINT_KEYS: Record<SubjectRankConstraint, I18nKey> = {
 
 export const GRANT_STATE_KEYS: Record<GrantState, I18nKey> = {
   active: 'grants.states.active',
+  paused: 'grants.states.paused',
   scheduled: 'grants.states.scheduled',
   expired: 'grants.states.expired',
   revoked: 'grants.states.revoked',
