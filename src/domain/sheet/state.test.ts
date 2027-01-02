@@ -66,7 +66,7 @@ describe('sheetHealth (D-600)', () => {
   const at = (time: string) => `2027-01-10T${time}:00Z` as Timestamp
   const LIMITS = { staleMs: 900_000 }
   const standing = (link: Partial<NonNullable<SheetStanding['link']>> = {}, unmatched: SoldierId[] = []): SheetStanding => ({
-    link: { is_active: true, failure: null, differences: [], equal_at: at('10:00'), changed_at: at('08:00'), ...link },
+    link: { is_active: true, failure: null, differences: [], checked_at: at('10:00'), equal_at: at('10:00'), changed_at: at('08:00'), ...link },
     unmatched,
     read_at: at('10:10'),
   })
@@ -83,9 +83,13 @@ describe('sheetHealth (D-600)', () => {
     expect(sheetHealth(standing({}, ['noa' as SoldierId]), LIMITS)).toBe('trouble')
   })
 
-  it('is paused whatever was found, checks right after it was started, and is nothing where nothing is linked', () => {
+  it('is paused whatever was found, checks right after it was linked or started, and is nothing where nothing is linked', () => {
     expect(sheetHealth(standing({ is_active: false, failure: 'refused' }), LIMITS)).toBe('paused')
     expect(sheetHealth(standing({ equal_at: null, changed_at: at('10:09') }), LIMITS)).toBe('checking')
+    const linked = { is_active: false, checked_at: null, equal_at: null, changed_at: at('10:09') }
+    expect(sheetHealth(standing(linked), LIMITS)).toBe('checking')
+    expect(sheetHealth(standing({ ...linked, changed_at: at('09:00') }), LIMITS)).toBe('paused')
+    expect(sheetHealth(standing({ ...linked, failure: 'refused' }), LIMITS)).toBe('paused')
     expect(sheetHealth({ link: null, unmatched: [], read_at: at('10:10') }, LIMITS)).toBeNull()
   })
 })
