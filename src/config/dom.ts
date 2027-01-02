@@ -13,6 +13,8 @@ export const DOM = {
   unfold: '[data-unfold]',
   folding: '[data-folding]',
   /** A group of a day's rows, under its heading (D-517). */
+  /** The two days a swipe of the timeline stops at (D-561). */
+  fence: '[data-fence]',
   dayGroup: '[data-group]',
   /** A drawer that floats over the foot of a phone's screen (D-521). */
   floatingSheet: '[data-floating-sheet]',
