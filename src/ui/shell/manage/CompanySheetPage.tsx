@@ -46,13 +46,16 @@ function SoldierRow({ line, isPending, onMatch, onOverrule }: { readonly line: S
   const open = list.open === id
   const { shown, folding } = useUnfolded(open)
   const text = lineText(line)
+  // A name is the one thing such a row lacks, so a press asks for it at once.
+  const asksName = line.state === 'unmatched' && line.mayMatch
   return (
     <li ref={box}>
       <AriaButton
-        aria-expanded={open}
+        {...(asksName ? {} : { 'aria-expanded': open })}
         {...(shown ? { 'aria-controls': panel } : {})}
         onPress={() => {
-          list.toggle(id, box.current)
+          if (asksName) onMatch()
+          else list.toggle(id, box.current)
         }}
         className={ROW}
       >
@@ -171,7 +174,7 @@ function Linked({ page, sheet }: { readonly page: SheetPage; readonly sheet: Com
       />
       {page.lines.length === 0 ? null : (
         <RowListContext value={rows}>
-          <ul aria-label={t('companySheet.soldiers')} className="flex flex-col divide-y divide-divider">
+          <ul aria-label={t('companySheet.soldiers')} className="flex flex-col divide-y divide-divider-strong">
             {page.lines.map((line) => (
               <SoldierRow
                 key={line.soldier.id}
