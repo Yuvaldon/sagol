@@ -37,6 +37,8 @@ export const COMPANY_SHEET = {
   knockGapMs: 200_000,
   /** A last reading older than this no longer says that the two are equal. */
   staleMs: 900_000,
+  /** How often an open screen asks how it stands: a run that stopped says nothing. */
+  askAgainMs: 300_000,
   requestTimeoutMs: 20_000,
   /** How long to wait before asking again a service that is busy or down. */
   retryWaitsMs: [1_000, 3_000, 9_000],

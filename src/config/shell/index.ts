@@ -14,9 +14,9 @@ export const DEFAULT_TAB: TabId = 'today'
 /**
  * A page a destination opens over itself: the index of the tools, which only the two screens name (D-536); "בקשות לאישור" of "היום" (D-459); "הגדרות" of "ניהול" (D-456), and its designed
  * tools, "חיילים", "הצטרפות", "כללי נוכחות" and "הוספת חיילים" (D-482); "הסבב שלי", "כל הבקשות" and "העדפות" of "אני"
- * (D-488); and the notifications of "היום", which its bell opens on a phone (D-523).
+ * (D-488); the sync to the company's sheet, of "ניהול" too (D-600); and the notifications of "היום", which its bell opens on a phone (D-523).
  */
-export const PAGE_IDS = ['requests', 'tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications'] as const
+export const PAGE_IDS = ['requests', 'tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'rotation', 'my_requests', 'preferences', 'notifications', 'sheet'] as const
 export const PageId = z.enum(PAGE_IDS)
 export type PageId = z.infer<typeof PageId>
 
@@ -33,6 +33,7 @@ export const PAGE_TABS = {
   my_requests: 'me',
   preferences: 'me',
   notifications: 'today',
+  sheet: 'manage',
 } as const satisfies Record<PageId, TabId>
 
 /**
@@ -59,9 +60,9 @@ export const TWO_SCREENS = {
   /** How many of a person's requests their row shows before the rest are asked for. */
   shownRequests: 5,
   /** The pages that open over whichever screen is in sight. */
-  over: ['tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'preferences'],
+  over: ['tools', 'settings', 'soldiers', 'joins', 'rules', 'add_soldiers', 'preferences', 'sheet'],
   /** Where a page over a page goes back to. */
-  parents: { settings: 'tools', soldiers: 'tools', joins: 'tools', rules: 'tools', preferences: 'tools', add_soldiers: 'soldiers' },
+  parents: { settings: 'tools', soldiers: 'tools', joins: 'tools', rules: 'tools', preferences: 'tools', add_soldiers: 'soldiers', sheet: 'tools' },
 } as const satisfies {
   readonly tabs: readonly TabId[]
   readonly home: TabId
