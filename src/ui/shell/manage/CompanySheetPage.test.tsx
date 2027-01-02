@@ -122,7 +122,6 @@ describe('the page of the sync (D-600)', () => {
     const first = rows[0]
     if (first === undefined) throw new Error('no rows')
     fireEvent.click(within(first).getByRole('button'))
-    fireEvent.click(within(first).getByRole('button', { name: words.match }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByRole('button', { name: 'דן לוי' })).toBeNull()
     fireEvent.click(within(dialog).getByRole('button', { name: 'גיל בר' }))
