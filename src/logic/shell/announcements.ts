@@ -1,11 +1,14 @@
-import { AnnouncementId, type AnnouncementRef, type Result, type SentAnnouncement, type SoldierId, type UnreadAnnouncement } from '@contracts'
+import { AnnouncementId, type AnnouncementRef, type Result, type SendAnnouncementInput, type SentAnnouncement, type Soldier, type SoldierId, type UnreadAnnouncement } from '@contracts'
+import { namedOf } from '@domain'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { QUERY_KEYS } from '../queries/client'
 import { useCommand } from '../queries/command'
 import { loaded, type Loaded } from '../queries/loaded'
 import { unwrap } from '../queries/results'
+import { useSoldiers } from '../roster/hooks'
 import { usePorts } from '../runtime/context'
+import { useSession } from '../session/hooks'
 
 // Messages of an administrator to the unit's people (D-576). A reader has the oldest they have not read, one at a time; who
 // sends has what was sent and how many read it. The server alone decides who is which.
@@ -38,13 +41,36 @@ export function useUnreadMessage(): UnreadMessage {
   }
 }
 
+type Recipients = Pick<SendAnnouncementInput, 'soldier_id' | 'soldier_ids'>
+
+/**
+ * Whom a message goes to, of the `people` it could: everyone when all of them were chosen, and then also who joins the unit
+ * before they read it; else the one or the several (D-585). NULL for nobody.
+ */
+export function recipientsOf(chosen: readonly SoldierId[], people: readonly SoldierId[]): Recipients | null {
+  const [only] = chosen
+  if (only === undefined) return null
+  if (chosen.length === 1) return { soldier_id: only, soldier_ids: null }
+  return { soldier_id: null, soldier_ids: people.every((id) => chosen.includes(id)) ? null : [...chosen] }
+}
+
+/** Whom a message was sent to; NULL for everyone. */
+export const sentTo = namedOf
+
+/** Whom a message may be written to: everyone in the unit but who writes it. */
+export function useMessagePeople(): Loaded<readonly Soldier[]> {
+  const session = useSession()
+  const soldiers = useSoldiers()
+  const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
+  return useMemo(() => (soldiers.status === 'ready' ? { status: 'ready', value: soldiers.value.filter((soldier) => soldier.id !== own) } : soldiers), [soldiers, own])
+}
+
 export interface SentMessages {
   /** What was sent, the newest first. */
   readonly sent: Loaded<readonly SentAnnouncement[]>
   /** Whoever may not send is refused the list (D-576): the door to it is then not shown. */
   readonly maySend: boolean
-  /** To one soldier, or to everyone with NULL. */
-  readonly send: (body: string, to: SoldierId | null) => Promise<Result<unknown>>
+  readonly send: (body: string, to: Recipients) => Promise<Result<unknown>>
   readonly isSending: boolean
   readonly takeBack: (message: AnnouncementRef) => Promise<Result<unknown>>
 }
@@ -57,7 +83,7 @@ export function useSentMessages(): SentMessages {
   return {
     sent,
     maySend: sent.status === 'ready',
-    send: (body, to) => sending.run({ id: AnnouncementId.parse(crypto.randomUUID()), soldier_id: to, body }),
+    send: (body, to) => sending.run({ id: AnnouncementId.parse(crypto.randomUUID()), ...to, body }),
     isSending: sending.isPending,
     takeBack: ({ id }) => takingBack.run({ id }),
   }

@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { drawer } from './support/leaves.ts'
-import { SOLDIER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
+import { COMMANDER, SOLDIER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
 import { stubPush, subscribeCalls } from './support/push.ts'
 import { OWNER, expectNoAxeViolations, openProfile, signIn, signOut, waitForSettledScreen } from './support/workspace.ts'
 
@@ -12,13 +12,23 @@ const SETUP_MS = 120_000
 const WORDS = 'מחר יוצאים ב־07:00. להביא נעליים גבוהות'
 
 const invitation = (page: Page) => page.getByRole('region', { name: he.notifications.invitation.label })
+const sentList = (page: Page) => drawer(page).getByRole('region', { name: he.messages.sentTitle })
 const message = (page: Page) => page.getByRole('dialog', { name: new RegExp(`^${he.messages.from}`) })
 
 async function openMessages(page: Page) {
   await openProfile(page)
   await page.getByRole('button', { name: he.navigation.tab, exact: true }).tap()
   await page.getByRole('button', { name: he.messages.title, exact: true }).tap()
-  await expect(drawer(page).getByRole('heading', { name: he.messages.title })).toBeVisible()
+  await expect(drawer(page).getByRole('textbox', { name: he.messages.body })).toBeVisible()
+}
+
+/** In the form's own place, with the picker of a request (D-585): everyone is let go, and the names are pressed. */
+async function chooseWhom(page: Page, names: readonly string[]) {
+  await drawer(page).getByRole('button', { name: new RegExp(`^${he.messages.to}`) }).tap()
+  await drawer(page).getByRole('button', { name: he.request.clear, exact: true }).tap()
+  await expect(drawer(page).getByRole('heading', { name: he.messages.whom })).toBeVisible()
+  for (const name of names) await drawer(page).locator('label').filter({ hasText: name }).tap()
+  await drawer(page).getByRole('button', { name: he.request.chosen }).tap()
 }
 
 test.use({ actionTimeout: 8_000 })
@@ -95,14 +105,27 @@ test('a message waits for each soldier once, and then the phone is asked for not
     await expect(sent).toContainText(WORDS)
     await expect(sent).toContainText(new RegExp(`${he.messages.read} 1 ${he.messages.of} 1`))
     await expectNoAxeViolations(page)
-    await sent.getByRole('button', { name: new RegExp(`^${he.messages.takeBack}`) }).tap()
+    // A row opens in its place to all of it, and to what may be done.
+    await sent.getByRole('button', { name: new RegExp(WORDS) }).tap()
+    await waitForSettledScreen(page)
+    await sent.getByRole('button', { name: he.messages.takeBack, exact: true }).tap()
     await page.getByRole('alertdialog').getByRole('button', { name: he.messages.takeBack, exact: true }).tap()
     await expect(sent).toHaveCount(0)
   })
 
+  await test.step('a message to several names them, and the count is of them (D-585)', async () => {
+    await chooseWhom(page, [`${SOLDIER.first} ${SOLDIER.last}`, `${COMMANDER.first} ${COMMANDER.last}`])
+    await expectNoAxeViolations(page)
+    await drawer(page).getByLabel(he.messages.body).fill('תורנות בשש')
+    await drawer(page).getByRole('button', { name: he.messages.send, exact: true }).tap()
+    await expect(page.getByText(he.messages.sent, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: he.messages.title, exact: true }).tap()
+    await expect(sentList(page)).toContainText(COMMANDER.first)
+    await expect(sentList(page)).toContainText(SOLDIER.first)
+  })
+
   await test.step(`a message to one names them alone`, async () => {
-    await drawer(page).getByRole('button', { name: new RegExp(`^${he.messages.to}`) }).tap()
-    await drawer(page).locator('label').filter({ hasText: `${SOLDIER.first} ${SOLDIER.last}` }).tap()
+    await chooseWhom(page, [`${SOLDIER.first} ${SOLDIER.last}`])
     await drawer(page).getByLabel(he.messages.body).fill('בוא אליי')
     await drawer(page).getByRole('button', { name: he.messages.send, exact: true }).tap()
     await expect(page.getByText(he.messages.sent, { exact: true })).toBeVisible()
@@ -112,6 +135,6 @@ test('a message waits for each soldier once, and then the phone is asked for not
     const top = async (at: Locator) => (await at.boundingBox())?.y ?? Number.NaN
     const said = page.locator('[role="status"]').getByText(he.messages.sent, { exact: true })
     await expect(said).toBeVisible()
-    await expect.poll(async () => (await top(page.locator('[data-floating-sheet]'))) - (await top(said))).toBeGreaterThan(24)
+    await expect.poll(async () => (await top(drawer(page))) - (await top(said))).toBeGreaterThan(24)
   })
 })

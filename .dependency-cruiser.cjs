@@ -18,6 +18,8 @@
  * Every rule is severity "error": `npm run check:layers` fails on any breach.
  */
 
+const { oldParts, standsOnOldParts } = require('./scripts/old-parts.cjs')
+
 const LAYER = (names) => `^src/(${names.join('|')})/`
 const NPM = '^node_modules/'
 const REACT_BOUND =
@@ -110,6 +112,13 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/ui/' },
       to: { path: LAYER(['domain', 'data', 'app']) },
+    },
+    {
+      name: 'new-work-from-new-parts',
+      comment: 'A new screen or a new part of an old one is built of the current parts (D-586). See scripts/old-parts.cjs.',
+      severity: 'error',
+      from: { path: '^src/ui/', pathNot: standsOnOldParts },
+      to: { path: oldParts },
     },
     {
       name: 'public-api-only',

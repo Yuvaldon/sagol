@@ -14,13 +14,12 @@ import {
   type RequestValues,
 } from '@logic'
 import { CalendarDays, ChevronLeft, Minus, Plus } from 'lucide-react'
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Button as AriaButton, Dialog, Input, Modal, Switch, TextField } from 'react-aria-components'
+import { useRef, useState, type ReactNode } from 'react'
+import { Button as AriaButton, Input, Switch, TextField } from 'react-aria-components'
 import { dayText, formatDate } from '../../../patterns/dates'
-import { useKeyboardRoom } from '../../../patterns/keyboardRoom'
+import { RoundSend } from '../../../patterns/FormSheet'
 import { FailureNotice } from '../../../patterns/Notices'
 import { IconButton } from '../../../primitives/Button'
-import { ModalOverlay } from '../../../primitives/overlays'
 import { Segmented } from '../../../primitives/Segmented'
 import { SwitchTrack } from '../../../primitives/SwitchField'
 import { RequestMonth } from './RequestMonth'
@@ -42,31 +41,6 @@ const RHYTHMS: readonly { readonly id: RequestRhythm; readonly label: I18nKey }[
   { id: 'week', label: 'request.everyWeek' },
   { id: 'days', label: 'request.everyDays' },
 ]
-
-type Room = CSSProperties & Record<'--keyboard' | '--keyboard-closed', string>
-
-/** The surface a request is written on, above the keyboard. */
-export function RequestSurface({ label, onClose, children }: { readonly label: string; readonly onClose: () => void; readonly children: ReactNode }) {
-  const keyboard = useKeyboardRoom()
-  const room: Room = { '--keyboard': `${String(keyboard)}px`, '--keyboard-closed': keyboard === 0 ? '1' : '0' }
-  return (
-    <ModalOverlay
-      isOpen
-      isDismissable
-      onOpenChange={(shown) => {
-        if (!shown) onClose()
-      }}
-      style={room}
-      className="enter-scrim over-keyboard fixed inset-screen flex items-end justify-center bg-scrim px-sm"
-    >
-      <Modal className="enter-surface above-keyboard flex w-full max-w-drawer flex-col overflow-hidden rounded-notices bg-surface shadow-float">
-        <Dialog aria-label={label} className="flex min-h-none flex-col overflow-y-auto p-md outline-none">
-          {children}
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
-  )
-}
 
 function everyText(days: number): string {
   if (days === ONE_DAY) return t('request.everyDay')
@@ -306,14 +280,9 @@ export function RequestSheet({
       {/* Stays in sight where the month is taller than the screen. */}
       <div className="sticky -bottom-md z-1 -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
         <DaysLine values={values} part={part} onPart={setPart} />
-        <AriaButton
-          type="submit"
-          aria-label={send.label}
-          isDisabled={blocked}
-          className={`inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full bg-action-solid text-on-action data-disabled:bg-inner data-disabled:text-text-faint ${FOCUS}`}
-        >
+        <RoundSend label={send.label} isDisabled={blocked}>
           {send.icon}
-        </AriaButton>
+        </RoundSend>
       </div>
       <span className="sr-only" aria-live="polite">
         {[requestSpan(values).start, requestSpan(values).end].map((day) => dayText(day)).join(WORD)}

@@ -7,12 +7,17 @@ import { CalendarDate, Integer, Text, Timestamp } from '../common/scalars'
 /** The longest message: it is read in one window on a phone. */
 export const ANNOUNCEMENT_MAX_LENGTH = 500
 
-/** `announcements`: one message to one soldier, or to everyone when `soldier_id` is NULL. Taken back, never deleted. */
+/**
+ * `announcements`: one message to one soldier (`soldier_id`), to several (`soldier_ids`, D-585), or to everyone when both are
+ * NULL. Taken back, never deleted.
+ */
 export const Announcement = z.object({
   id: AnnouncementId,
   organization_id: OrganizationId,
   author_id: SoldierId,
   soldier_id: SoldierId.nullable(),
+  /** NULL for every message stored before it could name several. */
+  soldier_ids: z.array(SoldierId).min(1).nullable().default(null),
   body: Text.trim().min(1).max(ANNOUNCEMENT_MAX_LENGTH),
   created_at: Timestamp,
   archived_at: Timestamp.nullable(),

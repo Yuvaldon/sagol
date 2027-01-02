@@ -11,7 +11,7 @@ import {
   type SoldierId,
   type TableName,
 } from '@contracts'
-import { compareInstants, isAddressedTo, mayAnnounce, readersOf, unreadAnnouncements } from '@domain'
+import { compareInstants, isAddressedTo, mayAnnounce, namedOf, readersOf, unreadAnnouncements } from '@domain'
 import { loadActorScope, type ActorScope } from './actor'
 import type { LocalDependencies } from './dependencies'
 import { asResult, fail, failValidation, parseInput, parsedRow } from './failure'
@@ -94,10 +94,9 @@ export function createAnnouncementCommands(dependencies: LocalDependencies): Dat
           if ((await tableOf(database, 'announcements').get(input.id)) !== undefined) {
             return failValidation([{ path: ['id'], code: IssueCode.enum.already_exists }])
           }
-          if (input.soldier_id !== null) {
-            const to = await tableOf(database, 'soldiers').get(input.soldier_id)
-            if (to === undefined || to.organization_id !== scope.organization_id || to.archived_at !== null) return fail({ code: 'not_found' })
-          }
+          const named = namedOf(input) ?? []
+          const people = await Promise.all(named.map((id) => tableOf(database, 'soldiers').get(id)))
+          if (people.some((to) => to === undefined || to.organization_id !== scope.organization_id || to.archived_at !== null)) return fail({ code: 'not_found' })
           const announcement = parsedRow('announcements', {
             ...input,
             organization_id: scope.organization_id,

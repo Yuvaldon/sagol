@@ -801,6 +801,20 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
 - **Quick entry and bulk approval** (V27, D-282, D-283): "הוספה מהירה" in the soldiers list is a grid with a paste box,
   one unit from today, saved row by row; "אישור הנבחרות" in the join requests links only a single match by personal number.
 
+## The parts to build from (D-586)
+
+A new screen, or anything new inside an old one, is made of these. The old part is there only for the screens that still stand on it.
+
+| To | Build from | Not from |
+|---|---|---|
+| Ask for something in a few words | `FormSheet`, one line of text above the words, `RoundSend` at the foot (`patterns/FormSheet.tsx`) | `EntityForm`, `Drawer`, a wide button |
+| Choose people, one or many or everyone | `WhomLine` and `PeoplePicker`; for one alone, `PersonPicker` | `SelectField`, a field with a label |
+| Choose days | `RequestMonth` in the form's own place | `DateField` |
+| Choose one of a few | `Segmented`, `IconSwitch`, `TypeLine` | `ChoiceList`, `ChipsField`, `SelectField` |
+| Show a list | plain rows with a divider; a row opens in its place (`useOpenRow`) | cards, a button on every row |
+| Offer what may be done on a screen | `OptionsMenu`, or the words inside an opened row | `ActionMenu` |
+| Something that stands over the screen | `StopDrawer` | `Drawer`, `CreateInPlace` |
+
 ## What the browser would draw (D-584)
 
 Nothing of the browser's own stands in the app's place: bars, the light of a tap, native lists and pickers, a search field's cross, a grip,

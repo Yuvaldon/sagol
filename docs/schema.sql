@@ -772,6 +772,7 @@ CREATE TABLE IF NOT EXISTS "announcements" (
 	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
 	"author_id" UUID NOT NULL REFERENCES "soldiers"("id"),
 	"soldier_id" UUID REFERENCES "soldiers"("id"),
+	"soldier_ids" UUID[],                                  -- several (D-585); NULL with soldier_id NULL is everyone
 	"body" VARCHAR(500) NOT NULL,
 	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"archived_at" TIMESTAMPTZ,

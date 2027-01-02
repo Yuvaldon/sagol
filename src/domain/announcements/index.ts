@@ -9,16 +9,22 @@ export function mayAnnounce(context: PolicyContext, soldierId: SoldierId): boole
   return isAdministrator(context, soldierId)
 }
 
-type Addressed = Pick<Announcement, 'author_id' | 'soldier_id' | 'archived_at'>
+type Recipients = Pick<Announcement, 'soldier_id' | 'soldier_ids'>
+type Addressed = Pick<Announcement, 'author_id' | 'archived_at'> & Recipients
 
-/** Whether the message is for the soldier: to them or to everyone, never to who sent it. */
+/** Whom the message names, one or several (D-585); NULL for everyone. */
+export function namedOf({ soldier_id, soldier_ids }: Recipients): readonly SoldierId[] | null {
+  return soldier_id === null ? soldier_ids : [soldier_id]
+}
+
+/** Whether the message is for the soldier: it names them or it is to everyone, never to who sent it. */
 export function isAddressedTo(announcement: Addressed, soldierId: SoldierId): boolean {
-  return announcement.author_id !== soldierId && (announcement.soldier_id === null || announcement.soldier_id === soldierId)
+  return announcement.author_id !== soldierId && (namedOf(announcement)?.includes(soldierId) ?? true)
 }
 
 /** Whether a message to everyone was sent before the soldier joined: it is no news to who came after. */
-function isBefore(announcement: Pick<Announcement, 'soldier_id' | 'created_at'>, joined: Timestamp | null): boolean {
-  return joined !== null && announcement.soldier_id === null && compareInstants(announcement.created_at, joined) < 0
+function isBefore(announcement: Recipients & Pick<Announcement, 'created_at'>, joined: Timestamp | null): boolean {
+  return joined !== null && namedOf(announcement) === null && compareInstants(announcement.created_at, joined) < 0
 }
 
 /** Whom the message is for, of the soldiers who can enter the app, by when each joined. */

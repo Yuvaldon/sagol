@@ -33,7 +33,7 @@ import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { AddSoldiersPage } from './AddSoldiersPage'
 import { useScreens } from '../screens/screens'
 import { JoinsPage } from './JoinsPage'
-import { MessagesDrawer } from './MessagesDrawer'
+import { MessagesSheet } from './MessagesSheet'
 import { PageTop } from './PageTop'
 import { DESIGNED_TOOLS, KEPT_TOOLS, ROUND_ROW_AFTER, useInboxEntry, useSettingsSections } from './rows'
 import { RulesPage } from './RulesPage'
@@ -206,7 +206,7 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
         ) : null}
       </ul>
       {writing ? (
-        <MessagesDrawer
+        <MessagesSheet
           onClose={() => {
             setWriting(false)
           }}

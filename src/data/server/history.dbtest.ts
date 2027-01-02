@@ -313,6 +313,11 @@ const SEEDS: Readonly<Record<string, (sql: Sql) => Promise<void>>> = {
     await sql`
       INSERT INTO push_summaries (organization_id, day) SELECT id, '2026-11-10' FROM organizations`;
   },
+  "20270102003000_announcement_recipients.sql": async (sql) => {
+    await sql`
+      INSERT INTO announcements (organization_id, author_id, soldier_ids, body)
+      SELECT organization_id, id, ARRAY[id], 'To some' FROM soldiers WHERE first_name = 'Dana'`;
+  },
 };
 
 const fileOf = (path: string) => path.slice(path.lastIndexOf("/") + 1);

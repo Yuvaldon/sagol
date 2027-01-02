@@ -398,7 +398,7 @@ describe('the pace and the summary of what awaits an answer (D-571, D-572)', () 
 describe('a message of an administrator (D-576)', () => {
   it('tells everyone that there is one, not what it says, and nothing more when it is read or taken back', async () => {
     const id = AnnouncementId.parse(crypto.randomUUID())
-    valueOf((await command(owner, 'announcements', 'send', { id, soldier_id: null, body: 'Bring your boots' })).result)
+    valueOf((await command(owner, 'announcements', 'send', { id, soldier_id: null, soldier_ids: null, body: 'Bring your boots' })).result)
     await dispatchCommitted()
     expect(sender.sent).toContainEqual({ endpoint: devices.ari.endpoint, payload: { kind: 'message', author_name: 'Dana Levi' } })
     expect(sender.sent.map((push) => push.endpoint)).not.toContain(devices.owner.endpoint)

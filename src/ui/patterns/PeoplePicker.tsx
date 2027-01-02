@@ -19,6 +19,8 @@ const SHOWN = 8
 type Rows = CSSProperties & Record<'--rows', number>
 
 export interface PeoplePickerProps {
+  /** What is asked, while nobody is chosen. */
+  readonly ask: string
   /** Whom it offers, by name. */
   readonly people: readonly Soldier[]
   readonly chosen: readonly SoldierId[]
@@ -26,7 +28,7 @@ export interface PeoplePickerProps {
   readonly onDone: () => void
 }
 
-export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerProps) {
+export function PeoplePicker({ ask, people, chosen, onChange, onDone }: PeoplePickerProps) {
   const [query, setQuery] = useState('')
   const found = people.filter((person) => matchesName(person, query))
   const rows: Rows = { '--rows': Math.min(Math.max(people.length, 1), SHOWN) }
@@ -36,7 +38,7 @@ export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerP
     <div className="flex min-h-none flex-col gap-sm">
       <div className="flex min-h-touch items-center justify-between ps-md">
         <Heading slot="title" level={2} className="text-body font-bold" aria-live="polite">
-          {chosen.length === 0 ? t('request.forWhom') : countText(chosen.length)}
+          {chosen.length === 0 ? ask : countText(chosen.length)}
         </Heading>
         <AriaButton
           onPress={() => {
@@ -49,7 +51,7 @@ export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerP
         </AriaButton>
       </div>
       <CheckboxGroup
-        aria-label={t('request.forWhom')}
+        aria-label={ask}
         value={[...chosen]}
         onChange={(ids) => {
           // In the order they were pressed: the one chosen first is the one named first.

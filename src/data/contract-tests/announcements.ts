@@ -31,7 +31,9 @@ export function describeAnnouncementContract(
     })
 
     const send = (body: string, soldier_id: SoldierId | null = null) =>
-      adapter().commands.announcements.send({ id: AnnouncementId.parse(crypto.randomUUID()), soldier_id, body })
+      adapter().commands.announcements.send({ id: AnnouncementId.parse(crypto.randomUUID()), soldier_id, soldier_ids: null, body })
+    const sendTo = (body: string, soldier_ids: SoldierId[]) =>
+      adapter().commands.announcements.send({ id: AnnouncementId.parse(crypto.randomUUID()), soldier_id: null, soldier_ids, body })
     const unread = async (identity: AuthIdentity) => {
       harnessOf().signIn(identity)
       const messages = valueOf(await adapter().repositories.announcements.unread())
@@ -64,6 +66,28 @@ export function describeAnnouncementContract(
       expect(await sent()).toMatchObject([{ read_count: 0, reader_count: 1 }])
     })
 
+    it('comes to several it names, each reads it alone, and the count is of them (D-585)', async () => {
+      const noa = await seedActor(harnessOf(), organization, [VIEW_LEAVES], { anchor_type: 'self' })
+      harnessOf().signIn(owner)
+      const message = valueOf(await sendTo('Guard duty at six', [yael.soldierId, noa.soldierId]))
+      expect(message).toMatchObject({ soldier_id: null, soldier_ids: [yael.soldierId, noa.soldierId] })
+      expect(await unread(omer.identity)).toEqual([])
+      expect(errorOf(await adapter().commands.announcements.read({ id: message.id })).code).toBe('not_found')
+      expect(await unread(noa.identity)).toEqual(['Guard duty at six'])
+      expect(await unread(yael.identity)).toEqual(['Guard duty at six'])
+      expect(valueOf(await adapter().commands.announcements.read({ id: message.id }))).toBeNull()
+      expect(await sent()).toMatchObject([{ id: message.id, read_count: 1, reader_count: 2 }])
+    })
+
+    it('refuses several with one who is not there, one twice, and both one and several (D-585)', async () => {
+      expect(errorOf(await sendTo('To whom', [yael.soldierId, crypto.randomUUID() as SoldierId])).code).toBe('not_found')
+      expect(errorOf(await sendTo('Twice', [yael.soldierId, yael.soldierId])).code).toBe('validation_failed')
+      expect(errorOf(await sendTo('Nobody', [])).code).toBe('validation_failed')
+      const both = { id: AnnouncementId.parse(crypto.randomUUID()), soldier_id: omer.soldierId, soldier_ids: [yael.soldierId, omer.soldierId], body: 'Both' }
+      expect(errorOf(await adapter().commands.announcements.send(both)).code).toBe('validation_failed')
+      expect(await sent()).toEqual([])
+    })
+
     it('comes to nobody once it is taken back', async () => {
       const message = valueOf(await send('By mistake'))
       expect(valueOf(await adapter().commands.announcements.takeBack({ id: message.id })).archived_at).toBe(NOW)
@@ -83,7 +107,7 @@ export function describeAnnouncementContract(
     it('refuses an empty one, one sent twice and one to nobody there, and is in no export', async () => {
       expect(errorOf(await send('   ')).code).toBe('validation_failed')
       const message = valueOf(await send('Once'))
-      expect(errorOf(await adapter().commands.announcements.send({ id: message.id, soldier_id: null, body: 'Twice' })).code).toBe('validation_failed')
+      expect(errorOf(await adapter().commands.announcements.send({ id: message.id, soldier_id: null, soldier_ids: null, body: 'Twice' })).code).toBe('validation_failed')
       expect(errorOf(await send('To whom', crypto.randomUUID() as SoldierId)).code).toBe('not_found')
       expect(JSON.stringify(valueOf(await adapter().transfer.exportOrganization()))).not.toContain('Once')
     })
