@@ -180,10 +180,16 @@ export async function setUpPlatoon(page: Page) {
 export async function enterAsSoldier(page: Page, soldier: { readonly email: string; readonly first: string; readonly last: string; readonly personalId: string } = SOLDIER) {
   await signIn(page, soldier.email)
   await expect(page).toHaveURL(/\/onboarding/)
+  if (inScreens(page)) {
+    await page.getByLabel(he.entry.fullName).fill(`${soldier.first} ${soldier.last}`)
+    // The last digit sends it.
+    await page.getByLabel(he.entry.personalId).fill(soldier.personalId)
+    await expect(capsule(page)).toBeVisible()
+    return
+  }
   await page.getByLabel(he.linkRequest.firstName).fill(soldier.first)
   await page.getByLabel(he.linkRequest.lastName).fill(soldier.last)
   await page.getByLabel(he.linkRequest.personalId).fill(soldier.personalId)
   await page.getByRole('button', { name: he.linkRequest.submit, exact: true }).click()
-  if (inScreens(page)) await expect(capsule(page)).toBeVisible()
-  else await expect(tab(page, 'today')).toHaveAttribute('aria-current', 'page')
+  await expect(tab(page, 'today')).toHaveAttribute('aria-current', 'page')
 }
