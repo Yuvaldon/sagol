@@ -516,7 +516,8 @@ am = amends, ref = refines, ext = extends.
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 | D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
-| D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | |
+| D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | ext D-591 |
+| D-591 | The month goes with the day over its end | logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -7918,6 +7919,17 @@ for others.
 - The requests of the days beside are in the board already; their reports are read ahead once the one in sight is here.
 - On the board itself a swipe does what it did: months, or days.
 **Why:** the owner: half a screen has to go between days with a swipe, as his phone's own calendar does.
+
+## D-591 — The month goes with the day over its end
+2027-01-02 · accepted · extends D-590, D-556 · decided by the owner
+- A finger that brings in a day of another month brings that month in above it, from the same side and by the same share, under the finger and after it. Before, the
+  day slid and the month changed at once when it landed.
+- Where the one has six weeks and the other five, the day goes a row down or up by that share too, so its name never jumps.
+- Over the whole day only its week is in sight, and there the week is what turns, whatever the month (`turnBeside` in `logic`).
+- On its side, where the month stands beside the day, it is the same. A month that comes in there by its own swipe is drawn as it will stand, its chosen day included.
+- Who asked for less motion has the next day and its month in their place at once, as before.
+**Why:** the owner saw the jump on his phone, and asked for the same smoothness as between days.
+
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted
 - **One way.** The company plans in a spreadsheet of its own, and the app writes its approved leaves there; nothing is read from it

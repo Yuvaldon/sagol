@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placedBeside, placeOf } from './place'
+import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placedBeside, placeOf, turned } from './place'
 
 const FRAME = { height: 700, reserve: 80, weeks: 5 }
 
@@ -56,6 +56,21 @@ describe('where a phone’s calendar stands (D-518)', () => {
     expect(placed(0, { ...FRAME, writes: 'names' }, 0)).toMatchObject({ pillPx: 18 })
     expect(placed(1, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ weekPx: 48, pillPx: 3, words: 0 })
     expect(eventLinesOf(124, 9)).toBe(3)
+  })
+})
+
+describe('the day while the month above it turns (D-591)', () => {
+  const FIVE = placed(1, FRAME, 0)
+  const SIX = placed(1, { ...FRAME, weeks: 6 }, 0)
+
+  it('goes down a row as a month of six weeks comes in, and up again on the way back', () => {
+    expect([0, 0.5, 1].map((share) => turned(FIVE, SIX, share).dayTopPx)).toEqual([206, 226, 246])
+    expect([0, 0.5, 1].map((share) => turned(SIX, FIVE, share).dayTopPx)).toEqual([246, 226, 206])
+  })
+
+  it('is as tall as it ever has to be all the way, and leaves the month as it is', () => {
+    expect([turned(FIVE, SIX, 0.5).dayPx, turned(SIX, FIVE, 0.5).dayPx]).toEqual([494, 494])
+    expect(turned(SIX, FIVE, 0.5).monthPx).toBe(240)
   })
 })
 

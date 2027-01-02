@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { datePressed, dayBeside, dayInSight, daysInSight, leadHolding, monthHolding, isInSight, dayOfMonth, dayPressed, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { datePressed, dayBeside, dayInSight, daysInSight, leadHolding, monthHolding, isInSight, dayOfMonth, dayPressed, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, turnBeside, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -170,6 +170,15 @@ describe('a step from a day to the one beside it (D-590)', () => {
   it('leaves the month as it is while the day is in it, and brings the day’s own once it is not', () => {
     expect(monthHolding('2026-11-11', '2026-11-30')).toBe('2026-11-11')
     expect(monthHolding('2026-11-11', '2026-12-01')).toBe('2026-12-01')
+  })
+
+  it('turns the month above half a screen at its two ends, and where a day of a neighbour is chosen in it (D-591)', () => {
+    expect(['2026-11-30', '2026-11-29', '2026-11-01', '2026-12-01'].map((day) => turnBeside('2026-11-11', day, 1))).toEqual([1, null, -1, 1])
+    expect(turnBeside('2026-11-11', '2026-10-31', 1)).toBe(-1)
+  })
+
+  it('turns the one week above the whole day where the week ends, whatever the month (D-591)', () => {
+    expect(['2026-11-14', '2026-11-15', '2026-11-11', '2026-11-30'].map((day) => turnBeside('2026-11-11', day, 2))).toEqual([1, -1, null, null])
   })
 
   it('moves the timeline by as many days as bring the day into sight, and by none when it is there', () => {

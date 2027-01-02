@@ -128,6 +128,36 @@ test('a finger goes from day to day, under the calendar and under the timeline',
     await expect(page.getByRole('heading', { level: 2, name: /^נובמבר/ })).toBeAttached()
   })
 
+  await test.step('over the end of a month the month comes in with the day, and the day goes down a row with it and not after it (D-591)', async () => {
+    await open(page, '/?view=calendar&day=2026-12-31', 31)
+    const start = await middleOf(name(page))
+    const width = page.viewportSize()?.width ?? 0
+    const session = await page.context().newCDPSession(page)
+    const month = page.locator('[data-month-beside="1"]')
+    await touch(session, 'touchStart', 150, start.y)
+    for (const part of [0.1, 0.2, 0.3, 0.4, 0.5]) await touch(session, 'touchMove', 150 + width * part, start.y)
+    // Half a day in is half a month in, and half a row down: January has six weeks, and December five.
+    await expect(month).toBeInViewport()
+    await expect.poll(async () => (await middleOf(name(page))).top - start.top).toBeGreaterThan(20)
+    const half = await middleOf(name(page))
+    expect(half.top - start.top).toBeLessThan(28)
+    const inMonth = month.locator('[data-day="2027-01-12"]')
+    const coming = await middleOf(inMonth)
+    await page.waitForTimeout(200)
+    await touch(session, 'touchEnd')
+    await session.detach()
+    await waitForSettledScreen(page)
+    await expect(name(page)).toHaveText(/^1/)
+    await expect(month).toHaveCount(0)
+    const landed = await middleOf(cell(page, '2027-01-12'))
+    expect(Math.abs(landed.x - coming.x - width / 2)).toBeLessThan(3)
+    expect(Math.abs(landed.y - coming.y)).toBeLessThan(1)
+    expect(Math.abs((await middleOf(name(page))).top - start.top - 48)).toBeLessThan(2)
+    await push(page, name(page), -200)
+    await expect(name(page)).toHaveText(/^31/)
+    expect(Math.abs((await middleOf(name(page))).top - start.top)).toBeLessThan(2)
+  })
+
   await test.step('the report of the next day is there as it comes', async () => {
     await open(page, '/?view=calendar&day=2026-11-12', 12)
     await panel(page).getByRole('radio', { name: he.screens.report }).tap()
