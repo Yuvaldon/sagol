@@ -108,7 +108,8 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
 export function placedBeside(frame: CalendarFrame): Placed {
   const rest = placed(0, frame, 0)
   const { topPx, heightPx } = events.name
-  return rest.weekPx >= topPx + heightPx + morePx ? rest : { ...placed(1, frame, 0), weekPx: rest.weekPx, monthPx: rest.monthPx }
+  const close = { pillTopPx: events.beside.topPx, pillStepPx: events.beside.stepPx }
+  return rest.weekPx >= topPx + heightPx + morePx ? { ...rest, ...(frame.writes === 'words' ? {} : close) } : { ...placed(1, frame, 0), weekPx: rest.weekPx, monthPx: rest.monthPx }
 }
 
 /**

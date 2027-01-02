@@ -24,6 +24,8 @@ export interface AddCapsuleProps {
   readonly className: string
   /** The plus alone, where the room is a circle's (D-565): its words are said, not seen. */
   readonly plain?: boolean
+  /** The main thing to do here now, once days were marked for it (D-594): the plus stands out. */
+  readonly main?: boolean
 }
 
 /** `12 בינו׳`, or `12 עד 15 בינו׳`: the month once, where both days are in it. */
@@ -39,7 +41,7 @@ function Name({ soldierId }: { readonly soldierId: SoldierId }) {
   return <span className="min-w-none truncate">{[t('screens.askFor'), first, WORD, last].join('')}</span>
 }
 
-export function AddCapsule({ marked, days, draft, className, plain = false }: AddCapsuleProps) {
+export function AddCapsule({ marked, days, draft, className, plain = false, main = false }: AddCapsuleProps) {
   const form = useRequestForm()
   const write = useWriteRequest()
   if (form === null) return null
@@ -48,14 +50,14 @@ export function AddCapsule({ marked, days, draft, className, plain = false }: Ad
       onPress={() => {
         write(draft)
       }}
-      className={`${className} pointer-events-auto flex cursor-pointer items-center overflow-hidden rounded-full outline-focus outline-offset-2 data-focus-visible:outline-2 ${plain ? 'justify-center' : 'glass-bar justify-between gap-md ps-xl pe-md text-start text-body text-text-muted'}`}
+      className={`${className} pointer-events-auto flex cursor-pointer items-center overflow-hidden rounded-full outline-focus outline-offset-2 data-focus-visible:outline-2 ${main ? 'bg-action-solid text-on-action shadow-float' : ''} ${plain ? 'justify-center' : 'glass-bar justify-between gap-md ps-xl pe-md text-start text-body text-text-muted'}`}
     >
       {/* The name gives way from its end, and the days are always read. */}
       <span className={plain ? 'sr-only' : 'flex min-w-none whitespace-pre tabular-nums'}>
         {marked === undefined ? null : <Name soldierId={marked} />}
         <span className="shrink-0">{[marked === undefined ? t('screens.addOn') : SEPARATOR, daysWords(days)].join('')}</span>
       </span>
-      <Plus aria-hidden size={PLUS} strokeWidth={SHELL.tabStroke.action} className="shrink-0 text-action-solid" />
+      <Plus aria-hidden size={PLUS} strokeWidth={SHELL.tabStroke.action} className={`shrink-0 ${main ? '' : 'text-action-solid'}`} />
     </AriaButton>
   )
 }

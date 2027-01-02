@@ -14,6 +14,7 @@ import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
 import { useShellChrome } from '../../../../shell/chrome'
+import { useSideBoard } from '../../../../shell/screens/sideBoard'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 
 // The movements of a phone (D-519): day after day, only the days on which someone leaves, returns or asks to, or was to leave
@@ -231,6 +232,7 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
   const onSight = useCallback((seen: Reach) => {
     setSight((current) => (current.from === seen.from && current.to === seen.to ? current : seen))
   }, [])
+  const side = useSideBoard()
   const onNear = useCallback((end: 'before' | 'after') => {
     setReach((current) => widerReach(current, end))
   }, [])
@@ -239,7 +241,7 @@ export function PhoneMovementsEngine({ today }: { readonly today: CalendarDate }
       today={today}
       month={at}
       sight={sight}
-      title={<MonthJump month={at} today={today} onDay={go} />}
+      title={<MonthJump month={at} today={today} small={side} onDay={go} />}
       onToday={() => {
         go(today)
       }}

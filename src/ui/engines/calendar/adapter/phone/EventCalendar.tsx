@@ -306,6 +306,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
     setMonth((held) => monthHolding(held, to))
   }, [])
   const own = useOwnRest()
+  const side = useSideBoard()
   const state: MonthState = {
     rest: own.rest,
     month,
@@ -332,6 +333,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
           month={month}
           today={today}
           open={year}
+          small={side}
           onOpen={() => {
             setYear(!year)
           }}

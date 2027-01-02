@@ -1306,6 +1306,81 @@
   }
 }
 
+/* The same capsule standing up, in the rail. */
+@utility icon-switch-upright {
+  --side: var(--rail-side, var(--spacing-switch));
+  width: 38px;
+}
+
+@utility icon-switch-side-upright {
+  width: 100%;
+  height: var(--side);
+}
+
+@utility icon-switch-place-upright {
+  inset-inline: var(--spacing-2xs);
+  inset-block-start: calc(var(--spacing-2xs) + var(--side) * var(--place, 0));
+  height: var(--side);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: inset-block-start var(--transition-duration-drawer) var(--ease-standard);
+  }
+}
+
+/*
+ * The rail of a phone on its side (D-594), as wide as the circle at its foot with its air. Its menu takes one height, whoever's calendar
+ * it is, so what stands over it never moves from under a finger; on a low screen each step is as low as a finger allows.
+ */
+@utility side-rail {
+  --rail-step: var(--spacing-tab);
+  --rail-menu: calc(var(--spacing-lg) + 5 * var(--spacing-touch) + var(--spacing-sm));
+
+  &[data-longest='true'] {
+    --rail-step: var(--spacing-touch);
+  }
+
+  @media (max-height: 380px) {
+    --rail-step: var(--spacing-touch);
+    --rail-side: 32px;
+  }
+
+  /* Lower than that the longest menu needs all of it. */
+  @media (max-height: 340px) {
+    --rail-menu: calc(var(--spacing-lg) + 4 * var(--spacing-touch) + var(--spacing-sm));
+
+    &[data-open='true'][data-longest='true'] .rail-who {
+      visibility: hidden;
+    }
+  }
+}
+
+@utility rail-step {
+  flex-shrink: 0;
+  width: var(--spacing-tab);
+  height: var(--rail-step);
+}
+
+@utility rail-title {
+  width: var(--spacing-above-bottom-bar);
+  padding-block-start: var(--spacing-md);
+}
+
+@utility rail-who {
+  inset-block: 46px var(--rail-menu);
+  inset-inline-start: 0;
+  width: var(--spacing-above-bottom-bar);
+  padding-inline: var(--spacing-2xs);
+}
+
+@utility beside-rail {
+  padding-inline-start: var(--spacing-above-bottom-bar);
+}
+
+/* The day beside a month, on a phone's side. */
+@utility w-day-beside {
+  width: 36%;
+}
+
 /* The head of the calendar (D-536): its middle stays in the middle, whatever stands at its sides. */
 @utility screen-head {
   display: grid;
