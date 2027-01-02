@@ -7,12 +7,13 @@ const waiting = new Set<() => Promise<unknown>>()
 
 /** A component whose code is fetched on its own: at rest by `useDeferredCode`, or as it first opens, whichever is first. */
 export function deferred<Props extends object>(load: () => Promise<ComponentType<Props>>): ComponentType<Props> {
-  let Loaded: ComponentType<Props> | null = null
   let arriving: Promise<ComponentType<Props>> | null = null
   const fetchIt = () => {
-    arriving ??= load().then(
+    if (arriving !== null) return arriving
+    const loading = load().then(
       (component) => {
-        Loaded = component
+        // Marked as React marks what `use` has already waited for, so it opens with no loading word.
+        Object.assign(loading, { status: 'fulfilled', value: component })
         waiting.delete(fetchIt)
         return component
       },
@@ -23,11 +24,12 @@ export function deferred<Props extends object>(load: () => Promise<ComponentType
         throw error
       },
     )
-    return arriving
+    arriving = loading
+    return loading
   }
   waiting.add(fetchIt)
   return function Deferred(props: Props) {
-    const Body = Loaded ?? use(fetchIt())
+    const Body = use(fetchIt())
     return <Body {...props} />
   }
 }

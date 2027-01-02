@@ -73,7 +73,7 @@ function Panel() {
     )
   }
   if (small && panel.entity === NEW_ENTITY) return <NewRequestPanel onClose={panel.close} />
-  if (floats && panel.entity !== null) {
+  if (floats && panel.entity !== null && panel.entity !== NEW_ENTITY) {
     return (
       <Suspense fallback={null}>
         <ActCard key={panel.entity} id={panel.entity} onClose={panel.close} />
