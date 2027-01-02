@@ -88,7 +88,7 @@ export const BOARD = {
       airPx: { month: 6, day: 5 },
       name: { topPx: 38, stepPx: 21, heightPx: 18 },
       words: { topPx: 38, stepPx: 35, heightPx: 32 },
-      line: { topPx: 33, stepPx: 3.5, heightPx: 2.5 },
+      line: { topPx: 32, stepPx: 4, heightPx: 3 },
       most: 5,
       /** How many thin lines a low week holds; the rest go with the words. */
       low: 3,
