@@ -610,6 +610,7 @@ export {
   type FirstEntryField,
   type FirstEntryValues,
 } from './accounts/firstEntry'
+export { differingParts, useJoinQuestion, type JoinDifference, type JoinQuestion } from './accounts/joinCase'
 export { candidateRows, type CandidateRow } from './accounts/review'
 export {
   joinGroups,
