@@ -55,7 +55,7 @@ describe('the page of the sync (D-600)', () => {
   })
 
   it('may be started only after the sheet was read, and paused at any time', () => {
-    expect(sheetPageOf(overview({ is_active: false, checked_at: null }), SOLDIERS).maySwitch).toBe(false)
+    expect(sheetPageOf(overview({ is_active: false, checked_at: null }), SOLDIERS)).toMatchObject({ maySwitch: false, lines: [] })
     expect(sheetPageOf(overview({ is_active: false, failure: 'refused' }), SOLDIERS).maySwitch).toBe(false)
     expect(sheetPageOf(overview({ failure: 'refused' }), SOLDIERS).maySwitch).toBe(true)
     expect(sheetPageOf({ ...overview(), link: null }, SOLDIERS)).toMatchObject({ health: null, maySwitch: false, lines: [] })
@@ -74,7 +74,7 @@ describe('the page of the sync (D-600)', () => {
     expect(lineWith([{ kind: 'not_called_up', soldier_id: DAN }])).toMatchObject({ state: 'differs', mayOverrule: false })
     expect(lineWith([{ kind: 'name_gone', soldier_id: DAN }])).toMatchObject({ state: 'differs', mayOverrule: false, mayMatch: true })
     expect(lineWith([row(null)], { is_active: false })).toMatchObject({ mayOverrule: false })
-    expect(lineWith([row(null)], {}, [person(DAN, 'Dan Levi', { is_overruled: true })])).toMatchObject({ mayOverrule: false, isOverruled: true })
+    expect(lineWith([row(null)], {}, [person(DAN, 'Dan Levi', { is_overruled: true })])).toMatchObject({ mayOverrule: false, isOverruled: true, needsSomeone: false })
   })
 
   it('tells of a lost row apart from the soldiers, and lets it go only while the sync goes on', () => {

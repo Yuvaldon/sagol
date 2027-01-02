@@ -102,17 +102,18 @@ const DIFFERENT: ReadonlySet<SheetNote['kind']> = new Set<SheetNote['kind']>([..
 function lineOf(soldier: Soldier, person: SheetPerson | undefined, link: SheetLink): SheetLine {
   const name = person?.sheet_name ?? null
   const notes = person === undefined || name === null ? [] : notesOf(soldier.id, name, link)
-  const isOverruled = person?.is_overruled ?? false
+  // Asked for and not written yet: there is nothing more to do about it.
+  const isOverruled = link.is_active && (person?.is_overruled ?? false)
   const state =
     person === undefined ? 'unmatched' : name === null ? 'left_out' : notes.some((note) => DIFFERENT.has(note.kind)) ? 'differs' : notes.length > 0 ? 'waits' : 'equal'
   return {
     soldier,
     state,
-    needsSomeone: state === 'unmatched' || state === 'differs',
+    needsSomeone: state === 'unmatched' || (state === 'differs' && !isOverruled),
     otherName: name === null || name === fullName(soldier) ? null : name,
     notes,
     mayOverrule: link.is_active && !isOverruled && notes.some((note) => OVERRULED.has(note.kind)),
-    isOverruled: link.is_active && isOverruled,
+    isOverruled,
     mayMatch: link.names.length > 0,
   }
 }
@@ -126,7 +127,8 @@ export function sheetPageOf(overview: SheetOverview, soldiers: readonly Soldier[
   }
   const personOf = new Map(people.map((person) => [person.soldier_id, person]))
   const asked = new Set(unmatched)
-  const lines = soldiers
+  // Until the sheet was read its names are not known, so nobody can be said to be missing there.
+  const lines = (link.checked_at === null ? [] : soldiers)
     .filter((soldier) => personOf.has(soldier.id) || asked.has(soldier.id))
     .map((soldier) => lineOf(soldier, personOf.get(soldier.id), link))
     .toSorted((a, b) => ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || fullName(a.soldier).localeCompare(fullName(b.soldier)))
