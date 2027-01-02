@@ -28,6 +28,10 @@ export interface SideTrackEvents {
   readonly kept?: (target: EventTarget | null, dx: number) => boolean
   /** The next one came in (1), or the one before (-1). */
   readonly onStep: (step: -1 | 1) => void
+  /** What goes with it: how much of the next one is in, from -1 to 1, on every frame, and 0 once it is still. */
+  readonly onSlide?: (share: number) => void
+  /** A finger moves it, or it is on its way; false once it is still. */
+  readonly onMoving?: (moving: boolean) => void
 }
 
 export interface SideTrack {
@@ -79,6 +83,7 @@ class Controller {
   private reserve: HTMLElement | null = null
   private press: Press | null = null
   private motion: { readonly stop: () => void } | null = null
+  private width = 1
   /** What ends the movement under way at once, as its end would. */
   private arrive: (() => void) | null = null
   private readonly tracker = createVelocityTracker(GESTURE.velocityWindowMs)
@@ -115,6 +120,7 @@ class Controller {
 
   private slide(px: number) {
     this.track?.style.setProperty(SLIDE, `${px.toFixed(2)}px`)
+    this.latest.onSlide?.(px / this.width)
   }
 
   private onDown = (event: PointerEvent) => {
@@ -149,9 +155,13 @@ class Controller {
       } catch {
         // A pointer already gone has nothing to keep.
       }
-      if (!reducedMotion()) this.show({ height: track.clientHeight, reserve: this.reserve?.offsetHeight ?? 0 })
+      this.width = Math.max(1, track.clientWidth)
+      if (!reducedMotion()) {
+        this.show({ height: track.clientHeight, reserve: this.reserve?.offsetHeight ?? 0 })
+        this.latest.onMoving?.(true)
+      }
     }
-    if (!reducedMotion()) this.slide(Math.max(-track.clientWidth, Math.min(track.clientWidth, dx)))
+    if (!reducedMotion()) this.slide(Math.max(-this.width, Math.min(this.width, dx)))
   }
 
   private onUp = (event: PointerEvent) => {
@@ -183,10 +193,11 @@ class Controller {
       this.slide(0)
       flushSync(() => {
         this.show(null)
+        this.latest.onMoving?.(false)
         if (step !== 0) this.latest.onStep(step)
       })
     }
-    const width = this.track.clientWidth
+    const { width } = this
     const to = step * width
     if (reducedMotion() || dx === to) {
       land()

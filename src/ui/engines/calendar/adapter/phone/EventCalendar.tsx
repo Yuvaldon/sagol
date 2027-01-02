@@ -37,7 +37,9 @@ import { RequestsScope } from '../../../../shell/today/RequestsScope'
 import { NONE, RESERVE, useMarking, useMonthLines, type CalendarProps } from './calendarParts'
 import { useDaySheet } from './daySheet'
 import { EventMonth } from './EventMonth'
+import { MonthAbove } from './MonthAbove'
 import { MonthBeside } from './MonthBeside'
+import { useMonthTurn } from './monthTurn'
 import { WeekdayLetters } from './PhoneMonth'
 import { useSideTrack } from '../../../../patterns/sideTrack'
 import type { Stop } from './place'
@@ -116,12 +118,15 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
     [chosen, onChoose, marking, sheet],
   )
   const { bindRoot, bindReserve } = sheet
+  const turn = useMonthTurn({ month, day: chosen, stop, onTurn: sheet.turn })
   return (
     <div ref={bindRoot} className="absolute inset-none overflow-hidden">
-      <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
+      <MonthAbove turn={turn} room={sheet.room} stand={stop} events={events} days={days} nameOf={nameOf} declined={declined} today={today}>
+        <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
+      </MonthAbove>
       <section aria-label={t('board.dayPanel')} inert={stop === 0} className="cal-day absolute inset-x-none top-none z-2 flex flex-col bg-canvas">
         {chosen === null ? null : (
-          <DayTrack day={chosen} sheet={sheet} stop={stop} aside={aside} full={full} dayOf={dayOf} onDay={onDayBeside} />
+          <DayTrack day={chosen} sheet={sheet} stop={stop} aside={aside} full={full} dayOf={dayOf} onDay={onDayBeside} above={turn.above} />
         )}
       </section>
       <div ref={bindReserve} aria-hidden className={RESERVE} />
@@ -138,15 +143,16 @@ function UprightCalendar(calendar: CalendarProps) {
   }, [])
   const track = useSideTrack({ rests: () => still.current, onStep: onMonth })
   const { bindTrack, bindReserve, room } = track
+  const beside = (step: -1 | 1) => (room === null ? null : <MonthBeside {...calendar} step={step} month={steppedMonthDay(month, step, calendar.today)} chosen={null} room={room} stand={0} />)
   const week = useMemo(() => monthWeeks(month)[0], [month])
   return (
     <div className="flex h-full flex-col">
       <WeekdayLetters week={week ?? NONE} />
       <div ref={bindTrack} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
         <div className="side-track absolute inset-none">
-          {room === null ? null : <MonthBeside {...calendar} step={-1} room={room} />}
+          {beside(-1)}
           <MonthAndDay key={visit} {...inSight} month={month} onStill={onStill} />
-          {room === null ? null : <MonthBeside {...calendar} step={1} room={room} />}
+          {beside(1)}
         </div>
         <div ref={bindReserve} aria-hidden className={RESERVE} />
       </div>
