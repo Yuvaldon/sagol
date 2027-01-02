@@ -452,7 +452,8 @@ CREATE TABLE IF NOT EXISTS "tags" (
 	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
 	"category_id" UUID NOT NULL REFERENCES "tag_categories"("id"),
 	"name" VARCHAR(100) NOT NULL,
-	"color_key" VARCHAR(30),                         -- NULL = inherit category color
+	"color_key" VARCHAR(30),                         -- kept as stored, shown nowhere: a tag looks as its category (D-546)
+	"icon_key" VARCHAR(40),                          -- of the closed list in src/config/tags; NULL = no icon (D-546)
 	"sort_order" INTEGER NOT NULL DEFAULT 0,
 	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	"created_by" UUID REFERENCES "soldiers"("id"),
