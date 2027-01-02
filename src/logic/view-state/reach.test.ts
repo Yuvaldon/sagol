@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { datePressed, dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { datePressed, dayBeside, dayInSight, daysInSight, leadHolding, monthHolding, isInSight, dayOfMonth, dayPressed, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -158,5 +158,23 @@ describe('a press on a date of the timeline (D-564)', () => {
   it('takes the open day to another date', () => {
     expect(datePressed('2026-11-16', '2026-11-15', true)).toEqual({ toggles: true, open: true })
     expect(datePressed('2026-11-16', '2026-11-15', false)).toEqual({ toggles: true, open: false })
+  })
+})
+
+describe('a step from a day to the one beside it (D-590)', () => {
+  it('goes one day on or back, over the end of a month and of a year', () => {
+    expect(dayBeside('2026-11-30', 1)).toBe('2026-12-01')
+    expect(dayBeside('2027-01-01', -1)).toBe('2026-12-31')
+  })
+
+  it('leaves the month as it is while the day is in it, and brings the day’s own once it is not', () => {
+    expect(monthHolding('2026-11-11', '2026-11-30')).toBe('2026-11-11')
+    expect(monthHolding('2026-11-11', '2026-12-01')).toBe('2026-12-01')
+  })
+
+  it('moves the timeline by as many days as bring the day into sight, and by none when it is there', () => {
+    expect(leadHolding('2026-11-08', 14, '2026-11-21')).toBe('2026-11-08')
+    expect(leadHolding('2026-11-08', 14, '2026-11-22')).toBe('2026-11-09')
+    expect(leadHolding('2026-11-08', 14, '2026-11-07')).toBe('2026-11-07')
   })
 })

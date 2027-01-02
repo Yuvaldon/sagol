@@ -424,7 +424,7 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549; am D-568 |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549; am D-568; ext D-590 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570; am D-590 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569 |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
@@ -482,7 +482,7 @@ am = amends, ref = refines, ext = extends.
 | D-553 | The emblem stands for everyone, and the movements have their own icon | ui | am D-570 |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
 | D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
-| D-556 | The month follows a finger sideways | logic, ui | |
+| D-556 | The month follows a finger sideways | logic, ui | ext D-590 |
 | D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
 | D-558 | The options of a board as ready made choices | config, logic, ui | am D-577 |
 | D-559 | The month and the day of the movements | ui | |
@@ -490,7 +490,7 @@ am = amends, ref = refines, ext = extends.
 | D-561 | One finger moves the timeline one way, and no farther than what is in sight | ui | |
 | D-562 | A row is as high as the days in sight ask for | ui | |
 | D-563 | How many days the timeline shows, in a word | ui | |
-| D-564 | The day under the timeline | logic, ui | am D-570 |
+| D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
 | D-565 | A phone on its side is all board | ui | |
 | D-566 | The views over a held board tab | logic, ui | |
 | D-567 | A request is called a request | i18n | |
@@ -516,6 +516,7 @@ am = amends, ref = refines, ext = extends.
 | D-587 | From a request in its list to its place on the board, and back | config, logic, i18n, ui, e2e | |
 | D-588 | In dark, what is chosen is gray, and purple is on its sign alone | ui, tooling, docs | |
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
+| D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
@@ -7901,6 +7902,20 @@ alone (whoever chose the other look would see the wrong one first).
 **Why:** the owner: two switches that both turn notifications off say nothing, and approving at once is the better default for who enters
 for others.
 
+## D-590 — A finger sideways on the day goes to the day beside it
+2027-01-02 · accepted · amends D-536, D-564 · extends D-556, D-498 · decided by the owner
+- On the day under the calendar, half a screen or whole, and on the day under the timeline, a finger that goes sideways brings the next day in from the
+  side, or the one before. It is the movement of the months (D-556), the same code (`patterns/sideTrack`): one to one under the finger, with the day that comes already
+  written, landing by the same share and speed, the next day in its place for who asked for less motion.
+- **What follows.** The chosen day moves on the board above and the capsule's date with it. The month changes once the day is out of it, and the day stays as
+  high as it stood. The timeline moves only as far as brings the day into sight.
+- **One way at a time.** Whichever way the finger goes first it goes until it lifts: sideways to another day, up and down to the rows and the day's heights.
+- **A row with a quick answer keeps its own way** (D-498): pushed to the right it uncovers its answers, and open it has both ways. To the left there is nothing to
+  uncover, so the finger is the day's. Any other row, the title and empty room give it both ways. The buttons of an opened row and the switch between the events and the
+  report keep theirs.
+- The requests of the days beside are in the board already; their reports are read ahead once the one in sight is here.
+- On the board itself a swipe does what it did: months, or days.
+**Why:** the owner: half a screen has to go between days with a swipe, as his phone's own calendar does.
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted
 - **One way.** The company plans in a spreadsheet of its own, and the app writes its approved leaves there; nothing is read from it

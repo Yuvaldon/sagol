@@ -191,6 +191,11 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
                 return
               }
               if (current.axis !== 'sideways') return
+              // The other way there is nothing to uncover: the finger is whoever's the row lies in (D-590).
+              if (current.base === 0 && travelOf(current.x, event.clientX, current.direction) < 0) {
+                press.current = null
+                return
+              }
               // The row keeps the finger while it drags, wherever the finger goes.
               try {
                 row.current?.setPointerCapture(event.pointerId)
@@ -249,7 +254,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
 
   const uncovered: Uncovered = { [UNCOVERED]: open ? room : 0 }
   return (
-    <div ref={row} {...gestures} {...(dragging ? { 'data-swiping': '' } : {})} style={uncovered} className={`swipe-row relative isolate ${answers === 0 ? '' : 'no-callout touch-pan-y'} ${rowClassName}`}>
+    <div ref={row} {...gestures} {...(answers === 0 ? {} : { 'data-swipes': open ? 'open' : 'closed' })} {...(dragging ? { 'data-swiping': '' } : {})} style={uncovered} className={`swipe-row relative isolate ${answers === 0 ? '' : 'no-callout touch-pan-y'} ${rowClassName}`}>
       <div className={`swipe-layer relative z-10 flex items-center ${layerClassName}`}>
         <AriaButton
           ref={button}

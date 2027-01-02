@@ -5,7 +5,7 @@ import { useOverlayLayer, type DayStop } from '@logic'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { BoardFrame } from '../../../../board/BoardEngine'
 import { useStillDay, type DayStand } from '../../../../board/day/dayStand'
-import { EventDay } from '../../../../board/day/EventDay'
+import { DayTrack } from '../../../../board/day/DayTrack'
 import { usePeopleDay } from '../../../../board/day/peopleDay'
 import { useEscape } from '../../../../board/escape'
 import { reducedMotion } from '../../../../patterns/pointer'
@@ -23,6 +23,8 @@ export interface DayUnderProps {
   readonly today: CalendarDate
   /** The phone lies on its side. */
   readonly beside: boolean
+  /** A finger brought the day beside it (D-590). */
+  readonly onDay: (day: CalendarDate) => void
   readonly onClose: () => void
   /** Hands over what sends it away by its own movement, and NULL when it is gone. */
   readonly bindClose: (close: (() => void) | null) => void
@@ -74,7 +76,7 @@ function useRisingDay(panel: RefObject<HTMLElement | null>, tallest: RefObject<H
   return { stop, setStop, stand }
 }
 
-export function DayUnder({ frame, day, today, beside, onClose, bindClose }: DayUnderProps) {
+export function DayUnder({ frame, day, today, beside, onDay, onClose, bindClose }: DayUnderProps) {
   const { aside, full, dayOf } = usePeopleDay(frame, day, today)
   const panel = useRef<HTMLElement>(null)
   const tallest = useRef<HTMLSpanElement>(null)
@@ -104,9 +106,7 @@ export function DayUnder({ frame, day, today, beside, onClose, bindClose }: DayU
       {/* How high it can be. Measured, never seen. */}
       {beside ? null : <span ref={tallest} aria-hidden className="invisible absolute h-under-dates" />}
       <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full' : `enter-surface pointer-events-auto absolute inset-x-none bottom-none ${STOPS.under[stop === 2 ? 1 : 0]}`}`}>
-        <EventDay key={day} day={day} sheet={beside ? still : stand} stop={beside ? null : stop} aside={aside} full={full}>
-          {dayOf(day)}
-        </EventDay>
+        <DayTrack day={day} sheet={beside ? still : stand} stop={beside ? null : stop} aside={aside} full={full} dayOf={dayOf} onDay={onDay} />
       </section>
     </div>
   )

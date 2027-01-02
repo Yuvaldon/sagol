@@ -4,12 +4,12 @@ import { t } from '@i18n'
 import { dayOfMonth, monthWeeks } from '@logic'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useStillDay } from '../../../../board/day/dayStand'
-import { EventDay } from '../../../../board/day/EventDay'
+import { DayTrack } from '../../../../board/day/DayTrack'
 import { useShellChrome } from '../../../../shell/chrome'
 import { NONE, useMarking, useMonthLines, type CalendarProps } from './calendarParts'
 import { EventMonth } from './EventMonth'
 import { MonthBeside } from './MonthBeside'
-import { useMonthTrack, type MonthRoom } from './monthTrack'
+import { useSideTrack, type SideRoom } from '../../../../patterns/sideTrack'
 import { WeekdayLetters } from './PhoneMonth'
 import { monthWeekPx, placedBeside, placeVars } from './place'
 
@@ -19,7 +19,7 @@ import { monthWeekPx, placedBeside, placeVars } from './place'
 const ALWAYS = () => true
 
 /** The month in sight, as high as the room under its letters. */
-function MonthInRoom({ room, ...calendar }: CalendarProps & { readonly room: MonthRoom }) {
+function MonthInRoom({ room, ...calendar }: CalendarProps & { readonly room: SideRoom }) {
   const { events, days, nameOf, declined, month, today, chosen, range, onRange, onChoose } = calendar
   const frameOf = (weeks: number) => ({ ...room, weeks })
   const { weeks, lanes, roomy, lines } = useMonthLines({ events, days, declined, month }, (count) => monthWeekPx({ ...frameOf(count), writes: 'names' }))
@@ -57,11 +57,11 @@ function useHeight(element: HTMLElement | null): number {
 }
 
 export function SideCalendar(calendar: CalendarProps) {
-  const { month, today, chosen, range, onMonth, aside, dayOf } = calendar
+  const { month, today, chosen, range, onMonth, aside, dayOf, onDayBeside } = calendar
   const { chooseDay } = useShellChrome()
-  const track = useMonthTrack({ rests: ALWAYS, onStep: onMonth })
+  const track = useSideTrack({ rests: ALWAYS, onStep: onMonth })
   const [element, setElement] = useState<HTMLElement | null>(null)
-  const room: MonthRoom = { height: useHeight(element), reserve: 0 }
+  const room: SideRoom = { height: useHeight(element), reserve: 0 }
   const { bindTrack } = track
   const bind = useCallback(
     (bound: HTMLElement | null) => {
@@ -85,7 +85,7 @@ export function SideCalendar(calendar: CalendarProps) {
       <div className="flex h-full min-w-none flex-1 flex-col ps-above-bottom-bar">
         <WeekdayLetters week={week ?? NONE} />
         <div ref={bind} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
-          <div className="month-track absolute inset-none">
+          <div className="side-track absolute inset-none">
             {track.room === null ? null : <MonthBeside {...calendar} step={-1} room={track.room} />}
             {room.height === 0 ? null : <MonthInRoom {...calendar} room={room} />}
             {track.room === null ? null : <MonthBeside {...calendar} step={1} room={track.room} />}
@@ -93,9 +93,7 @@ export function SideCalendar(calendar: CalendarProps) {
         </div>
       </div>
       <section aria-label={t('board.dayPanel')} className="flex h-full min-w-none flex-1 flex-col">
-        <EventDay key={day} day={day} sheet={still} stop={null} aside={aside}>
-          {dayOf(day)}
-        </EventDay>
+        <DayTrack day={day} sheet={still} stop={null} aside={aside} dayOf={dayOf} onDay={onDayBeside} />
       </section>
     </div>
   )

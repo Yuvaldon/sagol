@@ -39,6 +39,7 @@ export function IconSwitch<Id extends string>({ labelKey, options, value, onChan
       disallowEmptySelection
       selectedKeys={[value]}
       onSelectionChange={choose}
+      data-side-drag="off"
       style={place}
       className="icon-switch relative flex w-fit shrink-0 rounded-full bg-inner p-2xs"
     >
