@@ -1,0 +1,45 @@
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+
+Running 1 test using 1 worker
+
+ok 01-index-unlinked
+ok 02-unlinked
+ok 03-checking
+ok 04-before-start-light
+ok 04-before-start-dark
+ok 05-row-open-light
+ok 05-row-open-dark
+ok 07-picker-light
+ok 07-picker-dark
+ok 08-start
+ok 09-started
+ok 10-equal-light
+ok 10-equal-dark
+ok 11-index-equal-light
+ok 11-index-equal-dark
+ok 12-index-trouble-light
+ok 12-index-trouble-dark
+ok 13-trouble-light
+ok 13-trouble-dark
+ok 14-trouble-open-light
+ok 14-trouble-open-dark
+ok 15-overruled
+ok 16-refused
+  ✓  1 [screens] › e2e/sheet.screens.spec.ts:51:1 › sheet (1.3m)
+
+  1 passed (1.8m)
