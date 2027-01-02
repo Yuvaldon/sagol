@@ -105,12 +105,17 @@ test('a finger goes from day to day, under the calendar and under the timeline',
 
   await test.step('the whole day goes on over the end of the month, as high as it stood, and the month follows', async () => {
     await open(page, '/?view=calendar&day=2026-11-30', 30)
+    const half = (await middleOf(name(page))).top
     await name(page).getByRole('button').tap()
-    await waitForSettledScreen(page)
+    const risen = name(page).getByRole('button')
+    await expect(risen).toHaveAttribute('aria-expanded', 'true')
+    // All the weeks but its own are over the top.
+    await expect.poll(async () => half - (await middleOf(name(page))).top).toBeGreaterThan(190)
     const whole = await middleOf(name(page))
     await push(page, name(page), 200)
     await expect(name(page)).toHaveText(/^1/)
     await expect(name(page)).toContainText(/דצמבר/)
+    await expect(risen).toHaveAttribute('aria-expanded', 'true')
     expect(Math.abs((await middleOf(name(page))).top - whole.top)).toBeLessThan(2)
     await expect(page.getByRole('heading', { level: 2, name: /^דצמבר/ })).toBeAttached()
     await push(page, name(page), -200)
