@@ -6,6 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { SheetIntentContext, useSheetIntentScope } from '../board/sheetIntent'
 import { DayReportDialog } from '../modules/presence/DayReportDialog'
 import { useAppliedAppearance } from './appearance'
+import { AtEntry } from './AtEntry'
 import { BoardPlace } from './BoardPlace'
 import { useBoardShown, useNoBoard } from './boardShown'
 import { BuilderOpenContext, type BuilderOpen, type BuilderTarget } from './builderOpen'
@@ -156,7 +157,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
         <NotificationsDrawer />
         <DayReportDialog />
         <PreferenceFailureNotice />
-        <InstallInvitation />
+        {screens === null ? <InstallInvitation /> : <AtEntry />}
       </div>
       </NoticeScope>
       </ShellChromeContext>
