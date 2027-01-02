@@ -136,6 +136,7 @@ export function world(): World {
     valid_from: '2026-11-01T00:00:00Z',
     valid_to: null,
     revoked_at: null,
+    paused_at: null,
     ...fields,
   })
   const override = (
@@ -200,6 +201,8 @@ export function world(): World {
     roles: Object.values(ROLE).map((id) => ({
       id,
       archived_at: id === ROLE.archived ? ARCHIVED_AT : null,
+      reach: null,
+      reach_level_id: null,
     })),
     role_permissions: pairs.map(([role_id, resource, action]) => ({ role_id, resource, action })),
     rank_role_bindings: [

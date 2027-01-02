@@ -1,6 +1,6 @@
 import type { AccessGrant, AppError, Soldier } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useGrantCommands, useRoles, type GrantRow } from '@logic'
+import { fullName, scopeOfGrant, useGrantCommands, useRoles, type GrantRow } from '@logic'
 import { Ban } from 'lucide-react'
 import { useState } from 'react'
 import { ActionMenu, type RowAction } from '../../patterns/ActionMenu'
@@ -41,6 +41,10 @@ export function GrantRows({
   }
   const roleOf = (row: GrantRow) =>
     roles.status === 'ready' ? (roles.value.find((role) => role.id === row.grant.role_id)?.name ?? '') : ''
+  const scopeOf = (row: GrantRow) => {
+    const scope = scopeOfGrant(row.grant, roles.status === 'ready' ? roles.value.find((role) => role.id === row.grant.role_id) : undefined)
+    return scope === null ? [] : [scopeText(scope, names)]
+  }
   const actionsOf = (row: GrantRow): RowAction[] =>
     row.state !== 'revoked' && row.state !== 'expired' && revokeOf(row.grant)
       ? [
@@ -67,7 +71,7 @@ export function GrantRows({
                 <span className="shrink-0 rounded-pill bg-inner px-xs text-micro">{t(GRANT_STATE_KEYS[row.state])}</span>
               </span>
               <span className="truncate text-micro text-text-muted">
-                {[...(withName ? [roleOf(row)] : []), scopeText(row.grant, names), grantDaysText(row.grant, timezone)].join(
+                {[...(withName ? [roleOf(row)] : []), ...scopeOf(row), grantDaysText(row.grant, timezone)].join(
                   PART_SEPARATOR,
                 )}
               </span>

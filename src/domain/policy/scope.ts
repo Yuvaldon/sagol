@@ -1,7 +1,9 @@
 import {
   PermissionAction,
+  type AccessGrant,
   type PolicyTarget,
   type RankRoleBinding,
+  type Role,
   type SoldierId,
   type UnitId,
 } from '@contracts'
@@ -24,6 +26,34 @@ export type ScopeColumns = Pick<
   | 'anchor_steps'
   | 'include_descendants'
 >
+
+/** Over whom a role is given as a template (D-611). */
+export type RoleReachColumns = Pick<Role, 'reach' | 'reach_level_id'>
+
+/** The scope a role gives as a template: "על מי". NULL: it is not one yet, and gives nothing. */
+export function reachScope({ reach, reach_level_id }: RoleReachColumns): ScopeColumns | null {
+  const none = { anchor_unit_id: null, anchor_soldier_id: null, anchor_level_id: null, anchor_steps: null, include_descendants: false }
+  switch (reach) {
+    case null:
+      return null
+    case 'self':
+    case 'organization':
+      return { ...none, anchor_type: reach }
+    case 'level':
+      return { ...none, anchor_type: 'home_ancestor_at_level', anchor_level_id: reach_level_id, include_descendants: true }
+    default:
+      return reach satisfies never
+  }
+}
+
+/** A grant's own scope columns, or those of the role it follows. */
+export type GrantScopeColumns = Omit<ScopeColumns, 'anchor_type'> & Pick<AccessGrant, 'anchor_type'>
+
+/** What a grant covers: its own scope, or what its role says (D-611). */
+export function grantScope(grant: GrantScopeColumns, role: RoleReachColumns): ScopeColumns | null {
+  const { anchor_type } = grant
+  return anchor_type === 'role' ? reachScope(role) : { ...grant, anchor_type }
+}
 
 /** A scope after relative anchors were resolved against the holder's home unit. */
 export type ResolvedScope =
