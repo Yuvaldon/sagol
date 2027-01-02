@@ -22,9 +22,10 @@ export function useVersion(): string | null {
 }
 
 /** What the user menu can offer for installing the app (D-184). */
-export function useInstallOffer(): { readonly offer: InstallOffer; readonly install: () => Promise<void> } {
+export function useInstallOffer(): { readonly offer: InstallOffer; readonly installed: boolean; readonly install: () => Promise<void> } {
   const { shell } = usePorts()
-  return { offer: useShellState().install, install: shell.install }
+  const { install: offer, installed } = useShellState()
+  return { offer, installed, install: shell.install }
 }
 
 /**

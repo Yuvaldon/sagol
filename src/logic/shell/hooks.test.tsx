@@ -32,11 +32,11 @@ function shellOf(initial: ShellState) {
 
 describe('the shell hooks (D-183, D-184)', () => {
   it('reports a waiting version when the worker says so, and reloads through the port', () => {
-    const shell = shellOf({ updateReady: false, install: 'none' })
+    const shell = shellOf({ updateReady: false, install: 'none', installed: false })
     const { result } = renderHook(() => useAppUpdate(), { wrapper: wrapperOf(fakePorts({ shell })) })
     expect(result.current.ready).toBe(false)
     act(() => {
-      shell.change({ updateReady: true, install: 'none' })
+      shell.change({ updateReady: true, install: 'none', installed: false })
     })
     expect(result.current.ready).toBe(true)
     result.current.reload()
@@ -44,13 +44,13 @@ describe('the shell hooks (D-183, D-184)', () => {
   })
 
   it('follows the install offer and installs through the port', async () => {
-    const shell = shellOf({ updateReady: false, install: 'prompt' })
+    const shell = shellOf({ updateReady: false, install: 'prompt', installed: false })
     const { result } = renderHook(() => useInstallOffer(), { wrapper: wrapperOf(fakePorts({ shell })) })
     expect(result.current.offer).toBe('prompt')
     await result.current.install()
     expect(shell.install).toHaveBeenCalledOnce()
     act(() => {
-      shell.change({ updateReady: false, install: 'none' })
+      shell.change({ updateReady: false, install: 'none', installed: false })
     })
     expect(result.current.offer).toBe('none')
   })
@@ -65,7 +65,7 @@ describe('the install offer after sign-in (D-274)', () => {
   }
 
   it('offers what the device can, once the soldier is signed in, until it is answered on this device', async () => {
-    const shell = shellOf({ updateReady: false, install: 'ios_hint' })
+    const shell = shellOf({ updateReady: false, install: 'ios_hint', installed: false })
     const local = memoryDeviceStore()
     const { result } = renderHook(() => useInstallInvitation(), { wrapper: wrapperOf(portsWith(shell, local)) })
     await waitFor(() => {
@@ -84,9 +84,9 @@ describe('the install offer after sign-in (D-274)', () => {
 
   it('is never offered before sign-in, nor where the device cannot install', async () => {
     const signedOut = renderHook(() => useInstallInvitation(), {
-      wrapper: wrapperOf(portsWith(shellOf({ updateReady: false, install: 'prompt' }), memoryDeviceStore(), false)),
+      wrapper: wrapperOf(portsWith(shellOf({ updateReady: false, install: 'prompt', installed: false }), memoryDeviceStore(), false)),
     })
-    const installed = renderHook(() => useInstallInvitation(), { wrapper: wrapperOf(portsWith(shellOf({ updateReady: false, install: 'none' }))) })
+    const installed = renderHook(() => useInstallInvitation(), { wrapper: wrapperOf(portsWith(shellOf({ updateReady: false, install: 'none', installed: false }))) })
     await waitFor(() => {
       expect(signedOut.result.current.offer).toBe('none')
       expect(installed.result.current.offer).toBe('none')
