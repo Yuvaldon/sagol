@@ -170,6 +170,34 @@ export const CreateLeavesInput = z.strictObject({
 })
 export type CreateLeavesInput = z.infer<typeof CreateLeavesInput>
 
+/** One leave of `createLeavesForSoldiers`: its own soldier, and its own rotation (D-216, D-544). */
+const LeaveOfSoldier = z
+  .strictObject({
+    id: LeaveId,
+    soldier_id: LeaveColumns.shape.soldier_id,
+    deployment_id: LeaveColumns.shape.deployment_id,
+    ...leaveDates,
+    ...leaveDetails,
+  })
+  .superRefine((input, ctx) => {
+    checkDateRange(ctx, input.start_date, input.end_date, 'end_date')
+  })
+
+/**
+ * `createLeavesForSoldiers` (`leaves.createForSoldiers`, D-544): one request, asked for one soldier or for several, once or
+ * again and again. Atomic (D-049), and with no batch row: a batch is a round (D-012), and a request is not one.
+ */
+export const CreateLeavesForSoldiersInput = z.strictObject({
+  leaves: z
+    .array(LeaveOfSoldier)
+    .min(1)
+    .superRefine((leaves, ctx) => {
+      checkDistinct(ctx, leaves, (leave) => leave.id)
+    }),
+  ...creationFlags,
+})
+export type CreateLeavesForSoldiersInput = z.infer<typeof CreateLeavesForSoldiersInput>
+
 /** One copy of `duplicateLeave`: another soldier and/or other dates. */
 const LeaveCopy = z
   .strictObject({ id: LeaveId, soldier_id: LeaveColumns.shape.soldier_id, ...leaveDates })
