@@ -48,6 +48,14 @@ describe('whether the server is reached (D-578)', () => {
     expect(connection.heardAt()).toBe(NOW)
   })
 
+  it('a call its caller gave up says nothing, and one that waited its whole time does', async () => {
+    const { connection } = setUp({ call: refused })
+    await expect(connection.fetch('/', { signal: AbortSignal.abort() })).rejects.toThrow()
+    expect(connection.current()).toBe(true)
+    await expect(connection.fetch('/', { signal: AbortSignal.abort(new DOMException('', 'TimeoutError')) })).rejects.toThrow()
+    expect(connection.current()).toBe(false)
+  })
+
   it('a call that never came back is none, though the browser says there is one, and the app asks until one does', async () => {
     const ask = vi.fn(refused)
     const { connection, changes } = setUp({ call: refused, ask })

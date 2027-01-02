@@ -26,6 +26,11 @@ export interface ConnectionDependencies {
   readonly browser: { readonly online: () => boolean; readonly onChange: (listener: () => void) => void }
 }
 
+/** A call its own caller gave up says nothing of the connection; one that waited its whole time does. */
+function givenUp(signal: AbortSignal | null | undefined): boolean {
+  return signal?.aborted === true && (signal.reason as { readonly name?: unknown } | null)?.name !== 'TimeoutError'
+}
+
 export function watchConnection({ fetch, time, ask, askAgainMs, browser }: ConnectionDependencies): Connection {
   const listeners = new Set<() => void>()
   let connected = browser.online()
@@ -77,7 +82,7 @@ export function watchConnection({ fetch, time, ask, askAgainMs, browser }: Conne
         heard()
         return response
       } catch (error) {
-        lost()
+        if (!givenUp(init?.signal)) lost()
         throw error
       }
     },
