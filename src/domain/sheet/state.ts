@@ -73,8 +73,8 @@ export function soldiersOfSheet(source: SheetSource): { readonly matched: readon
 }
 
 /**
- * How the sync stands. `equal`: every day of everyone was read as the same, and not long ago. `checking`: it was started and did
- * not read the board yet. `trouble`: a run failed, something differs, someone has no name there, or nothing was heard for too long.
+ * How the sync stands. `equal`: every day of everyone was read as the same, and not long ago. `checking`: it was linked or started
+ * and did not read the sheet since. `trouble`: a run failed, something differs, someone has no name there, or nothing was heard for too long.
  */
 export type SheetHealth = 'paused' | 'checking' | 'equal' | 'trouble'
 
@@ -84,15 +84,15 @@ export interface SheetHealthLimits {
 }
 
 export type SheetStanding = Pick<SheetOverview, 'unmatched' | 'read_at'> & {
-  readonly link: Pick<SheetLink, 'is_active' | 'failure' | 'differences' | 'equal_at' | 'changed_at'> | null
+  readonly link: Pick<SheetLink, 'is_active' | 'failure' | 'differences' | 'checked_at' | 'equal_at' | 'changed_at'> | null
 }
 
 /** NULL: nothing was linked yet. */
 export function sheetHealth({ link, unmatched, read_at }: SheetStanding, limits: SheetHealthLimits): SheetHealth | null {
   if (link === null) return null
-  if (!link.is_active) return 'paused'
-  if (link.failure !== null || link.differences.length > 0 || unmatched.length > 0) return 'trouble'
   const isFresh = (at: Timestamp) => millisecondsUntil(at, read_at) <= limits.staleMs
+  if (!link.is_active) return link.checked_at === null && link.failure === null && isFresh(link.changed_at) ? 'checking' : 'paused'
+  if (link.failure !== null || link.differences.length > 0 || unmatched.length > 0) return 'trouble'
   if (link.equal_at !== null && isFresh(link.equal_at)) return 'equal'
   return isFresh(link.changed_at) ? 'checking' : 'trouble'
 }
