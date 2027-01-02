@@ -33,6 +33,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
 import { useCan, useCanAnswers } from '../permissions/hooks'
+import { useLeaveActs } from '../offline/hooks'
 import { QUERY_KEYS } from '../queries/client'
 import { useCommand } from '../queries/command'
 import { loaded, type Loaded } from '../queries/loaded'
@@ -224,7 +225,8 @@ const AFTER_A_LEAVE_COMMAND = [QUERY_KEYS.leaves, QUERY_KEYS.leaveEvents, QUERY_
  * so a `stale_version` leaves the screen on what is stored.
  */
 export function useLeaveTransition() {
-  const { data, time } = usePorts()
+  const { time } = usePorts()
+  const acts = useLeaveActs()
   const actor = useActor()
   const client = useQueryClient()
 
@@ -239,7 +241,7 @@ export function useLeaveTransition() {
       transition: LeaveTransition
       note: string
       acknowledged: readonly AvailabilityRuleId[]
-    }): Promise<Result<Leave>> => data.commands.leaves.transition(toTransitionInput(leave, transition, note, acknowledged)),
+    }): Promise<Result<Leave>> => acts.step(leave, toTransitionInput(leave, transition, note, acknowledged)),
     onMutate: async ({ leave, transition }) => {
       await client.cancelQueries({ queryKey: QUERY_KEYS.leaves })
       const previous = cachedLeaves(client)

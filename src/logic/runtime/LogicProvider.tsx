@@ -1,9 +1,15 @@
 import { LAST_KNOWN } from '@config'
 import type { Session } from '@contracts'
 import { QueryClientProvider, QueryObserver, type QueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type ReactNode } from 'react'
-import { QUERY_KEYS, createQueryClient, forgetIdentityData, invalidateChanged } from '../queries/client'
-import { keptOf, readKept, restoreKept } from '../queries/lastKnown'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { dropLeave, showLeave } from '../leaves/cache'
+import { OfflineContext } from '../offline/hooks'
+import { openingCache } from '../offline/opening'
+import { createOutbox, type Outbox } from '../offline/outbox'
+import { readsWithoutNetwork } from '../offline/reads'
+import { wholeReader } from '../offline/whole'
+import { QUERY_KEYS, forgetIdentityData, invalidateChanged, refreshEverything } from '../queries/client'
+import { keptOf } from '../queries/lastKnown'
 import type { LogicPorts } from '../ports'
 import { viewedSoldierOf } from '../session/viewed'
 import { resendThisDevice } from '../shell/push'
@@ -24,28 +30,41 @@ function isAnotherActor(previous: Session | undefined, next: Session): boolean {
   return previous?.status === 'linked' && next.status === 'linked' && previous.soldier_id !== next.soldier_id
 }
 
-/**
- * The cache as the app opens (D-543): what this device kept of the last time, for the one who is signed in and not while
- * an administrator looks as another soldier. Everything in it is asked again as a screen uses it.
- */
-function openingCache({ lastKnown, auth, time, viewAs }: LogicPorts): QueryClient {
-  const client = createQueryClient()
-  if (lastKnown === undefined || (viewAs?.current() ?? null) !== null) return client
-  const now = time.now()
-  const record = readKept(lastKnown.kept, auth.current()?.auth_user_id ?? null, { build: lastKnown.build, now })
-  if (record !== null) restoreKept(client, record, now)
-  return client
+/** The ports as the screens use them: with a connection that can be lost, they answer from the phone where they can. */
+function assembled(ports: LogicPorts, client: QueryClient): { readonly ports: LogicPorts; readonly outbox: Outbox | null } {
+  const { connection, outbox: kept } = ports
+  if (connection === undefined || kept === undefined) return { ports, outbox: null }
+  const outbox = createOutbox({
+    ports: { ...ports, connection, outbox: kept },
+    actor: () => {
+      const session = client.getQueryData<Session>(QUERY_KEYS.session)
+      return session?.status === 'linked' ? session : null
+    },
+    onSettled: () => {
+      for (const queryKey of [QUERY_KEYS.leaves, QUERY_KEYS.leaveEvents, QUERY_KEYS.can]) void client.invalidateQueries({ queryKey })
+    },
+    onUndone: (id, before) => {
+      if (before === null) dropLeave(client, id)
+      else showLeave(client, before)
+    },
+  })
+  return { ports: { ...ports, data: readsWithoutNetwork({ data: ports.data, client, connection, acts: outbox.acts }) }, outbox }
 }
 
 /** Keeps what the screens were last drawn from, a little after an answer arrives; forgets it once it is not one's own. */
-function keepLastKnown(client: QueryClient, { lastKnown, time }: LogicPorts): () => void {
+function keepLastKnown(client: QueryClient, { lastKnown, time, connection, data }: LogicPorts): () => void {
   if (lastKnown === undefined) return () => undefined
+  const whole = connection === undefined ? null : wholeReader({ data, client, connection, now: time.now })
   let timer: ReturnType<typeof setTimeout> | null = null
   const stop = client.getQueryCache().subscribe(({ type }) => {
     if (type !== 'updated' || timer !== null) return
     timer = setTimeout(() => {
       timer = null
-      const record = keptOf(client, { build: lastKnown.build, now: time.now() })
+      // What is kept was true when the server last answered. Until it did, the record the app opened on stands.
+      const now = connection === undefined ? time.now() : connection.heardAt()
+      if (now === null) return
+      whole?.read()
+      const record = keptOf(client, { build: lastKnown.build, now })
       void (record === null ? lastKnown.forget() : lastKnown.keep(record))
     }, LAST_KNOWN.keepAfterMs)
   })
@@ -56,8 +75,10 @@ function keepLastKnown(client: QueryClient, { lastKnown, time }: LogicPorts): ()
 }
 
 /** Connects the ports to the query cache: one live source of truth across views and tabs. */
-export function LogicProvider({ ports, children }: { ports: LogicPorts; children: ReactNode }) {
-  const [client] = useState(() => openingCache(ports))
+export function LogicProvider({ ports: given, children }: { ports: LogicPorts; children: ReactNode }) {
+  const [{ client, openedOn }] = useState(() => openingCache(given))
+  const { ports, outbox } = useMemo(() => assembled(given, client), [given, client])
+  const offline = useMemo(() => ({ outbox, openedOn }), [outbox, openedOn])
 
   useEffect(() => {
     // Once per linked sign-in, the browser's install is sent again (D-434): the session is read wherever it comes from,
@@ -93,9 +114,29 @@ export function LogicProvider({ ports, children }: { ports: LogicPorts; children
     }
   }, [client, ports])
 
+  useEffect(() => {
+    if (outbox === null) return undefined
+    const reached = () => {
+      // What waited goes first, so that what is read after it already holds it.
+      if (ports.connection?.current() === true) {
+        void outbox.flush().then(() => {
+          refreshEverything(client)
+        })
+      }
+    }
+    void outbox.flush()
+    const stopConnection = ports.connection?.subscribe(reached)
+    return () => {
+      stopConnection?.()
+      outbox.stop()
+    }
+  }, [client, ports, outbox])
+
   return (
     <PortsContext.Provider value={ports}>
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <OfflineContext.Provider value={offline}>
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      </OfflineContext.Provider>
     </PortsContext.Provider>
   )
 }

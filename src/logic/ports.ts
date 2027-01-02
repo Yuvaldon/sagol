@@ -9,6 +9,8 @@ import type {
   SessionPermissions,
   SessionService,
   TimeSource,
+  Timestamp,
+  Unsubscribe,
   ViewAsSource,
 } from '@contracts'
 import type { DeviceKey, FeatureId } from '@config'
@@ -162,6 +164,22 @@ export interface LastKnownPort {
   readonly forget: () => Promise<void>
 }
 
+/** Whether the server is reached from this device (D-578), as its calls tell. */
+export interface ConnectionPort {
+  readonly current: () => boolean
+  /** When the server last answered since the app opened; NULL until it did. */
+  readonly heardAt: () => Timestamp | null
+  readonly subscribe: (listener: () => void) => Unsubscribe
+}
+
+/** What was done with no connection and waits on this device to be sent (D-579). `kept` is read before the app is drawn. */
+export interface OutboxPort {
+  readonly kept: readonly unknown[]
+  readonly keep: (id: string, act: unknown) => Promise<void>
+  readonly drop: (id: string) => Promise<void>
+  readonly forget: () => Promise<void>
+}
+
 export interface LogicPorts {
   readonly data: DataPort
   readonly auth: AuthPort
@@ -176,6 +194,10 @@ export interface LogicPorts {
   readonly viewAs?: ViewAsPort
   /** Absent where the data is already on the device, or the build cannot name itself: the app then keeps nothing. */
   readonly lastKnown?: LastKnownPort
+  /** Absent where nothing crosses a network: the app then never says that there is none. */
+  readonly connection?: ConnectionPort
+  /** Absent with `connection`: every act is then the server's at once. */
+  readonly outbox?: OutboxPort
   /** The version at the foot of the profile and in the testing tools (D-507, D-550); absent where the build could not tell. */
   readonly version?: string
 }

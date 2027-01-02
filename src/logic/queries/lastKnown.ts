@@ -1,18 +1,20 @@
 import { LAST_KNOWN } from '@config'
 import { Timestamp, type Organization, type Session, type TableName, type TimeSource } from '@contracts'
 import { millisecondsUntil, todayIn } from '@domain'
-import type { QueryClient, QueryKey } from '@tanstack/react-query'
+import type { Query, QueryClient, QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 import { viewedSoldierOf } from '../session/viewed'
 import { QUERY_KEYS } from './client'
+import { appErrorOf } from './results'
 
 // What a phone keeps of the last time (D-543): the answers the screens were drawn from, so the app opens on them and asks
 // again beside them. Nothing here is believed: every kept answer is asked again as soon as a screen uses it, and the
 // server decides every act.
 
 /**
- * The lists the two screens are drawn from. Anything else is asked afresh: private details, notes to oneself, comments,
- * the history, requests to join, and who holds which permission never stay on a phone.
+ * What the two screens show, whole: with no connection its person sees on the phone everything they may see with one
+ * (D-578). Left out are the messages, which are read once, the requests to join and who holds which permission: none of
+ * them can be acted on without the server.
  */
 const KEPT_TABLES: ReadonlySet<unknown> = new Set<TableName>([
   'organizations',
@@ -20,6 +22,7 @@ const KEPT_TABLES: ReadonlySet<unknown> = new Set<TableName>([
   'units',
   'command_ranks',
   'soldiers',
+  'soldier_private',
   'unit_memberships',
   'seniority_overrides',
   'soldier_preferences',
@@ -29,6 +32,9 @@ const KEPT_TABLES: ReadonlySet<unknown> = new Set<TableName>([
   'leave_type_groups',
   'leave_types',
   'leaves',
+  'leave_events',
+  'leave_comments',
+  'leave_notes',
   'deployments',
   'deployment_members',
   'availability_rules',
@@ -49,20 +55,15 @@ export interface KeepingContext {
   readonly now: ReturnType<TimeSource['now']>
 }
 
+/** An answer that stands: the last one, also where asking again found no connection. */
+function stands({ state }: Query): boolean {
+  return state.data !== undefined && (state.status === 'success' || appErrorOf(state.error).code === 'unavailable')
+}
+
 function isKept(key: QueryKey): boolean {
   const [scope, table] = key
   if (scope === QUERY_KEYS.session[0] || scope === QUERY_KEYS.can[0]) return true
   return scope === QUERY_KEYS.organization[0] && KEPT_TABLES.has(table)
-}
-
-/** A row without the words people wrote about others: why another soldier is away, and the unit's own fields about them. */
-function withoutWords(row: unknown, own: string): unknown {
-  if (typeof row !== 'object' || row === null) return row
-  const blank = {
-    ...('reason' in row && 'soldier_id' in row && row.soldier_id !== own ? { reason: null } : {}),
-    ...('properties' in row ? { properties: {} } : {}),
-  }
-  return { ...row, ...blank }
 }
 
 /** What to keep of the cache now; NULL when nothing may be kept: no one linked, or an administrator looks as another. */
@@ -72,11 +73,8 @@ export function keptOf(client: QueryClient, { build, now }: KeepingContext): Kep
   const entries = client
     .getQueryCache()
     .getAll()
-    .filter((query) => query.state.status === 'success' && query.state.data !== undefined && isKept(query.queryKey))
-    .map((query): [unknown[], unknown] => {
-      const data: unknown = query.state.data
-      return [[...query.queryKey], Array.isArray(data) ? data.map((row) => withoutWords(row, session.soldier_id)) : data]
-    })
+    .filter((query) => stands(query) && isKept(query.queryKey))
+    .map((query): [unknown[], unknown] => [[...query.queryKey], query.state.data])
   return { build, user: session.identity.auth_user_id, at: now, entries }
 }
 
