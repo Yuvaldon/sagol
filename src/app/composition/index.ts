@@ -15,7 +15,7 @@ export async function composePorts(env: Env, origin: string, shell: ShellPort): 
   const hidden = HIDDEN_FEATURES[env.productScope]
   // Looking at the app as another soldier (D-507): on a deploy marked staging. The server decides again, by its own setting.
   const viewing = env.testingTools ? { viewAs: browserViewAs() } : {}
-  const testing = { ...viewing, ...(env.testingTools && env.version !== null ? { version: env.version } : {}) }
+  const testing = { ...viewing, ...(env.version === null ? {} : { version: env.version }) }
   if (env.authMode === 'local') {
     const { browserIdentityStore, createLocalAuthProvider, createLocalDataAdapter } = await loadLocalData()
     const auth = createLocalAuthProvider(browserIdentityStore())
