@@ -24,11 +24,12 @@ type Line = CSSProperties & Record<'--line', number>
 const share = (days: number, by: number) => `calc(${String((days * 100) / 7)}% + ${String(by)}px)`
 
 const STRIPES: Readonly<Record<LeaveStatus, string>> = {
-  pending: 'bg-status-pending',
-  approved: 'bg-status-approved',
+  pending: 'bg-state-waiting',
+  approved: 'bg-state-settled',
   rejected: 'bg-status-rejected',
   cancelled: 'bg-divider-strong',
 }
+const GLASS: Readonly<Record<LeaveStatus, string>> = { pending: 'state-waiting', approved: 'state-settled', rejected: 'state-declined', cancelled: 'state-off' }
 const STATUS_KEYS: Readonly<Record<LeaveStatus, I18nKey>> = {
   pending: 'board.waits',
   approved: 'leaves.badgeApproved',
@@ -66,13 +67,13 @@ function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name
     <span
       aria-hidden
       data-event={status}
-      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
+      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : inWords ? 'rounded-s-bar' : 'rounded-s-full'} ${held.after ? '' : inWords ? 'rounded-e-bar' : 'rounded-e-full'}`}
       style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
-      <span className={`cal-event-ground absolute inset-none flex items-center bg-board-away ps-snug pe-2xs text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
+      <span className={`cal-event-ground glass-state ${GLASS[status]} absolute inset-none flex items-center ps-md pe-2xs ${held.before ? '' : inWords ? 'rounded-s-bar' : 'rounded-s-full'} ${held.after ? '' : inWords ? 'rounded-e-bar' : 'rounded-e-full'} text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
         <span className={`cal-words ${inWords ? 'cal-two-lines' : 'overflow-hidden whitespace-nowrap'}`}>{name}</span>
       </span>
-      <span className={`cal-event-stripe absolute inset-y-none start-none ${STRIPES[status]}`} />
+      <span className={`cal-event-stripe absolute ${STRIPES[status]}`} />
     </span>
   )
 }

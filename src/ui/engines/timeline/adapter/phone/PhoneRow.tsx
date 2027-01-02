@@ -44,9 +44,9 @@ function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfte
 }
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
-  reason: 'bg-board-approved text-on-board-approved',
-  waiting: 'bg-board-asked text-on-board-asked',
-  given_back: 'bg-board-asked',
+  reason: 'glass-state state-solid state-settled text-status-approved',
+  waiting: 'glass-state state-solid state-waiting text-status-pending-text',
+  given_back: 'glass-state state-solid state-waiting',
   duty: 'text-canvas',
 }
 
@@ -206,7 +206,7 @@ const Row = memo(function Row({ item, name, days, moves, size, marked, sought, c
             key={bar.from}
             aria-hidden
             data-present
-            className={`pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 bg-board-present ${edges(bar)}`}
+            className={`pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 glass-present ${edges(bar)}`}
             style={{ ...across(bar.from, bar.to, bar.goesBefore ? UNDER_NAMES_PX : 0), height: barPx }}
           />
         ))}
