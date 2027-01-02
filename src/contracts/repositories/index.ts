@@ -26,6 +26,7 @@ import { checkDateRange } from '../common/refinements'
 import type { AsyncResult, Unsubscribe } from '../common/result'
 import { CalendarDate, ChangeSeq, Timestamp } from '../common/scalars'
 import type { AccountLinkRequest, SoldierAccount, SoldierPreferencesRecord } from '../entities/accounts'
+import type { SentAnnouncement, UnreadAnnouncement } from '../entities/announcements'
 import type { Deployment, DeploymentMember } from '../entities/deployments'
 import type { Unit, UnitLevel } from '../entities/hierarchy'
 import type {
@@ -297,6 +298,12 @@ export interface DataRepositories {
   /** Internal comments only with `internal_comments:view`. */
   leave_comments: EntityRepository<LeaveComment, LeaveCommentId, LeaveThreadQuery> & {
     feed(query: LeaveFeedQuery): AsyncResult<LeaveComment[]>
+  }
+  announcements: {
+    /** The messages the signed-in soldier has not read, the oldest first (D-576). */
+    unread(): AsyncResult<UnreadAnnouncement[]>
+    /** What was sent and not taken back, the newest first; `forbidden` to who may not send. */
+    sent(): AsyncResult<SentAnnouncement[]>
   }
   /** The actor's own and nobody else's, whatever they may see; NULL until written. Refused to who looks as another soldier (D-534). */
   leave_notes: { mine(query: OwnLeaveNoteQuery): AsyncResult<LeaveNote | null> }

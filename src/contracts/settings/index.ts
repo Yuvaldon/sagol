@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PropertyOptionId, SavedViewId } from '../common/ids'
 import { ColorKey, Integer, Timestamp, label } from '../common/scalars'
-import { Appearance, ReschedulePolicy } from '../enums'
+import { Appearance, NotificationPace, ReschedulePolicy } from '../enums'
 import { IssueCode } from '../errors'
 import { DashboardLayout, StrictDashboardLayout } from './dashboard'
 
@@ -81,7 +81,12 @@ const preferenceFields = {
   updates_seen_at: Timestamp.nullable().default(null),
   /** Which phone notifications the soldier wants, on every device they turned them on (D-358). */
   notifications: z
-    .object({ my_request: z.boolean().default(true), awaiting_me: z.boolean().default(true) })
+    .object({
+      my_request: z.boolean().default(true),
+      awaiting_me: z.boolean().default(true),
+      /** When what awaits their approval is told (D-571). */
+      awaiting_pace: NotificationPace.default(NotificationPace.enum.dynamic),
+    })
     .prefault({}),
 }
 

@@ -110,6 +110,13 @@ export type Appearance = z.infer<typeof Appearance>
 export const NotificationKind = z.enum(['my_request', 'awaiting_me'])
 export type NotificationKind = z.infer<typeof NotificationKind>
 
+/**
+ * When a request awaiting one's approval is told (D-571): `each` at once; `dynamic` at once when it starts today or
+ * tomorrow, and the rest in one summary a day.
+ */
+export const NotificationPace = z.enum(['each', 'dynamic'])
+export type NotificationPace = z.infer<typeof NotificationPace>
+
 /** What happened to one's own request, as a `my_request` notification names it (D-357). */
 export const PushOutcome = z.enum(['created', 'approved', 'rejected', 'cancelled', 'rescheduled', 'reopened', 'comment', 'change_approved', 'change_declined'])
 export type PushOutcome = z.infer<typeof PushOutcome>

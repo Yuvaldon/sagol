@@ -29,7 +29,15 @@ export {
   SoldierAccount,
   SoldierPreferencesRecord,
 } from './entities/accounts'
-export { PushPayload } from './notifications'
+export { PUSH_MESSAGE, PushKeyAnswer, PushPayload } from './notifications'
+export {
+  ANNOUNCEMENT_MAX_LENGTH,
+  Announcement,
+  AnnouncementRead,
+  PushSummary,
+  SentAnnouncement,
+  UnreadAnnouncement,
+} from './entities/announcements'
 export { AccessGrant, RankRoleBinding, Role, RolePermission } from './entities/permissions'
 export { SoldierTag, Tag, TagCategory } from './entities/tags'
 export {

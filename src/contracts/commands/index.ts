@@ -1,6 +1,7 @@
 import type { AsyncResult } from '../common/result'
 import type { IdentitySource, Session, SessionPermissions, SessionService, TimeSource } from '../auth'
 import type { AccountLinkRequest, SoldierAccount, SoldierPreferencesRecord } from '../entities/accounts'
+import type { Announcement } from '../entities/announcements'
 import type { Deployment, DeploymentMember } from '../entities/deployments'
 import type { Unit, UnitLevel } from '../entities/hierarchy'
 import type { Leave, LeaveBatch, LeaveComment, LeaveNote, LeaveType, LeaveTypeGroup } from '../entities/leaves'
@@ -27,6 +28,7 @@ import type {
   UnsubscribePushInput,
   UpdateMyPreferencesInput,
 } from '../inputs/accounts'
+import type { AnnouncementRef, SendAnnouncementInput } from '../inputs/announcements'
 import type {
   ArchiveDeploymentInput,
   CloseDeploymentInput,
@@ -256,6 +258,14 @@ export interface DataCommands {
     add: Command<AddLeaveCommentInput, LeaveComment>
     edit: Command<EditLeaveCommentInput, LeaveComment>
     archive: Command<ArchiveLeaveCommentInput, LeaveComment>
+  }
+  /** A message to the unit's people, sent by an administrator alone (D-576). */
+  announcements: {
+    send: Command<SendAnnouncementInput, Announcement>
+    /** The signed-in soldier read it; said again, it is the same answer. */
+    read: Command<AnnouncementRef, null>
+    /** It comes to nobody who did not read it yet. */
+    takeBack: Command<AnnouncementRef, Announcement>
   }
   leave_notes: {
     /** By who declined the request, for themself (D-534); NULL once it is emptied. */
