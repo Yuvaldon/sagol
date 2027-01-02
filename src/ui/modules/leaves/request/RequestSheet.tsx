@@ -304,7 +304,7 @@ export function RequestSheet({
         </p>
       )}
       {/* Stays in sight where the month is taller than the screen. */}
-      <div className="sticky -bottom-md -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
+      <div className="sticky -bottom-md z-1 -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
         <DaysLine values={values} part={part} onPart={setPart} />
         <AriaButton
           type="submit"
