@@ -93,7 +93,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
   const onBoard = tab === 'board' && !over
   const desktop = useIsDesktop()
   // On a phone of the two screens there is none: on its side the board has a way of its own (D-565).
-  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard && !(paired && (!desktop || whose.who === 'me')))
+  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard)
   useOverlayHistory()
   useDeferredCode()
   useAppliedAppearance()

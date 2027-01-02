@@ -1183,8 +1183,9 @@
 /* The divider between a board and its day, and the fine handle it is dragged by. */
 @utility side-title {
   & > * {
-    padding-inline: var(--spacing-xs);
-    font-size: var(--text-heading);
+    overflow: visible;
+    padding-inline: 0 !important;
+    font-size: 17px !important;
   }
 }
 
@@ -1192,13 +1193,13 @@
   position: absolute;
   z-index: 3;
   border-radius: 9999px;
-  background: var(--color-toggle-off);
+  background: var(--color-text-faint);
 }
 
 @utility split-handle-beside {
-  inset-inline-start: -2.5px;
+  inset-inline-start: -3px;
   top: calc(50% - 18px);
-  width: 4px;
+  width: 5px;
   height: 36px;
 }
 
