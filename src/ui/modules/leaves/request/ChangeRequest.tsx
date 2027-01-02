@@ -19,10 +19,11 @@ import {
 import { ArrowUp, Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { issueKey } from '../../../errors/messages'
+import { FormSheet } from '../../../patterns/FormSheet'
 import { RuleGateDialog } from '../../../patterns/rules/RuleGate'
 import { useRuleGate } from '../../../patterns/rules/ruleAnswer'
 import { Button } from '../../../primitives/Button'
-import { RequestSheet, RequestSurface } from './RequestSheet'
+import { RequestSheet } from './RequestSheet'
 
 // A change of a request (D-544): the form it was written in, with what it holds. It is saved at the version it was opened at,
 // and says when an approved one will wait for approval again (D-119). A turn of the round changes only its days (D-481), and so
@@ -69,7 +70,7 @@ function Change({ asks, leave, groups, types, name, onClose, onReload }: ChangeP
   const heading = [...(onlyDays ? [t(titleKey)] : []), ...(name === null ? [] : [t('request.for'), name])].join(WORD)
   return (
     <>
-      <RequestSurface label={t(titleKey)} onClose={onClose}>
+      <FormSheet label={t(titleKey)} onClose={onClose}>
         <RequestSheet
           head={heading === '' ? null : <p className="flex h-bar min-w-none items-center truncate px-md text-input font-bold">{heading}</p>}
           values={values}
@@ -104,7 +105,7 @@ function Change({ asks, leave, groups, types, name, onClose, onReload }: ChangeP
             },
           }}
         />
-      </RequestSurface>
+      </FormSheet>
       <RuleGateDialog gate={gate} isPending={edit.isPending} />
     </>
   )

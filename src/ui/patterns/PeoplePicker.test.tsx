@@ -14,7 +14,7 @@ const IDO = person(3, 'עידו', 'כהן')
 
 function pick(chosen: readonly SoldierId[]) {
   const onChange = vi.fn()
-  render(<PeoplePicker people={[DANA, NOAM, IDO]} chosen={chosen} onChange={onChange} onDone={() => undefined} />)
+  render(<PeoplePicker ask={t('request.forWhom')} people={[DANA, NOAM, IDO]} chosen={chosen} onChange={onChange} onDone={() => undefined} />)
   return onChange
 }
 

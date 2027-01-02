@@ -12,21 +12,20 @@ import {
   type RequestPlan,
   type RequestValues,
 } from '@logic'
-import { ArrowUp, ChevronDown } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Button as AriaButton } from 'react-aria-components'
 import { issueKey } from '../../../errors/messages'
+import { FormSheet, WhomLine } from '../../../patterns/FormSheet'
 import { PeoplePicker } from '../../../patterns/PeoplePicker'
 import { peopleText } from '../../../patterns/people'
 import { RuleGateDialog } from '../../../patterns/rules/RuleGate'
 import { useRuleGate } from '../../../patterns/rules/ruleAnswer'
-import { RequestSheet, RequestSurface } from './RequestSheet'
+import { RequestSheet } from './RequestSheet'
 
 // A new request (D-544): a soldier's for themself, and a commander's for one soldier or for many, in the same form. Whom it is
 // for is one line of text above its words, and a press on it lists the people in the form's own place.
 
 const ICON = 20
-const CHEVRON = 17
 /** A field that is still empty says so itself. */
 const SILENT: ReadonlySet<string> = new Set(['required', 'reason_required'])
 
@@ -82,9 +81,10 @@ export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
   const forMe = form.self !== null && soldier_ids.length === 1 && soldier_ids[0] === form.self
   return (
     <>
-      <RequestSurface label={t('leaves.new')} onClose={picking ? stopPicking : onClose}>
+      <FormSheet label={t('leaves.new')} onClose={picking ? stopPicking : onClose}>
         {picking ? (
           <PeoplePicker
+            ask={t('request.forWhom')}
             people={form.soldiers}
             chosen={soldier_ids}
             onChange={(chosen) => {
@@ -96,24 +96,14 @@ export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
           <RequestSheet
             head={
               form.selfOnly ? null : (
-                <AriaButton
+                <WhomLine
+                  ask={t('request.forWhom')}
+                  before={forMe ? null : t('request.for')}
+                  names={forMe ? t('request.forMe') : names}
                   onPress={() => {
                     setPicking(true)
                   }}
-                  className="flex h-bar min-w-none cursor-pointer items-center gap-xs self-start rounded-full px-md text-input text-text outline-focus outline-offset-2 data-focus-visible:outline-2"
-                >
-                  {names === null ? (
-                    <span className="font-semibold text-text-muted">{t('request.forWhom')}</span>
-                  ) : forMe ? (
-                    <span className="font-bold">{t('request.forMe')}</span>
-                  ) : (
-                    <>
-                      <span className="shrink-0 font-semibold text-text-muted">{t('request.for')}</span>
-                      <span className="min-w-none truncate font-bold">{names}</span>
-                    </>
-                  )}
-                  <ChevronDown aria-hidden size={CHEVRON} className="shrink-0 text-text-muted" />
-                </AriaButton>
+                />
               )
             }
             values={values}
@@ -131,7 +121,7 @@ export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
             send={{ label: t('leaves.submit'), icon: <ArrowUp aria-hidden size={ICON} strokeWidth={2.4} />, isPending: form.isPending, onPress: send }}
           />
         )}
-      </RequestSurface>
+      </FormSheet>
       <RuleGateDialog gate={gate} isPending={form.isPending} />
     </>
   )

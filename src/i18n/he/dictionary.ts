@@ -1138,9 +1138,10 @@ export const dictionary = {
   },
   messages: {
     title: 'הודעה לחיילים',
-    to: 'למי',
+    whom: 'למי?',
+    to: 'אל',
     everyone: 'כולם',
-    body: 'ההודעה',
+    body: 'מה ההודעה?',
     send: 'שליחה',
     sent: 'ההודעה נשלחה',
     sentTitle: 'נשלחו',
