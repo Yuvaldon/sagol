@@ -1,7 +1,7 @@
 import { SHELL } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, usePerson, useRequestForm, type NewLeaveDraft } from '@logic'
+import { usePerson, useRequestForm, type NewLeaveDraft } from '@logic'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -36,7 +36,14 @@ function daysWords({ start_date: first, end_date: last }: AddCapsuleProps['days'
 
 function Name({ soldierId }: { readonly soldierId: SoldierId }) {
   const person = usePerson(soldierId)
-  return person.status === 'ready' && person.value !== null ? <span className="min-w-none truncate">{[t('screens.askFor'), fullName(person.value.soldier)].join('')}</span> : null
+  if (person.status !== 'ready' || person.value === null) return null
+  const { first_name: first, last_name: last } = person.value.soldier
+  return (
+    <>
+      <span className="shrink-0">{[t('screens.askFor'), first].join('')}</span>
+      <span className="min-w-none truncate">{[WORD, last].join('')}</span>
+    </>
+  )
 }
 
 export function AddCapsule({ marked, days, draft, className, plain = false }: AddCapsuleProps) {
@@ -55,7 +62,7 @@ export function AddCapsule({ marked, days, draft, className, plain = false }: Ad
         }}
         className={`${className} pointer-events-auto flex cursor-pointer items-center overflow-hidden rounded-full outline-focus outline-offset-2 data-focus-visible:outline-2 ${plain ? 'justify-center' : 'glass-bar justify-between gap-md ps-xl pe-md text-start text-body text-text-muted'}`}
       >
-        {/* A long name gives way, and the days are always read. */}
+        {/* The last name gives way, and the first name and the days are always read. */}
         <span className={plain ? 'sr-only' : 'flex min-w-none whitespace-pre tabular-nums'}>
           {marked === undefined ? null : <Name soldierId={marked} />}
           <span className="shrink-0">{[marked === undefined ? t('screens.addOn') : SEPARATOR, daysWords(days)].join('')}</span>

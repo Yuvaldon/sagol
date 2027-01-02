@@ -16,7 +16,8 @@ import { ViewAsDrawer } from './ViewAsDrawer'
 // whole screen, it steps aside. While the administrator looks as someone else it is amber and says their first name. An
 // action is a row of `actions`.
 
-const FIRST_PLACE = { x: 0, y: 0.5 } as const
+/** Low on the screen's end: clear of the head of a day that opens at half of it. */
+const FIRST_PLACE = { x: 0, y: 0.75 } as const
 const ICON = 18
 
 interface Tool {
