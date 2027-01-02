@@ -137,6 +137,15 @@ function Facts({ person, details }: { readonly person: Person; readonly details:
       <Fact labelKey="screens.unitAndRank">
         <span className="min-w-none truncate pe-control text-body">{place}</span>
       </Fact>
+      <Fact labelKey="roles.permissions">
+        <AriaButton className={`${VALUE} py-xs`}>
+          <span className="flex flex-col items-end">
+            <span>מ״כ</span>
+            {person.soldier.first_name === 'עידו' ? <span className="text-small font-normal text-text-muted">מ״מ עד שבת 14.11</span> : null}
+          </span>
+          <ChevronDown aria-hidden size={ICON} className="shrink-0 rotate-90 text-text-faint" />
+        </AriaButton>
+      </Fact>
       <AriaButton
         onPress={() => {
           openPerson(person.soldier.id)

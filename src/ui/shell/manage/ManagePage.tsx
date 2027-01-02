@@ -30,6 +30,7 @@ import { useOpener, useOpenerFallback } from '../chrome'
 import { LoadingNotice } from '../../patterns/Notices'
 import { useIsDesktop } from '../../patterns/media'
 import { PageFrame, PageHead, PageHeading } from '../PageFrame'
+import { AccessSketch } from './AccessSketch'
 import { AddSoldiersPage } from './AddSoldiersPage'
 import { useScreens } from '../screens/screens'
 import { JoinsPage } from './JoinsPage'
@@ -219,6 +220,8 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
 function Index({ name }: { readonly name: string }) {
   const paired = useScreens() !== null
   useOpenerFallback(SETTINGS_OPENER)
+  const [sketch, setSketch] = useState(() => sessionStorage.getItem('sketch-who') !== null)
+  if (sketch) return <AccessSketch onClose={() => { setSketch(false) }} />
   return (
     <PageFrame>
       {paired ? (
@@ -230,6 +233,9 @@ function Index({ name }: { readonly name: string }) {
         </PageHead>
       )}
       <ToolRows current={null} />
+      <ul className="-mt-lg flex flex-col">
+        <Row labelKey="roles.permissions" value="5" onPress={() => { setSketch(true) }} />
+      </ul>
     </PageFrame>
   )
 }
