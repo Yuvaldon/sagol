@@ -44,6 +44,18 @@ export function useWaitsToBeSent(): (id: LeaveId) => boolean {
   return useCallback((id) => shown.has(id), [shown])
 }
 
+/** The same, asked at the moment an act has answered. */
+export function useWaitsNow(): (ids: readonly LeaveId[]) => boolean {
+  const { outbox } = useContext(OfflineContext)
+  return useCallback(
+    (ids) => {
+      const shown = shownLeaves(outbox?.acts() ?? NO_ACTS)
+      return ids.some((id) => shown.has(id))
+    },
+    [outbox],
+  )
+}
+
 /** How many acts would be lost with what this phone keeps. */
 export function useUnsent(): number {
   return useActs().filter(({ refused }) => refused === null).length

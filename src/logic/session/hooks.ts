@@ -117,6 +117,8 @@ export function useSignOut() {
       viewAs?.choose(null)
       await forgetThisDevice(push, data)
       const result = await auth.signOut()
+      // With no connection nobody left, and what waits to be sent is still theirs (D-579).
+      if (!result.ok) return result
       // What this phone kept of the last time goes with the one it was kept for (D-543).
       await lastKnown?.forget()
       await outbox?.forget()
