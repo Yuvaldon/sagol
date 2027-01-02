@@ -4,14 +4,15 @@ import { useState } from 'react'
 import { Bison } from '../../kit/Bison'
 
 /**
- * The end of a first entry (D-548): as the app opens in place of the question, the emblem goes out of focus over it and the ground
+ * The end of a first entry (D-548): as the app opens in place of the question (NULL: not known yet), the emblem goes out of focus over it and the ground
  * goes with it. It stands over every screen, takes no press, and is gone when it ends.
  */
-export function EntryVeil({ place }: { readonly place: RoutePath }) {
+export function EntryVeil({ place }: { readonly place: RoutePath | null }) {
   const shown = useFeature(FEATURE_IDS.twoScreens)
   const [was, setWas] = useState(place)
   const [leaving, setLeaving] = useState(false)
-  if (was !== place) {
+  // While the session is read there is no place, and the last one still counts.
+  if (place !== null && was !== place) {
     setWas(place)
     setLeaving(was === ROUTES.onboarding && place === ROUTES.workspace)
   }

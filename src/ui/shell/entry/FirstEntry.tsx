@@ -134,6 +134,11 @@ function PersonalId({ value, onChange }: { readonly value: string; readonly onCh
         onChange={(event) => {
           onChange(personalIdTyped(event.target.value))
         }}
+        // Its text is not seen, so neither is its caret: a press anywhere writes on from the last digit.
+        onSelect={(event) => {
+          const { value: text, selectionStart } = event.currentTarget
+          if (selectionStart !== text.length) event.currentTarget.setSelectionRange(text.length, text.length)
+        }}
         className="absolute inset-none size-full cursor-pointer text-input opacity-0"
       />
     </div>
@@ -152,7 +157,8 @@ function Ask({ values, rejected, failure, onChange, onSend }: AskProps) {
   const named = !entryIssues(values).includes('full_name')
   const [editing, setEditing] = useState(!named)
   const [missing, setMissing] = useState(false)
-  const first = nameToGreet(values.full_name)
+  // While the name is written the greeting keeps the last whole one, and does not change under the eye.
+  const [greeted, setGreeted] = useState(() => nameToGreet(values.full_name))
   const goOn = (next: FirstEntryValues) => {
     const issues = entryIssues(next)
     if (issues.length === 0) onSend(next)
@@ -164,7 +170,7 @@ function Ask({ values, rejected, failure, onChange, onSend }: AskProps) {
   return (
     <section className="entry-words flex flex-col items-center text-center">
       <h1 className="entry-rise max-w-full truncate text-greeting font-bold" style={beat(0)}>
-        {first === null || editing ? t('entry.hi') : [t('entry.hi'), first].join(WORD)}
+        {greeted === null ? t('entry.hi') : [t('entry.hi'), greeted].join(WORD)}
       </h1>
       <div className="entry-rise" style={beat(1)}>
         <Name
@@ -181,6 +187,7 @@ function Ask({ values, rejected, failure, onChange, onSend }: AskProps) {
           onDone={() => {
             if (!named) return
             setEditing(false)
+            setGreeted(nameToGreet(values.full_name))
             goOn(values)
           }}
         />
