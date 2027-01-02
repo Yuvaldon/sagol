@@ -32,6 +32,13 @@ test('a message waits for each soldier once, and then the phone is asked for not
     await expect(invitation(page)).toBeVisible()
     await expect(invitation(page)).toContainText(he.notifications.invitation.add)
     await expectNoAxeViolations(page)
+    // Over a tool's page it does not stand, and it is there again after it.
+    await openProfile(page)
+    await page.getByRole('button', { name: he.navigation.tab, exact: true }).tap()
+    await expect(page.getByRole('button', { name: he.messages.title, exact: true })).toBeVisible()
+    await expect(invitation(page)).toHaveCount(0)
+    await page.goBack()
+    await expect(invitation(page)).toBeVisible()
     await invitation(page).getByRole('button', { name: he.notifications.invitation.no }).tap()
     await expect(page.getByText(he.notifications.invitation.later)).toBeVisible()
     await page.reload()
