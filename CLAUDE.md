@@ -5,7 +5,7 @@ The owner writes in Hebrew: answer in Hebrew. Code, identifiers and docs are in 
 
 ## Commands
 
-- `npm run check`: typecheck, lint, layers, raw values, i18n, unit tests (about 2 min). Must pass for every commit.
+- `npm run check`: typecheck, lint, layers, raw values, i18n, terms, unit tests (about 2 min). Must pass for every commit.
 - `npm run build` · `npm run e2e` (two workers; desktop, mobile, RTL, axe) · `npm run dev` (port 5173)
 - Commits are Conventional Commits. lefthook enforces one `src` layer per commit (`i18n` + `ui`, and `app` + `i18n`, may pair), types, lint and boundaries.
 
@@ -21,7 +21,7 @@ The owner writes in Hebrew: answer in Hebrew. Code, identifiers and docs are in 
 ## Rules no tool checks
 
 1. Layers talk only through each other's `index.ts`, via aliases (`@contracts`, `@domain`, ...).
-2. No hardcoded values: strings → `i18n`; constants → `config`; entity names and vocabularies → `contracts`;
+2. No hardcoded values: strings → `i18n`, in the words of `src/i18n/he/terms.ts` (D-610); constants → `config`; entity names and vocabularies → `contracts`;
    colors and sizes → theme tokens; identities → environment.
 3. No mock data outside test files. Never store what can be derived.
 4. No bypasses: no code path skips validation or permission checks, in any mode.
