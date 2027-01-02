@@ -30,6 +30,8 @@ export const SEARCH_PARAMS = {
   parent: 'parent',
   /** The board's leave conditions: statuses and types (D-132). */
   leaves: 'leaves',
+  /** Only who is present today on the board, or who is away (`DayPresence`, D-558). Absent: everyone. */
+  presence: 'presence',
   /** The day of the present and absent lists (D-134), and of the broken rules in the rules panel (D-141). */
   day: 'day',
   /** The last day of the day report's span (D-193). Absent: the report is of one day. */

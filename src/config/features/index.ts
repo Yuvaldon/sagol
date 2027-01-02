@@ -26,6 +26,8 @@ export const FEATURE_IDS = {
   twoScreens: 'two_screens',
   /** The rows of "ניהול" that lead to what the people's screen holds itself: requests, and requests to join (D-551). */
   queueRows: 'queue_rows',
+  /** The builder of conditions and of several sorts. Where it is hidden a board's options are ready made choices alone (D-558). */
+  ruleBuilder: 'rule_builder',
 } as const
 export type FeatureId = (typeof FEATURE_IDS)[keyof typeof FEATURE_IDS]
 
@@ -36,7 +38,7 @@ const SCREENS_FIRST: readonly FeatureId[] = [...PILOT_FIRST, FEATURE_IDS.twoScre
 const allBut = (shown: readonly FeatureId[]) => Object.values(FEATURE_IDS).filter((id) => !shown.includes(id))
 
 export const HIDDEN_FEATURES: Readonly<Record<ProductScopeName, readonly FeatureId[]>> = {
-  [PRODUCT_SCOPES.pilot]: allBut([...PILOT_FIRST, FEATURE_IDS.queueRows]),
+  [PRODUCT_SCOPES.pilot]: allBut([...PILOT_FIRST, FEATURE_IDS.queueRows, FEATURE_IDS.ruleBuilder]),
   [PRODUCT_SCOPES.screens]: allBut(SCREENS_FIRST),
   [PRODUCT_SCOPES.full]: SCREENS_FIRST,
 }
