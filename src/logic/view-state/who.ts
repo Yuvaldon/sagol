@@ -1,4 +1,4 @@
-import type { BoardWho } from '@config'
+import type { BoardWho, ViewId } from '@config'
 import type { FilterExpression, SoldierId } from '@contracts'
 import { useCallback, useMemo } from 'react'
 import { NO_LEAVE_CONDITIONS } from './conditions'
@@ -58,6 +58,23 @@ export function useOpenPerson(): (person: SoldierId) => void {
   )
 }
 
+/** What a view opened from anywhere asks of the address (D-566): the calendar stays whose it was, and the other views are everyone's. */
+export function viewOpened(view: ViewId): Partial<WorkspaceSearch> {
+  const board = { tab: undefined, page: undefined, people: undefined, view }
+  return view === 'calendar' ? board : { ...board, who: undefined, person: undefined }
+}
+
+/** Opens a view of the board, from any screen. */
+export function useOpenView(): (view: ViewId) => void {
+  const change = useChangeSearch()
+  return useCallback(
+    (view) => {
+      change(viewOpened(view))
+    },
+    [change],
+  )
+}
+
 const ALONE: BoardConditions = { leaves: NO_LEAVE_CONDITIONS, sorts: [], grouping: { key: 'none' } }
 
 export interface AskedOfBoard {
@@ -68,15 +85,15 @@ export interface AskedOfBoard {
 
 /** What the board is asked to show: its conditions, or one soldier alone, whom no condition hides. */
 export function useAskedOfBoard(): AskedOfBoard {
-  const { person, group: grouping } = useWorkspaceSearch()
+  const { person, group: grouping, presence } = useWorkspaceSearch()
   const { filter, rules } = useViewFilter()
   const { conditions: leaves } = useLeaveConditions()
   const { rules: sorts } = useSortRules()
   return useMemo(
     () =>
       person === undefined
-        ? { filter, rules, conditions: { leaves, sorts, grouping } }
+        ? { filter, rules, conditions: { leaves, sorts, grouping, presence } }
         : { filter: { where: { kind: 'soldier', soldier_ids: [person] } }, rules: { kind: 'other' }, conditions: ALONE },
-    [person, filter, rules, leaves, sorts, grouping],
+    [person, filter, rules, leaves, sorts, grouping, presence],
   )
 }

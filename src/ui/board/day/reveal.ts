@@ -26,6 +26,19 @@ export function revealed(list: HTMLElement, row: HTMLElement): Revealed {
   }
 }
 
+/** What a list shows now: how far it is scrolled, how high it is, and how much of it is covered at its two ends. */
+export interface Window {
+  readonly scrollTop: number
+  readonly height: number
+  readonly over: number
+  readonly under: number
+}
+
+/** Whether the whole of a row that opens, with what it offers, can be seen where the list stands (D-569). */
+export function fits({ top, height }: Pick<Revealed, 'top' | 'height'>, seen: Window): boolean {
+  return top >= seen.scrollTop + seen.over && top + height <= seen.scrollTop + seen.height - seen.under
+}
+
 const FADE_PX = 44
 const UNDER = '--under'
 

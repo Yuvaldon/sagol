@@ -127,7 +127,7 @@ am = amends, ref = refines, ext = extends.
 | D-108 | The workspace bars and the timeline surface | config, ui | ref D-116; ref D-120; ref D-131; ref D-154; ref D-165; ref D-173; ref D-174; ref D-189; ref D-252; ref D-268 |
 | D-109 | The reference day of a timeline row | logic | |
 | D-110 | A branch and a pull request per session | docs, tooling | ref D-126; ref D-154 |
-| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144; am D-501 |
+| D-111 | Leave bars on the timeline: type color, status by form, badges, lanes | ui | ref D-119; ref D-143, D-144; am D-501; am D-562 |
 | D-112 | Uniform color mode of the timeline (`colors` in the URL) | config, logic, ui | ref D-174; sup D-454; sup D-491 |
 | D-113 | The leave types drawer: fields, icons, order, archive | config, domain, data, logic, ui, backend | ref D-347 |
 | D-114 | Creating a leave: permissions, order of checks, rules, reads | data, logic, backend | ref D-117; ref D-125; ref D-138 |
@@ -288,7 +288,7 @@ am = amends, ref = refines, ext = extends.
 | D-303 | A rotation report's summary counts the sections outside the owner's view, without naming them | contracts, data, logic, i18n, ui | |
 | D-310 | The heat row always sits above the soldiers; the preference is gone | contracts, logic, i18n, ui | sup D-491 |
 | D-311 | The view picker is a sheet of cards, opened from the board's tab | i18n, ui | ref D-301; ext D-387 |
-| D-312 | Filtering is a rule builder | logic, i18n, ui | ref D-322; ref D-326; ext D-380, D-382; ref D-441 |
+| D-312 | Filtering is a rule builder | logic, i18n, ui | ref D-322; ref D-326; ext D-380, D-382; ref D-441; am D-558 |
 | D-313 | Several sorts, in order | config, logic, i18n, ui | ext D-324; ref D-452 |
 | D-314 | A filter chip's remove is a plain × | ui | |
 | D-315 | Every organization has a root unit; no "ללא יחידה" under it | data (migration), logic | ref D-321; ref D-323 |
@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549; am D-551 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
@@ -424,7 +424,7 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549 |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549; am D-568 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
@@ -437,15 +437,15 @@ am = amends, ref = refines, ext = extends.
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
-| D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
-| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514 |
+| D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558; am D-561; am D-562; am D-563; am D-564; am D-565 |
+| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
-| D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
-| D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | |
-| D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
-| D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
+| D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | am D-568 |
+| D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | am D-569 |
+| D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | am D-559; am D-569 |
+| D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | am D-559 |
 | D-520 | Requests outside the board are the board's own rows: on "היום", on the page of requests and among a person's own, a row opens in its place and no drawer comes | ui, e2e | |
 | D-521 | One drawer: on a phone it floats, as tall as what it holds, over a screen that is not dimmed; the gantt's leave card says dates, reason and actions; the unit's number opens the calendar | config, logic, ui, e2e | ref D-545 |
 | D-522 | "היום" greets by the hour and says one sentence, when its reader leaves or returns next; a commander's is the same with more in it | config, i18n, logic, ui, e2e | |
@@ -462,15 +462,15 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556 |
-| D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
-| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
-| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556; ref D-558; am D-559; am D-560; am D-565; am D-566; am D-567; am D-570 |
+| D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
+| D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | am D-560; am D-564; am D-569 |
+| D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | am D-563 |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
-| D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
+| D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | am D-566 |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
-| D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | |
+| D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | am D-560 |
 | D-545 | A drawer has one main action, at its foot | ui | |
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
@@ -479,11 +479,24 @@ am = amends, ref = refines, ext = extends.
 | D-550 | The emblem and the version at the foot of the profile | logic, ui, app | |
 | D-551 | What the people's screen holds has no second door among the tools | config, i18n, ui | |
 | D-552 | The way back to today is there once today is not | logic, ui | |
-| D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
+| D-553 | The emblem stands for everyone, and the movements have their own icon | ui | am D-570 |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
 | D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
 | D-556 | The month follows a finger sideways | logic, ui | |
 | D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
+| D-558 | The options of a board as ready made choices | config, logic, ui | |
+| D-559 | The month and the day of the movements | ui | |
+| D-560 | A range marked on the calendar | logic, ui | |
+| D-561 | One finger moves the timeline one way, and no farther than what is in sight | ui | |
+| D-562 | A row is as high as the days in sight ask for | ui | |
+| D-563 | How many days the timeline shows, in a word | ui | |
+| D-564 | The day under the timeline | logic, ui | am D-570 |
+| D-565 | A phone on its side is all board | ui | |
+| D-566 | The views over a held board tab | logic, ui | |
+| D-567 | A request is called a request | i18n | |
+| D-568 | The quick answers come in with the finger | ui | |
+| D-569 | A row with room opens where it stands | ui | |
+| D-570 | The report takes the whole screen | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7529,3 +7542,110 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - Cancelling an approved leave altogether stays with `leaves:delete`.
 
 **Why:** the days of an approved leave change for a soldier more often than the leave falls away, and a request that first loses its approval would take a soldier's place at home before anyone answered.
+
+## D-558 — The options of a board as ready made choices
+2027-01-02 · accepted · amends D-312, D-480, D-511
+
+- The options of a board on the pilot's screens are ready made choices, as the grouping already is: a tag, who is present today, and a rank, in the calendar, the timeline and the movements; the order (by name or by rank) and the groups stay the timeline's alone.
+- The builder of conditions and of several sorts is out of sight by the setting `rule_builder`, and nothing of it is removed: where it shows, the rows "סינון" and "מיון מתקדם" open it as before.
+- A tag and a rank are written in the address's `filter` as the builder writes them, one of each; who is present is `presence` (`present` or `away`), judged on today by approved leaves, whatever days are in sight.
+- What is chosen stands under the head as small capsules, and a press takes one out. One soldier's calendar has neither, since no condition hides them (D-536).
+
+**Why:** the builder asks for a field, an operator and a value; a commander on a phone asks for the drivers, or for who is here.
+
+## D-559 — The month and the day of the movements
+2027-01-02 · accepted · amends D-518, D-519, D-536
+
+- The month above the movements opens the small month of the timeline (`MonthJump`), and a day pressed there comes to the top of the list. The year (`YearJump`) is the calendar's alone.
+- The capsule that adds a request follows the day the movements rest on, once the scroll rests; a day that has passed gives today, as on the calendar.
+
+**Why:** the movements are read by days, so a way to another day is more use there than a way to another month.
+
+## D-560 — A range marked on the calendar
+2027-01-02 · accepted · amends D-536, D-538, D-544
+
+- On the pilot's calendar a day that is held begins a range, with a line around it until the range has an end; the next day pressed, before it or after it and in another month too, ends it. The days between take the chosen day's ground. Another press after that, Escape or the phone's back lets go of it.
+- A range writes nothing. The capsule says its days ("הוספה ל־12 עד 15 בינו׳"), from today on, and the form opens with them.
+- On the timeline the capsule says the marked soldier and the marked day together, which the form already took.
+
+**Why:** a request of several days began with one day and a second choice inside the form, while the days are right there to be marked.
+
+## D-561 — One finger moves the timeline one way, and no farther than what is in sight
+2027-01-02 · accepted · amends D-511
+
+- One finger moves a phone's timeline one way: along the days or along the names, by how it began, until the board rests. From the names' column it moves the list alone.
+- The days follow the finger and, let go, glide on by the browser's own movement, farther for a stronger swipe, to a whole day; never past as many days as are in sight, counted from where the swipe began.
+- No setting and no paging: two fences stand on the two farthest days while a finger is down, where the browser's glide has to stop (`scroll-snap-stop`).
+
+**Why:** the board felt loose: a swipe down also slid the days, one over the names moved them unasked, and a strong one went weeks away.
+
+## D-562 — A row is as high as the days in sight ask for
+2027-01-02 · accepted · amends D-111, D-511
+
+- On a phone's timeline a row is as high as the days in sight ask for. A leave with a line of its own opens that line once the board rests with its days in sight, and closes it again when they are gone.
+
+**Why:** the height was counted over every day that is read, so rows had an empty line for a day weeks away.
+
+## D-563 — How many days the timeline shows, in a word
+2027-01-02 · accepted · amends D-511, D-539
+
+- Under the month of a phone's timeline a quiet word says how many days are in sight: a week, two weeks, or the number itself, also while two fingers change it.
+
+**Why:** after a pinch nothing said whether the week in sight was a whole one.
+
+## D-564 — The day under the timeline
+2027-01-02 · accepted · amends D-511, D-538
+
+- In the pilot's two screens a press on a date of the timeline marks it, a press on the marked date opens its day over the lower half, and one more closes it and lets go of the mark. Another date takes its place there.
+- It is the day the calendar has: its requests, its turns and its report. The rows go on above it, and the last of them scroll clear of it. A pull down on it, Escape and the phone's back close it.
+
+**Why:** the timeline showed who is away on a day and not why, and the way to it led through another view.
+
+## D-565 — A phone on its side is all board
+2027-01-02 · accepted · amends D-480, D-511, D-512, D-536
+
+- A phone of the two screens that lies on its side shows the board alone over the calendar and the timeline: no head, no bar, and no focus mode with its way out. The month and the range stand in the names' corner.
+- One circle at the foot of the names opens the destinations, a new request, the way back to today and the options.
+- The calendar stands beside its chosen day, always; the timeline beside the day that was opened on it (D-564). It opens there on two weeks, as upright, and two fingers bring up to four.
+
+**Why:** the head and the bar took half of a low screen, and once focus mode was left there was no way back to it.
+
+## D-566 — The views over a held board tab
+2027-01-02 · accepted · amends D-536, D-541
+
+- A finger held on the board's tab opens the three views in a column just above it, from the thumb up: the calendar, the timeline, the movements, always in these places. Slid to one and lifted, it opens that one; lifted where it was held, it leaves them for a press. Lifted to a side, a press elsewhere, Escape and the phone's back close them.
+- A sign and a name each, and nothing around them; the one in sight is bold in the main color, and under the finger there is one small light capsule. Behind them alone the board blurs a little, with no edge.
+- It works over the people too. The timeline and the movements open on everyone; the calendar stays whose it was. The options of the board still hold the views, for who never holds a finger.
+
+**Why:** going from one view to another took a menu at the far end of the screen from the thumb.
+
+## D-567 — A request is called a request
+2027-01-02 · accepted · amends D-536
+
+- The capsule that adds on a day says "בקשה ל־" and the day, in place of "הוספה ל־", for a soldier and a commander alike and in every view. Nothing else that adds changes its word.
+
+**Why:** on the page the soldiers used before, they did not know that they could ask for anything until they were told.
+
+## D-568 — The quick answers come in with the finger
+2027-01-02 · accepted · amends D-498, D-516, D-537
+
+- A row that gives a quick answer is moved by one number, how many pixels of its end are uncovered: the row's end, its answers, its sign and the words that give way all follow it, under a finger and as it springs.
+- An answer grows from the row's edge into the room that is its own, and never past what is uncovered, so a row with no ground of its own needs none. It can be pressed once the row stands open.
+- The reason fades and closes as the finger goes on, and the days come into its place; nothing switches at the first touch. A finger that only passes a row does not light it.
+
+**Why:** the answers lay whole under the row and only its fill hid them. Since the rows lost their cards they showed at once, with the clock over the ✕, and the words jumped.
+## D-569 — A row with room opens where it stands
+2027-01-02 · accepted · amends D-517, D-518, D-538
+
+- A row that opens in half a screen moves nothing where all of it, with what it offers, can be seen above the row at the foot. One that would be cut raises the day, as before, and closing it goes back to where the reader was.
+- It is measured by what the row will be once it is open, so there is one movement and it never changes its mind; the list is not scrolled in place of a rise. A row that a link opened keeps to the same.
+
+**Why:** with one event on the day there was room to answer where it stood, and the screen moved for nothing.
+
+## D-570 — The report takes the whole screen
+2027-01-02 · accepted · amends D-536, D-553, D-564
+
+- Between the events of a day and its report stands the small capsule of icons that the head has, a list and a clipboard, each with its name for a reader.
+- The report raises the day to the whole screen, and the events bring it back to where it was. What the reader moves by hand in between decides, and nothing moves it again. Under the timeline the day rises up to the dates, by a finger too.
+
+**Why:** the switch of two words was the heaviest thing on the day, and the report is read whole.

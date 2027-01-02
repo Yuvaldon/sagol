@@ -1,4 +1,4 @@
-import { BOARD_GROUP_KEYS, DEFAULT_SORT_ORDER, type BoardGroupKey, type BoardSortKey, type RangeKind, type ViewId } from '@config'
+import { BOARD_GROUP_KEYS, DEFAULT_SORT_ORDER, FEATURE_IDS, type BoardGroupKey, type BoardSortKey, type RangeKind, type ViewId } from '@config'
 import type { CalendarDate, Deployment } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
@@ -8,6 +8,7 @@ import {
   useBoardGrouping,
   useBoardWindow,
   useDateWindow,
+  useFeature,
   useSavedViews,
   useSortRules,
   useUnits,
@@ -24,13 +25,15 @@ import { useBuilderOpen } from '../shell/builderOpen'
 import { useFocusMode } from '../shell/focusMode'
 import { useScreens } from '../shell/screens/screens'
 import { CustomRangeDialog } from '../shell/WindowNavigator'
+import { useChoiceRows } from './choiceRows'
 import { useConditions } from './conditions'
 import { ViewChoices } from './ViewChoices'
 
 // The board's options (the handoff's board spec, §1.12 and §2; OI-386, D-480): the unit in sight, the range where a
 // view has one to choose, the sort, the grouping and the filter, each a row with its value; after a divider, the saved
 // views and focus mode. A sort, a grouping or a filter other than the default puts the dot on the menu's icon. What the
-// rows do not hold (several sort rules, a field's operator) is one step on, in the builder.
+// rows do not hold (several sort rules, a field's operator) is one step on, in the builder; where that is out of sight, a tag,
+// who is present and a rank are rows of their own (D-558).
 
 const ICON = 20
 const LARGE_ICON = 22
@@ -41,6 +44,8 @@ const WORD = ' '
 const SORT_CHOICES: readonly BoardSortKey[] = ['name', 'seniority', 'absent']
 /** A phone's (D-511, G9): by name first, and who is present as a sort. */
 const PHONE_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'present', 'absent', 'seniority']
+/** Where a sort is one choice alone (D-558): by name, or by rank. */
+const PLAIN_SORT_CHOICES: readonly BoardSortKey[] = ['name', 'rank']
 const SORT_LABELS: Record<BoardSortKey, I18nKey> = {
   name: 'workspace.sortKeys.name',
   rank: 'workspace.sortKeys.rank',
@@ -171,7 +176,7 @@ function useRangeRow(view: ViewId, phone: boolean, onCustom: () => void): Option
   }
 }
 
-function useSortRow(offered: readonly BoardSortKey[]): OptionRow {
+function useSortRow(offered: readonly BoardSortKey[], builds: boolean): OptionRow {
   const sort = useSortRules()
   const builder = useBuilderOpen()
   const choice = sortChoiceOf(sort.rules)
@@ -188,7 +193,7 @@ function useSortRow(offered: readonly BoardSortKey[]): OptionRow {
         if (picked !== undefined) sort.set([{ key: picked, order: DEFAULT_SORT_ORDER[picked] }])
       },
     },
-    actions: [
+    actions: !builds ? [] : [
       {
         key: 'more',
         label: t('board.sortMore'),
@@ -295,6 +300,7 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   const [custom, setCustom] = useState<{ readonly from: CalendarDate; readonly to: CalendarDate } | null>(null)
   // "טווח אחר" starts from the days the view shows, a phone's own week included.
   const { window } = useBoardWindow(view, phone)
+  const builds = useFeature(FEATURE_IDS.ruleBuilder)
   const focusMode = useFocusMode()
   const screens = useScreens()
   const saved = useSavedViews(view)
@@ -302,11 +308,15 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   const range = useRangeRow(view, phone, () => {
     if (window !== null) setCustom({ from: window.from, to: window.to })
   })
-  const sort = useSortRow(onNewBoard ? PHONE_SORT_CHOICES : SORT_CHOICES)
+  const sort = useSortRow(!builds ? PLAIN_SORT_CHOICES : onNewBoard ? PHONE_SORT_CHOICES : SORT_CHOICES, builds)
   const group = useGroupRow()
   const filter = useFilterRow()
+  const choices = useChoiceRows()
+  // One soldier's calendar shows them whatever the conditions say (D-536).
+  const alone = screens !== null && screens.whose.person !== null
+  const conditions = builds ? [filter] : alone ? [] : choices.rows
   // The order and the groups are the timeline's rows; the other views of a phone have their own.
-  const rows = (onNewBoard ? (view === 'timeline' ? [unit, sort, group, filter] : [unit, filter]) : [unit, range, sort, group, filter]).filter((row) => row !== null)
+  const rows = (onNewBoard ? (view === 'timeline' ? [unit, sort, group, ...conditions] : [unit, ...conditions]) : [unit, range, sort, group, ...conditions]).filter((row) => row !== null)
   // The pilot's two screens keep to the views and what orders them (D-536).
   const footer: OptionAction[] = screens !== null && phone ? [] : [
     ...(onSavedViews === null

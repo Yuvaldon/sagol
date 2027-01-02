@@ -9,7 +9,7 @@ import { atScreenEdge, axisOf, createOpenRowStore, offsetOf, settle, travelOf, t
 // The one quick answer on a request row (D-498, D-516): the movements, the board's day, "בקשות לאישור" of "היום" and its
 // page, and the join requests. A finger pushes the row's end inward, to the right on a right-to-left screen, and the row
 // gets shorter by as much, its name in its place; at the end it leaves stand two circles, ✓ nearer the row and ✕ at the
-// edge. The swipe only uncovers them, however far or fast it goes: an answer is always a press. Let go past half of
+// edge, each growing into its room only as far as it is uncovered (D-568). The swipe only uncovers them, however far or fast it goes: an answer is always a press. Let go past half of
 // their room, or in a flick, the row stays open; otherwise it springs back. One row of the app is open at a time; a tap on
 // it, on another row or anywhere else closes it, and so does a scroll the person makes.
 // Swipe is never the only way (D-458): the circles are buttons, after the row in the document and the keyboard's order,
@@ -32,7 +32,7 @@ export interface SwipeRowProps {
   readonly reject: SwipeAnswer | null
   /** The row's own press: the full request. */
   readonly onOpen: () => void
-  /** The row's content, told whether the row is open: a marker that the circles replace hides while it is. */
+  /** The row's content, told whether the row is open. What gives its room to the circles does it by the drag itself: `swipe-end`, `swipe-gives`. */
   readonly children: (open: boolean) => ReactNode
   /** What stands at the row's end beside its button, such as a chip with its own menu; hidden while the row is open. */
   readonly trailing?: ReactNode
@@ -57,9 +57,13 @@ const CIRCLE =
 const GROUNDS = { page: 'bg-surface', card: 'bg-inner' } as const
 const APPROVE_ICON = 20
 const REJECT_ICON = 20
-/** How far what stands at the row's end has given way, 0 to 1 (`swipe-end`). */
-const SWIPED = '--swiped'
-const OPENED: CSSProperties & Record<typeof SWIPED, number> = { [SWIPED]: 1 }
+/** How many pixels of the row's end are uncovered: everything that moves in the row is drawn by it (`swipe-row`). */
+const UNCOVERED = '--uncovered'
+type Uncovered = CSSProperties & Record<typeof UNCOVERED, number>
+/** Where an answer's own room begins (`swipe-answer`): the one at the edge, and the one before it. */
+type From = CSSProperties & Record<'--from', number>
+const AT_EDGE: From = { '--from': 0 }
+const BEFORE_IT: From = { '--from': SWIPE_ROW.roomPx.two - SWIPE_ROW.roomPx.one }
 const STROKE = 2.4
 
 interface Press {
@@ -83,13 +87,12 @@ function hovers(): boolean {
 export function SwipeRow({ approve, reject, onOpen, children, trailing = null, whenOpen, className, buttonProps, on = 'card', layerClassName = 'bg-surface', rowClassName = '' }: SwipeRowProps) {
   const id = useId()
   const row = useRef<HTMLDivElement>(null)
-  const layer = useRef<HTMLDivElement>(null)
   const circles = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const press = useRef<Press | null>(null)
   /** The press that just ended dragged the row: it is not also a tap. */
   const dragged = useRef(false)
-  /** A finger drags the row's edge: the layer's margin is then written by the gesture, not by a render. */
+  /** A finger drags the row's edge: how far is then written by the gesture, not by a render. */
   const [dragging, setDragging] = useState(false)
   const tracker = useRef(createVelocityTracker(GESTURE.velocityWindowMs))
   const openedBy = useSyncExternalStore(
@@ -99,7 +102,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
   )
   const answers = [approve, reject].filter((answer) => answer !== null).length
   const open = openedBy !== null
-  const shown = open || dragging
+  const room = answers === 0 ? 0 : answers === 2 ? SWIPE_ROW.roomPx.two : SWIPE_ROW.roomPx.one
 
   // While open, a press anywhere else closes it, and so does a scroll the person makes: a finger's starts with a press
   // (on the row itself it is a vertical drag, below), a wheel's is the wheel. A list that moves its own scroll, to keep
@@ -140,9 +143,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
   )
 
   const moveTo = (offset: number) => {
-    if (layer.current === null) return
-    layer.current.style.marginInlineEnd = `${offset}px`
-    layer.current.style.setProperty(SWIPED, String(Math.min(1, offset / SWIPE_ROW.endPx)))
+    row.current?.style.setProperty(UNCOVERED, String(offset))
   }
 
   const finish = () => {
@@ -156,11 +157,8 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
     const settled = settle(current.base, Math.min(current.offset, current.width), current.width, current.width * SWIPE_ROW.openShare, release)
     if (settled === 'open') openRows.open(id, 'swipe')
     else openRows.close(id)
-    if (layer.current !== null) {
-      layer.current.style.marginInlineEnd = ''
-      layer.current.style.removeProperty(SWIPED)
-      layer.current.style.willChange = ''
-    }
+    // Where it runs to, also where the last render already said so.
+    moveTo(settled === 'open' ? current.width : 0)
     setDragging(false)
   }
 
@@ -174,7 +172,7 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
             if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
             if (event.target instanceof Node && circles.current?.contains(event.target) === true) return
             if (event.pointerType === 'touch' && atScreenEdge(event.clientX, window.innerWidth, SWIPE_ROW.edgePx)) return
-            const width = circles.current?.offsetWidth ?? 0
+            const width = room
             const direction = row.current !== null && getComputedStyle(row.current).direction === 'ltr' ? 'ltr' : 'rtl'
             const base = open ? width : 0
             press.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, base, width, direction, axis: 'undecided', offset: base }
@@ -199,7 +197,6 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
               } catch {
                 // A pointer that is already gone has nothing to keep.
               }
-              if (layer.current !== null) layer.current.style.willChange = 'margin-inline-end'
               setDragging(true)
             }
             current.offset = offsetOf(current.base, travelOf(current.x, event.clientX, current.direction), current.width, SWIPE_ROW.give)
@@ -250,15 +247,10 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
     chosen.onAnswer()
   }
 
-  const edge = open ? (answers === 2 ? 'me-swipe-open' : 'me-swipe-one') : 'me-none'
+  const uncovered: Uncovered = { [UNCOVERED]: open ? room : 0 }
   return (
-    <div ref={row} {...gestures} className={`relative isolate ${answers === 0 ? '' : 'no-callout touch-pan-y'} ${rowClassName}`}>
-      <div
-        ref={layer}
-        className={`relative z-10 flex items-center ${layerClassName} ${edge} ${dragging ? '' : 'swipe-motion'}`}
-        // Only the open state is a render's to say: a finger writes its own.
-        {...(open && !dragging ? { style: OPENED } : {})}
-      >
+    <div ref={row} {...gestures} {...(dragging ? { 'data-swiping': '' } : {})} style={uncovered} className={`swipe-row relative isolate ${answers === 0 ? '' : 'no-callout touch-pan-y'} ${rowClassName}`}>
+      <div className={`swipe-layer relative z-10 flex items-center ${layerClassName}`}>
         <AriaButton
           ref={button}
           {...buttonProps}
@@ -276,21 +268,26 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
           }}
           className={className}
         >
-          {children(shown)}
+          {children(open)}
           {open && whenOpen !== undefined ? whenOpen() : null}
         </AriaButton>
-        {shown ? null : trailing}
+        {trailing === null ? null : (
+          <span inert={open} className="swipe-gives flex shrink-0 items-center">
+            {trailing}
+          </span>
+        )}
       </div>
       {answers === 0 ? null : (
-        // Unseen while the row covers them, so nothing of them shows at its edge.
-        <div ref={circles} className={`absolute inset-y-none end-none flex items-center gap-snug ps-sm ${shown ? '' : 'opacity-0'}`}>
+        // A press reaches them only once the row stands open.
+        <div ref={circles} className={`absolute inset-y-none end-none flex items-center gap-snug ps-sm ${open && !dragging ? '' : 'pointer-events-none'}`}>
           {approve === null ? null : (
             <AriaButton
               aria-label={approve.label}
               onPress={() => {
                 answer(approve)
               }}
-              className={`${CIRCLE} ${GROUNDS[on]} text-status-ok-text`}
+              style={reject === null ? AT_EDGE : BEFORE_IT}
+              className={`${CIRCLE} swipe-answer ${GROUNDS[on]} text-status-ok-text`}
             >
               <Check aria-hidden size={APPROVE_ICON} strokeWidth={STROKE} />
             </AriaButton>
@@ -301,7 +298,8 @@ export function SwipeRow({ approve, reject, onOpen, children, trailing = null, w
               onPress={() => {
                 answer(reject)
               }}
-              className={`${CIRCLE} ${GROUNDS[on]} text-status-rejected-text`}
+              style={AT_EDGE}
+              className={`${CIRCLE} swipe-answer ${GROUNDS[on]} text-status-rejected-text`}
             >
               <X aria-hidden size={REJECT_ICON} strokeWidth={STROKE} />
             </AriaButton>

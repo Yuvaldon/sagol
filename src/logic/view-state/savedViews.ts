@@ -24,7 +24,7 @@ const TABLE_ONLY: readonly SavedViewParam[] = [SavedViewParam.enum.sort, SavedVi
 const TABLE: ViewId = 'table'
 
 /** The view-state params a saved view does not keep: applying one clears them, so nothing of the board before it stays (D-385). */
-const ANCHORS = [SEARCH_PARAMS.from, SEARCH_PARAMS.to, SEARCH_PARAMS.rotation] as const satisfies readonly SearchParamName[]
+const ANCHORS = [SEARCH_PARAMS.from, SEARCH_PARAMS.to, SEARCH_PARAMS.rotation, SEARCH_PARAMS.presence] as const satisfies readonly SearchParamName[]
 const CLEARED: Partial<Record<SearchParamName, undefined>> = Object.fromEntries(
   [...ANCHORS, ...Object.values(PARAM_OF)].map((name) => [name, undefined]),
 )

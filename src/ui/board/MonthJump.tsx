@@ -35,17 +35,27 @@ function Days({ month, today, onDay }: { readonly month: CalendarDate; readonly 
   )
 }
 
-export function MonthJump({ month, today, onDay }: { readonly month: CalendarDate; readonly today: CalendarDate; readonly onDay: (day: CalendarDate) => void }) {
+export interface MonthJumpProps {
+  readonly month: CalendarDate
+  readonly today: CalendarDate
+  /** A quiet word under the month, where the view has one: how many days it shows (D-563). */
+  readonly note?: string
+  /** In the names' corner, where the board is the whole screen (D-565). */
+  readonly small?: boolean
+  readonly onDay: (day: CalendarDate) => void
+}
+
+export function MonthJump({ month, today, note, small = false, onDay }: MonthJumpProps) {
   const [open, setOpen] = useState(false)
   const screens = useScreens()
   const title = monthTitle(month, today)
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
       <AriaButton
-        aria-label={[title, t('board.jump')].join(', ')}
-        className="inline-flex h-tab min-w-none cursor-pointer items-center gap-2xs rounded-full px-md text-month font-extrabold tracking-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 data-pressed:bg-inner"
+        aria-label={[title, ...(note === undefined ? [] : [note]), t('board.jump')].join(', ')}
+        className={`inline-flex min-w-none cursor-pointer items-center gap-2xs font-extrabold tracking-tight outline-focus -outline-offset-2 data-focus-visible:outline-2 ${small ? 'press-room h-full text-heading' : 'h-tab rounded-full px-md text-month data-pressed:bg-inner'}`}
       >
-        <MonthWords month={month} today={today} />
+        <MonthWords month={month} today={today} note={note} />
         {/* In the pilot's head the calendar's month and the gantt's look the same (D-536). */}
         {screens === null ? <ChevronDown aria-hidden size={18} strokeWidth={2.2} className={`shrink-0 text-text-muted transition-transform duration-ui ${open ? 'rotate-180' : ''}`} /> : null}
       </AriaButton>

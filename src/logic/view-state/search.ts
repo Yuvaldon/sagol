@@ -4,7 +4,7 @@ import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 import { z } from 'zod'
 import { LeaveConditions } from './conditions'
-import { BoardMark } from './boardMark'
+import { BoardMark, DayPresence } from './boardMark'
 import { NewLeaveDraft } from './draft'
 import { isOverlayEntry, overlayState } from './overlay'
 import { BoardGrouping } from './grouping'
@@ -35,6 +35,8 @@ const WorkspaceSearchFields = z.object({
     .catch(undefined),
   [SEARCH_PARAMS.parent]: UnitId.optional().catch(undefined),
   [SEARCH_PARAMS.leaves]: LeaveConditions.optional().catch(undefined),
+  // Who is present today, among the board's conditions (D-558).
+  [SEARCH_PARAMS.presence]: DayPresence.optional().catch(undefined),
   [SEARCH_PARAMS.day]: CalendarDate.optional().catch(undefined),
   [SEARCH_PARAMS.until]: CalendarDate.optional().catch(undefined),
   [SEARCH_PARAMS.draft]: NewLeaveDraft.optional().catch(undefined),

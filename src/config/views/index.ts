@@ -102,9 +102,9 @@ export const BOARD = {
  * The swipe row (D-498, D-516), its feel in one place: the owner tunes it by finger. A drag starts once the finger has
  * moved `slopPx` more sideways than up or down, and never within `edgePx` of the screen's sides, where the phone's own
  * "back" lives. Let go past `openShare` of the buttons' room, or faster than `flickPxPerMs`, the row stays open; past all
- * of the room it gives `give` of the rest. What stands at its end, such as a clock, is gone within `endPx`.
+ * of the room it gives `give` of the rest. `roomPx` is what the circles take (D-516): 44 each, 6 between two, 8 before the row.
  */
-export const SWIPE_ROW = { slopPx: 6, edgePx: 24, openShare: 0.5, flickPxPerMs: 0.35, give: 0.15, endPx: 48 } as const
+export const SWIPE_ROW = { slopPx: 6, edgePx: 24, openShare: 0.5, flickPxPerMs: 0.35, give: 0.15, roomPx: { one: 52, two: 102 } } as const
 
 /**
  * The date window (D-103, D-211): a week by default, and at most this many days, from a link or a rotation. A rotation

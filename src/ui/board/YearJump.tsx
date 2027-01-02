@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../patterns/dates'
 
-// The year of a phone's calendar and movements (D-518): twelve small months, to jump far by. A month is pressed whole;
+// The year of a phone's calendar (D-518, D-559): twelve small months, to jump far by. A month is pressed whole;
 // its days are only a picture. The years before and after are a scroll away.
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'

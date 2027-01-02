@@ -87,8 +87,9 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
   // A tool's page stands over whichever of the two screens is in sight.
   const over = paired && place.page !== null && place.page !== TWO_SCREENS.list
   const onBoard = tab === 'board' && !over
-  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard && !(paired && whose.who === 'me'))
   const desktop = useIsDesktop()
+  // On a phone of the two screens there is none: on its side the board has a way of its own (D-565).
+  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard && !(paired && (!desktop || whose.who === 'me')))
   useOverlayHistory()
   useDeferredCode()
   useAppliedAppearance()

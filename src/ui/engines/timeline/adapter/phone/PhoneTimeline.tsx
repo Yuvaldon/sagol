@@ -44,13 +44,19 @@ export interface PhoneTimelineProps {
   readonly counts: DayCounts
   /** The first day in sight when the board opens. */
   readonly opening: CalendarDate
+  /** The days in sight as the board last rested: what stands on them alone sets the rows' heights. */
+  readonly rest: Sight
   readonly onSight: (sight: Sight) => void
   readonly onRest: (sight: Sight) => void
   readonly onCount: (count: number) => void
   /** The day the reader is on, which a shorter range never drops. */
   readonly on: CalendarDate
-  /** The month, in the names' corner, while the board stands alone (focus mode); NULL where the head names it. */
-  readonly corner: string | null
+  /** The month, in the names' corner, while the board stands alone (focus mode, a phone on its side); NULL where the head names it. */
+  readonly corner: ReactNode
+  /** A press on a date; absent where it only marks. */
+  readonly onDate?: ((day: CalendarDate) => void) | undefined
+  /** A day stands over the lower half: the last rows scroll clear of it. */
+  readonly under: boolean
   /** Hands over what moves the board to a day, and NULL when it leaves. */
   readonly bind: (handle: SightHandle | null) => void
 }
@@ -72,7 +78,7 @@ function useWidth(element: HTMLElement | null): number {
   return width
 }
 
-export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, on, corner, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
+export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, opening, on, corner, onDate, under, rest, onSight, onRest, onCount, bind }: PhoneTimelineProps) {
   const { days, today, items, leaves } = frame.model
   const { openLeave } = frame
   const panel = usePanel()
@@ -136,11 +142,14 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
   }, [soldiers, sight, toggle])
   const markDay = useCallback(
     (day: CalendarDate) => {
-      if (!sight.consumed()) toggle({ day })
+      if (sight.consumed()) return
+      if (onDate === undefined) toggle({ day })
+      else onDate(day)
     },
-    [sight, toggle],
+    [sight, toggle, onDate],
   )
 
+  const first = days.indexOf(rest.lead)
   const markedIndex = mark?.day === undefined ? -1 : days.indexOf(mark.day)
 
   return (
@@ -160,13 +169,16 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
         <div role="group" aria-label={t('board.days')} className="sticky top-none z-3 h-bar shrink-0 bg-canvas">
           <DayHead days={days} today={today} marked={mark?.day} onMark={markDay} />
           {/* Over the first days as they pass under the names. */}
-          <span aria-hidden className="sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
+          <div className="sticky z-1 flex h-full items-center bg-canvas ps-lg text-heading font-extrabold" style={{ insetInlineStart: -EDGE_PX, width: `calc(var(${NAMES}) + ${String(EDGE_PX)}px)` }}>
             {corner}
-          </span>
+          </div>
         </div>
         {/* The days run on to the end of the screen, under the last row too (D-527). */}
         <div className={`relative ${shown.length > 0 ? 'flex-1' : ''}`}>
           <DayTints days={days} marked={mark?.day} />
+          {/* No swipe goes past these two (D-561). */}
+          <span aria-hidden hidden data-fence className="beside-names pointer-events-none absolute inset-y-none w-hairline snap-start snap-always" />
+          <span aria-hidden hidden data-fence className="beside-names pointer-events-none absolute inset-y-none w-hairline snap-start snap-always" />
           <DayLines days={days} today={today} />
           {/* The names' own ground: opaque to its edge, where the days stop. */}
           <div aria-hidden className="pointer-events-none absolute inset-none z-2">
@@ -188,6 +200,8 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
                     leaves={leaves.get(item.soldier.id)}
                     moves={moves}
                     size={size}
+                    first={first}
+                    last={first + rest.count - 1}
                     marked={mark?.soldier_id === item.soldier.id}
                     crossed={mark?.soldier_id === item.soldier.id && markedIndex >= 0 ? markedIndex : null}
                     onMark={markRow.get(item.soldier.id) ?? NOTHING}
@@ -199,7 +213,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
             )}
           </ul>
           {/* The last row scrolls clear of the tab bar (S12). */}
-          <div aria-hidden className="h-board-end" />
+          <div aria-hidden className={under ? 'h-stop-half' : 'h-board-end'} />
           {/* The room that lets a last row come up above its drawer (D-521). */}
           {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
         </div>

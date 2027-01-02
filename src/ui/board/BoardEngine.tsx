@@ -49,7 +49,8 @@ function emptyKeys(board: BoardConditions, rules: ReadRules) {
   const chips =
     rules.kind === 'other' ||
     rules.filter.rules.length > 0 ||
-    hasLeaveConditions(board.leaves)
+    hasLeaveConditions(board.leaves) ||
+    board.presence !== undefined
   if (chips) return { titleKey: 'timeline.emptyFilterTitle', bodyKey: 'timeline.emptyFilterBody' } as const
   return { titleKey: 'timeline.emptyScopeTitle', bodyKey: 'timeline.emptyScopeBody' } as const
 }

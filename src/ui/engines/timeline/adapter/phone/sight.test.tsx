@@ -1,3 +1,4 @@
+import { DOM } from '@config'
 import type { CalendarDate } from '@contracts'
 import { daysFrom } from '@logic'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -35,6 +36,7 @@ describe('a press beside a scroll', () => {
   })
 
   it('is no press right after a finger scrolled the board', () => {
+    scroller.scrollTo = vi.fn()
     scroller.scrollLeft -= 60
     scroller.dispatchEvent(new Event('scroll'))
     now += 20
@@ -58,5 +60,79 @@ describe('a press beside a scroll', () => {
     scroller.dispatchEvent(new Event('scroll'))
     now += 20
     expect(controller.consumed()).toBe(false)
+  })
+})
+
+describe('one finger on the board (D-561)', () => {
+  let scroller: HTMLElement
+  let controller: SightController
+  const rests = vi.fn()
+  const posts = () => [...scroller.querySelectorAll<HTMLElement>(DOM.fence)]
+  const finger = (type: string, x: number, y: number) => {
+    const event = new Event(type, { cancelable: true })
+    Object.assign(event, { touches: type === 'touchend' ? [] : [{ clientX: x, clientY: y }] })
+    scroller.dispatchEvent(event)
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    scroller = document.createElement('div')
+    scroller.style.direction = 'rtl'
+    for (let post = 0; post < 2; post += 1) scroller.append(Object.assign(document.createElement('span'), { hidden: true }))
+    for (const post of scroller.children) post.setAttribute('data-fence', '')
+    Object.defineProperty(scroller, 'clientWidth', { value: WIDTH })
+    scroller.getBoundingClientRect = () => DOMRect.fromRect({ width: WIDTH, height: 600 })
+    document.body.append(scroller)
+    const options: SightOptions = { days: daysFrom(FIRST, 60), namesPx: NAMES_PX, wanted: 7, counts: { fewest: 3, most: 14 }, opening: '2026-11-15', on: '2026-11-15', onSight: () => undefined, onRest: rests, onCount: () => undefined }
+    controller = new SightController(scroller, () => options)
+    controller.layout()
+  })
+
+  afterEach(() => {
+    controller.dispose()
+    scroller.remove()
+    vi.useRealTimers()
+  })
+
+  it('moves it one way, the one it began, until the board rests', () => {
+    finger('touchstart', 100, 300)
+    finger('touchmove', 102, 301)
+    expect(scroller.dataset['moves']).toBeUndefined()
+    finger('touchmove', 120, 308)
+    expect(scroller.dataset['moves']).toBe('days')
+    finger('touchmove', 122, 380)
+    expect(scroller.dataset['moves']).toBe('days')
+    finger('touchend', 0, 0)
+    expect(scroller.dataset['moves']).toBe('days')
+    vi.runAllTimers()
+    expect(scroller.dataset['moves']).toBeUndefined()
+  })
+
+  it('keeps where a swipe stops for as long as it glides, also when nothing was told of it for a while', () => {
+    finger('touchstart', 100, 300)
+    finger('touchmove', 140, 300)
+    finger('touchend', 0, 0)
+    scroller.scrollTo = vi.fn()
+    scroller.scrollLeft -= 60
+    vi.advanceTimersToNextTimer()
+    expect(posts().some((post) => !post.hidden)).toBe(true)
+    vi.runAllTimers()
+    expect(posts().every((post) => post.hidden)).toBe(true)
+  })
+
+  it('never moves the days from the names', () => {
+    finger('touchstart', WIDTH - 20, 300)
+    finger('touchmove', WIDTH - 90, 302)
+    expect(scroller.dataset['moves']).toBe('names')
+  })
+
+  it('stops as many days away as are in sight, on either side of where it began', () => {
+    finger('touchstart', 100, 300)
+    expect(posts().map((post) => post.hidden)).toEqual([false, false])
+    // It stands on the fifteenth of the month, the fifteenth day that is read, with a week in sight.
+    expect(posts().map((post) => post.style.insetInlineStart)).toEqual([expect.stringContaining('* 7)'), expect.stringContaining('* 21)')])
+    finger('touchend', 0, 0)
+    vi.runAllTimers()
+    expect(posts().map((post) => post.hidden)).toEqual([true, true])
   })
 })

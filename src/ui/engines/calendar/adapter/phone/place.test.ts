@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placeOf, sideLanding } from './place'
+import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placedBeside, placeOf, sideLanding } from './place'
 
 const FRAME = { height: 700, reserve: 80, weeks: 5 }
 
@@ -73,5 +73,14 @@ describe('the month a finger leaves behind (D-554)', () => {
     expect(sideLanding(-30, WIDTH, -0.8)).toBe(-1)
     expect(sideLanding(200, WIDTH, -0.8)).toBe(0)
     expect(sideLanding(-200, WIDTH, 0.8)).toBe(0)
+  })
+})
+
+describe('a month beside its day (D-565)', () => {
+  it('writes names while a week holds one with the count of the rest, and thin lines in lower ones', () => {
+    const tall = placedBeside({ height: 400, reserve: 0, weeks: 5, writes: 'names' })
+    expect([tall.words, tall.thin, tall.weekPx]).toEqual([1, 0, 80])
+    const low = placedBeside({ height: 330, reserve: 0, weeks: 5, writes: 'names' })
+    expect([low.words, low.thin, low.weekPx, low.monthPx]).toEqual([0, 1, 66, 330])
   })
 })

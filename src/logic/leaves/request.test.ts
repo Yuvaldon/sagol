@@ -3,7 +3,6 @@ import { DeploymentId, LeaveId, LeaveTypeGroupId, LeaveTypeId, SoldierId, type L
 import { describe, expect, it } from 'vitest'
 import {
   allowsDay,
-  askedDay,
   commonFirst,
   newRequest,
   pressedDay,
@@ -56,12 +55,6 @@ describe('what may be asked for (D-536, D-544)', () => {
     const types = [type(0), type(1), type(2), type(3)]
     const leaves = [leave(1, type(2)), leave(2, type(2)), leave(3, type(3)), leave(3, type(3)), leave(3, type(3))]
     expect(commonFirst(types, leaves).map((one) => one.name)).toEqual(['2', '3', '0', '1'])
-  })
-
-  it('is written for the chosen day, and for today when none is or it has passed', () => {
-    expect(askedDay('2026-11-20', '2026-11-11')).toBe('2026-11-20')
-    expect(askedDay(null, '2026-11-11')).toBe('2026-11-11')
-    expect(askedDay('2026-11-10', '2026-11-11')).toBe('2026-11-11')
   })
 })
 

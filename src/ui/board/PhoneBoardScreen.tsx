@@ -1,6 +1,7 @@
 import type { CalendarDate } from '@contracts'
+import { FEATURE_IDS } from '@config'
 import { t } from '@i18n'
-import { isInSight, useRotationScope, useSavedViews, type Reach } from '@logic'
+import { isInSight, useFeature, useRotationScope, useSavedViews, type Reach } from '@logic'
 import { X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -9,7 +10,10 @@ import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { ScreenHead } from '../shell/screens/ScreenHead'
 import { useScreens } from '../shell/screens/screens'
+import { useSideBoard } from '../shell/screens/sideBoard'
+import { SideDock } from '../shell/screens/SideDock'
 import { BoardOptions } from './BoardOptions'
+import { ChosenConditions } from './ChosenConditions'
 import { RoutineBand } from './RoutineBand'
 import { TodayIcon } from './TodayIcon'
 import { monthTitle } from './title'
@@ -38,16 +42,20 @@ export interface PhoneBoardScreenProps {
   readonly options?: ReactNode
   /** A calendar of one's own has nothing to sort, group or filter (D-536). */
   readonly plain?: boolean
+  /** The view keeps a corner for the month where the board is the whole screen (D-565). */
+  readonly corner?: boolean
   readonly children: ReactNode
 }
 
-export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBeside, options, plain = false, children }: PhoneBoardScreenProps) {
+export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBeside, options, plain = false, corner = false, children }: PhoneBoardScreenProps) {
+  const builds = useFeature(FEATURE_IDS.ruleBuilder)
   const focusMode = useFocusMode()
   const { view } = useBoardView()
   const saved = useSavedViews(view)
   const scope = useRotationScope()
   const [savedViews, setSavedViews] = useState(false)
   const screens = useScreens()
+  const side = useSideBoard()
   const words = (
     <h2 className="sr-only" aria-live="polite">
       {monthTitle(month, today)}
@@ -72,6 +80,17 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
       }
     />
   )
+  if (side && screens !== null) {
+    return (
+      <div className="relative flex h-full flex-col">
+        {words}
+        {corner ? null : <div className="flex h-bar shrink-0 items-center ps-above-bottom-bar">{shownTitle}</div>}
+        {scope.ready && scope.none ? <RoutineBand /> : null}
+        <div className="below-bars relative min-h-none flex-1">{children}</div>
+        <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} />
+      </div>
+    )
+  }
   return (
     <div className="flex h-full flex-col">
       {focusMode.on ? null : screens !== null ? (
@@ -108,6 +127,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
           </div>
         </header>
       )}
+      {plain || focusMode.on || builds || (screens !== null && screens.whose.person !== null) ? null : <ChosenConditions />}
       {scope.ready && scope.none ? <RoutineBand /> : null}
       <div className="below-bars relative min-h-none flex-1">{children}</div>
       {focusMode.on ? (

@@ -186,6 +186,7 @@ export {
   type BoardItem,
   type BoardSoldierItem,
 } from './board/rows'
+export { useBoardChoices, type BoardChoices } from './board/choices'
 export { useBoard, useBoardGrouping, type BoardConditions, type BoardGroupingState, type BoardModel } from './board/hooks'
 export { isGrouped, NO_GROUPING, UNIT_GROUPING, type BoardGrouping } from './view-state/grouping'
 export {
@@ -226,9 +227,10 @@ export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
 export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
+export { askedDays, coversDay, heldRange, pressedRange, type MarkedDays } from './view-state/markedDays'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
-export { dayInSight, dayOfMonth, dayPressed, daysInSight, insideReach, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type Reach } from './view-state/reach'
+export { datePressed, dayInSight, dayOfMonth, dayPressed, daysInSight, insideReach, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type DayStop, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,
@@ -374,7 +376,6 @@ export {
 export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
 export {
   allowsDay,
-  askedDay,
   newRequest,
   pressedDay,
   requestIssues,
@@ -394,7 +395,7 @@ export {
   type RequestValues,
 } from './leaves/request'
 export { useRequestForm, type RequestForm } from './leaves/requestHooks'
-export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
+export { useAskedOfBoard, useBoardWho, useOpenPerson, useOpenView, viewOpened, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,
   moveCandidates,

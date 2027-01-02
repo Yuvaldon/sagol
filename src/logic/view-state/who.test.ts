@@ -1,7 +1,7 @@
 import { SoldierId } from '@contracts'
 import { describe, expect, it } from 'vitest'
 import { DESTINATIONS, SCREENS_PLACE, listInSight } from '../shell/place'
-import { whoseCalendar } from './who'
+import { viewOpened, whoseCalendar } from './who'
 
 const PERSON = SoldierId.parse('00000000-0000-4000-8000-000000000001')
 
@@ -17,6 +17,13 @@ describe('whose calendar shows (D-536)', () => {
 
   it("stays everyone's while it is on one soldier", () => {
     expect(whoseCalendar({ who: 'me', person: PERSON }, true)).toEqual({ who: 'all', person: PERSON })
+  })
+})
+
+describe('a view opened from any screen (D-566)', () => {
+  it("leaves the calendar whose it was, and shows everyone's rows in the others", () => {
+    expect(viewOpened('calendar')).toEqual({ tab: undefined, page: undefined, people: undefined, view: 'calendar' })
+    expect('who' in viewOpened('timeline') && 'person' in viewOpened('timeline')).toBe(true)
   })
 })
 

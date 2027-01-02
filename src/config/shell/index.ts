@@ -114,6 +114,11 @@ export const SHELL = {
   /** How long a toast stays, in milliseconds; an action in it lives as long. */
   toastMs: 6000,
   /** The side of a tab's icon, in pixels (D-454). */
+  /**
+   * The views over a held board tab (D-566), in pixels: the first row's middle above the tab's, from row to row, how far under
+   * the row it points at a finger stands, how far beside them it may go, and how little is no movement at all.
+   */
+  views: { firstPx: 72, stepPx: 50, fingerPx: 32, asidePx: 150, stillPx: 12 },
   tabIconPx: 26,
   /** The side of a destination's icon in the side rail of a wide screen, where its name stands under it (D-491). */
   railIconPx: 22,

@@ -8,6 +8,7 @@ import type { Loaded } from '../queries/loaded'
 import { useLeaves, useLeaveTypes } from '../leaves/hooks'
 import { useTagCategories, useTags } from '../tags/hooks'
 import { usePlacementHints } from '../roster/hooks'
+import type { DayPresence } from '../view-state/boardMark'
 import { hasLeaveConditions, leaveMatches, type LeaveConditions } from '../view-state/conditions'
 import { appliedGrouping, groupsByCategory, sameGrouping, type BoardGrouping } from '../view-state/grouping'
 import { useChangeSearch, useWorkspaceSearch } from '../view-state/search'
@@ -40,6 +41,8 @@ export interface BoardConditions {
   readonly sorts: readonly SortRule[]
   /** The URL's grouping (D-452); absent, the default for the board's scope. */
   readonly grouping?: BoardGrouping | undefined
+  /** Only who is present today, or who is away (D-558); absent, everyone. */
+  readonly presence?: DayPresence | undefined
 }
 
 const NO_BOARD_CONDITIONS: BoardConditions = {
@@ -62,6 +65,9 @@ export function useBoard(
   const { sorts } = board
   const leaveConditions = board.leaves
   const held = board.grouping
+  const { presence } = board
+  // Today may be far from the days in sight, so who is present is read for itself.
+  const now = useLeaves(useMemo(() => (presence === undefined ? null : { from: today, to: today }), [presence, today]))
 
   return useMemo((): Loaded<BoardModel> => {
     if (source.status !== 'ready') return source
@@ -86,6 +92,10 @@ export function useBoard(
     const asksPresent = sortsBy('present')
     const availability =
       countsAway || asksPresent ? createAvailabilityContext({ leaves: leaves.value, leave_types: leaveTypes.value }) : null
+    if (presence !== undefined && now.status !== 'ready') return now
+    const standing = now.status === 'ready' ? createAvailabilityContext({ leaves: now.value, leave_types: leaveTypes.value }) : null
+    const stands = (soldierId: SoldierId) => presence === undefined || standing?.isAvailable(soldierId, today, APPROVED_ONLY) === (presence === 'present')
+    const conditioned = hasLeaveConditions(leaveConditions)
     const isAway = (soldierId: SoldierId) => (day: CalendarDate) =>
       availability?.isAvailable(soldierId, day, APPROVED_ONLY) === false
     const items = boardItems({
@@ -94,7 +104,7 @@ export function useBoard(
       today,
       filter,
       readsPlacements: placements.readsOrPending,
-      marked: hasLeaveConditions(leaveConditions) ? (soldierId) => drawn.has(soldierId) : null,
+      marked: conditioned || presence !== undefined ? (soldierId) => stands(soldierId) && (!conditioned || drawn.has(soldierId)) : null,
       sorts,
       daysAway: countsAway ? (soldierId) => daysTally(window.days, everyDay, isAway(soldierId)).home : null,
       presentToday: asksPresent ? (soldierId) => !isAway(soldierId)(today) : null,
@@ -105,7 +115,7 @@ export function useBoard(
     const soldierCount = items.filter((item) => item.kind === 'soldier').length
     const rosterCount = source.value.soldiers.length
     return { status: 'ready', value: { days: window.days, today, items, leaves: drawn, approved, soldierCount, rosterCount } }
-  }, [source, leaves, leaveTypes, tags, categories, window, today, filter, leaveConditions, sorts, held, placements])
+  }, [source, leaves, leaveTypes, tags, categories, window, today, filter, leaveConditions, sorts, held, placements, presence, now])
 }
 
 export interface BoardGroupingState {

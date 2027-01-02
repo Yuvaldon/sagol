@@ -1,4 +1,4 @@
-import { BOARD, MOTION } from '@config'
+import { BOARD, DOM, MOTION } from '@config'
 import type { CalendarDate } from '@contracts'
 import { animate } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -6,7 +6,8 @@ import { reducedMotion } from '../../../../patterns/pointer'
 import { countAt, countThatFits, dayWidth, leadFor, pinchedWidth, restIndex, settledIndex, type DayCounts } from '../../core/fit'
 
 // What a phone's timeline shows of its days (D-511, G2 and G3): `count` whole days from `lead`, always filling the room
-// between the names and the edge of the screen. The browser scrolls and stops on a whole day by itself (`board-days`);
+// between the names and the edge of the screen. The browser scrolls and stops on a whole day by itself (`board-days`),
+// one way at a time and never past as many days as are in sight (D-561);
 // this keeps the day in sight when anything else moves: the names' column, the screen turned, more days read on either
 // side, two fingers. A day's width is one CSS variable, so none of it renders.
 
@@ -18,6 +19,8 @@ const WIDE_PX = 28
 /** What ends a scroll or a pinch is no press. */
 const AFTER_SCROLL_MS = 100
 const AFTER_PINCH_MS = 400
+/** A finger that moved this far has chosen its way: along the days, or along the names. */
+const CHOSEN_PX = 4
 /** Two places closer than this are one. */
 const NEAR_PX = 1
 
@@ -66,6 +69,9 @@ function touched(touches: TouchList): Touched | null {
   return { span: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2 }
 }
 
+/** The way a finger moves the board, until it rests again. */
+type Axis = 'days' | 'names'
+
 export class SightController {
   private lead: CalendarDate | null = null
   private count = 0
@@ -73,7 +79,12 @@ export class SightController {
   private pinch: Pinch | null = null
   private settling: { readonly stop: () => void } | null = null
   private fingers = 0
+  /** Where the one finger on the board came down; NULL once its way is chosen. */
+  private down: { readonly x: number; readonly y: number } | null = null
+  /** The days in sight last told of while two fingers are down. */
+  private told = 0
   private restTimer: ReturnType<typeof setTimeout> | undefined
+  private restFrame = 0
   private scrolledAt = Number.NEGATIVE_INFINITY
   private pinchedAt = Number.NEGATIVE_INFINITY
   /** Where the board last stood: by its own move, or as a scroll left it. */
@@ -94,6 +105,7 @@ export class SightController {
 
   dispose(): void {
     clearTimeout(this.restTimer)
+    cancelAnimationFrame(this.restFrame)
     this.settling?.stop()
     this.scroller.removeEventListener('scroll', this.onScroll)
     this.scroller.removeEventListener('touchstart', this.onTouchStart)
@@ -223,13 +235,29 @@ export class SightController {
   /** The browser stops on a whole day by itself; if it ever rests between two, the board goes to the nearer one. */
   private calm(): void {
     clearTimeout(this.restTimer)
+    cancelAnimationFrame(this.restFrame)
+    const from = this.scroller.scrollLeft
+    // A busy page hears late of a glide: only the next frame says where the board is. While it still moves it is not at rest,
+    // and where the swipe stops stands (D-561).
     this.restTimer = setTimeout(() => {
-      if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
-      const offset = this.offset()
-      const to = restIndex(offset, this.dayPx, this.latest().days.length, this.count) * this.dayPx
-      if (Math.abs(offset - to) > NEAR_PX) this.scroller.scrollTo({ left: this.signed(to), behavior: 'smooth' })
-      this.rested()
+      this.restFrame = requestAnimationFrame(() => {
+        this.rest(from)
+      })
     }, BOARD.phone.restMs)
+  }
+
+  private rest(from: number): void {
+    if (this.fingers > 0 || this.pinch !== null || this.settling !== null) return
+    if (Math.abs(this.scroller.scrollLeft - from) > NEAR_PX) {
+      this.calm()
+      return
+    }
+    this.keepTo(null)
+    this.fence(null)
+    const offset = this.offset()
+    const to = restIndex(offset, this.dayPx, this.latest().days.length, this.count) * this.dayPx
+    if (Math.abs(offset - to) > NEAR_PX) this.scroller.scrollTo({ left: this.signed(to), behavior: 'smooth' })
+    this.rested()
   }
 
   private placeOf(x: number): number {
@@ -237,20 +265,52 @@ export class SightController {
     return (this.rtl() ? box.right - x : x - box.left) - this.latest().namesPx
   }
 
+  /** One finger moves the board one way (D-561): what it did not choose stands still until the board rests. */
+  private keepTo(axis: Axis | null): void {
+    this.down = null
+    if (axis === null) this.scroller.removeAttribute('data-moves')
+    else this.scroller.setAttribute('data-moves', axis)
+  }
+
+  /** The two days no swipe from `index` goes past, as many as are in sight on either side; the browser's own glide stops there. */
+  private fence(index: number | null): void {
+    const posts = this.scroller.querySelectorAll<HTMLElement>(DOM.fence)
+    for (const [side, post] of posts.entries()) {
+      const at = index === null ? -1 : index + (side === 0 ? -this.count : this.count)
+      post.hidden = at < 0 || at > this.latest().days.length - this.count
+      if (!post.hidden) post.style.insetInlineStart = `calc(var(${NAMES}) + var(${DAY}) * ${String(at)})`
+    }
+  }
+
   private onTouchStart = (event: TouchEvent) => {
     this.fingers = event.touches.length
+    const [first] = event.touches
+    if (event.touches.length === 1 && first !== undefined && this.dayPx > 0) {
+      // The names move with the list alone: a finger on them never moves the days.
+      this.keepTo(this.placeOf(first.clientX) < 0 ? 'names' : null)
+      if (!this.scroller.hasAttribute('data-moves')) this.down = { x: first.clientX, y: first.clientY }
+      this.fence(restIndex(this.offset(), this.dayPx, this.latest().days.length, this.count))
+    }
     if (event.touches.length !== 2) return
+    this.keepTo(null)
+    this.fence(null)
     const at = touched(event.touches)
     if (at === null || at.span === 0 || this.dayPx === 0) return
     this.settling?.stop()
     this.settling = null
     const place = this.placeOf(at.x)
     this.pinch = { span: at.span, startPx: this.dayPx, day: (place + this.offset()) / this.dayPx, place }
+    this.told = this.count
     this.scroller.toggleAttribute('data-pinched', true)
   }
 
   private onTouchMove = (event: TouchEvent) => {
-    const { pinch } = this
+    const { pinch, down } = this
+    const [first] = event.touches
+    if (down !== null && first !== undefined) {
+      const [across, along] = [Math.abs(first.clientX - down.x), Math.abs(first.clientY - down.y)]
+      if (Math.max(across, along) >= CHOSEN_PX) this.keepTo(across > along ? 'days' : 'names')
+    }
     if (pinch === null || event.touches.length < 2) return
     if (event.cancelable) event.preventDefault()
     const at = touched(event.touches)
@@ -258,6 +318,12 @@ export class SightController {
     pinch.place = this.placeOf(at.x)
     this.wear(pinchedWidth(pinch.startPx, at.span / pinch.span, this.free(), this.latest().counts))
     this.move(Math.max(0, pinch.day * this.dayPx - pinch.place))
+    // Whoever names the range names the one the fingers would leave now (D-563).
+    const { counts, onSight } = this.latest()
+    const count = countAt(this.dayPx, this.free(), counts)
+    if (count === this.told || this.lead === null) return
+    this.told = count
+    onSight({ lead: this.lead, count })
   }
 
   private onTouchEnd = (event: TouchEvent) => {

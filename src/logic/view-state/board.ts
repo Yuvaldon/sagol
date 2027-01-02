@@ -84,11 +84,11 @@ export function useBoardFilters(): BoardFiltersState {
   const filter = search.filter ?? null
   const read = useMemo(() => readRules(filter), [filter])
   const leaves = search.leaves ?? NO_LEAVE_CONDITIONS
-  const active = read.kind === 'other' || read.filter.rules.length > 0 || hasLeaveConditions(leaves)
+  const active = read.kind === 'other' || read.filter.rules.length > 0 || hasLeaveConditions(leaves) || search.presence !== undefined
   const clearAll = useCallback(() => {
     // A filter the builder does not read has no unit it can keep (D-104).
     const unitId = read.kind === 'rules' ? read.filter.unitId : null
-    change({ filter: writeRules({ ...NO_RULES, unitId }), leaves: undefined })
+    change({ filter: writeRules({ ...NO_RULES, unitId }), leaves: undefined, presence: undefined })
   }, [read, change])
   return { active, clearAll }
 }

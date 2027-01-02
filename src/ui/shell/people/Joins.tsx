@@ -218,7 +218,7 @@ function JoinRow({ entry, isPending, onReject, onAnswer }: JoinRowProps) {
         buttonProps={{ 'aria-expanded': String(open), ...(shown ? { 'aria-controls': panel } : {}) }}
         on="page"
         layerClassName=""
-        className={`flex min-h-action w-full min-w-none cursor-pointer items-center gap-md rounded-card px-sm py-snug text-start data-pressed:bg-board-away ${FOCUS}`}
+        className={`flex min-h-action w-full min-w-none cursor-pointer items-center gap-md rounded-card px-sm press-ground py-snug text-start ${FOCUS}`}
       >
         {() => (
           <>

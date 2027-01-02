@@ -235,9 +235,6 @@
   --spacing-dock-clear: 88px;
   --spacing-action: 56px;
   --spacing-notices: 372px;
-  /* The room a swipe row's circles take when it is open (D-516): 44 each, 6 between two, 8 before the row. */
-  --spacing-swipe-one: 52px;
-  --spacing-swipe-open: 102px;
   --spacing-badge: 26px;
   --spacing-page-end: 120px;
   /* The same on a phone's boards, where a row ends 16 above the bar and no more (D-527): the bar, its 16 from the edge, and 16. */
@@ -579,12 +576,41 @@
 }
 
 /*
- * A swipe row's end (D-498, D-516): it springs to open or closed in the one tempo of what crosses the screen; a finger
- * moves it with no delay. Under reduced motion it jumps.
+ * A swipe row (D-498, D-516, D-568): one number, how many pixels of its end are uncovered, moves all of it, so no part can come
+ * before another. A finger writes it with no delay; let go, it runs to open or closed in the one tempo of what crosses the
+ * screen, and under reduced motion it jumps.
  */
-@utility swipe-motion {
+@property --uncovered {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@utility swipe-row {
+  /* How far what stands at the row's end, and what its words give up, have given way. */
+  --swiped: min(1, var(--uncovered) / 48);
+  --given: min(1, var(--uncovered) / 96);
+
   @media (prefers-reduced-motion: no-preference) {
-    transition: margin-inline-end var(--transition-duration-drawer) var(--ease-standard);
+    &:not([data-swiping]) {
+      transition: --uncovered var(--transition-duration-drawer) var(--ease-standard);
+    }
+  }
+}
+
+@utility swipe-layer {
+  margin-inline-end: calc(var(--uncovered, 0) * 1px);
+}
+
+/* An answer grows from the row's edge into the room that is its own, `--from` pixels in: never wider than what is uncovered of it. */
+@utility swipe-answer {
+  --in: clamp(0, (var(--uncovered, 0) - var(--from, 0)) / 50, 1);
+  opacity: var(--in);
+  transform: scale(max(0.01, var(--in)));
+  transform-origin: left center;
+
+  &:dir(ltr) {
+    transform-origin: right center;
   }
 }
 
@@ -593,6 +619,41 @@
   overflow: hidden;
   max-width: calc(var(--spacing-xl) * (1 - var(--swiped, 0)));
   opacity: calc(1 - var(--swiped, 0));
+
+  /* It gets smaller with its room, so it is never seen cut. */
+  & > svg {
+    transform: scale(calc(1 - var(--swiped, 0)));
+    transform-origin: right center;
+  }
+
+  &:dir(ltr) > svg {
+    transform-origin: left center;
+  }
+}
+
+/* Words that leave their place to others in a shorter row: they fade first, and then close. */
+@utility swipe-gives {
+  overflow: hidden;
+  max-width: calc(var(--container-menu) * (1 - var(--given, 0)));
+  opacity: max(0, 1 - 1.6 * var(--given, 0));
+}
+
+/* The air after such words, which goes with them. */
+@utility swipe-gap {
+  margin-inline-end: calc(var(--spacing-cozy) * (1 - var(--given, 0)));
+}
+
+/* The ground under a pressed row that swipes or scrolls: a finger that only passes lights nothing. */
+@utility press-ground {
+  &[data-pressed] {
+    background-color: var(--color-board-away);
+    transition: background-color 0s 90ms;
+  }
+
+  [data-swiping] &[data-pressed] {
+    background-color: transparent;
+    transition: none;
+  }
 }
 
 /* A row that opens in its place (D-517): what is under it moves down as it grows, in the tempo of a drawer. */
@@ -835,6 +896,22 @@
   &[data-pinched] {
     scroll-snap-type: none;
   }
+
+  /* A finger moves the board one way at a time (D-561): the other stands still until it rests. */
+  &[data-moves='days'] {
+    overflow-y: hidden;
+  }
+
+  &[data-moves='names'] {
+    overflow-x: hidden;
+  }
+}
+
+/* A row whose lines open and close as the days in sight ask for (D-562). */
+@utility board-row {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height var(--transition-duration-ui) var(--ease-standard);
+  }
 }
 
 /*
@@ -914,6 +991,16 @@
   height: var(--spacing-action);
 }
 
+/* What the row at the foot covers of a list that runs under it. */
+@utility h-dock-foot {
+  height: calc(var(--safe-bottom) + var(--spacing-lg) + var(--spacing-action));
+}
+
+/* The timeline's day at its tallest (D-564): the dates stay above it, and with them the way to another day. */
+@utility h-under-dates {
+  height: calc(100% - var(--spacing-bar));
+}
+
 @utility pair-nav {
   position: absolute;
   bottom: 0;
@@ -935,6 +1022,50 @@
   @media (prefers-reduced-motion: no-preference) {
     transition: inset-inline-start var(--transition-duration-drawer) var(--ease-standard);
   }
+}
+
+/*
+ * The views over the board's tab (D-566), measured from the tab's middle: `--up` is how far over it a row's own middle is. The
+ * signs stand over the tab's, and the names run from them into the screen.
+ */
+@utility view-column {
+  position: absolute;
+  inset-block-end: calc(var(--spacing-action) / 2);
+  inset-inline-start: calc(var(--pair-pad) + var(--pair-tab) / 2);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scrim-in var(--transition-duration-ui) var(--ease-standard);
+  }
+}
+
+@utility view-row {
+  position: absolute;
+  inset-block-end: calc(var(--up) - 25px);
+  inset-inline-start: -11px;
+  display: flex;
+  height: 50px;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Small and light under the finger: as high as a switch, and close around the sign and the name. */
+@utility view-under {
+  position: absolute;
+  inset-block: calc((100% - var(--spacing-switch)) / 2);
+  inset-inline: -9px -14px;
+  border-radius: 9999px;
+}
+
+/* As little as keeps the names readable: a light blur with half of the page's own color, out to the screen's edge, and no edge of its own. */
+@utility view-veil {
+  position: absolute;
+  inset-block-end: 24px;
+  inset-inline: calc(-1 * (var(--spacing-lg) + var(--pair-pad) + var(--pair-tab) / 2)) -128px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-canvas) 50%, transparent);
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to top, transparent, black 20px, black calc(100% - 36px), transparent), linear-gradient(to right, transparent, black 44px);
+  mask-composite: intersect;
 }
 
 @utility pair-capsule {
