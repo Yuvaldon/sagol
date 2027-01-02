@@ -5,6 +5,7 @@ import {
   fullName,
   joinGroups,
   matchesName,
+  useConnection,
   useJoinQuestion,
   useLinkAssessments,
   usePendingLinkRequests,
@@ -247,6 +248,7 @@ function JoinRow({ entry, isPending, onReject, onAnswer }: JoinRowProps) {
 /** Mounted only for who lets people in. */
 export function Joins({ query }: { readonly query: string }) {
   const requests = usePendingLinkRequests()
+  const { connected } = useConnection()
   const pending = requests.status === 'ready' ? requests.value : NONE
   const assessments = useLinkAssessments(pending)
   const { review, askReject, isPending, dialog } = useJoinAnswers()
@@ -255,6 +257,8 @@ export function Joins({ query }: { readonly query: string }) {
     const groups = joinGroups(pending, assessments.value)
     return [...groups.ready, ...groups.review, ...groups.newSoldiers].filter((entry) => matchesName(entry.request, query))
   }, [assessments, pending, query])
+  // With no connection there is nobody to let in, and the line above the bottom row says why (D-578).
+  if (requests.status === 'failed' && !connected) return null
   if (requests.status === 'failed') return <FailureNotice error={requests.error} />
   return (
     <>

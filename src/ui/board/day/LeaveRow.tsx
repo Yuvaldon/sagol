@@ -113,6 +113,7 @@ function Words({ leave, name, reason, note, inside, answered, told, unsent }: Wo
             {note === null || note === undefined ? null : <span className="shrink-0">{note}</span>}
           </span>
         ) : null}
+        {unsent && inside !== true ? <span className="truncate text-small text-text-muted">{t('offline.later')}</span> : null}
         {asked === null || inside === true ? null : <span className="truncate text-small text-status-pending-text tabular-nums">{asked}</span>}
       </span>
       <End status={stands} shown={told === true || answered === true} unsent={unsent} />
@@ -189,7 +190,6 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
             <div className={`flex flex-col gap-md pt-xs pb-lg ${told ? 'px-sm' : 'px-lg'}`}>
               {/* A row with no card has its days right above, by weekday and date. */}
               {beside ? null : <LeaveFacts leave={leave} today={today} />}
-              {unsent ? <p className="text-small text-text-muted">{t('offline.later')}</p> : null}
               <LeaveActions
                 leaveId={leave.id}
                 actions={actions}
