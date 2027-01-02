@@ -24,6 +24,6 @@ describe('what waits on a device to be sent (D-579)', () => {
     })
     await refused.keep('a', {})
     await refused.drop('a')
-    expect(await refused.read()).toEqual([])
+    expect(await refused.read()).toBeNull()
   })
 })

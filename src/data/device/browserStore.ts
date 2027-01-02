@@ -12,7 +12,10 @@ function settled<T>(request: IDBRequest<T>): Promise<T> {
   })
 }
 
-/** Runs one request on the store; NULL in a browser without the database, or one that refuses. */
+/**
+ * Runs one request on the store; NULL in a browser without the database, or one that refuses. A phone may close the database
+ * of an app in the background: then it is opened again, once for each request.
+ */
 export function browserStore(factory: () => IDBFactory, database: string, name: string): Attempt {
   let opening: Promise<IDBDatabase> | null = null
   const open = () =>
@@ -21,13 +24,23 @@ export function browserStore(factory: () => IDBFactory, database: string, name: 
       request.onupgradeneeded = () => {
         request.result.createObjectStore(name)
       }
-      return settled(request)
+      const opened = await settled(request)
+      opened.onclose = () => {
+        opening = null
+      }
+      return opened
     })())
   return async (mode, work) => {
+    const run = async () => settled(work((await open()).transaction(name, mode).objectStore(name)))
     try {
-      const opened = await open()
-      return await settled(work(opened.transaction(name, mode).objectStore(name)))
+      return await run()
     } catch {
+      opening = null
+    }
+    try {
+      return await run()
+    } catch {
+      opening = null
       return null
     }
   }

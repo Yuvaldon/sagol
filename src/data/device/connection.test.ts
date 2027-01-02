@@ -15,6 +15,7 @@ function setUp(answers: { call?: () => Promise<Response>; ask?: () => Promise<Re
     time: { now: () => NOW },
     ask,
     askAgainMs: 1_000,
+    atMostMs: 4_000,
     browser: { online: () => online, onChange: (listener) => (tell = listener) },
   })
   const changes: boolean[] = []
@@ -40,12 +41,31 @@ describe('whether the server is reached (D-578)', () => {
     vi.useRealTimers()
   })
 
-  it('an answer of any kind is a connection, and its time is kept', async () => {
-    const { connection } = setUp({ call: () => Promise.resolve(new Response(null, { status: 500 })) })
+  it('an answer is a connection, and the time of the data is kept; of anything else, only that the server is there', async () => {
+    const { connection } = setUp()
+    await connection.fetchAside('/')
     expect(connection.heardAt()).toBeNull()
     await connection.fetch('/')
     expect(connection.current()).toBe(true)
     expect(connection.heardAt()).toBe(NOW)
+  })
+
+  it('a server that could not serve is none, and is told apart from a phone with no network', async () => {
+    const { connection } = setUp({ call: () => Promise.resolve(new Response(null, { status: 503 })), ask: () => Promise.resolve(new Response(null, { status: 503 })) })
+    await connection.fetch('/')
+    expect([connection.current(), connection.serverDown(), connection.heardAt()]).toEqual([false, true, null])
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(connection.current()).toBe(false)
+  })
+
+  it('asks less and less often, and never gives up', async () => {
+    const ask = vi.fn(refused)
+    const { connection } = setUp({ call: refused, ask })
+    await expect(connection.fetch('/')).rejects.toThrow()
+    await vi.advanceTimersByTimeAsync(7_000)
+    expect(ask).toHaveBeenCalledTimes(3)
+    await vi.advanceTimersByTimeAsync(8_000)
+    expect(ask).toHaveBeenCalledTimes(5)
   })
 
   it('a call its caller gave up says nothing, and one that waited its whole time does', async () => {
@@ -61,10 +81,10 @@ describe('whether the server is reached (D-578)', () => {
     const { connection, changes } = setUp({ call: refused, ask })
     await expect(connection.fetch('/')).rejects.toThrow()
     expect(connection.current()).toBe(false)
-    await vi.advanceTimersByTimeAsync(2_500)
+    await vi.advanceTimersByTimeAsync(3_500)
     expect(ask).toHaveBeenCalledTimes(2)
     ask.mockResolvedValue(ANSWER)
-    await vi.advanceTimersByTimeAsync(1_000)
+    await vi.advanceTimersByTimeAsync(4_000)
     expect(connection.current()).toBe(true)
     expect(changes).toEqual([false, true])
     await vi.advanceTimersByTimeAsync(10_000)

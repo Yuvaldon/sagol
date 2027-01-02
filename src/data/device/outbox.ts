@@ -5,7 +5,8 @@ import { browserStore } from './browserStore'
 // windows of the app never write over each other. What an act is, and when it goes, is decided by who keeps it (`logic`).
 
 export interface KeptActs {
-  readonly read: () => Promise<readonly unknown[]>
+  /** NULL where the device could not say. */
+  readonly read: () => Promise<readonly unknown[] | null>
   readonly keep: (id: string, act: unknown) => Promise<void>
   readonly drop: (id: string) => Promise<void>
   readonly forget: () => Promise<void>
@@ -14,7 +15,7 @@ export interface KeptActs {
 export function keptActsOver(factory: () => IDBFactory): KeptActs {
   const attempt = browserStore(factory, OUTBOX.database, OUTBOX.store)
   return {
-    read: async () => (await attempt<unknown[]>('readonly', (store) => store.getAll())) ?? [],
+    read: () => attempt<unknown[]>('readonly', (store) => store.getAll()),
     keep: async (id, act) => {
       await attempt('readwrite', (store) => store.put(act, id))
     },
