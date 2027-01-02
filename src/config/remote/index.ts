@@ -7,7 +7,7 @@ export const REMOTE = {
   authPath: '/auth/v1',
   /** A call that has not answered by then fails as `unavailable`. */
   requestTimeoutMs: 20_000,
-  /** While there is no connection, how long until the app asks again whether there is one (D-577). */
+  /** While there is no connection, how long until the app asks again whether there is one (D-578). */
   askAgainMs: 10_000,
   /** What it asks: the backend's own sign of life, which reads nothing. */
   healthPath: '/auth/v1/health',
