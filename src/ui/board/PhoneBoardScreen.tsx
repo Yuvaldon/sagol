@@ -107,7 +107,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
   }
   return (
     <div className="flex h-full flex-col">
-      {focusMode.on ? null : screens !== null ? (
+      {focusMode.on ? words : screens !== null ? (
         <>
           {words}
           <ScreenHead
