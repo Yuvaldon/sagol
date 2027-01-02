@@ -1189,6 +1189,54 @@
   }
 }
 
+/* A phone on its side: what stands in the rail. The menu keeps one height, so whose calendar it is never moves and is never covered. */
+@utility side-rail {
+  --rail-step: var(--spacing-tab);
+  --rail-foot: var(--spacing-lg);
+
+  &[data-five='true'] {
+    --rail-step: var(--spacing-touch);
+  }
+
+  @media (max-height: 380px) {
+    --rail-step: var(--spacing-touch);
+    --rail-side: 33px;
+  }
+}
+
+@utility rail-step {
+  width: var(--spacing-tab);
+  height: var(--rail-step, var(--spacing-tab));
+}
+
+@utility rail-who {
+  top: 46px;
+  bottom: calc(var(--rail-foot) + var(--rail-step) * var(--steps) + var(--spacing-sm));
+  inset-inline-start: 0;
+  width: var(--spacing-above-bottom-bar);
+}
+
+@utility icon-switch-upright {
+  & > .icon-switch {
+    --side: var(--rail-side, 36px);
+    flex-direction: column;
+    width: 38px;
+    height: auto;
+  }
+
+  & .icon-switch-side {
+    width: 100%;
+    height: var(--side);
+  }
+
+  & .icon-switch-place {
+    inset-inline: var(--spacing-2xs);
+    inset-block: calc(var(--spacing-2xs) + var(--side) * var(--place, 0)) auto;
+    width: auto;
+    height: var(--side);
+  }
+}
+
 @utility split-handle {
   position: absolute;
   z-index: 3;

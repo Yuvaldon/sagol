@@ -91,7 +91,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
         <AriaButton aria-label={t('workspace.focusExit')} className={`glass-regular absolute end-lg bottom-lg z-5 inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}>
           <X aria-hidden size={EXIT_ICON} />
         </AriaButton>
-        <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} />
+        <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} names={corner} />
       </div>
     )
   }

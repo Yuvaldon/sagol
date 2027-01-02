@@ -3,7 +3,7 @@ import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { useOverlayLayer, useShellPlace } from '@logic'
 import { Calendar, Plus, Users } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { useEscape } from '../../board/escape'
 import { TodayIcon } from '../../board/TodayIcon'
@@ -11,14 +11,17 @@ import { formatDate } from '../../patterns/dates'
 import { AddCapsule } from './AddCapsule'
 import { useAskedHere } from './askedHere'
 import type { Screens } from './screens'
+import { WhoSwitch } from './WhoSwitch'
 
 // What a phone on its side keeps of the head and the bar (D-565): one circle at the foot of the names. A press opens it into a
-// row of its destinations, a new request, the way back to today and the options; a press anywhere else folds it.
+// column, up the rail, of its destinations, a new request, the way back to today and the options; a press anywhere else folds it.
 
 const TODAY_ICON = 24
 const WORD = ' '
-const CAPSULE = 'pointer-events-auto flex items-center rounded-full bg-surface shadow-float'
-const BUTTON = 'inline-flex size-tab shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2'
+const CAPSULE = 'pointer-events-auto flex flex-col-reverse items-center rounded-full bg-surface shadow-float'
+const BUTTON = 'rail-step inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2'
+
+type Steps = CSSProperties & Record<'--steps', number>
 
 export interface SideDockProps {
   readonly screens: Screens
@@ -26,14 +29,17 @@ export interface SideDockProps {
   /** NULL while today is in sight. */
   readonly onToday: (() => void) | null
   readonly options: ReactNode
+  /** The names stand in the rail (the timeline): whose board it is waits for the phone to stand upright. */
+  readonly names: boolean
 }
 
-export function SideDock({ screens, today, onToday, options }: SideDockProps) {
+export function SideDock({ screens, today, onToday, options, names }: SideDockProps) {
   const place = useShellPlace()
   const asked = useAskedHere()
   const [open, setOpen] = useState(false)
   const ranged = asked !== null && asked.days.start_date !== asked.days.end_date
   const bar = useRef<HTMLElement>(null)
+  const steps: Steps = { '--steps': (screens.whose.both ? 2 : 1) + (asked === null || !screens.requests ? 0 : 1) + (onToday === null ? 0 : 1) + (options === null ? 0 : 1) }
   const fold = useCallback(() => {
     setOpen(false)
   }, [])
@@ -54,7 +60,14 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
     }
   }, [open])
   return (
-    <div className="pointer-events-none absolute inset-safe z-5">
+    <div className="side-rail pointer-events-none absolute inset-safe z-5" style={steps} data-five={onToday !== null && options !== null}>
+      {names ? null : (
+        <span className="rail-who pointer-events-none absolute flex items-center justify-center">
+          <span className="icon-switch-upright pointer-events-auto inline-flex">
+            <WhoSwitch whose={screens.whose} />
+          </span>
+        </span>
+      )}
       <nav ref={bar} aria-label={t('workspace.navigation')} className="pointer-events-none absolute start-lg bottom-lg flex flex-col items-start gap-sm">
         {/* A range was picked: the way to ask for it stands at hand, over the circle and over no day. */}
         {ranged && !open && asked !== null && screens.requests ? (
@@ -64,7 +77,7 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
           </span>
         ) : null}
         {open ? (
-          <span className="flex items-center gap-sm">
+          <span className="flex flex-col-reverse items-start gap-sm">
             <span className={CAPSULE}>
               <AriaButton autoFocus aria-label={t('workspace.board')} aria-current="page" onPress={fold} className={`${BUTTON} bg-dock-active text-action-solid`}>
                 <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
@@ -82,7 +95,7 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
               ) : null}
             </span>
             <span className={CAPSULE}>
-              {asked === null || !screens.requests ? null : <AddCapsule {...asked} plain className="size-tab shrink-0" />}
+              {asked === null || !screens.requests ? null : <AddCapsule {...asked} plain className="rail-step shrink-0" />}
               {onToday === null ? null : (
                 <AriaButton
                   // The number on the icon is part of its name, so what is seen can be said (WCAG 2.5.3).
@@ -96,7 +109,7 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
                   <TodayIcon today={today} size={TODAY_ICON} />
                 </AriaButton>
               )}
-              {options}
+              {options === null ? null : <span className="rail-step inline-flex shrink-0 items-center justify-center">{options}</span>}
             </span>
           </span>
         ) : (

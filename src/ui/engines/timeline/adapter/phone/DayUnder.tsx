@@ -102,11 +102,11 @@ export function DayUnder({ frame, day, today, beside, onDay, onClose, bindClose 
   useEscape(true, close)
   return (
     // Its own ground to move on: what the sheet fades and copies as it leaves is this, and never the board.
-    <div className={beside ? 'relative z-4 h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'} style={beside ? { width: '30%' } : undefined}>
+    <div className={beside ? 'relative z-4 h-full shrink-0 border-s border-divider-strong' : 'pointer-events-none absolute inset-none z-4'} style={beside ? { width: '35%' } : undefined}>
       {beside ? <span aria-hidden className="split-handle split-handle-beside" /> : null}
       {/* How high it can be. Measured, never seen. */}
       {beside ? null : <span ref={tallest} aria-hidden className="invisible absolute h-under-dates" />}
-      <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full' : `enter-surface pointer-events-auto absolute inset-x-none bottom-none border-t border-divider-strong ${stop === 2 ? STOPS.under[1] : ''}`}`} style={beside || stop === 2 ? undefined : { height: '30%' }}>
+      <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full' : `enter-surface pointer-events-auto absolute inset-x-none bottom-none border-t border-divider-strong ${stop === 2 ? STOPS.under[1] : ''}`}`} style={beside || stop === 2 ? undefined : { height: '40%' }}>
         {beside ? null : <span aria-hidden className="split-handle split-handle-under" />}
         <DayTrack day={day} sheet={beside ? still : stand} stop={beside ? null : stop} aside={aside} full={full} dayOf={dayOf} onDay={onDay} />
       </section>
