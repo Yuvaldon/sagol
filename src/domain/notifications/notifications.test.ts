@@ -10,21 +10,26 @@ import {
   type LeaveEventType,
   type LeaveStatus,
   type NotificationKind,
+  type NotificationPace,
   type SoldierId,
 } from '@contracts'
 import { createPolicyContext, holdersOf, soldierTarget } from '../policy'
 import { CLOCK, S, uuid, world } from '../testing'
-import { isUnread, pushPayloadOf, pushRecipients, toldEvents, unreadCount, updatesFor, type PushAudience } from '.'
+import { addDays } from '../time'
+import { isUnread, pushPayloadOf, pushRecipients, summaryDue, summaryRecipients, toldEvents, unreadCount, updatesFor, type PushAudience, type WaitingLeave } from '.'
 
 const ORG_ID = OrganizationId.parse(uuid(900))
 const L1 = LeaveId.parse(uuid(901))
 const L2 = LeaveId.parse(uuid(902))
 const L3 = LeaveId.parse(uuid(903))
-const LEAVES = new Map([
-  [L1, { id: L1, soldier_id: S.f11, start_date: '2026-11-08', end_date: '2026-11-10' }],
-  [L2, { id: L2, soldier_id: S.f11, start_date: '2026-11-15', end_date: '2026-11-16' }],
-  [L3, { id: L3, soldier_id: S.f21, start_date: '2026-11-20', end_date: '2026-11-21' }],
+const PENDING: LeaveStatus = 'pending'
+const LEAVES = new Map<LeaveId, WaitingLeave>([
+  [L1, { id: L1, soldier_id: S.f11, start_date: '2026-11-08', end_date: '2026-11-10', status: PENDING, asked_change: null }],
+  [L2, { id: L2, soldier_id: S.f11, start_date: '2026-11-15', end_date: '2026-11-16', status: PENDING, asked_change: null }],
+  [L3, { id: L3, soldier_id: S.f21, start_date: '2026-11-20', end_date: '2026-11-21', status: PENDING, asked_change: null }],
 ])
+
+const NO_TURNS: ReadonlySet<LeaveId> = new Set()
 
 let sequence = 0
 function event(
@@ -69,7 +74,7 @@ const policy = createPolicyContext(world(), CLOCK)
 const APPROVE = { resource: 'leaves', action: 'approve' } as const
 
 function audience(overrides: Partial<PushAudience> = {}): PushAudience {
-  return { policy, wants: () => true, subscribed: new Set(policy.soldierIds), ...overrides }
+  return { policy, wants: () => true, paceOf: () => 'each', soonDays: 1, subscribed: new Set(policy.soldierIds), ...overrides }
 }
 
 describe('holdersOf', () => {
@@ -95,7 +100,7 @@ const movedTo = { ...over, start_date: { before: '2026-11-08', after: ASKED.star
 
 describe('a change that was asked for (D-557)', () => {
   const told = (...events: LeaveEvent[]) =>
-    pushRecipients({ actorId: events[0]?.actor_id ?? S.f11, leaves: LEAVES, events, comments: [] }, audience()).map(
+    pushRecipients({ actorId: events[0]?.actor_id ?? S.f11, leaves: LEAVES, turns: NO_TURNS, events, comments: [] }, audience()).map(
       (one) => [one.soldier_id, one.kind, 'outcome' in one ? one.outcome : null] as const,
     )
 
@@ -213,6 +218,7 @@ describe('pushRecipients', () => {
   const effect = (actorId: SoldierId, events: LeaveEvent[], comments: LeaveComment[] = []) => ({
     actorId,
     leaves: LEAVES,
+    turns: NO_TURNS,
     events,
     comments,
   })
@@ -290,6 +296,93 @@ describe('pushRecipients', () => {
     const stray = { ...event(L1, S.cc, 'approved') }
     const unknown = event(LeaveId.parse(uuid(999)), S.pc1, 'approved')
     expect(pushRecipients(effect(S.pc1, [stray, unknown]), audience())).toEqual([])
+  })
+})
+
+describe('the pace of what awaits an approver (D-571)', () => {
+  const TODAY = policy.clock.today
+  const TOMORROW = addDays(TODAY, 1)
+  const LATER = addDays(TODAY, 2)
+  const leaveOf = (id: LeaveId, start: string, overrides: Partial<WaitingLeave> = {}): WaitingLeave => ({
+    id,
+    soldier_id: S.f11,
+    start_date: start,
+    end_date: addDays(start, 2),
+    status: 'pending',
+    asked_change: null,
+    ...overrides,
+  })
+  const toCc = (leaves: readonly WaitingLeave[], events: readonly LeaveEvent[], pace: NotificationPace) =>
+    pushRecipients(
+      { actorId: S.f11, leaves: new Map(leaves.map((leave) => [leave.id, leave])), turns: NO_TURNS, events, comments: [] },
+      audience({ paceOf: () => pace }),
+    ).filter((recipient) => recipient.soldier_id === S.cc)
+  const created = (id: LeaveId) => event(id, S.f11, 'created', undefined, 'pending')
+
+  it('tells at once of a leave that starts today or tomorrow, and keeps a later one for the summary', () => {
+    expect(toCc([leaveOf(L1, TODAY)], [created(L1)], 'dynamic')).toHaveLength(1)
+    expect(toCc([leaveOf(L1, TOMORROW)], [created(L1)], 'dynamic')).toHaveLength(1)
+    expect(toCc([leaveOf(L1, LATER)], [created(L1)], 'dynamic')).toEqual([])
+    expect(toCc([leaveOf(L1, LATER), leaveOf(L2, TODAY)], [created(L1), created(L2)], 'dynamic')).toEqual([
+      { soldier_id: S.cc, kind: 'awaiting_me', leave_ids: [L2] },
+    ])
+  })
+
+  it('tells of every one to who chose so', () => {
+    expect(toCc([leaveOf(L1, LATER)], [created(L1)], 'each')).toHaveLength(1)
+  })
+
+  it('takes the nearer of the days there are and the days asked for', () => {
+    const asked = (start: string) => ({ start_date: start, end_date: addDays(start, 1) })
+    const step = [{ ...event(L1, S.f11, 'updated'), changes: askedFor }]
+    expect(toCc([leaveOf(L1, LATER, { status: 'approved', asked_change: asked(TOMORROW) })], step, 'dynamic')).toHaveLength(1)
+    expect(toCc([leaveOf(L1, LATER, { status: 'approved', asked_change: asked(LATER) })], step, 'dynamic')).toEqual([])
+  })
+
+  it('never holds back what a soldier hears of their own request', () => {
+    const answered = pushRecipients(
+      { actorId: S.cc, leaves: new Map([[L1, leaveOf(L1, LATER)]]), turns: NO_TURNS, events: [event(L1, S.cc, 'approved')], comments: [] },
+      audience({ paceOf: () => 'dynamic' }),
+    )
+    expect(answered).toEqual([{ soldier_id: S.f11, kind: 'my_request', outcome: 'approved', leave_ids: [L1] }])
+  })
+
+  it('sums up what still waits, for who may answer it and chose the summary', () => {
+    const waiting = [leaveOf(L2, LATER), leaveOf(L1, TODAY), leaveOf(L3, LATER, { soldier_id: S.cc })]
+    const sums = summaryRecipients(waiting, audience({ paceOf: () => 'dynamic' }))
+    // The nearest first, and nobody's own request.
+    expect(sums.find((one) => one.soldier_id === S.cc)).toEqual({ soldier_id: S.cc, kind: 'awaiting_me', leave_ids: [L1, L2] })
+    expect(sums.map((one) => one.soldier_id)).not.toContain(S.f11)
+    expect(summaryRecipients(waiting, audience())).toEqual([])
+    expect(summaryRecipients(waiting, audience({ paceOf: () => 'dynamic', wants: () => false }))).toEqual([])
+    expect(summaryRecipients(waiting, audience({ paceOf: () => 'dynamic', subscribed: new Set() }))).toEqual([])
+  })
+
+  it('sums up nothing when nothing waits', () => {
+    const answered = [leaveOf(L1, TODAY, { status: 'approved' }), leaveOf(L2, LATER, { status: 'rejected' })]
+    expect(summaryRecipients(answered, audience({ paceOf: () => 'dynamic' }))).toEqual([])
+    const changed = leaveOf(L1, LATER, { status: 'approved', asked_change: { start_date: LATER, end_date: LATER } })
+    expect(summaryRecipients([changed], audience({ paceOf: () => 'dynamic' })).map((one) => one.soldier_id)).toContain(S.cc)
+  })
+
+  it('is due from its hour and for its window, in the time of the organization', () => {
+    const at = (now: string) => summaryDue({ timezone: 'Asia/Jerusalem', now, hour: 20, windowHours: 2 })
+    expect(at('2027-01-02T17:59:59Z')).toBeNull()
+    expect(at('2027-01-02T18:00:00Z')).toBe('2027-01-02')
+    expect(at('2027-01-02T19:59:00Z')).toBe('2027-01-02')
+    expect(at('2027-01-02T20:00:00Z')).toBeNull()
+    // Summer time.
+    expect(at('2027-07-02T17:00:00Z')).toBe('2027-07-02')
+  })
+})
+
+describe('a turn of a rotation (D-573)', () => {
+  const told = (type: LeaveEventType, to: LeaveStatus | null = null) =>
+    pushRecipients({ actorId: S.pc1, leaves: LEAVES, turns: new Set([L1]), events: [event(L1, S.pc1, type, undefined, to)], comments: [] }, audience())
+
+  it('is no news when the rotation is put in, and is when its days move', () => {
+    expect(told('created', 'approved')).toEqual([])
+    expect(told('rescheduled')).toEqual([{ soldier_id: S.f11, kind: 'my_request', outcome: 'rescheduled', leave_ids: [L1] }])
   })
 })
 
