@@ -14,6 +14,10 @@ const PILOT_ONLY = /pilot\.spec\.ts/
 /** And the pilot in two screens (D-536), as the testing deploy shows it once it is the default. */
 const SCREENS_URL = 'http://localhost:5175'
 const SCREENS_ONLY = /\.screens\.spec\.ts/
+/** And a production build of it that has a server, for a phone whose network comes and goes (D-578): `e2e/support/server.ts` answers it. */
+const OFFLINE_URL = 'http://localhost:4174'
+const OFFLINE_ONLY = /\.offline\.spec\.ts/
+const OFFLINE_SERVER = 'http://127.0.0.1:4180'
 const PREVIEW_URL = 'http://localhost:4173'
 const PRODUCTION_ONLY = /pwa\.spec\.ts/
 /** A phone on its side gets the layout checks only: the demos already walk the same bars upright (D-190). */
@@ -40,11 +44,12 @@ export default defineConfig({
     timezoneId: 'Asia/Jerusalem',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY] },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY] },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY, OFFLINE_ONLY] },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, testIgnore: [PRODUCTION_ONLY, PILOT_ONLY, SCREENS_ONLY, OFFLINE_ONLY] },
     { name: 'landscape', use: { ...devices['Pixel 7 landscape'] }, testMatch: LAYOUT },
     { name: 'pilot', use: { ...devices['Pixel 7'], baseURL: PILOT_URL }, testMatch: PILOT_ONLY },
     { name: 'screens', use: { ...devices['Pixel 7'], baseURL: SCREENS_URL }, testMatch: SCREENS_ONLY },
+    { name: 'offline', use: { ...devices['Pixel 7'], baseURL: OFFLINE_URL }, testMatch: OFFLINE_ONLY },
     { name: 'installable', use: { ...devices['Pixel 7'], baseURL: PREVIEW_URL }, testMatch: PRODUCTION_ONLY },
   ],
   webServer: [
@@ -71,6 +76,18 @@ export default defineConfig({
     {
       command: 'npm run build && npm run preview -- --port 4173 --strictPort',
       url: PREVIEW_URL,
+      reuseExistingServer: !onCi,
+    },
+    {
+      command: 'npx vite build --outDir node_modules/.cache/sagol/offline && npx vite preview --outDir node_modules/.cache/sagol/offline --port 4174 --strictPort',
+      url: OFFLINE_URL,
+      env: {
+        [ENV_VARIABLES.authMode]: 'google',
+        [ENV_VARIABLES.dataAdapter]: 'remote',
+        [ENV_VARIABLES.remoteUrl]: OFFLINE_SERVER,
+        [ENV_VARIABLES.remoteAnonKey]: 'sample',
+        [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.screens,
+      },
       reuseExistingServer: !onCi,
     },
   ],
