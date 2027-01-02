@@ -57,7 +57,8 @@ describe('remote adapter transport (D-204)', () => {
     const { adapter, sent } = adapterWith(() => json({ result: { ok: true, value: [] }, changes: [] }))
     expect(await adapter.repositories.units.list({ include_archived: false })).toEqual({ ok: true, value: [] })
     expect(sent).toHaveLength(1)
-    expect(sent[0]?.url).toBe(new URL(REMOTE.commandsPath, BACKEND).href)
+    // The function is asked to run beside its database (D-542).
+    expect(sent[0]?.url).toBe(`${new URL(REMOTE.commandsPath, BACKEND).href}?${REMOTE.functionRegionParameter}=${REMOTE.functionRegion}`)
     expect(sent[0]?.headers.get('apikey')).toBe(KEY)
     expect(sent[0]?.headers.get('authorization')).toBe('Bearer token-1')
     expect(sent[0]?.body).toEqual({
@@ -66,6 +67,44 @@ describe('remote adapter transport (D-204)', () => {
       method: 'list',
       args: [{ include_archived: false }],
     })
+  })
+
+  it('sends what is read together as one request, and answers each with its own (D-542)', async () => {
+    const { adapter, sent } = adapterWith((call) => {
+      const { calls } = call.body as { calls: { group: string }[] }
+      return json({ results: calls.map(({ group }) => (group === 'roles' ? { ok: false, error: { code: 'forbidden' } } : { ok: true, value: [group] })) })
+    })
+    const answers = await Promise.all([
+      adapter.repositories.units.list({ include_archived: false }),
+      adapter.repositories.roles.list({ include_archived: false }),
+      adapter.repositories.tags.list({ include_archived: false }),
+    ])
+    expect(answers).toEqual([
+      { ok: true, value: ['units'] },
+      { ok: false, error: { code: 'forbidden' } },
+      { ok: true, value: ['tags'] },
+    ])
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.body).toMatchObject({ kind: 'reads', calls: [{ group: 'units' }, { group: 'roles' }, { group: 'tags' }] })
+  })
+
+  it('fails every read of a request the server did not answer, and one it left without an answer', async () => {
+    const both = (answer: () => Promise<Response>) => {
+      const { adapter } = adapterWith(answer)
+      return Promise.all([adapter.repositories.units.list({ include_archived: false }), adapter.repositories.tags.list({ include_archived: false })])
+    }
+    const failure = (code: string) => ({ ok: false, error: { code } })
+    expect(await both(() => json(null, 503))).toEqual([failure('unavailable'), failure('unavailable')])
+    expect(await both(() => json({ results: [{ ok: true, value: [] }] }))).toEqual([{ ok: true, value: [] }, failure('internal')])
+    expect(await both(() => json({ nonsense: true }))).toEqual([failure('internal'), failure('internal')])
+  })
+
+  it('never holds a command back, or sends it with the reads beside it', async () => {
+    const { adapter, sent } = adapterWith(() => json({ result: { ok: true, value: {} }, changes: [] }))
+    const read = adapter.repositories.units.list({ include_archived: false })
+    const write = adapter.commands.units.archive({ id: 'u-1', expected_version: 1 } as never)
+    await Promise.all([read, write])
+    expect(sent.map((call) => (call.body as { kind: string }).kind)).toEqual(['commands', 'repositories'])
   })
 
   it('sends an import as one call of the transfer service', async () => {

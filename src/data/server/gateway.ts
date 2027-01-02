@@ -1,3 +1,4 @@
+import { REMOTE } from '@config'
 import { AuthIdentity, type DataChange, type Result, type SoldierId, type TimeSource, type Unsubscribe, type ViewAsSource } from '@contracts'
 import { z } from 'zod'
 import { createAdapterCore, type LocalDataAdapter } from '../local/core'
@@ -32,6 +33,19 @@ export const GatewayRequest = z.strictObject({
   args: z.array(z.unknown()).max(4),
 })
 export type GatewayRequest = z.infer<typeof GatewayRequest>
+
+/**
+ * Several reads in one request (D-542): what a screen asks as it appears. They share one transaction and what it read, so
+ * who asks and what they may see are worked out from the database once, and every answer shows the same moment.
+ */
+export const GatewayReads = z.strictObject({
+  kind: z.literal('reads'),
+  calls: z
+    .array(GatewayRequest.refine(({ kind }) => kind === 'repositories' || kind === 'session'))
+    .min(1)
+    .max(REMOTE.maxGathered),
+})
+export type GatewayReads = z.infer<typeof GatewayReads>
 
 /** What a call answers: the method's result, and what it changed, for the caller's change feed. */
 export interface GatewayResponse {
@@ -95,6 +109,61 @@ function methodOf(adapter: LocalDataAdapter, request: GatewayRequest): Method | 
   return typeof method === 'function' ? (method as Method) : null
 }
 
+/** Who asks, as the adapter reads it; NULL when the request may not be answered as anyone (D-507). */
+function sourceOf(identity: AuthIdentity | null, viewAs: SoldierId | null, offersViewAs: boolean) {
+  const silent = (): Unsubscribe => () => undefined
+  const viewing: { readonly viewAs?: ViewAsSource } = offersViewAs ? { viewAs: { current: () => viewAs, subscribe: silent } } : {}
+  return { identity: { current: () => identity, subscribe: silent }, ...viewing }
+}
+
+/** Runs `work` again while it loses serialization races; NULL when it cannot be answered. */
+async function retrying<T>(work: () => Promise<T>): Promise<T | null> {
+  for (let attempt = 1; attempt <= MAX_TRIES; attempt += 1) {
+    try {
+      return await work()
+    } catch (error) {
+      if (!(error instanceof RetryRequest) && !isSerializationFailure(error)) return null
+    }
+  }
+  return null
+}
+
+const refused = (code: 'internal' | 'forbidden' | 'unavailable' | 'not_found'): GatewayResponse => ({ result: { ok: false, error: { code } }, changes: [] })
+
+/**
+ * The gathered reads (D-542), each answered by the adapter's own code as a request of its own would be, in the order they
+ * were asked. The transaction is READ ONLY: a read that wrote would be refused by the database itself.
+ */
+export function createReadsGateway({ transact, catalog, time, bootstrapOwnerEmail, offersViewAs = false }: Omit<GatewayDependencies, 'afterCommit'>) {
+  const claimant = ownerEmailClaimant(bootstrapOwnerEmail)
+  return async function read(identity: AuthIdentity | null, { calls }: GatewayReads, viewAs: SoldierId | null = null): Promise<readonly GatewayResponse[]> {
+    const all = (answer: GatewayResponse) => calls.map(() => answer)
+    const verified = identity === null ? null : AuthIdentity.safeParse(identity)
+    if (verified !== null && !verified.success) return all(refused('internal'))
+    if (viewAs !== null && !offersViewAs) return all(refused('forbidden'))
+    const source = sourceOf(verified === null ? null : verified.data, viewAs, offersViewAs)
+    const answers = await retrying(() =>
+      transact(async (client) => {
+        await client.query('SET TRANSACTION READ ONLY', [])
+        const store = createPostgresStore(client, catalog)
+        const adapter = createAdapterCore({ database: store, time, changes: collectingFeed(), claimant, ...source })
+        const answered = await Promise.all(
+          calls.map(async (call): Promise<GatewayResponse> => {
+            const method = methodOf(adapter, call)
+            if (method === null) return refused('not_found')
+            const result = await method(...call.args)
+            const rejection = result.ok ? undefined : rowRejectionOf(result.error)
+            return rejection === undefined ? { result, changes: [] } : { result, changes: [], rejection }
+          }),
+        )
+        if (store.mustRetry()) throw new RetryRequest()
+        return answered
+      }),
+    )
+    return answers ?? all(refused('unavailable'))
+  }
+}
+
 export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEmail, afterCommit, offersViewAs = false }: GatewayDependencies) {
   const claimant = ownerEmailClaimant(bootstrapOwnerEmail)
   /**
@@ -115,24 +184,21 @@ export function createCommandGateway({ transact, catalog, time, bootstrapOwnerEm
     const verified = identity === null ? null : AuthIdentity.safeParse(identity)
     if (verified !== null && !verified.success) return { result: { ok: false, error: { code: 'internal' } }, changes: [] }
     const actor = verified === null ? null : verified.data
-    const source = { current: () => actor, subscribe: (): Unsubscribe => () => undefined }
     if (viewAs !== null && !offersViewAs) return { result: { ok: false, error: { code: 'forbidden' } }, changes: [] }
-    const viewing: { readonly viewAs?: ViewAsSource } = offersViewAs
-      ? { viewAs: { current: () => viewAs, subscribe: (): Unsubscribe => () => undefined } }
-      : {}
+    const source = sourceOf(actor, viewAs, offersViewAs)
     for (let attempt = 1; attempt <= MAX_TRIES; attempt += 1) {
       let response: GatewayResponse
       try {
         response = await transact(async (client): Promise<GatewayResponse> => {
           const store = createPostgresStore(client, catalog)
           const changes = collectingFeed()
-          const adapter = createAdapterCore({ database: store, identity: source, time, changes, claimant, ...viewing })
+          const adapter = createAdapterCore({ database: store, time, changes, claimant, ...source })
           const method = methodOf(adapter, request.data)
           if (method === null) return { result: { ok: false, error: { code: 'not_found' } }, changes: [] }
           // Who really acts is read before the write, which may change it (D-507); a call that cannot say it writes nothing.
           const viewed =
             viewAs !== null && request.data.kind !== 'repositories' && request.data.kind !== 'session'
-              ? await asResult(() => resolveSession({ database: store, identity: source, time, ...viewing }))
+              ? await asResult(() => resolveSession({ database: store, time, ...source }))
               : null
           if (viewed !== null && !viewed.ok) {
             if (store.mustRetry()) throw new RetryRequest()

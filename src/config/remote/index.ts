@@ -20,4 +20,20 @@ export const REMOTE = {
   originHeader: 'x-sagol-origin',
   /** Request header naming the soldier an administrator looks as (D-507). A server that does not offer it refuses the call. */
   viewAsHeader: 'x-sagol-view-as',
+  /**
+   * Reads asked within this time of each other travel as one request (D-542): what a screen asks as it appears. Zero is
+   * the end of the browser's present task, which adds no wait a person could notice.
+   */
+  gatherMs: 0,
+  /** The most reads of one request; more go out as another beside it. */
+  maxGathered: 64,
+  /**
+   * Where the server function runs: beside the database, whose region this is. Left to itself the function runs beside
+   * the caller, and every statement of a call then crosses between the two regions (D-542).
+   */
+  functionRegion: 'eu-central-1',
+  /** The function's own name for that choice, given in the address so that the browser's permission for it is kept. */
+  functionRegionParameter: 'forceFunctionRegion',
+  /** How long a browser may keep the permission to call the function, in seconds: two hours, the most any browser keeps. */
+  preflightSeconds: 7_200,
 } as const

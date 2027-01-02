@@ -1,7 +1,7 @@
 import { REMOTE } from '@config'
 import type { AuthIdentity } from '@contracts'
 import { describe, expect, it, vi } from 'vitest'
-import type { GatewayResponse } from './gateway'
+import type { GatewayReads, GatewayResponse } from './gateway'
 import { createCommandHandler } from './http'
 import { AuthServerUnavailable } from './supabaseIdentity'
 
@@ -17,8 +17,9 @@ const answer: GatewayResponse = { result: { ok: true, value: 1 }, changes: [] }
 
 function setup(verify: (token: string) => Promise<AuthIdentity | null> = async () => identity) {
   const gateway = vi.fn(async (): Promise<GatewayResponse> => answer)
+  const reads = vi.fn(async (_identity: AuthIdentity | null, { calls }: GatewayReads): Promise<readonly GatewayResponse[]> => calls.map(() => answer))
   const log = vi.fn()
-  return { gateway, log, serve: createCommandHandler({ gateway, verify, origins: [APP], log }) }
+  return { gateway, reads, log, serve: createCommandHandler({ gateway, reads, verify, origins: [APP], log }) }
 }
 
 const post = (body: string, headers: Record<string, string> = {}) =>
@@ -87,6 +88,7 @@ describe('createCommandHandler', () => {
   it('admits a preview origin by pattern, inside one DNS label only (D-209)', async () => {
     const serve = createCommandHandler({
       gateway: vi.fn(),
+      reads: vi.fn(),
       verify: () => Promise.resolve(null),
       origins: ['https://sagol-*-team.vercel.app'],
       log: vi.fn(),
@@ -122,6 +124,37 @@ describe('createCommandHandler', () => {
     expect(log.mock.calls).toEqual([
       [JSON.stringify({ call: 'repositories.units.list', code: 'internal', table: 'units', paths: ['id', 'name'] })],
     ])
+  })
+
+  it('answers several reads in one request, in their order, and logs each by its name (D-542)', async () => {
+    const { gateway, reads, log, serve } = setup()
+    const units = { kind: 'repositories', group: 'units', method: 'list', args: [] }
+    const session = { kind: 'session', group: 'session', method: 'current', args: [] }
+    reads.mockResolvedValueOnce([answer, { result: { ok: false, error: { code: 'forbidden' } }, changes: [] }])
+    const response = await serve(post(JSON.stringify({ kind: 'reads', calls: [units, session] }), { authorization: 'Bearer abc' }))
+    expect(await response.json()).toEqual({ results: [answer.result, { ok: false, error: { code: 'forbidden' } }] })
+    expect(reads).toHaveBeenCalledWith(identity, { kind: 'reads', calls: [units, session] }, null)
+    expect(gateway).not.toHaveBeenCalled()
+    expect(log.mock.calls).toEqual([
+      [JSON.stringify({ call: 'repositories.units.list', code: 'ok' })],
+      [JSON.stringify({ call: 'session.session.current', code: 'forbidden' })],
+    ])
+  })
+
+  it('never takes a command, or an import, as one of several reads', async () => {
+    const { gateway, reads, serve } = setup()
+    const write = { kind: 'commands', group: 'units', method: 'archive', args: [] }
+    await serve(post(JSON.stringify({ kind: 'reads', calls: [write] })))
+    await serve(post(JSON.stringify({ kind: 'reads', calls: [{ ...write, kind: 'transfer' }] })))
+    expect(reads).not.toHaveBeenCalled()
+    // The gateway refuses a body it does not know, as it does any other.
+    expect(gateway).toHaveBeenCalledTimes(2)
+  })
+
+  it('lets the browser keep the permission to call, so it is not asked before every call (D-542)', async () => {
+    const { serve } = setup()
+    const preflight = await serve(new Request('https://functions.example/commands', { method: 'OPTIONS', headers: { origin: APP } }))
+    expect(preflight.headers.get('access-control-max-age')).toBe(String(REMOTE.preflightSeconds))
   })
 
   it('refuses an oversized body before parsing it', async () => {

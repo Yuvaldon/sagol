@@ -465,7 +465,7 @@ src/
   config/      breakpoints/ dates/ env/ icons/ inbox/ leaves/ palette/ panels/ pwa/ remote/ report/ routes/ startup/
                storage/ templates/ url/ views/
   data/        device/ (web storage for conveniences, D-197)  local/ (dexie schema, migrations, repositories, commands)  server/ (Postgres store, gateway, D-201)
-               remote/ (one POST per call to the gateway, D-204; live changes, D-348)
+               remote/ (one POST per call to the gateway, D-204, one for what is read together, D-542; live changes, D-348)
                contract-tests/
   logic/       access/ accounts/ board/ deployments/ device/ filters/ forms/ home/ leaves/ organization/ permissions/
                presence/ (the day report) properties/ queries/ roster/ rules/ runtime/ seniority/ session/ shell/ tags/
