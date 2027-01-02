@@ -71,7 +71,8 @@ test('a tag takes its look from its category, and a soldier opens, and is edited
     await other.tap()
     await waitForSettledScreen(page)
     await expect(name).toHaveAttribute('aria-expanded', 'false')
-    expect(Math.abs((await topOf(people(page).getByRole('button', { expanded: true }).first())) - top)).toBeLessThan(2)
+    // The list goes there frame by frame, which no animation of the page tells of.
+    await expect.poll(async () => Math.abs((await topOf(people(page).getByRole('button', { expanded: true }).first())) - top)).toBeLessThan(2)
     // The phone's back folds it, and stays on the screen.
     await page.goBack()
     await waitForSettledScreen(page)

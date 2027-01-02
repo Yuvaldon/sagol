@@ -135,6 +135,6 @@ test('a message waits for each soldier once, and then the phone is asked for not
     const top = async (at: Locator) => (await at.boundingBox())?.y ?? Number.NaN
     const said = page.locator('[role="status"]').getByText(he.messages.sent, { exact: true })
     await expect(said).toBeVisible()
-    await expect.poll(async () => (await top(page.locator('[data-floating-sheet]'))) - (await top(said))).toBeGreaterThan(24)
+    await expect.poll(async () => (await top(drawer(page))) - (await top(said))).toBeGreaterThan(24)
   })
 })
