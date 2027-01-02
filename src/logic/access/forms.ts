@@ -26,7 +26,7 @@ import {
   type UpdateRankRoleBindingInput,
   type UpdateRoleInput,
 } from '@contracts'
-import { addDays, compareInstants, startOfDay, todayIn } from '@domain'
+import { addDays, compareInstants, grantScope, startOfDay, todayIn } from '@domain'
 import { formIssues } from '../forms/issues'
 
 // Roles, rank bindings and access grants, between the store and the screens (D-028, D-040, D-165). Pure.
@@ -101,6 +101,8 @@ function createRoleInput(values: RoleFormValues) {
     name: values.name,
     description: textOrNull(values.description),
     color_key: values.color_key,
+    reach: null,
+    reach_level_id: null,
     permissions: orderedPermissions(values.permissions),
   }
 }
@@ -230,6 +232,12 @@ function withScopeIssues(scope: ScopeFormValues, issues: readonly Issue[]): Issu
   return [...own, ...issues.filter((issue) => issue.path[0] !== 'anchor_type')]
 }
 
+/** What a grant covers, in the same words as any scope: its own, or what its role says (D-610). NULL: nothing yet. */
+export function scopeOfGrant(grant: AccessGrant, role: Role | undefined): ScopeFormValues | null {
+  const columns = role === undefined ? null : grantScope(grant, role)
+  return columns === null ? null : { ...columns, subject_rank_constraint: grant.subject_rank_constraint }
+}
+
 const SCOPE_KEYS = [
   'anchor_type',
   'anchor_unit_id',
@@ -338,13 +346,13 @@ export function toGrantAccessInput(values: GrantFormValues, timezone: string): G
   return GrantAccessInput.parse(grantInput(values, timezone))
 }
 
-export type GrantState = 'active' | 'scheduled' | 'expired' | 'revoked'
+export type GrantState = 'active' | 'paused' | 'scheduled' | 'expired' | 'revoked'
 
 export function grantStateAt(grant: AccessGrant, now: Timestamp): GrantState {
   if (grant.revoked_at !== null) return 'revoked'
   if (compareInstants(grant.valid_from, now) > 0) return 'scheduled'
   if (grant.valid_to !== null && compareInstants(grant.valid_to, now) <= 0) return 'expired'
-  return 'active'
+  return grant.paused_at === null ? 'active' : 'paused'
 }
 
 /** A grant's days in the organization's time zone, the last one inclusive (D-166). */
@@ -357,7 +365,7 @@ export function grantDaysOf(grant: AccessGrant, timezone: string): { from: Calen
 
 /** Active and scheduled first, then the rest; newest first inside each. */
 export function sortedGrants(grants: readonly AccessGrant[], now: Timestamp): AccessGrant[] {
-  const rank = (grant: AccessGrant) => (['active', 'scheduled'].includes(grantStateAt(grant, now)) ? 0 : 1)
+  const rank = (grant: AccessGrant) => (['active', 'paused', 'scheduled'].includes(grantStateAt(grant, now)) ? 0 : 1)
   return grants.toSorted((a, b) => rank(a) - rank(b) || compareInstants(b.granted_at, a.granted_at) || a.id.localeCompare(b.id))
 }
 

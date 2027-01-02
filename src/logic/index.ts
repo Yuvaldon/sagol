@@ -667,6 +667,7 @@ export {
   roleFormIssues,
   roleFormValues,
   scopeFormValues,
+  scopeOfGrant,
   sortedGrants,
   toggledPermission,
   type AnchorFields,

@@ -223,6 +223,8 @@ export function templatePlan(base: TemplateBase, choices: TemplateChoices, names
         name: named(names.roles, role.key),
         description: null,
         color_key: role.color,
+        reach: role.reach.kind,
+        reach_level_id: role.reach.kind === 'level' ? idOf(levelIds, role.reach.level) : null,
         permissions: permissionsOf(role.permissions),
       },
     })
