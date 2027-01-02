@@ -21,7 +21,7 @@ function Fact({ labelKey, day }: { readonly labelKey: I18nKey; readonly day: str
 /** The leave's two dates, or the one day it takes. */
 export function LeaveFacts({ leave, today }: { readonly leave: Pick<Leave, 'start_date' | 'end_date'>; readonly today: string }) {
   return (
-    <dl className="flex gap-lg">
+    <dl className="flex min-w-none flex-1 gap-lg">
       {leave.start_date === leave.end_date ? (
         <Fact labelKey="board.oneDay" day={leave.start_date} />
       ) : (

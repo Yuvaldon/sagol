@@ -300,6 +300,7 @@ export const dictionary = {
     searchPeople: 'חיפוש אנשים',
     clearSearch: 'ניקוי החיפוש',
     viewCalendar: 'צפייה ביומן',
+    viewOnBoard: 'צפייה בלוח',
     rank: 'דרג',
     unitAndRank: 'יחידה ודרג',
     nothingWaits: 'אין בקשות שמחכות',

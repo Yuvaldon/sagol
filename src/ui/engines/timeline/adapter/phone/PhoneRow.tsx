@@ -1,7 +1,7 @@
 import { type RowSize, BOARD } from '@config'
 import type { CalendarDate, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { byPrecedence, dayRangeOf, fullName, isAwayOn, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
+import { byPrecedence, dayRangeOf, fullName, isAwayOn, leaveRuns, rowPresence, type BoardItem, type BoardLeave, type BoardPress, type DaySign, type RoundMove } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
 import { memo, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -76,7 +76,7 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
 }
 
 /** A leave on its days: the control that opens it, or that only marks the row. Its light is the exact days it covers. */
-function LeaveButton({ leave, at, label, onPress }: { readonly leave: BoardLeave; readonly at: DaySpan; readonly label: string; readonly onPress: () => void }) {
+function LeaveButton({ leave, at, label, sought, onPress }: { readonly leave: BoardLeave; readonly at: DaySpan; readonly label: string; /** The board was opened on it (D-587): a line around its days. */ readonly sought: boolean; readonly onPress: () => void }) {
   return (
     <AriaButton
       aria-label={label}
@@ -86,6 +86,7 @@ function LeaveButton({ leave, at, label, onPress }: { readonly leave: BoardLeave
       style={across(at.start, at.end + 1)}
     >
       <span aria-hidden data-press-shape="" className="absolute inset-x-none inset-y-2xs rounded-chip bg-board-touch opacity-0 transition-opacity duration-0 group-data-pressed:opacity-100 group-data-pressed:delay-75" />
+      {sought ? <span aria-hidden data-sought="" className="absolute inset-x-none inset-y-2xs rounded-chip border-2 border-action-solid" /> : null}
     </AriaButton>
   )
 }
@@ -102,6 +103,8 @@ export interface PhoneRowProps {
   readonly first: number
   readonly last: number
   readonly marked: boolean
+  /** The leave of the row that the board was opened on; NULL with none. */
+  readonly sought: LeaveId | null
   /** The marked day, by its place, where the row is marked too: the two meet there. */
   readonly crossed: number | null
   readonly onMark: () => void
@@ -142,7 +145,7 @@ function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<Phon
       // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
       onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))
         .toReversed()
-        .map((leave) => ({ leave, span: spanOf(leave) }))
+        .flatMap((leave) => leaveRuns(leave).map((run) => ({ leave, span: spanOf(run) })))
         .filter(({ span }) => inSight(span)),
       awayToday: isAwayOn(presence, today),
     }
@@ -155,7 +158,7 @@ interface RowProps extends Omit<PhoneRowProps, 'leaves' | 'first' | 'last'> {
   readonly lines: number
 }
 
-const Row = memo(function Row({ item, name, days, moves, size, marked, crossed, onMark, pressOf, onPress, drawn, lines }: RowProps) {
+const Row = memo(function Row({ item, name, days, moves, size, marked, sought, crossed, onMark, pressOf, onPress, drawn, lines }: RowProps) {
   const { rowPx, barPx } = BOARD.phone.rows[size]
   const [lit, setLit] = useState<number | null>(null)
   const light = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -210,9 +213,10 @@ const Row = memo(function Row({ item, name, days, moves, size, marked, crossed, 
         {drawn.pills.map(({ sign, at, lane }) => (lane > 0 ? null : <Pill key={`${sign.leave.id}:${sign.start_date}`} sign={sign} at={at} barPx={barPx} Icon={signIcon(sign)} />))}
         {drawn.onRow.map(({ leave, span }) => (
           <LeaveButton
-            key={leave.id}
+            key={`${leave.id}:${String(span.start)}`}
             leave={leave}
             at={span}
+            sought={leave.id === sought}
             label={leaveLabel(leave, moves.get(leave.id))}
             onPress={() => {
               onPress(pressOf(leave.start_date, leave))
@@ -228,6 +232,7 @@ const Row = memo(function Row({ item, name, days, moves, size, marked, crossed, 
             <LeaveButton
               leave={sign.leave}
               at={span}
+              sought={sign.leave.id === sought}
               label={leaveLabel(sign.leave, moves.get(sign.leave.id))}
               onPress={() => {
                 onPress(pressOf(sign.start_date, sign.leave))

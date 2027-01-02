@@ -1,7 +1,7 @@
 import { DOM } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
-import type { DayStop } from '@logic'
+import { useBoardJump, type DayStop } from '@logic'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { formatDate } from '../../patterns/dates'
@@ -9,6 +9,7 @@ import { useShellChrome } from '../../shell/chrome'
 import type { DayStand } from './dayStand'
 import { RowListContext, useOpenRow, type OnRow } from './openRow'
 import { fadeTop, fadeUnder, fits, revealed } from './reveal'
+import { SOUGHT_ATTRIBUTE, middleOf, putAt, useOnceSought } from './sought'
 
 // The day of a calendar in the pilot's two screens (D-536), on the screen's own ground with no card and no grip: its number,
 // large, its weekday beside it, and what is on it. A row that opens in half a screen raises the day with it, and closing it
@@ -88,6 +89,16 @@ export function EventDay({ day, sheet, stop, aside = null, full = false, childre
   useLayoutEffect(() => {
     if (stop !== 2) sheet.remember(null)
   }, [stop, sheet])
+  const sought = useBoardJump()
+  useOnceSought(sought !== null, () => {
+    const element = list.current
+    const row = element?.querySelector<HTMLElement>(`[${SOUGHT_ATTRIBUTE}]`) ?? null
+    const height = sheet.listPx(sheet.stop())
+    if (element === null || row === null || height === 0) return false
+    putAt(element, row, middleOf(row.offsetHeight, { height, over: 0, under: foot.current?.offsetHeight ?? 0 }))
+    chrome.settle(element.scrollTop)
+    return true
+  })
   const shownFull = useRef(full)
   useLayoutEffect(() => {
     if (shownFull.current === full) return

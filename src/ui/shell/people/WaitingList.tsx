@@ -3,20 +3,26 @@ import { t } from '@i18n'
 import {
   calendarEvents,
   matchesName,
+  useJumpToBoard,
   useLeaveTypeGroups,
   useLeaveTypes,
+  useListPlace,
   usePendingRequests,
   useRowActions,
+  useShellPlace,
   useSoldiersWithArchived,
   useToday,
   useWaiting,
 } from '@logic'
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { RowListContext, useOpenRow } from '../../board/day/openRow'
 import { useComeUp } from '../../board/day/comeUp'
 import { EventRows } from '../../board/day/EventRows'
+import { putAt, topIn } from '../../board/day/sought'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
+import { useShellChrome } from '../chrome'
 import { usePageScroll } from '../pageScroll'
+import { REQUEST_ATTRIBUTE } from '../today/requestActions'
 import { RequestsScope } from '../today/RequestsScope'
 import { Joins } from './Joins'
 
@@ -27,7 +33,7 @@ import { Joins } from './Joins'
 const NONE: readonly never[] = []
 const HEADINGS_PX = 60
 
-function Leaves({ query }: { readonly query: string }) {
+function Leaves({ query, page }: { readonly query: string; readonly page: HTMLElement | null }) {
   const pending = usePendingRequests()
   const soldiers = useSoldiersWithArchived()
   const types = useLeaveTypes()
@@ -43,9 +49,35 @@ function Leaves({ query }: { readonly query: string }) {
     })
   }, [leaves, types, groups, byId, query])
   const actionsOf = useRowActions(leaves)
+  const jump = useJumpToBoard()
+  const { request, forgetRequest } = useShellPlace()
+  const came = useListPlace()
+  const { settle } = useShellChrome()
+  // Back from the board the request stands where it stood (D-587), before the list is drawn.
+  const placed = useRef(false)
+  useLayoutEffect(() => {
+    if (came === null || placed.current || page === null) return
+    const row = page.querySelector<HTMLElement>(`[${REQUEST_ATTRIBUTE}="${came.request}"]`)
+    if (row === null) return
+    placed.current = true
+    putAt(page, row, came.at)
+    settle(page.scrollTop)
+  }, [came, page, events, settle])
   if (pending.status === 'failed') return <FailureNotice error={pending.error} />
   if (pending.status === 'loading' || types.status !== 'ready' || groups.status !== 'ready' || soldiers.status !== 'ready' || today === null) return <LoadingNotice />
-  return <EventRows events={events} today={today} actionsOf={actionsOf} soldierOf={(event) => byId.get(event.leave.soldier_id) ?? null} />
+  return (
+    <EventRows
+      events={events}
+      today={today}
+      actionsOf={actionsOf}
+      soldierOf={(event) => byId.get(event.leave.soldier_id) ?? null}
+      onBoard={(event, row) => {
+        jump(event.leave, { at: page === null ? 0 : topIn(page, row), query })
+      }}
+      led={request}
+      onLed={forgetRequest}
+    />
+  )
 }
 
 export function WaitingList({ query }: { readonly query: string }) {
@@ -58,7 +90,7 @@ export function WaitingList({ query }: { readonly query: string }) {
       {waiting.count === 0 ? <p className="px-sm py-lg text-body text-text-muted">{t('screens.nothingWaits')}</p> : null}
       <RowListContext value={rows}>
         {waiting.admits ? <Joins query={query} /> : null}
-        {waiting.answers ? <Leaves query={query} /> : null}
+        {waiting.answers ? <Leaves query={query} page={page} /> : null}
       </RowListContext>
     </RequestsScope>
   )

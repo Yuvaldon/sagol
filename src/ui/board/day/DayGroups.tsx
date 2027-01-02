@@ -1,6 +1,6 @@
 import type { CalendarDate, Leave, LeaveId } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { fullName, type DayEvent, type DayGroup, type DayGroupKind, type DayRow, type RowAction } from '@logic'
+import { fullName, useBoardJump, type DayEvent, type DayGroup, type DayGroupKind, type DayRow, type RowAction } from '@logic'
 import { ArrowDownRight, ArrowUpLeft, ChevronDown, Clock, X, type LucideIcon } from 'lucide-react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -52,8 +52,8 @@ export function EventRow({ event, source, inside = false }: { readonly event: Da
 }
 
 /** A row that opens to other rows: the soldiers of one event, settled as an approved leave is, or whoever did not move that day. */
-export function Fold({ label, settled = false, children }: { readonly label: string; readonly settled?: boolean; readonly children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+export function Fold({ label, settled = false, opens = false, children }: { readonly label: string; readonly settled?: boolean; /** It stands open when it comes into sight. */ readonly opens?: boolean; readonly children: ReactNode }) {
+  const [open, setOpen] = useState(opens)
   const { shown, folding } = useUnfolded(open)
   const panel = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -85,11 +85,12 @@ export function Fold({ label, settled = false, children }: { readonly label: str
 }
 
 function Row({ row, source }: { readonly row: DayRow; readonly source: RowSource }) {
+  const sought = useBoardJump()?.leave_id
   const [only] = row.events
   if (only === undefined) return null
   if (row.events.length === 1) return <EventRow event={only} source={source} />
   return (
-    <Fold label={[String(row.events.length), t('board.soldiers')].join(WORD)} settled>
+    <Fold label={[String(row.events.length), t('board.soldiers')].join(WORD)} settled opens={row.events.some(({ entry }) => entry.leave.id === sought)}>
       {row.events.map((event) => (
         <li key={event.entry.leave.id}>
           <EventRow event={event} source={source} inside />

@@ -9,7 +9,7 @@ import { revealed } from './reveal'
 // the headings that wait above it. A finger that lands stops it.
 
 /** What the bar and the space over it take at the foot of a list. */
-const BAR_PX = 94
+export const BAR_PX = 94
 /** The one curve of the system. */
 const EASE = [0.2, 0.8, 0.2, 1] as const
 

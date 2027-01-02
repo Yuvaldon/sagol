@@ -11,6 +11,7 @@ import {
   reachWindow,
   steppedMonthDay,
   useBoardDay,
+  useBoardJump,
   useOverlayLayer,
   useRowActions,
   useSoldierCalendar,
@@ -54,6 +55,9 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
   const { chooseDay } = useShellChrome()
   /** The chosen day was raised, or chosen only to be: back in the whole month it is let go. One chosen by a press there stays. */
   const passing = useRef(opens !== 0)
+  // The day a request led to goes with the phone's back, which returns to the list (D-587); one lowered and raised again is the reader's.
+  const jump = useBoardJump()
+  const [led, setLed] = useState(jump !== null)
   const sheet = useDaySheet(opens, {
     weeks: weeks.length,
     chosenWeek: chosen === null ? 0 : weeks.findIndex((week) => week.includes(chosen)),
@@ -65,6 +69,7 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
     },
     onStop: (next) => {
       if (next !== 0) passing.current = true
+      else setLed(false)
       setStop(next)
     },
     onRest: (rested) => {
@@ -85,7 +90,7 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
   const lower = useCallback(() => {
     sheet.goTo(0)
   }, [sheet])
-  useOverlayLayer(risen, lower)
+  useOverlayLayer(risen && !led, lower)
   useEscape(risen, lower)
   useLayoutEffect(() => {
     onStill(!risen)
@@ -207,8 +212,9 @@ export interface EventCalendarProps {
 export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
   const { day, select } = useBoardDay()
   const named = day ?? today
-  const [month, setMonth] = useState(named)
-  const [chosen, setChosen] = useState<CalendarDate | null>(() => (opensRisen(named, today) ? named : null))
+  const jump = useBoardJump()
+  const [month, setMonth] = useState(jump?.start_date ?? named)
+  const [chosen, setChosen] = useState<CalendarDate | null>(() => jump?.start_date ?? (opensRisen(named, today) ? named : null))
   const [range, setRange] = useState<MarkedDays | null>(null)
   const [year, setYear] = useState(false)
   const window = useMemo((): DateWindow => reachWindow(monthReach(month), today), [month, today])
