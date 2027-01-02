@@ -61,7 +61,7 @@ function Chip({ held, name, inWords, moves }: { readonly held: EventLane; readon
   const declined = status === 'rejected'
   const start = held.before ? 0 : EDGE_PX
   const end = held.after ? 0 : EDGE_PX
-  const line = { '--line': held.lane, '--in-start': held.before ? '0px' : '3px', '--in-end': held.after ? '0px' : '3px' } as CSSProperties
+  const line = { '--line': held.lane, '--in-start': held.before ? '0px' : '5px', '--in-end': held.after ? '0px' : '5px' } as CSSProperties
   return (
     <span
       aria-hidden
