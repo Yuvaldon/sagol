@@ -215,10 +215,14 @@ test('the timeline of a phone: whole days, marks that open nothing, and what a p
     expect(far.first - start.first).toBeLessThanOrEqual(7)
     // From the days themselves: the names begin right after them.
     await swipe(0.55, 0.05)
-    await swipe(0.55, 0.05)
     const back = await inDays()
-    expect(far.first - back.first).toBeGreaterThan(3)
-    expect(far.first - back.first).toBeLessThanOrEqual(14)
+    await swipe(0.55, 0.05)
+    const again = await inDays()
+    const stops = JSON.stringify([start.first, far.first, back.first, again.first])
+    for (const moved of [far.first - back.first, back.first - again.first]) {
+      expect(moved, stops).toBeGreaterThan(2)
+      expect(moved, stops).toBeLessThanOrEqual(7)
+    }
     // Mostly up, and a good way sideways: only the list moves.
     await page.setViewportSize({ width: 360, height: 640 })
     await openTimeline(page)

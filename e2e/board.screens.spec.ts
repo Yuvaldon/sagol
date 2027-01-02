@@ -254,14 +254,17 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await rows.first().tap()
     await expect.poll(top).toBe(low)
 
-    // The last of several, where the first has room.
+    // The lowest of several that is in sight, where the first has room.
     await page.setViewportSize({ width: 412, height: 839 })
     await page.goto('/?tab=board&view=calendar&day=2026-11-12')
     await expect.poll(() => rows.count()).toBeGreaterThan(2)
     const several = await rested()
-    await rows.last().tap()
+    const foot = (await page.getByRole('navigation', { name: he.workspace.navigation }).getByRole('button').first().boundingBox())?.y ?? 0
+    const lowest = await rows.evaluateAll((all, edge) => all.reduce((found, row, at) => (row.getBoundingClientRect().bottom <= edge ? at : found), 0), foot)
+    expect(lowest).toBeGreaterThan(0)
+    await rows.nth(lowest).tap()
     await expect.poll(top).toBeLessThan(several)
-    await rows.last().tap()
+    await rows.nth(lowest).tap()
     await expect.poll(top).toBe(several)
     await page.setViewportSize(upright)
   })
