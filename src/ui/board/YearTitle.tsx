@@ -4,7 +4,7 @@ import { Button as AriaButton } from 'react-aria-components'
 import { MonthWords } from './MonthWords'
 import { monthTitle } from './title'
 
-/** The month above a phone's calendar and movements (D-518): a press opens its year, and another goes back. */
+/** The month above a phone's calendar (D-518): a press opens its year, and another goes back. */
 export function YearTitle({ month, today, open, onOpen }: { readonly month: CalendarDate; readonly today: CalendarDate; readonly open: boolean; readonly onOpen: () => void }) {
   const title = monthTitle(month, today)
   return (

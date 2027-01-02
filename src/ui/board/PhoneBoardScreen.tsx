@@ -1,6 +1,7 @@
 import type { CalendarDate } from '@contracts'
+import { FEATURE_IDS } from '@config'
 import { t } from '@i18n'
-import { isInSight, useRotationScope, useSavedViews, type Reach } from '@logic'
+import { isInSight, useFeature, useRotationScope, useSavedViews, type Reach } from '@logic'
 import { X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -10,6 +11,7 @@ import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { ScreenHead } from '../shell/screens/ScreenHead'
 import { useScreens } from '../shell/screens/screens'
 import { BoardOptions } from './BoardOptions'
+import { ChosenConditions } from './ChosenConditions'
 import { RoutineBand } from './RoutineBand'
 import { TodayIcon } from './TodayIcon'
 import { monthTitle } from './title'
@@ -42,6 +44,7 @@ export interface PhoneBoardScreenProps {
 }
 
 export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBeside, options, plain = false, children }: PhoneBoardScreenProps) {
+  const builds = useFeature(FEATURE_IDS.ruleBuilder)
   const focusMode = useFocusMode()
   const { view } = useBoardView()
   const saved = useSavedViews(view)
@@ -108,6 +111,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
           </div>
         </header>
       )}
+      {plain || focusMode.on || builds || (screens !== null && screens.whose.person !== null) ? null : <ChosenConditions />}
       {scope.ready && scope.none ? <RoutineBand /> : null}
       <div className="below-bars relative min-h-none flex-1">{children}</div>
       {focusMode.on ? (
