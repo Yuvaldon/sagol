@@ -100,6 +100,22 @@ test('from a day of a soldier’s calendar to the answer they read there', async
     await expectNoAxeViolations(page)
   })
 
+  await test.step('a request that waits is theirs to take back, from its own row, and it asks first (D-555)', async () => {
+    await page.goto('/')
+    await day(page, '2026-11-25').tap()
+    await capsule(page).tap()
+    await page.getByRole('textbox', { name: he.screens.reason }).fill('תור לרופא')
+    await page.getByRole('button', { name: he.leaves.submit, exact: true }).tap()
+    await expect(main(page).locator('[data-event="pending"]')).toHaveCount(2)
+    await openDay(page, '2026-11-25')
+    await panel(page).locator('[data-request]').tap()
+    await waitForSettledScreen(page)
+    await expectNoAxeViolations(page)
+    await panel(page).getByRole('button', { name: he.leaves.cancel, exact: true }).tap()
+    await page.getByRole('dialog', { name: he.leaves.cancelTitle }).getByRole('button', { name: he.leaves.cancel, exact: true }).tap()
+    await expect(main(page).locator('[data-event="pending"]')).toHaveCount(1)
+  })
+
   await signOut(page)
   await enterAsSoldier(page, COMMANDER)
 
