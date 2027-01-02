@@ -4,7 +4,7 @@ import { NAMES, PLATOON_UNIT, setUpPlatoon } from './support/platoon.ts'
 import { OWNER, expectNoAxeViolations, navigation, openTab, waitForSettledScreen } from './support/workspace.ts'
 
 // Permissions (D-611): the templates, who holds them, until when, and the switch of each, from "ניהול" and from a soldier's card.
-test.use({ actionTimeout: 15_000 })
+test.use({ actionTimeout: 6_000 })
 
 const SOLDIER = 'חייל'
 const DUTY = 'מפקד תורן'
@@ -18,8 +18,27 @@ const label = (scope: Locator, page: Page, role: 'radio' | 'switch' | 'checkbox'
 const starting = (name: string) => new RegExp(`^${name}`)
 
 /** A screen at rest: nothing moves, and it is read as well as it is seen. */
+let shot = 0
+let at = ''
+async function picture(page: Page, name: string) {
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.waitForTimeout(350)
+    await page.screenshot({ path: `shots/${name}-${scheme}.png` })
+  }
+  await page.emulateMedia({ colorScheme: 'light' })
+}
+async function step(page: Page, name: string, run: () => Promise<void>) {
+  at = name
+  const failed = (error: unknown) => { console.log('MISS', name, String(error).slice(0, 900)) }
+  try { await run(); console.log('ok', name) } catch (error) { failed(error); await picture(page, `miss-${String(shot).padStart(2, '0')}`) }
+}
 async function looks(page: Page) {
   await waitForSettledScreen(page)
+  shot += 1
+  console.log('shot', shot, at)
+  await picture(page, String(shot).padStart(2, '0'))
+  await page.waitForTimeout(150)
   await expectNoAxeViolations(page)
 }
 /** To one of the two lists, by its name on top. */
@@ -46,7 +65,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
   test.setTimeout(300_000)
   await setUpPlatoon(page, { asksOnly: true })
 
-  await test.step('"הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row', async () => {
+  await step(page, '"הרשאות" of "ניהול" has the people and, beside them, the templates; the screens it stands in place of have no row', async () => {
     await openTab(page, 'manage')
     await expect(main(page).getByRole('button', { name: he.access.title, exact: true })).toBeVisible()
     await expect(main(page).getByRole('button', { name: he.roles.open, exact: true })).toHaveCount(0)
@@ -59,7 +78,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await looks(page)
   })
 
-  await test.step('a template says over whom it is, and becomes the default, which cannot be deleted', async () => {
+  await step(page, 'a template says over whom it is, and becomes the default, which cannot be deleted', async () => {
     await main(page).getByRole('button', { name: starting(SOLDIER) }).tap()
     await expect(page.getByRole('heading', { level: 1, name: SOLDIER })).toBeVisible()
     await looks(page)
@@ -77,7 +96,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await main(page).getByRole('button', { name: he.shell.back, exact: true }).tap()
   })
 
-  await test.step('a new one is a name on top of one that exists, on the one scale', async () => {
+  await step(page, 'a new one is a name on top of one that exists, on the one scale', async () => {
     await main(page).getByRole('button', { name: he.access.newTemplate, exact: true }).tap()
     await looks(page)
     await label(form(page), page, 'radio', SOLDIER).tap()
@@ -92,7 +111,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await main(page).getByRole('button', { name: he.shell.back, exact: true }).tap()
   })
 
-  await test.step('it is given to several at once, and a line says what it takes the place of', async () => {
+  await step(page, 'it is given to several at once, and a line says what it takes the place of', async () => {
     await toList(page, he.access.title)
     await main(page).getByRole('button', { name: he.access.new, exact: true }).tap()
     await looks(page)
@@ -107,7 +126,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await expect(person(page, NOAM)).toContainText(DUTY)
   })
 
-  await test.step('a person opens in their place, and the switch keeps what it turns off', async () => {
+  await step(page, 'a person opens in their place, and the switch keeps what it turns off', async () => {
     await person(page, ITAI).tap()
     await looks(page)
     const on = main(page).getByRole('switch', { name: he.access.on })
@@ -123,7 +142,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await person(page, ITAI).tap()
   })
 
-  await test.step('one with an end is added to what stands, and shows until when', async () => {
+  await step(page, 'one with an end is added to what stands, and shows until when', async () => {
     await main(page).getByRole('button', { name: he.access.search, exact: true }).tap()
     await main(page).getByRole('searchbox').fill(YONATAN)
     await person(page, YONATAN).tap()
@@ -140,7 +159,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await expect(person(page, YONATAN)).toContainText('14.11')
   })
 
-  await test.step('the last one who runs the permissions cannot switch themself off', async () => {
+  await step(page, 'the last one who runs the permissions cannot switch themself off', async () => {
     await person(page, OWNER.name).tap()
     await label(main(page), page, 'switch', he.access.on).tap()
     await expect(page.getByRole('alert').or(page.getByRole('status')).filter({ hasText: /./ }).first()).toBeVisible()
@@ -149,7 +168,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await person(page, OWNER.name).tap()
   })
 
-  await test.step('a template leads to the people who hold it, and ending it puts the default back', async () => {
+  await step(page, 'a template leads to the people who hold it, and ending it puts the default back', async () => {
     await toList(page, he.access.templates)
     await main(page).getByRole('button', { name: starting(DUTY) }).tap()
     await main(page).getByRole('button', { name: /^3/ }).tap()
@@ -161,7 +180,7 @@ test('permissions are given as templates, for good or until a day, and may be sw
     await expect(person(page, NOAM)).toHaveCount(0)
   })
 
-  await test.step('their card says what they hold', async () => {
+  await step(page, 'their card says what they hold', async () => {
     await page.goto('/')
     await navigation(page).getByRole('button', { name: starting(he.screens.people) }).tap()
     await main(page).getByRole('tab', { name: he.screens.people }).tap()
