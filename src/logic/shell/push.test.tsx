@@ -254,8 +254,9 @@ describe('the kinds (D-358)', () => {
       await Promise.all([result.current.setKind('my_request', false), result.current.setKind('awaiting_me', false)])
     })
     expect(row.preferences.notifications).toMatchObject({ my_request: false, awaiting_me: false })
-    // One choice of three over the kind and its pace (D-571); off keeps the pace for when it comes back.
-    await waitFor(() => expect(result.current.awaiting).toBe('off'))
+    // Saved, and read past while the kinds are not chosen apart (D-589): whoever has the switch on hears both.
+    expect(result.current).toMatchObject({ perKind: false, kinds: { my_request: true, awaiting_me: true }, awaiting: 'dynamic' })
+    // Off keeps the pace for when it comes back (D-571).
     await act(() => result.current.setAwaiting('each'))
     await waitFor(() => expect(result.current.awaiting).toBe('each'))
     await act(() => result.current.setAwaiting('off'))

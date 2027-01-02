@@ -1,5 +1,6 @@
 import { NOTIFICATIONS } from '@config'
 import type { NotificationKind, NotificationPace, Result } from '@contracts'
+import { heardKinds } from '@domain'
 import { useMutation } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import type { PushAvailability, PushPort, DataPort } from '../ports'
@@ -107,6 +108,8 @@ export async function resendThisDevice(push: PushPort, data: DataPort): Promise<
 export interface NotificationKinds {
   /** NULL while the preferences cannot be read, so the choice is not offered (D-076). */
   readonly kinds: Readonly<Record<NotificationKind, boolean>> | null
+  /** Whether each kind is chosen on its own; otherwise the phone's one switch is all there is (D-589). */
+  readonly perKind: boolean
   readonly setKind: (kind: NotificationKind, on: boolean) => Promise<PreferenceSaved>
   /** How what awaits the soldier's approval is told (D-571): the pace, or `off`. NULL as above. */
   readonly awaiting: AwaitingChoice | null
@@ -121,11 +124,13 @@ export function useNotificationKinds(): NotificationKinds {
   const preferences = useMyPreferences()
   const save = useUpdateMyPreferences()
   const kinds = preferences.status === 'ready' ? preferences.value.notifications : null
+  const heard = kinds === null ? null : heardKinds(kinds, NOTIFICATIONS.perKind)
   return {
-    kinds,
+    kinds: heard,
+    perKind: NOTIFICATIONS.perKind,
     // Over the row as stored at save time: two quick switches both stay.
     setKind: (kind, on) => save.run((stored) => ({ notifications: { ...stored.notifications, [kind]: on } })),
-    awaiting: kinds === null ? null : kinds.awaiting_me ? kinds.awaiting_pace : 'off',
+    awaiting: kinds === null || heard === null ? null : heard.awaiting_me ? kinds.awaiting_pace : 'off',
     setAwaiting: (choice) =>
       save.run((stored) => ({
         // Turned off, the pace is kept for when it comes back.

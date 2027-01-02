@@ -1,4 +1,5 @@
 import type { AvailabilityRuleId, CalendarDate, CreateLeavesForSoldiersInput, Leave, LeaveType, Result, Soldier, SoldierId } from '@contracts'
+import { entersApproved } from '@domain'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useDeployments, useRotationMembership } from '../deployments/hooks'
@@ -6,7 +7,7 @@ import { useLeaveActs } from '../offline/hooks'
 import { QUERY_KEYS } from '../queries/client'
 import { useSoldiers } from '../roster/hooks'
 import { usePorts } from '../runtime/context'
-import { useMyPreferences } from '../session/preferences'
+import { useApproveChoice, useMyPreferences } from '../session/preferences'
 import { useSession } from '../session/hooks'
 import { useToday } from '../session/today'
 import { cachedLeaves, restoreLeaves, showLeave } from './cache'
@@ -98,13 +99,13 @@ export function useRequestForm(): RequestForm | null {
     const read = cachedLeaves(client).flatMap(([, data]): Leave[] => (Array.isArray(data) ? data : []))
     return commonFirst(requestTypes(groups.value, types.value), read)
   }, [types, groups, client])
-  // "Approve now" is the reader's own default, and only for who may approve every soldier it is for (D-121).
-  const asApproved = preferences.status === 'ready' && preferences.value.create_leaves_as_approved
+  // Their own default where it is theirs to choose (D-121); otherwise what they may approve enters approved (D-589).
+  const chosen = useApproveChoice()
   const { canApprove } = creation
   const plan = useCallback((values: RequestDays) => requestPlan(values, rotationOf, roundEndOf), [rotationOf, roundEndOf])
   const run = useCallback<RequestForm['run']>(
-    (values, planned, acknowledged) => mutateAsync(toRequestInput(values, planned, asApproved && values.soldier_ids.every(canApprove), acknowledged)),
-    [mutateAsync, asApproved, canApprove],
+    (values, planned, acknowledged) => mutateAsync(toRequestInput(values, planned, entersApproved(values.soldier_ids.every(canApprove), chosen), acknowledged)),
+    [mutateAsync, chosen, canApprove],
   )
   const settled = today !== null && preferences.status === 'ready' && creation.any && offered.length > 0
   return useMemo(
