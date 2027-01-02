@@ -44,6 +44,7 @@ handoffs are archived in `.claude/archive/docs/` (D-154).
   (`[...]`), physical direction classes (`ml-`, `mr-`, `left-`, `right-`, `text-left`…),
   raw `Date` usage outside the date adapter, `localStorage` outside allowed modules.
 - `scripts/check-i18n`: unused and missing keys.
+- `scripts/check-terms`: a word that a term took the place of (D-610).
 - `.env.example` and production-build guard (refuses `VITE_AUTH_MODE=local`).
 - Pre-commit hook (lefthook): typecheck + lint + layers on staged files.
 - CI workflow (GitHub Actions): `npm run check`, build, Playwright (added when UI exists).
