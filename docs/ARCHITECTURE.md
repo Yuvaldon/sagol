@@ -95,6 +95,9 @@ The data layer is written as if it were the server:
   reached only through the gateway, like every table; without the VAPID secrets the function sends nothing.
 - An hourly job of the project knocks on the function, which sends one summary a day of what still waits for an answer, at its
   hour and once (D-572). The function also tells any app the public key its browsers subscribe with (D-574).
+- The sync to the company's sheet (D-600) runs in the same place: `data/server/sheet` reads the sheet, `domain/sheet` works out from
+  the approved leaves what differs, and the run writes that alone, after a commit that matters and every five minutes. `config/companySheet`
+  holds the sheet's own words. It exists only where the function holds both `SHEET_ID` and `SHEET_KEY`.
 
 ## Identity and access (D-001 … D-006)
 
