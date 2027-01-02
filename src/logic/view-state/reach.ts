@@ -155,3 +155,20 @@ export function widerReach(reach: Reach, end: 'before' | 'after'): Reach {
   if (more <= 0) return reach
   return end === 'before' ? { ...reach, from: addDays(reach.from, -more) } : { ...reach, to: addDays(reach.to, more) }
 }
+
+/** The day a step sideways leads to (D-590). */
+export function dayBeside(day: CalendarDate, step: -1 | 1): CalendarDate {
+  return addDays(day, step)
+}
+
+/** The month in sight once a step led to `day`: the same, until the day is out of it. */
+export function monthHolding(month: CalendarDate, day: CalendarDate): CalendarDate {
+  return startOfMonth(month) === startOfMonth(day) ? month : day
+}
+
+/** The first day in sight once a step led to `day`: the same while it is in sight, else as near as brings it there. */
+export function leadHolding(lead: CalendarDate, count: number, day: CalendarDate): CalendarDate {
+  const sight = daysInSight(lead, count)
+  if (isInSight(sight, day)) return lead
+  return day < lead ? day : addDays(day, 1 - count)
+}
