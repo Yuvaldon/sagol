@@ -49,13 +49,6 @@ export function reachFor(held: Reach | null, lead: CalendarDate, count: number):
   }
 }
 
-/** The first day in sight, kept where all `count` days in sight are held. */
-export function insideReach(reach: Reach, lead: CalendarDate, count: number): CalendarDate {
-  const last = addDays(reach.to, 1 - count)
-  if (lead > last) return last > reach.from ? last : reach.from
-  return lead < reach.from ? reach.from : lead
-}
-
 /** A day of the month that most of the days in sight belong to. */
 export function middleDay(lead: CalendarDate, count: number): CalendarDate {
   return addDays(lead, Math.floor(count / 2))

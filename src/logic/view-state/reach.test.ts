@@ -2,7 +2,7 @@ import { addDays, daysBetween, weekdayOf } from '@domain'
 import type { CalendarDate } from '@contracts'
 import { DATE_WINDOW } from '@config'
 import { describe, expect, it } from 'vitest'
-import { datePressed, dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, insideReach, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
+import { datePressed, dayInSight, daysInSight, isInSight, dayOfMonth, dayPressed, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths } from './reach'
 
 const TODAY: CalendarDate = '2026-11-11'
 
@@ -54,13 +54,6 @@ describe('the days a phone’s timeline holds around those in sight (D-511, G2 a
   it('names the month most of the days in sight belong to, by their middle day', () => {
     expect(middleDay('2026-11-28', 7)).toBe('2026-12-01')
     expect(middleDay('2026-11-26', 7)).toBe('2026-11-29')
-  })
-
-  it('keeps the first day in sight where all the days in sight are held', () => {
-    const reach = { from: '2026-11-01', to: '2026-11-30' } as const
-    expect(insideReach(reach, '2026-10-20', 7)).toBe('2026-11-01')
-    expect(insideReach(reach, '2026-11-29', 7)).toBe('2026-11-24')
-    expect(insideReach(reach, '2026-11-10', 7)).toBe('2026-11-10')
   })
 
   it('leaves the board on the marked day, else on today, each while in sight, else on the first day in sight', () => {
