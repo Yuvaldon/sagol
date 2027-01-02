@@ -502,7 +502,7 @@ am = amends, ref = refines, ext = extends.
 | D-573 | A turn of a rotation is no push as it is put in | domain, data | |
 | D-574 | The app asks the server for its push key | contracts, data, app, supabase, ci | |
 | D-575 | The invitation to notifications at entry | config, logic, i18n, ui | |
-| D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | |
+| D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | am D-585 |
 | D-577 | What a screen was asked for stands in one row, and one press clears it | logic, i18n, ui, e2e | |
 | D-578 | With no connection the app opens on what the phone knows | config, data, logic, i18n, ui, app, e2e | ref D-582 |
 | D-579 | A request and an answer wait on the phone for the connection | config, data, logic, i18n, ui, app, e2e | |
@@ -511,6 +511,8 @@ am = amends, ref = refines, ext = extends.
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
 | D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
+| D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
+| D-586 | New work is built of the current parts | tooling, docs | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7831,3 +7833,24 @@ alone (whoever chose the other look would see the wrong one first).
   written, and nothing said so. `expectNothingOfTheBrowser` looks for bars, native lists and pickers, grips and markings on the screens it is given.
 - There were none of: native select lists, date or time pickers, number arrows.
 **Why:** the owner: an old visible scrollbar across the types; better to look everywhere it matters.
+
+## D-585 — A message is written as a request is, and goes to several too
+2027-01-02 · accepted · amends D-576 · decided by the owner
+- **The same form.** "הודעה לחיילים" is made of the parts of a request (D-544): whom it is for is a line of text above the words, a press on it
+  lists the people in the form's own place, and one round button sends it. It opens to everyone, as most messages are, and not
+  with the keyboard, since what was sent stands under it.
+- **To one, to several, or to everyone.** `announcements.soldier_ids` names several; NULL beside a NULL `soldier_id` is everyone, as for every message
+  sent before. Choosing every name is everyone, so who joins before reading it is told too; who was named is told also when they
+  joined after it. The server checks each name and who may send. "ראו X מתוך Y" counts those it was for.
+- **What was sent** is a list of plain rows: the first words, to whom, when and how many read it. A row opens in its place to the whole
+  message and the way to take it back, where a ✕ stood on each.
+- An older version reads a message to several as one to everyone, so the server goes back to one only after such messages are taken back.
+**Why:** the owner: it works, but it was built from old parts a day after the people picker was made.
+
+## D-586 — New work is built of the current parts
+2027-01-02 · accepted · refines D-510 · decided by the owner
+- Something new, also inside a screen that was not rebuilt, is made of the parts of the last round. Matching an old screen means building the
+  new thing twice.
+- `docs/Design.md` says which part is for what. `scripts/old-parts.cjs` names the old parts and the files that still stand on them, and
+  `check:layers` refuses them to any other file. A file leaves the list when its screen is rebuilt.
+**Why:** the owner: it makes no sense to go on adding in the old design and then to go over everything.
