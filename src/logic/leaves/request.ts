@@ -40,11 +40,6 @@ export function commonFirst(types: readonly LeaveType[], leaves: Iterable<Pick<L
   return types.toSorted((a, b) => uses(b) - uses(a))
 }
 
-/** The day a request is written for: the chosen one, and today when none is chosen or the chosen one has passed. */
-export function askedDay(chosen: CalendarDate | null, today: CalendarDate): CalendarDate {
-  return chosen === null || compareDates(chosen, today) < 0 ? today : chosen
-}
-
 /** How a request comes back: every week, or every so many days. */
 export type RequestRhythm = 'week' | 'days'
 

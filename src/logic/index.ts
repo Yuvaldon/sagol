@@ -227,6 +227,7 @@ export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
 export { useNewLeaveFill } from './leaves/fill'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
+export { askedDays, coversDay, heldRange, pressedRange, type MarkedDays } from './view-state/markedDays'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
 export { dayInSight, dayOfMonth, dayPressed, daysInSight, insideReach, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type Reach } from './view-state/reach'
@@ -375,7 +376,6 @@ export {
 export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
 export {
   allowsDay,
-  askedDay,
   newRequest,
   pressedDay,
   requestIssues,
