@@ -16,7 +16,7 @@ import { PeopleColumn } from './PeopleColumn'
 import { useHeldTab } from './heldTab'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
-import { useSideBoard } from './sideBoard'
+import { useSideFrame } from './sideBoard'
 import { ViewColumn } from './ViewColumn'
 
 // The foot of the pilot's two screens (D-536, D-541): one row that stays where it is, whatever is read or raised. The two
@@ -126,7 +126,7 @@ export function ScreensDock({ current, pair }: ScreensDockProps) {
   const chrome = useShellChrome()
   const screens = useScreens()
   const keyboard = useKeyboardRoom()
-  const side = useSideBoard()
+  const side = useSideFrame()
   const shown: Destination = current === 'manage' ? 'manage' : 'board'
   // On its side the board has one circle of its own instead (D-565).
   if (chrome.covered || screens === null || (side && shown === 'board')) return null

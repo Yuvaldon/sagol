@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSPro
 import { useStillDay } from '../../../../board/day/dayStand'
 import { DayTrack } from '../../../../board/day/DayTrack'
 import { useShellChrome } from '../../../../shell/chrome'
+import { useSideFrame } from '../../../../shell/screens/sideBoard'
 import { NONE, useMarking, useMonthLines, type CalendarProps } from './calendarParts'
 import { EventMonth } from './EventMonth'
 import { MonthBeside } from './MonthBeside'
@@ -59,6 +60,7 @@ function useHeight(element: HTMLElement | null): number {
 export function SideCalendar(calendar: CalendarProps) {
   const { month, today, chosen, range, onMonth, aside, dayOf, onDayBeside } = calendar
   const { chooseDay } = useShellChrome()
+  const frame = useSideFrame()
   const track = useSideTrack({ rests: ALWAYS, onStep: onMonth })
   const [element, setElement] = useState<HTMLElement | null>(null)
   const room: SideRoom = { height: useHeight(element), reserve: 0 }
@@ -82,7 +84,7 @@ export function SideCalendar(calendar: CalendarProps) {
   return (
     <div className="flex h-full">
       {/* The circle that holds the head and the bar stands beside the month, not over its days. */}
-      <div className="flex h-full min-w-none flex-1 flex-col ps-above-bottom-bar pt-xs">
+      <div className={`flex h-full min-w-none flex-1 flex-col ${frame ? 'ps-above-bottom-bar pt-xs' : 'pb-above-bottom-bar'}`}>
         <WeekdayLetters week={week ?? NONE} />
         <div ref={bind} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
           <div className="side-track absolute inset-none">

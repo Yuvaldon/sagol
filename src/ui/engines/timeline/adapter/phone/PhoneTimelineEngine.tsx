@@ -10,7 +10,7 @@ import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { useIsSideways } from '../../../../patterns/media'
 import { useFocusMode } from '../../../../shell/focusMode'
 import { useScreens } from '../../../../shell/screens/screens'
-import { useSideBoard } from '../../../../shell/screens/sideBoard'
+import { useSideBoard, useSideFrame } from '../../../../shell/screens/sideBoard'
 import { monthTitle, rangeWords } from '../../../../board/title'
 import { PhoneTimeline } from './PhoneTimeline'
 import { DayUnder } from './DayUnder'
@@ -75,6 +75,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const sideways = useIsSideways()
   const paired = useScreens() !== null
   const side = useSideBoard()
+  const frameless = useSideFrame()
   // In the two screens it opens on its side with the same days, each wider (D-565).
   const [asked, setAsked] = useState<{ readonly upright: number; readonly sideways: number }>({ upright: BOARD.phone.days, sideways: paired ? BOARD.phone.days : BOARD.phone.sidewaysDays })
   const setWanted = useCallback(
@@ -205,7 +206,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             onClose={onClose}
             bindClose={bindClose}
             onDate={paired ? onDate : undefined}
-            corner={side ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : <span className="self-end pb-sm text-small font-medium text-text-muted">{rangeWords(sight.count)}</span>}
+            corner={frameless ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : <span className="self-end pb-sm text-small font-medium text-text-muted">{rangeWords(sight.count)}</span>}
             rest={rest}
             onSight={setSight}
             onRest={onRest}

@@ -10,7 +10,7 @@ import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { ScreenHead } from '../shell/screens/ScreenHead'
 import { useScreens } from '../shell/screens/screens'
-import { useSideBoard } from '../shell/screens/sideBoard'
+import { useSideFrame } from '../shell/screens/sideBoard'
 import { SideDock } from '../shell/screens/SideDock'
 import { BoardOptions } from './BoardOptions'
 import { ChosenConditions } from './ChosenConditions'
@@ -55,7 +55,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
   const scope = useRotationScope()
   const [savedViews, setSavedViews] = useState(false)
   const screens = useScreens()
-  const side = useSideBoard()
+  const side = useSideFrame()
   const words = (
     <h2 className="sr-only" aria-live="polite">
       {monthTitle(month, today)}
@@ -87,6 +87,10 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
         {corner ? null : <div className="side-title absolute start-none top-none z-3 flex w-above-bottom-bar justify-center">{shownTitle}</div>}
         {scope.ready && scope.none ? <RoutineBand /> : null}
         <div className={`below-bars relative min-h-none flex-1 ${corner ? '' : 'ps-above-bottom-bar'}`}>{children}</div>
+        {/* The same way out as upright, in the same place. */}
+        <AriaButton aria-label={t('workspace.focusExit')} className={`glass-regular absolute end-lg bottom-lg z-5 inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}>
+          <X aria-hidden size={EXIT_ICON} />
+        </AriaButton>
         <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} />
       </div>
     )

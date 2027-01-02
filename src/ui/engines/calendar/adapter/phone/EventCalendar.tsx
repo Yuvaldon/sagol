@@ -34,7 +34,7 @@ import { YearJump } from '../../../../board/YearJump'
 import { YearTitle } from '../../../../board/YearTitle'
 import { FailureNotice, LoadingNotice } from '../../../../patterns/Notices'
 import { useShellChrome } from '../../../../shell/chrome'
-import { useSideBoard } from '../../../../shell/screens/sideBoard'
+import { useSideBoard, useSideFrame } from '../../../../shell/screens/sideBoard'
 import { RequestsScope } from '../../../../shell/today/RequestsScope'
 import { NONE, RESERVE, useMarking, useMonthLines, type CalendarProps } from './calendarParts'
 import { useDaySheet } from './daySheet'
@@ -298,7 +298,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
     setChosen(to)
     setMonth((held) => monthHolding(held, to))
   }, [])
-  const side = useSideBoard()
+  const side = useSideFrame()
   const state: MonthState = {
     month,
     today,

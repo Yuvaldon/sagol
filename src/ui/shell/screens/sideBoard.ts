@@ -12,3 +12,9 @@ export function useSideBoard(): boolean {
   const { phone } = useBoardView()
   return screens !== null && phone && sideways
 }
+
+/** A sketch, for pictures only: on its side the focus was left, so the head and the bar are back around the same board. */
+export function useSideFrame(): boolean {
+  const side = useSideBoard()
+  return side && Reflect.get(globalThis, 'sketchOutOfFocus') !== true
+}
