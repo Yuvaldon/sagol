@@ -1,16 +1,17 @@
 import { SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { askedDays, useDateWindow, useNewLeaveFill, useSession, useShellPlace, useToday, useWaiting } from '@logic'
+import { useDateWindow, useShellPlace, useWaiting } from '@logic'
 import { Calendar, Users, type LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
-import { useBoardView } from '../../board/views'
 import { useKeyboardRoom } from '../../patterns/keyboardRoom'
 import { NameTooltip } from '../../primitives/Button'
 import { useShellChrome } from '../chrome'
 import { AddCapsule } from './AddCapsule'
+import { useAskedHere } from './askedHere'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
+import { useSideBoard } from './sideBoard'
 
 // The foot of the pilot's two screens (D-536, D-541): one row that stays where it is, whatever is read or raised. The two
 // destinations, for who has both, and beside them a capsule of the same height: over the calendar it adds a request on the
@@ -73,19 +74,8 @@ function Pair({ current }: { readonly current: Destination }) {
 
 /** The capsule over the calendar: on the days and the soldier marked on it, or on the chosen day and whose calendar it is. */
 function CalendarCapsule({ className }: { readonly className: string }) {
-  const screens = useScreens()
-  const session = useSession()
-  const { day, lastDay } = useShellChrome()
-  const { view } = useBoardView()
-  const marked = useNewLeaveFill(TWO_SCREENS.home, view)
-  const today = useToday()
-  if (today === null || screens === null) return null
-  const { who, person } = screens.whose
-  const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
-  const whose = who === 'me' ? own : person
-  // A soldier marked with no day is asked for on the day in sight, as anyone is.
-  const days = marked?.start_date !== undefined && marked.end_date !== undefined ? { start_date: marked.start_date, end_date: marked.end_date } : askedDays(day, lastDay, today)
-  return <AddCapsule marked={marked?.soldier_id} days={days} draft={{ ...(whose === null ? {} : { soldier_id: whose }), ...marked, ...days }} className={className} />
+  const asked = useAskedHere()
+  return asked === null ? null : <AddCapsule {...asked} className={className} />
 }
 
 export interface ScreensDockProps {
@@ -98,8 +88,10 @@ export function ScreensDock({ current, pair }: ScreensDockProps) {
   const chrome = useShellChrome()
   const screens = useScreens()
   const keyboard = useKeyboardRoom()
-  if (chrome.covered || screens === null) return null
+  const side = useSideBoard()
   const shown: Destination = current === 'manage' ? 'manage' : 'board'
+  // On its side the board has one circle of its own instead (D-565).
+  if (chrome.covered || screens === null || (side && shown === 'board')) return null
   const capsule = pair ? 'pair-capsule' : 'lone-capsule'
   // Over the calendar the keyboard belongs to what opens above it, and the row stays under it.
   const room: Room = { '--keyboard': `${String(shown === 'manage' ? keyboard : 0)}px` }

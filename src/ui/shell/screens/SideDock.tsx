@@ -1,0 +1,103 @@
+import { FOCUS_MODE, SHELL } from '@config'
+import type { CalendarDate } from '@contracts'
+import { t } from '@i18n'
+import { useOverlayLayer, useShellPlace } from '@logic'
+import { Calendar, Users } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button as AriaButton } from 'react-aria-components'
+import { useEscape } from '../../board/escape'
+import { TodayIcon } from '../../board/TodayIcon'
+import { formatDate } from '../../patterns/dates'
+import { AddCapsule } from './AddCapsule'
+import { useAskedHere } from './askedHere'
+import type { Screens } from './screens'
+
+// What a phone on its side keeps of the head and the bar (D-565): one circle at the foot of the names. A press opens it into a
+// row of its destinations, a new request, the way back to today and the options; a press anywhere else folds it.
+
+const TODAY_ICON = 24
+const WORD = ' '
+const BUTTON = 'inline-flex size-tab shrink-0 cursor-pointer items-center justify-center rounded-full outline-focus -outline-offset-2 data-focus-visible:outline-2'
+
+export interface SideDockProps {
+  readonly screens: Screens
+  readonly today: CalendarDate
+  /** NULL while today is in sight. */
+  readonly onToday: (() => void) | null
+  readonly options: ReactNode
+}
+
+export function SideDock({ screens, today, onToday, options }: SideDockProps) {
+  const place = useShellPlace()
+  const asked = useAskedHere()
+  const [open, setOpen] = useState(false)
+  const bar = useRef<HTMLElement>(null)
+  const fold = useCallback(() => {
+    setOpen(false)
+  }, [])
+  useOverlayLayer(open, fold)
+  useEscape(open, fold)
+  useEffect(() => {
+    if (!open) return undefined
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return
+      // What it opened over the board (the options, the form) is its own.
+      if (bar.current?.contains(event.target) === true || event.target.closest(FOCUS_MODE.overlay) !== null || document.querySelector(FOCUS_MODE.overlay) !== null) return
+      setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [open])
+  return (
+    <div className="pointer-events-none absolute inset-safe z-5">
+      <nav ref={bar} aria-label={t('workspace.navigation')} className="glass-bar pointer-events-auto absolute start-lg bottom-lg flex items-center rounded-full">
+        {open ? (
+          <>
+            <AriaButton autoFocus aria-label={t('workspace.board')} aria-current="page" onPress={fold} className={`${BUTTON} bg-action-soft text-action-solid`}>
+              <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
+            </AriaButton>
+            {screens.whose.both ? (
+              <AriaButton
+                aria-label={t('screens.people')}
+                onPress={() => {
+                  place.openTab('manage')
+                }}
+                className={`${BUTTON} text-text-muted`}
+              >
+                <Users aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.idle} />
+              </AriaButton>
+            ) : null}
+            {asked === null || !screens.requests ? null : <AddCapsule {...asked} plain className="size-tab shrink-0" />}
+            {onToday === null ? null : (
+              <AriaButton
+                // The number on the icon is part of its name, so what is seen can be said (WCAG 2.5.3).
+                aria-label={[t('workspace.today'), formatDate(today, 'day')].join(WORD)}
+                onPress={() => {
+                  onToday()
+                  fold()
+                }}
+                className={`${BUTTON} text-text`}
+              >
+                <TodayIcon today={today} size={TODAY_ICON} />
+              </AriaButton>
+            )}
+            {options}
+          </>
+        ) : (
+          <AriaButton
+            aria-label={t('screens.openBar')}
+            aria-expanded={false}
+            onPress={() => {
+              setOpen(true)
+            }}
+            className={`${BUTTON} text-action-solid`}
+          >
+            <Calendar aria-hidden size={SHELL.tabIconPx} strokeWidth={SHELL.tabStroke.active} />
+          </AriaButton>
+        )}
+      </nav>
+    </div>
+  )
+}

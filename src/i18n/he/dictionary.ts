@@ -267,6 +267,7 @@ export const dictionary = {
     whoMe: 'היומן שלי',
     whoAll: 'היומן של כולם',
     everyone: 'חזרה לכולם',
+    openBar: 'פתיחת הסרגל',
     profile: 'פרופיל',
     addOn: 'הוספה ל־',
     reason: 'מה הסיבה?',

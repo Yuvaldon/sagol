@@ -24,6 +24,8 @@ export interface AddCapsuleProps {
   /** What the form starts with. */
   readonly draft: NewLeaveDraft
   readonly className: string
+  /** The plus alone, where the room is a circle's (D-565): its words are said, not seen. */
+  readonly plain?: boolean
 }
 
 /** `12 בינו׳`, or `12 עד 15 בינו׳`: the month once, where both days are in it. */
@@ -37,7 +39,7 @@ function Name({ soldierId }: { readonly soldierId: SoldierId }) {
   return person.status === 'ready' && person.value !== null ? [fullName(person.value.soldier), SEPARATOR].join('') : null
 }
 
-export function AddCapsule({ marked, days, draft, className }: AddCapsuleProps) {
+export function AddCapsule({ marked, days, draft, className, plain = false }: AddCapsuleProps) {
   const form = useRequestForm()
   const notices = useNotices()
   const [writing, setWriting] = useState(false)
@@ -51,9 +53,9 @@ export function AddCapsule({ marked, days, draft, className }: AddCapsuleProps) 
         onPress={() => {
           setWriting(true)
         }}
-        className={`${className} glass-bar pointer-events-auto flex cursor-pointer items-center justify-between gap-md overflow-hidden rounded-full ps-xl pe-md text-start text-body text-text-muted outline-focus outline-offset-2 data-focus-visible:outline-2`}
+        className={`${className} pointer-events-auto flex cursor-pointer items-center overflow-hidden rounded-full outline-focus outline-offset-2 data-focus-visible:outline-2 ${plain ? 'justify-center' : 'glass-bar justify-between gap-md ps-xl pe-md text-start text-body text-text-muted'}`}
       >
-        <span className="min-w-none truncate tabular-nums">
+        <span className={plain ? 'sr-only' : 'min-w-none truncate tabular-nums'}>
           {marked === undefined ? t('screens.addOn') : <Name soldierId={marked} />}
           {daysWords(days)}
         </span>

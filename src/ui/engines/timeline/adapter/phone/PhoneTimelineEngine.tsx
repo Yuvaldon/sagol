@@ -1,6 +1,6 @@
 import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
-import { dayInSight, daysInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
+import { datePressed, dayInSight, daysInSight, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
 import { t } from '@i18n'
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
@@ -9,8 +9,11 @@ import { MonthJump } from '../../../../board/MonthJump'
 import { PhoneBoardScreen } from '../../../../board/PhoneBoardScreen'
 import { useIsSideways } from '../../../../patterns/media'
 import { useFocusMode } from '../../../../shell/focusMode'
+import { useScreens } from '../../../../shell/screens/screens'
+import { useSideBoard } from '../../../../shell/screens/sideBoard'
 import { monthTitle, rangeWords } from '../../../../board/title'
 import { PhoneTimeline } from './PhoneTimeline'
+import { DayUnder } from './DayUnder'
 import { DayPills } from './DayPills'
 import { TimelineChoices } from './TimelineChoices'
 import type { Sight, SightHandle } from './sight'
@@ -24,24 +27,39 @@ const COUNTS = {
   sideways: { fewest: BOARD.phone.closestDays, most: BOARD.phone.sidewaysDays },
 } as const
 
-/** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515). */
-function OnDayTimeline({ frame, beside, ...timeline }: Omit<ComponentProps<typeof PhoneTimeline>, 'shown' | 'empty'> & { readonly frame: BoardFrame; readonly beside: HTMLElement | null }) {
+interface OnDayTimelineProps extends Omit<ComponentProps<typeof PhoneTimeline>, 'shown' | 'empty' | 'under'> {
+  readonly frame: BoardFrame
+  readonly beside: HTMLElement | null
+  readonly today: CalendarDate
+  /** The marked day is open with the board (D-564). */
+  readonly opened: boolean
+  readonly side: boolean
+  readonly onClose: () => void
+  readonly bindClose: (close: (() => void) | null) => void
+}
+
+/** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515), and the day itself once it is asked for. */
+function OnDayTimeline({ frame, beside, today, opened, side, onClose, bindClose, ...timeline }: OnDayTimelineProps) {
   const { mark, show } = useBoardMark()
   const onDay = useOnDay(frame.model, mark?.day, mark?.only)
   return (
-    <>
-      <PhoneTimeline
-        {...timeline}
-        frame={frame}
-        shown={onDay?.items ?? frame.model.items}
-        empty={
-          <p role="status" className="text-body text-text-muted">
-            {t(mark?.only === 'away' ? 'timeline.everyonePresent' : 'timeline.nobodyPresent')}
-          </p>
-        }
-      />
+    <div className="relative flex h-full">
+      <div className="h-full min-w-none flex-1">
+        <PhoneTimeline
+          {...timeline}
+          frame={frame}
+          under={opened && !side}
+          shown={onDay?.items ?? frame.model.items}
+          empty={
+            <p role="status" className="text-body text-text-muted">
+              {t(mark?.only === 'away' ? 'timeline.everyonePresent' : 'timeline.nobodyPresent')}
+            </p>
+          }
+        />
+      </div>
       {onDay === null || beside === null ? null : createPortal(<DayPills counts={onDay.counts} only={mark?.only} onShow={show} />, beside)}
-    </>
+      {opened && mark?.day !== undefined ? <DayUnder frame={frame} day={mark.day} today={today} beside={side} onClose={onClose} bindClose={bindClose} /> : null}
+    </div>
   )
 }
 
@@ -53,7 +71,10 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const [opening] = useState(() => openingDay(day ?? today))
   // Upright and on its side the phone keeps a number of days of its own, so turning it and back changes nothing.
   const sideways = useIsSideways()
-  const [asked, setAsked] = useState<{ readonly upright: number; readonly sideways: number }>({ upright: BOARD.phone.days, sideways: BOARD.phone.sidewaysDays })
+  const paired = useScreens() !== null
+  const side = useSideBoard()
+  // In the two screens it opens on its side with the same days, each wider (D-565).
+  const [asked, setAsked] = useState<{ readonly upright: number; readonly sideways: number }>({ upright: BOARD.phone.days, sideways: paired ? BOARD.phone.days : BOARD.phone.sidewaysDays })
   const setWanted = useCallback(
     (count: number) => {
       setAsked((held) => (sideways ? { ...held, sideways: count } : { ...held, upright: count }))
@@ -69,6 +90,29 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
   const month = middleDay(sight.lead, sight.count)
 
   const marked = mark?.day
+  const [raised, setRaised] = useState(false)
+  const opened = paired && raised && marked !== undefined
+  const closing = useRef<(() => void) | null>(null)
+  const bindClose = useCallback((close: (() => void) | null) => {
+    closing.current = close
+  }, [])
+  const onDate = useCallback(
+    (pressed: CalendarDate) => {
+      const { toggles, open } = datePressed(pressed, marked, opened)
+      if (opened && !open && closing.current !== null) {
+        closing.current()
+        return
+      }
+      if (toggles) toggle({ day: pressed })
+      setRaised(open)
+    },
+    [marked, opened, toggle],
+  )
+  // A day that closes is let go of, as the calendar's is (D-538).
+  const onClose = useCallback(() => {
+    setRaised(false)
+    if (marked !== undefined) toggle({ day: marked })
+  }, [marked, toggle])
   const onRest = useCallback(
     (rested: Sight) => {
       setSight(rested)
@@ -99,22 +143,25 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     if (dayInSight(lead, count, named, named) !== named) go(named, true)
   }, [named, go])
 
+  const jump = (small: boolean) => (
+    <MonthJump
+      month={month}
+      today={today}
+      note={rangeWords(sight.count)}
+      small={small}
+      onDay={(to) => {
+        go(to, true)
+        if (to !== marked) toggle({ day: to })
+      }}
+    />
+  )
   return (
     <PhoneBoardScreen
       today={today}
       month={month}
       sight={daysInSight(sight.lead, sight.count)}
-      title={
-        <MonthJump
-          month={month}
-          today={today}
-          note={rangeWords(sight.count)}
-          onDay={(to) => {
-            go(to, true)
-            if (to !== marked) toggle({ day: to })
-          }}
-        />
-      }
+      corner
+      title={jump(false)}
       onToday={() => {
         if (marked !== undefined) toggle({ day: marked })
         go(today, true)
@@ -132,7 +179,13 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             counts={sideways ? COUNTS.sideways : COUNTS.upright}
             opening={opening}
             on={named}
-            corner={focusMode.on ? monthTitle(month, today) : null}
+            today={today}
+            opened={opened}
+            side={side}
+            onClose={onClose}
+            bindClose={bindClose}
+            onDate={paired ? onDate : undefined}
+            corner={side ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : null}
             rest={rest}
             onSight={setSight}
             onRest={onRest}

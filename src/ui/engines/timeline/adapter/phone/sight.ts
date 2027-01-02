@@ -1,4 +1,4 @@
-import { BOARD, MOTION } from '@config'
+import { BOARD, DOM, MOTION } from '@config'
 import type { CalendarDate } from '@contracts'
 import { animate } from 'motion/react'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -258,7 +258,7 @@ export class SightController {
 
   /** The two days no swipe from `index` goes past, as many as are in sight on either side; the browser's own glide stops there. */
   private fence(index: number | null): void {
-    const posts = this.scroller.querySelectorAll<HTMLElement>('[data-fence]')
+    const posts = this.scroller.querySelectorAll<HTMLElement>(DOM.fence)
     for (const [side, post] of posts.entries()) {
       const at = index === null ? -1 : index + (side === 0 ? -this.count : this.count)
       post.hidden = at < 0 || at > this.latest().days.length - this.count

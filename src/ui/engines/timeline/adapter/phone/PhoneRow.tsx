@@ -183,7 +183,7 @@ const Row = memo(function Row({ item, name, days, moves, size, marked, crossed, 
     onPointerLeave: dark,
   }
   return (
-    <div role="group" aria-label={fullName(item.soldier)} className="relative transition-[height] duration-ui ease-standard" style={{ height: rowPx * lines }}>
+    <div role="group" aria-label={fullName(item.soldier)} className="board-row relative" style={{ height: rowPx * lines }}>
       {marked ? <span aria-hidden data-marked-row className="absolute inset-none bg-board-mark" /> : null}
       <div className="absolute inset-x-none top-none" style={{ height: rowPx }}>
         {/* The days between the leaves: a press starts a new one. The keyboard and a reader have "+" for it. */}

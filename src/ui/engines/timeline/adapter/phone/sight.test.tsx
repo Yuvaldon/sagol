@@ -1,3 +1,4 @@
+import { DOM } from '@config'
 import type { CalendarDate } from '@contracts'
 import { daysFrom } from '@logic'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -65,7 +66,7 @@ describe('one finger on the board (D-561)', () => {
   let scroller: HTMLElement
   let controller: SightController
   const rests = vi.fn()
-  const posts = () => [...scroller.querySelectorAll<HTMLElement>('[data-fence]')]
+  const posts = () => [...scroller.querySelectorAll<HTMLElement>(DOM.fence)]
   const finger = (type: string, x: number, y: number) => {
     const event = new Event(type, { cancelable: true })
     Object.assign(event, { touches: type === 'touchend' ? [] : [{ clientX: x, clientY: y }] })

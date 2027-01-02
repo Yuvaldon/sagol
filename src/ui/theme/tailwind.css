@@ -907,6 +907,13 @@
   }
 }
 
+/* A row whose lines open and close as the days in sight ask for (D-562). */
+@utility board-row {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height var(--transition-duration-ui) var(--ease-standard);
+  }
+}
+
 /*
  * What scrolls into sight on the board stops beside the names, not under them. It is the days' own margin and not the
  * board's padding: a padding would push the names too, which never move, whenever the keyboard reaches one.
