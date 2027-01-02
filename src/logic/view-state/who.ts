@@ -1,4 +1,4 @@
-import type { BoardWho } from '@config'
+import type { BoardWho, ViewId } from '@config'
 import type { FilterExpression, SoldierId } from '@contracts'
 import { useCallback, useMemo } from 'react'
 import { NO_LEAVE_CONDITIONS } from './conditions'
@@ -53,6 +53,23 @@ export function useOpenPerson(): (person: SoldierId) => void {
   return useCallback(
     (person) => {
       change({ tab: undefined, page: undefined, people: undefined, view: 'calendar', who: undefined, day: undefined, person })
+    },
+    [change],
+  )
+}
+
+/** What a view opened from anywhere asks of the address (D-566): the calendar stays whose it was, and the other views are everyone's. */
+export function viewOpened(view: ViewId): Partial<WorkspaceSearch> {
+  const board = { tab: undefined, page: undefined, people: undefined, view }
+  return view === 'calendar' ? board : { ...board, who: undefined, person: undefined }
+}
+
+/** Opens a view of the board, from any screen. */
+export function useOpenView(): (view: ViewId) => void {
+  const change = useChangeSearch()
+  return useCallback(
+    (view) => {
+      change(viewOpened(view))
     },
     [change],
   )

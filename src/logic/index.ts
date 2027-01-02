@@ -395,7 +395,7 @@ export {
   type RequestValues,
 } from './leaves/request'
 export { useRequestForm, type RequestForm } from './leaves/requestHooks'
-export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
+export { useAskedOfBoard, useBoardWho, useOpenPerson, useOpenView, viewOpened, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,
   moveCandidates,
