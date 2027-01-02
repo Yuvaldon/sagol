@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decides, rowActions, type RowActionsInput } from './rowActions'
+import { decides, rowActions, type RowActionsInput, whileUnsent } from './rowActions'
 
 const ALL = { approve: true, approveChange: true, reject: true, takeBack: true, cancel: true, edit: true }
 const NONE = { approve: false, approveChange: false, reject: false, takeBack: false, cancel: false, edit: false }
@@ -73,5 +73,12 @@ describe('what a row of a leave offers (D-517)', () => {
     expect(decides(['approve', 'decline'])).toBe(true)
     expect(decides(['approveMove'])).toBe(true)
     expect(decides(['edit', 'withdraw'])).toBe(false)
+  })
+})
+
+describe('a leave that still waits on the phone to be sent (D-579)', () => {
+  it('may be answered or taken back while it is a request, and offers nothing once it was answered', () => {
+    expect(whileUnsent(['approve', 'decline', 'edit', 'cancel'], true)).toEqual(['approve', 'decline', 'cancel'])
+    expect(whileUnsent(['note', 'cancel'], false)).toEqual([])
   })
 })
