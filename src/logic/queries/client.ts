@@ -33,6 +33,8 @@ export const QUERY_KEYS = {
   leaveComments: [TABLE_SCOPE, 'leave_comments'],
   leaveNotes: [TABLE_SCOPE, 'leave_notes'],
   announcements: [TABLE_SCOPE, 'announcements'],
+  /** Under the link, which every run of the sync writes (D-600). */
+  companySheet: [TABLE_SCOPE, 'sheet_links'],
   availabilityRules: [TABLE_SCOPE, 'availability_rules'],
   leaveBatches: [TABLE_SCOPE, 'leave_batches'],
   deployments: [TABLE_SCOPE, 'deployments'],
