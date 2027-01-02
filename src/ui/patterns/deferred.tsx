@@ -1,3 +1,4 @@
+import { DEFERRED } from '@config'
 import { use, useEffect, type ComponentType } from 'react'
 
 // What opens over the screen keeps its code out of the first load (D-210) and still opens at once (D-543): it is fetched
@@ -8,40 +9,31 @@ const waiting = new Set<() => Promise<unknown>>()
 /** A component whose code is fetched on its own: at rest by `useDeferredCode`, or as it first opens, whichever is first. */
 export function deferred<Props extends object>(load: () => Promise<ComponentType<Props>>): ComponentType<Props> {
   let arriving: Promise<ComponentType<Props>> | null = null
-  /** The one that did not arrive, until whoever opened it was told. */
-  let failed: Promise<ComponentType<Props>> | null = null
   const fetchIt = () => {
     if (arriving !== null) return arriving
     const loading = load().then(
       (component) => {
         // Marked as React marks what `use` has already waited for, so it opens with no loading word.
         Object.assign(loading, { status: 'fulfilled', value: component })
-        waiting.delete(atRest)
+        waiting.delete(fetchIt)
         return component
       },
       (error: unknown) => {
-        Object.assign(loading, { status: 'rejected', reason: error })
-        failed = loading
-        waiting.delete(atRest)
+        // Whoever opened it is told first, and only then may it be asked for again: asked at once, one that does not arrive
+        // would be asked for without end.
+        setTimeout(() => {
+          arriving = null
+        }, DEFERRED.againMs)
+        waiting.delete(fetchIt)
         throw error
       },
     )
     arriving = loading
     return loading
   }
-  /** Asked again the next time it opens. */
-  const forget = () => {
-    if (arriving === failed) arriving = null
-    failed = null
-  }
-  /** Nobody waits for what is fetched at rest, so there is nobody to tell. */
-  const atRest = () => fetchIt().finally(forget)
-  waiting.add(atRest)
+  waiting.add(fetchIt)
   return function Deferred(props: Props) {
-    const loading = fetchIt()
-    // Asked again at once, one that does not arrive would be asked for without end: this opening fails, and the next one asks.
-    if (loading === failed) setTimeout(forget)
-    const Body = use(loading)
+    const Body = use(fetchIt())
     return <Body {...props} />
   }
 }

@@ -1,3 +1,4 @@
+import { DEFERRED } from '@config'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { Component, Suspense, type ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -91,8 +92,9 @@ describe('code that is fetched at rest (D-543)', () => {
       return view as ReturnType<typeof render> | null
     }
     const first = await shown()
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)))
     expect(screen.getByText(CLOSED)).toBeTruthy()
+    await act(() => new Promise((resolve) => setTimeout(resolve, DEFERRED.againMs)))
     expect(load).toHaveBeenCalledTimes(1)
     first?.unmount()
     load.mockImplementation(() => Promise.resolve(() => <p>{OPENED}</p>))
