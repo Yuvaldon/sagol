@@ -84,11 +84,11 @@ describe('opening on what was kept (D-543)', () => {
     )
   }
 
-  function opened(kept: unknown, answers: { session?: () => Promise<unknown>; soldiers?: () => Promise<unknown>; viewAs?: object } = {}) {
+  function opened(kept: unknown, answers: { session?: () => Promise<unknown>; soldiers?: () => Promise<unknown>; viewAs?: object; subscribe?: (listener: (session: Session) => void) => () => void } = {}) {
     const lastKnown = { kept, build: BUILD, keep: vi.fn(() => Promise.resolve()), forget: vi.fn(() => Promise.resolve()) }
     const ports = fakePorts({
       auth: { mode: 'google', current: () => identity, signOut: () => Promise.resolve({ ok: true, value: null }) },
-      session: { current: answers.session ?? (() => Promise.resolve({ ok: true, value: linked })), can: allowEverything },
+      session: { current: answers.session ?? (() => Promise.resolve({ ok: true, value: linked })), can: allowEverything, ...(answers.subscribe === undefined ? {} : { subscribe: answers.subscribe }) },
       repositories: {
         organizations: organizationIn(),
         soldiers: { list: answers.soldiers ?? (() => Promise.resolve({ ok: true, value: [{ id: 'me', first_name: 'Noa', properties: {} }] })) },
@@ -123,6 +123,26 @@ describe('opening on what was kept (D-543)', () => {
     await waitFor(() => {
       expect(screen.queryByText('Dana')).toBeNull()
     })
+  })
+
+  it('keeps what was read when the account is linked with the app open: who claims a unit goes on from there', async () => {
+    const soldiers = vi.fn(() => Promise.resolve({ ok: true, value: [{ id: 'me', first_name: 'Noa', properties: {} }] }))
+    let tell: (session: Session) => void = () => undefined
+    opened(null, {
+      session: () => Promise.resolve({ ok: true, value: { status: 'unlinked', identity } }),
+      soldiers,
+      subscribe: (listener) => {
+        tell = listener
+        return () => undefined
+      },
+    })
+    expect(await screen.findByText('Noa')).toBeTruthy()
+    act(() => {
+      tell(linked)
+    })
+    expect(await screen.findByText('linked')).toBeTruthy()
+    expect(screen.getByText('Noa')).toBeTruthy()
+    expect(soldiers).toHaveBeenCalledTimes(1)
   })
 
   it('opens on nothing while looking as another soldier', () => {
