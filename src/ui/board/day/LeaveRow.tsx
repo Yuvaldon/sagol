@@ -74,12 +74,9 @@ function End({ status, shown }: { readonly status: LeaveStatus; readonly shown: 
   )
 }
 
-interface WordsProps extends Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'told'> {
-  /** The row gave its end to the two answers: its days stay whole, and what for gives its room. */
-  readonly swiped?: boolean
-}
+type WordsProps = Pick<LeaveRowProps, 'leave' | 'name' | 'reason' | 'note' | 'inside' | 'answered' | 'told'>
 
-function Words({ leave, name, reason, note, inside, answered, told, swiped = false }: WordsProps): ReactNode {
+function Words({ leave, name, reason, note, inside, answered, told }: WordsProps): ReactNode {
   // In the pilot's two screens the headings carry the weight, and the names are plain (D-536).
   const weight = useScreens() === null ? 'font-semibold' : 'font-normal'
   // What was declined is there to be read and not to stand out.
@@ -93,9 +90,10 @@ function Words({ leave, name, reason, note, inside, answered, told, swiped = fal
       <span className="flex min-w-none flex-1 flex-col">
         <span className={`truncate text-heading ${weight} ${faded ? 'text-text-muted' : ''}`}>{name}</span>
         {sub && inside !== true ? (
-          <span className="flex min-w-none items-center gap-cozy text-small text-text-muted tabular-nums">
-            {reason === null || (swiped && note !== null && note !== undefined) ? null : (
-              <span className="flex min-w-none items-center gap-xs">
+          <span className="flex min-w-none items-center text-small text-text-muted tabular-nums">
+            {/* While the row gives its end to the two answers its days stay whole, and what for gives its room. */}
+            {reason === null ? null : (
+              <span className={`flex min-w-none items-center gap-xs ${note === null || note === undefined ? '' : 'swipe-gives swipe-gap'}`}>
                 {reason.Icon === null ? null : <reason.Icon aria-hidden size={SUB_ICON} strokeWidth={STROKE} className="shrink-0" />}
                 <span className="truncate">{reason.text}</span>
               </span>
@@ -142,11 +140,11 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
     onLed?.()
   }, [named, offers, open, toggle, unfolded, onLed, id])
   const row = `flex w-full min-w-none items-center gap-md ${told ? 'px-sm' : 'px-lg'} py-snug text-start ${inside ? 'min-h-touch' : 'min-h-action'}`
-  const words = (swiped: boolean) => <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} swiped={swiped} />
+  const words = <Words leave={leave} name={name} reason={reason} note={note} inside={inside} answered={answered} told={told} />
   const ground = beside || inside || told ? '' : 'rounded-card bg-surface'
   if (given !== undefined) return <AnsweredRow answer={given} name={name} />
   const line = beside ? `side-line ${SIDE_LINES[standsAs(leave)]}` : ''
-  if (actions.length === 0) return <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${row} ${ground} ${line}`}>{words(false)}</div>
+  if (actions.length === 0) return <div ref={box} data-line={beside ? standsAs(leave) : undefined} className={`${row} ${ground} ${line}`}>{words}</div>
   const answer = (action: RowStep): SwipeAnswer => ({
     label: [t(ACTION_LABELS[action]), name].join(WORD),
     onAnswer: () => {
@@ -166,11 +164,11 @@ export function LeaveRow({ leave, name, reason, note = null, today, actions, ins
         }}
         buttonProps={{ [REQUEST_ATTRIBUTE]: leave.id, 'aria-expanded': String(open), ...(shown ? { 'aria-controls': panel } : {}) }}
         on="page"
-        className={`${row} cursor-pointer rounded-card data-pressed:bg-board-away ${FOCUS}`}
+        className={`${row} cursor-pointer press-ground rounded-card ${FOCUS}`}
         // Open, the ground is around the row and what it opened to.
         layerClassName={shown ? '' : ground}
       >
-        {words}
+        {() => words}
       </SwipeRow>
       {shown ? (
         <div id={panel} data-unfold className="unfold" inert={folding} {...(folding ? { 'data-folding': '' } : {})}>

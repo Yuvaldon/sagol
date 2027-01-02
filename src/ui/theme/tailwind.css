@@ -235,9 +235,6 @@
   --spacing-dock-clear: 88px;
   --spacing-action: 56px;
   --spacing-notices: 372px;
-  /* The room a swipe row's circles take when it is open (D-516): 44 each, 6 between two, 8 before the row. */
-  --spacing-swipe-one: 52px;
-  --spacing-swipe-open: 102px;
   --spacing-badge: 26px;
   --spacing-page-end: 120px;
   /* The same on a phone's boards, where a row ends 16 above the bar and no more (D-527): the bar, its 16 from the edge, and 16. */
@@ -579,12 +576,41 @@
 }
 
 /*
- * A swipe row's end (D-498, D-516): it springs to open or closed in the one tempo of what crosses the screen; a finger
- * moves it with no delay. Under reduced motion it jumps.
+ * A swipe row (D-498, D-516, D-568): one number, how many pixels of its end are uncovered, moves all of it, so no part can come
+ * before another. A finger writes it with no delay; let go, it runs to open or closed in the one tempo of what crosses the
+ * screen, and under reduced motion it jumps.
  */
-@utility swipe-motion {
+@property --uncovered {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@utility swipe-row {
+  /* How far what stands at the row's end, and what its words give up, have given way. */
+  --swiped: min(1, var(--uncovered) / 48);
+  --given: min(1, var(--uncovered) / 96);
+
   @media (prefers-reduced-motion: no-preference) {
-    transition: margin-inline-end var(--transition-duration-drawer) var(--ease-standard);
+    &:not([data-swiping]) {
+      transition: --uncovered var(--transition-duration-drawer) var(--ease-standard);
+    }
+  }
+}
+
+@utility swipe-layer {
+  margin-inline-end: calc(var(--uncovered, 0) * 1px);
+}
+
+/* An answer grows from the row's edge into the room that is its own, `--from` pixels in: never wider than what is uncovered of it. */
+@utility swipe-answer {
+  --in: clamp(0, (var(--uncovered, 0) - var(--from, 0)) / 50, 1);
+  opacity: var(--in);
+  transform: scale(max(0.01, var(--in)));
+  transform-origin: left center;
+
+  &:dir(ltr) {
+    transform-origin: right center;
   }
 }
 
@@ -593,6 +619,31 @@
   overflow: hidden;
   max-width: calc(var(--spacing-xl) * (1 - var(--swiped, 0)));
   opacity: calc(1 - var(--swiped, 0));
+}
+
+/* Words that leave their place to others in a shorter row: they fade first, and then close. */
+@utility swipe-gives {
+  overflow: hidden;
+  max-width: calc(var(--container-menu) * (1 - var(--given, 0)));
+  opacity: max(0, 1 - 1.6 * var(--given, 0));
+}
+
+/* The air after such words, which goes with them. */
+@utility swipe-gap {
+  margin-inline-end: calc(var(--spacing-cozy) * (1 - var(--given, 0)));
+}
+
+/* The ground under a pressed row that swipes or scrolls: a finger that only passes lights nothing. */
+@utility press-ground {
+  &[data-pressed] {
+    background-color: var(--color-board-away);
+    transition: background-color 0s 90ms;
+  }
+
+  [data-swiping] &[data-pressed] {
+    background-color: transparent;
+    transition: none;
+  }
 }
 
 /* A row that opens in its place (D-517): what is under it moves down as it grows, in the tempo of a drawer. */
