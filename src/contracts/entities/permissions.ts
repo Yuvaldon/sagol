@@ -11,19 +11,27 @@ import {
   UnitLevelId,
 } from '../common/ids'
 import { SchemaIssue } from '../common/issues'
-import { checkScope } from '../common/refinements'
+import { checkReach, checkScope } from '../common/refinements'
 import { ColorKey, Integer, Text, Timestamp, label } from '../common/scalars'
-import { ScopeAnchorType, SubjectRankConstraint } from '../enums'
+import { GrantAnchorType, RoleReach, ScopeAnchorType, SubjectRankConstraint } from '../enums'
 import { Permission, PermissionAction, PermissionResource } from '../permissions'
 
-/** `roles`: user-defined permission sets (D-003). */
-export const Role = z.object({
+/** Columns of `roles`, without row checks. */
+export const RoleColumns = z.object({
   id: RoleId,
   organization_id: OrganizationId,
   name: label(100),
   description: Text.nullable(),
   color_key: ColorKey.nullable(),
+  /** Over whom it is given as a template; NULL: it is not one yet (D-610). */
+  reach: RoleReach.nullable(),
+  reach_level_id: UnitLevelId.nullable(),
   ...auditColumns,
+})
+
+/** `roles`: user-defined permission sets (D-003), each a template once it says over whom (D-610). */
+export const Role = RoleColumns.superRefine((row, ctx) => {
+  checkReach(ctx, row)
 })
 export type Role = z.infer<typeof Role>
 
@@ -79,6 +87,8 @@ export const AccessGrantColumns = z.object({
   grantee_soldier_id: SoldierId,
   role_id: RoleId,
   ...scopeColumns,
+  /** `role`: over whom the role says, whatever it says later (D-610). */
+  anchor_type: GrantAnchorType,
   valid_from: Timestamp,
   /** NULL = until revoked. */
   valid_to: Timestamp.nullable(),
@@ -88,6 +98,9 @@ export const AccessGrantColumns = z.object({
   granted_at: Timestamp,
   revoked_at: Timestamp.nullable(),
   revoked_by: SoldierId.nullable(),
+  /** Set while it is switched off: it gives nothing, and is kept (D-610). */
+  paused_at: Timestamp.nullable(),
+  paused_by: SoldierId.nullable(),
 })
 
 /**

@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { UNIT_SCOPE_ANCHORS, type ScopeAnchorType } from '../enums'
+import { UNIT_SCOPE_ANCHORS, type GrantAnchorType, type RoleReach } from '../enums'
 import { SchemaIssue } from './issues'
 
 // Row-level checks that mirror cross-column CHECK constraints of schema.sql. They hold
@@ -20,7 +20,7 @@ export function checkDateRange(
 }
 
 export type ScopeColumns = {
-  anchor_type: ScopeAnchorType
+  anchor_type: GrantAnchorType
   anchor_unit_id: string | null
   anchor_soldier_id: string | null
   anchor_level_id: string | null
@@ -42,7 +42,7 @@ export function checkScope(ctx: Ctx, row: ScopeColumns): void {
       path: ['anchor_type'],
     })
   }
-  const unitAnchors: readonly ScopeAnchorType[] = UNIT_SCOPE_ANCHORS
+  const unitAnchors: readonly GrantAnchorType[] = UNIT_SCOPE_ANCHORS
   if (row.include_descendants && !unitAnchors.includes(row.anchor_type)) {
     ctx.addIssue({
       code: 'custom',
@@ -50,4 +50,10 @@ export function checkScope(ctx: Ctx, row: ScopeColumns): void {
       path: ['include_descendants'],
     })
   }
+}
+
+/** `roles_reach_level_check` (D-610): a level is named exactly when the reach is one. */
+export function checkReach(ctx: Ctx, row: { reach: RoleReach | null; reach_level_id: string | null }): void {
+  if ((row.reach_level_id !== null) === (row.reach === 'level')) return
+  ctx.addIssue({ code: 'custom', message: SchemaIssue.enum.scope_anchor_arguments, path: ['reach'] })
 }

@@ -518,6 +518,7 @@ am = amends, ref = refines, ext = extends.
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
 | D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
+| D-610 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7945,3 +7946,30 @@ for others.
 **Alternatives rejected:** a queue of changes (a lost or doubled item leaves the two apart for good, and nobody knows); deleting rows
 (people look for them); writing over what was changed by hand (it is someone else's sheet).
 **Why:** the owner: the company commander goes on working in the sheet he knows, and sees there what the platoon decided here.
+
+## D-610 — Permissions are given as templates
+2027-01-02 · accepted · extends D-003, D-028, D-060, D-156 · amends D-029, D-589 · decided by the owner
+- **A template is a role that says over whom.** `roles.reach`: its holder, their unit at one level with all under it, or the whole
+  organization. NULL: a role that is not a template yet. What a template holds is changed in one place, and everyone who holds it follows: their grant
+  has the anchor `role`, so it covers what its role says, now and later.
+- **One scale for every area.** Requests, soldiers, joining, the unit's setup and permissions, each at one step of: none, view, edit, approve. A step holds the ones
+  before it, and an area leaves out a step that it has nothing for. Together with a background that every template reads, the areas hold every pair there is,
+  each once (`contracts`, held by a test). A role made pair by pair is shown at the highest step it can do, never below it.
+- **What was approved changes only by who approves.** Edit asks, for others too, takes back what still waits (D-555) and asks for other days (D-557). Updating,
+  deleting and copying an approved leave are approve's.
+- **Nobody approves themself through a template**, nor changes what was approved of their own. The exception is a template that runs the permissions of the whole
+  organization: its holder could give themself any right, so refusing them would only look like a rule.
+- **One fixed template for a person, and others with an end.** The fixed one has no end, and stands in place of every other open grant of theirs and of what their rank
+  gives. One with an end only adds, and is over by itself. Nobody is given less by a template with an end: for that the fixed one changes.
+- **Everyone else is in the default one**, the organization's baseline role. It is never archived.
+- **Off is not gone.** A grant that is switched off gives nothing and is kept; its person has what they would have had without it. Switched on, it passes the same guards as
+  on the day it was given. One with an end is still over at its end.
+- **Given to one or to several in one act**, all or none (`access_grants.assign`), with what it takes the place of in the same write.
+- **The guards hold for every one of these**: who gives holds every pair and gives within their own reach; "על מי" beyond one's self is set only by who gives access over the
+  whole organization; the last access manager is not switched off, given less or replaced, by themself either.
+- **Nothing moves by itself.** The columns are added empty, apart from a role that is given to its holder alone everywhere, or to everyone everywhere, which says so. Rank
+  bindings go on as before for who has no fixed template, so nobody holds more or less after the change.
+**Alternatives rejected:** a template that also takes rights away (one wrong mark would quietly take what someone has); a copy of the scope on each grant (a
+change of the template would leave behind whoever already holds it); ending the rank bindings (a change of stored data that nothing needs).
+**Why:** the owner: one place where he sees and changes what each kind of person may do, gives it to several at once, for good or for a weekend, and can switch it off
+for a moment without losing it.

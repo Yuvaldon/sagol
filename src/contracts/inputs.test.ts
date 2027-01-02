@@ -53,6 +53,9 @@ function codes(result: { success: boolean; error?: { issues: { code: string }[] 
  * Anything else must be a column name of the target table (D-038).
  */
 const COMMAND_FIELDS = new Set([
+  // What a template given to people takes the place of, and a grant's switch (D-610).
+  'replaces',
+  'is_active',
   'expected_version',
   'changes',
   'acknowledged_rule_ids',
@@ -142,6 +145,8 @@ const INPUT_TABLES: Record<string, Target> = {
   UpdateRankRoleBindingInput: { table: 'rank_role_bindings' },
   ArchiveRankRoleBindingInput: { table: 'rank_role_bindings' },
   GrantAccessInput: { table: 'access_grants' },
+  AssignAccessInput: { table: 'access_grants', nested: { grants: 'access_grants' } },
+  SetAccessActiveInput: { table: 'access_grants' },
   RevokeAccessInput: { table: 'access_grants' },
   CreateTagCategoryInput: { table: 'tag_categories' },
   UpdateTagCategoryInput: { table: 'tag_categories' },
@@ -402,7 +407,7 @@ describe('row checks on inputs', () => {
   })
 
   it('accepts only valid, distinct permission pairs on roles (D-040)', () => {
-    const role = { id: ID.a, name: 'role', description: null, color_key: null }
+    const role = { id: ID.a, name: 'role', description: null, color_key: null, reach: null, reach_level_id: null }
     const approve = { resource: 'leaves', action: 'approve' }
     expect(CreateRoleInput.safeParse({ ...role, permissions: [approve] }).success).toBe(true)
     expect(
