@@ -72,16 +72,18 @@ export function MessagesDrawer({ onClose }: { readonly onClose: () => void }) {
   const messages = sent.status === 'ready' ? sent.value : NO_SOLDIERS
   return (
     <StopDrawer title={t('messages.title')} opensAt="full" onClose={onClose}>
-      <ChoiceRow labelKey="messages.to" name="to" value={to} options={options} onChange={setTo} error={null} />
-      <TextAreaField
-        labelKey="messages.body"
-        name="body"
-        value={body}
-        onChange={(value) => {
-          setBody(value.slice(0, ANNOUNCEMENT_MAX_LENGTH))
-        }}
-        error={null}
-      />
+      <div className="flex flex-col gap-lg">
+        <ChoiceRow labelKey="messages.to" name="to" value={to} options={options} onChange={setTo} error={null} />
+        <TextAreaField
+          labelKey="messages.body"
+          name="body"
+          value={body}
+          onChange={(value) => {
+            setBody(value.slice(0, ANNOUNCEMENT_MAX_LENGTH))
+          }}
+          error={null}
+        />
+      </div>
       {messages.length === 0 ? null : (
         <section aria-label={t('messages.sentTitle')} className="flex flex-col">
           <h3 className="text-small font-bold text-text-muted">{t('messages.sentTitle')}</h3>

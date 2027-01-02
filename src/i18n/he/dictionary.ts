@@ -1082,7 +1082,7 @@ export const dictionary = {
     kindAwaitingMe: 'בקשות שממתינות לאישור שלי',
     denied: 'ההתראות חסומות בדפדפן. אפשר לאפשר אותן בהגדרות האתר.',
     iosInstall: 'כדי לקבל התראות באייפון יש להתקין את האפליקציה',
-    awaitingEach: 'כל בקשה',
+    awaitingEach: 'הכול',
     awaitingDynamic: 'דינמי',
     awaitingOff: 'כבוי',
     dynamicSoon: 'להיום ולמחר מיד, והשאר בסיכום ב־',
