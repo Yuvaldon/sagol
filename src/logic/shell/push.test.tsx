@@ -254,6 +254,12 @@ describe('the kinds (D-358)', () => {
       await Promise.all([result.current.setKind('my_request', false), result.current.setKind('awaiting_me', false)])
     })
     expect(row.preferences.notifications).toMatchObject({ my_request: false, awaiting_me: false })
+    // One choice of three over the kind and its pace (D-571); off keeps the pace for when it comes back.
+    await waitFor(() => expect(result.current.awaiting).toBe('off'))
+    await act(() => result.current.setAwaiting('each'))
+    await waitFor(() => expect(result.current.awaiting).toBe('each'))
+    await act(() => result.current.setAwaiting('off'))
+    expect(row.preferences.notifications).toMatchObject({ my_request: false, awaiting_me: false, awaiting_pace: 'each' })
   })
 })
 
