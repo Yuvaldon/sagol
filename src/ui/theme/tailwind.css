@@ -971,7 +971,7 @@
   }
 
   &[data-own-day='under'] {
-    top: calc((var(--air) + var(--spacing-badge) + 0.5px) * (1 - var(--own-open)));
+    top: calc((var(--air) + var(--spacing-badge)) * (1 - var(--own-open)));
     height: calc(2.4px + (100% - 2.4px) * var(--own-open));
     opacity: calc(var(--own-under) + (var(--own-full) - var(--own-under)) * var(--strength));
   }

@@ -122,6 +122,17 @@ function dayUnder(event: { readonly clientX: number }, element: HTMLElement, cou
 
 const NO_LEAVES: readonly BoardLeave[] = []
 
+/** Spans by their first day, those that touch as one. */
+function joined(spans: readonly DaySpan[]): DaySpan[] {
+  const whole: DaySpan[] = []
+  for (const span of spans.toSorted((one, other) => one.start - other.start)) {
+    const before = whole.at(-1)
+    if (before !== undefined && span.start <= before.end + 1) whole[whole.length - 1] = { start: before.start, end: Math.max(before.end, span.end) }
+    else whole.push(span)
+  }
+  return whole
+}
+
 /** What a row draws, over all the days that are read. */
 function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<PhoneRowProps, 'item' | 'days' | 'today' | 'leaves' | 'moves'>) {
   return useMemo(() => {
@@ -140,7 +151,7 @@ function useDrawnRow({ item, days, today, leaves = NO_LEAVES, moves }: Pick<Phon
     )
     const below = new Set(signs.flatMap(({ sign }, index) => ((lanes[index] ?? 0) > 0 ? [sign.leave.id] : [])))
     return {
-      present: bars([...absences, ...signs.filter(({ sign }) => sign.kind === 'waiting' || sign.kind === 'given_back').map(({ span }) => span)], item.inScope),
+      present: bars(joined([...absences, ...signs.filter(({ sign }, index) => lanes[index] === 0 && (sign.kind === 'waiting' || sign.kind === 'given_back')).map(({ span }) => span)]), item.inScope),
       pills: signs.map(({ sign, span }, index) => ({ sign, span, lane: lanes[index] ?? 0, at: signEdges(span, absences, days.length) })),
       // The leaves pressed on the row itself; one with a line of its own is pressed there. The last stands on top.
       onRow: byPrecedence(leaves.filter((leave) => !below.has(leave.id)))
