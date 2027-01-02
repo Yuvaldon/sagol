@@ -46,6 +46,10 @@
 --
 -- Revision 3.4 changes vs revision 3.3
 --   + leave_notes: a note to oneself on a declined request, for its author alone (D-534)
+--
+-- Revision 3.5 changes vs revision 3.4
+--   + announcements, announcement_reads: a message of an administrator, read once (D-576)
+--   + push_summaries: the days whose summary went out (D-572)
 -- =============================================================================
 
 -- Extensions live outside the app's schema (D-188).
@@ -757,6 +761,40 @@ CREATE TABLE IF NOT EXISTS "change_counters" (
 	"last_seq" INTEGER NOT NULL DEFAULT 0,
 	PRIMARY KEY("organization_id"),
 	CONSTRAINT "change_counters_last_seq_check" CHECK ("last_seq" >= 0)
+);
+
+-- -----------------------------------------------------------------------------
+-- A message to the unit's people, and the day's summary (D-576, D-572)
+-- -----------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS "announcements" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"author_id" UUID NOT NULL REFERENCES "soldiers"("id"),
+	"soldier_id" UUID REFERENCES "soldiers"("id"),
+	"body" VARCHAR(500) NOT NULL,
+	"created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	"archived_at" TIMESTAMPTZ,
+	PRIMARY KEY("id")
+);
+
+CREATE TABLE IF NOT EXISTS "announcement_reads" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"announcement_id" UUID NOT NULL REFERENCES "announcements"("id"),
+	"soldier_id" UUID NOT NULL REFERENCES "soldiers"("id"),
+	"read_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY("id"),
+	CONSTRAINT "announcement_reads_once_key" UNIQUE ("announcement_id", "soldier_id")
+);
+
+CREATE TABLE IF NOT EXISTS "push_summaries" (
+	"id" UUID NOT NULL DEFAULT gen_random_uuid(),
+	"organization_id" UUID NOT NULL REFERENCES "organizations"("id"),
+	"day" DATE NOT NULL,
+	"sent_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	PRIMARY KEY("id"),
+	CONSTRAINT "push_summaries_day_key" UNIQUE ("organization_id", "day")
 );
 
 -- -----------------------------------------------------------------------------

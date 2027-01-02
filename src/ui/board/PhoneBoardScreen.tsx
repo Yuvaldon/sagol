@@ -127,7 +127,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
           </div>
         </header>
       )}
-      {plain || focusMode.on || builds || (screens !== null && screens.whose.person !== null) ? null : <ChosenConditions />}
+      {plain || focusMode.on || builds ? null : <ChosenConditions phone />}
       {scope.ready && scope.none ? <RoutineBand /> : null}
       <div className="below-bars relative min-h-none flex-1">{children}</div>
       {focusMode.on ? (

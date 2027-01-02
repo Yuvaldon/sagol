@@ -67,6 +67,16 @@ export type LeaveId = z.infer<typeof LeaveId>
 export const LeaveEventId = z.uuid().brand<'LeaveEventId'>()
 export type LeaveEventId = z.infer<typeof LeaveEventId>
 
+/** One message of an administrator to the unit's people (D-576). */
+export const AnnouncementId = z.uuid().brand<'AnnouncementId'>()
+export type AnnouncementId = z.infer<typeof AnnouncementId>
+
+export const AnnouncementReadId = z.uuid().brand<'AnnouncementReadId'>()
+export type AnnouncementReadId = z.infer<typeof AnnouncementReadId>
+
+export const PushSummaryId = z.uuid().brand<'PushSummaryId'>()
+export type PushSummaryId = z.infer<typeof PushSummaryId>
+
 /** One person's note to themself on a leave (D-534). */
 export const LeaveNoteId = z.uuid().brand<'LeaveNoteId'>()
 export type LeaveNoteId = z.infer<typeof LeaveNoteId>

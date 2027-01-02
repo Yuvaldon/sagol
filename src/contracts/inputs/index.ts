@@ -4,6 +4,7 @@
 export { AcknowledgedRuleIds, ExpectedVersion } from './common'
 export * from './organization'
 export * from './accounts'
+export * from './announcements'
 export * from './hierarchy'
 export * from './soldiers'
 export * from './permissions'

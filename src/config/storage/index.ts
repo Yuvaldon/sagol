@@ -36,6 +36,8 @@ export const DEVICE_KEYS = {
   rowSize: `${STORAGE_PREFIX}.row-size`,
   /** The install offer after sign-in was answered, by installing or by "not now" (D-274). */
   installAnswered: `${STORAGE_PREFIX}.install-answered`,
+  /** The invitation to notifications at entry was answered on this phone, by a yes or by "not now" (D-575). */
+  notificationsAnswered: `${STORAGE_PREFIX}.notifications-answered`,
   /** Where the testing tools' button was left (D-507). */
   testingTools: `${STORAGE_PREFIX}.testing-tools`,
   /** The units drawer shows the tree as a chart, not a list (D-318). */

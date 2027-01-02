@@ -53,6 +53,12 @@ describe('a push (D-357)', () => {
     expect(worker.shown[1]?.options).toMatchObject({ body: `2 ${he.notifications.push.awaitingMany}`, tag: 'awaiting_me', data: { url: '/?page=requests' } })
   })
 
+  it('says that there is a message and from whom, and opens the app on it (D-576)', async () => {
+    const worker = registration()
+    await onPush({ kind: 'message', author_name: 'דן כהן' }, worker, false)
+    expect(worker.shown[0]?.options).toMatchObject({ body: `${he.notifications.push.message}דן כהן`, tag: 'message', data: { url: '/' } })
+  })
+
   it('shows nothing for a payload the contract refuses', async () => {
     const worker = registration()
     await onPush({ kind: 'my_request', leave_id: LEAVE }, worker, false)

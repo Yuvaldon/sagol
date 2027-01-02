@@ -1,21 +1,46 @@
 import { NotificationKind } from '@contracts'
-import { t, type I18nKey } from '@i18n'
-import { useDeviceNotifications, useNotificationKinds } from '@logic'
+import { t } from '@i18n'
+import { useDeviceNotifications, useNotificationKinds, type AwaitingChoice } from '@logic'
 import { Bell } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { Card } from '../../kit/Card'
+import { Segmented, type SegmentedOption } from '../../primitives/Segmented'
 import { SwitchField } from '../../primitives/SwitchField'
 import { useInboxAccess } from '../inboxAccess'
 import { useReportPreferenceSave } from '../preferenceFailure'
+import { dynamicWords } from './pace'
 
 // "התראות" on "אני" (D-356): this device's switch, then the kinds the soldier wants on all of their devices. The card
 // exists only where the browser can push and the app has its key (D-076); iOS offers push to the installed app only,
 // so there the card points at installing it.
 
-const KIND_KEYS: Readonly<Record<NotificationKind, I18nKey>> = {
-  my_request: 'notifications.kindMyRequest',
-  awaiting_me: 'notifications.kindAwaitingMe',
+const PACES: readonly SegmentedOption<AwaitingChoice>[] = [
+  { id: 'each', label: 'notifications.awaitingEach' },
+  { id: 'dynamic', label: 'notifications.awaitingDynamic' },
+  { id: 'off', label: 'notifications.awaitingOff' },
+]
+
+/** When a request that awaits the soldier's approval is told (D-571): one choice of three. */
+function Awaiting() {
+  const { awaiting, setAwaiting } = useNotificationKinds()
+  const reportSave = useReportPreferenceSave()
+  if (awaiting === null) return null
+  return (
+    <div className="flex flex-col gap-xs">
+      <p className="text-control font-semibold">{t('notifications.kindAwaitingMe')}</p>
+      <Segmented
+        labelKey="notifications.kindAwaitingMe"
+        options={PACES}
+        value={awaiting}
+        wide
+        onChange={(choice) => {
+          reportSave(setAwaiting(choice))
+        }}
+      />
+      {awaiting === 'dynamic' ? <p className="text-small text-text-muted">{dynamicWords()}</p> : null}
+    </div>
+  )
 }
 
 /** On its own card, or as plain rows inside a menu (`plain`, D-536). */
@@ -47,7 +72,6 @@ export function NotificationSettings({ onIosInstall, plain = false }: { readonly
 
   const on = availability === 'on'
   const denied = availability === 'denied'
-  const offered = NotificationKind.options.filter((kind) => kind !== NotificationKind.enum.awaiting_me || approves)
   return (
     <Ground plain={plain}>
       <SwitchField
@@ -61,20 +85,18 @@ export function NotificationSettings({ onIosInstall, plain = false }: { readonly
         }}
       />
       {denied ? <p className="text-small text-text-muted">{t('notifications.denied')}</p> : null}
-      {on
-        ? offered.map((kind) => (
-            <SwitchField
-              key={kind}
-              labelKey={KIND_KEYS[kind]}
-              name={`notifications_${kind}`}
-              value={kinds?.[kind] === true}
-              isDisabled={kinds === null}
-              onChange={(value) => {
-                reportSave(setKind(kind, value))
-              }}
-            />
-          ))
-        : null}
+      {on ? (
+        <SwitchField
+          labelKey="notifications.kindMyRequest"
+          name={`notifications_${NotificationKind.enum.my_request}`}
+          value={kinds?.my_request === true}
+          isDisabled={kinds === null}
+          onChange={(value) => {
+            reportSave(setKind(NotificationKind.enum.my_request, value))
+          }}
+        />
+      ) : null}
+      {on && approves ? <Awaiting /> : null}
     </Ground>
   )
 }

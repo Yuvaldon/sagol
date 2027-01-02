@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import { AccountLinkRequest, PushSubscriptionRecord, SoldierAccount, SoldierPreferencesRecord } from './entities/accounts'
 import { Deployment, DeploymentMember } from './entities/deployments'
 import { Unit, UnitLevel } from './entities/hierarchy'
+import { Announcement, AnnouncementRead, PushSummary } from './entities/announcements'
 import { Leave, LeaveBatch, LeaveComment, LeaveEvent, LeaveNote, LeaveType, LeaveTypeGroup } from './entities/leaves'
 import { Organization } from './entities/organization'
 import { AccessGrant, RankRoleBinding, Role, RolePermission } from './entities/permissions'
@@ -55,6 +56,9 @@ export const TABLE_SCHEMAS = {
   report_confirmations: ReportConfirmation,
   change_counters: ChangeCounter,
   push_subscriptions: PushSubscriptionRecord,
+  push_summaries: PushSummary,
+  announcements: Announcement,
+  announcement_reads: AnnouncementRead,
 } as const satisfies Record<string, z.ZodObject>
 
 export type TableName = keyof typeof TABLE_SCHEMAS

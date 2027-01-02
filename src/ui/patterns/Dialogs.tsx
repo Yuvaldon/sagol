@@ -68,6 +68,25 @@ export function SmallDialog({
   )
 }
 
+/** What someone wrote, to be read: it stands until it is answered, and nothing but its button puts it away. */
+export function ReadDialog({ title, body, confirmKey, onConfirm }: { readonly title: string; readonly body: string; readonly confirmKey: I18nKey; readonly onConfirm: () => void }) {
+  return (
+    <ModalOverlay isOpen isKeyboardDismissDisabled className={OVERLAY}>
+      <Modal className={SURFACE}>
+        <Dialog className={BODY}>
+          <Heading slot="title" className="text-small font-bold text-text-muted">
+            {title}
+          </Heading>
+          <p className={`${CONTENT} text-heading whitespace-pre-line`}>{body}</p>
+          <Button variant="wide" onPress={onConfirm}>
+            {t(confirmKey)}
+          </Button>
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  )
+}
+
 export interface InfoDialogProps {
   readonly titleKey: I18nKey
   readonly hintKey: I18nKey

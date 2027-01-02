@@ -31,11 +31,14 @@ function supportsPush(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 }
 
-export function createBrowserPush(publicKey: string | null): PushPort {
-  if (publicKey === null) return UNSUPPORTED
+/**
+ * `askKey` answers the key to subscribe with, or NULL where no push is sent (D-574). It is asked once, and only for a browser
+ * that could use it.
+ */
+export function createBrowserPush(askKey: () => Promise<string | null>): PushPort {
   // Safari on iOS offers push to the installed app only (iOS 16.4).
-  if (isIos() && !isStandalone()) return { ...UNSUPPORTED, current: () => 'ios_install' }
-  if (!supportsPush()) return UNSUPPORTED
+  const needsInstall = isIos() && !isStandalone()
+  if (!needsInstall && !supportsPush()) return UNSUPPORTED
 
   const listeners = new Set<() => void>()
   // Until the worker is ready nothing is known, and the group waits hidden; a page with no worker stays so.
@@ -47,9 +50,30 @@ export function createBrowserPush(publicKey: string | null): PushPort {
     for (const listener of listeners) listener()
   }
 
+  let key: Promise<string | null> | null = null
+  const keyOnce = () => (key ??= askKey())
+
+  if (needsInstall) {
+    void keyOnce().then((publicKey) => {
+      change(publicKey === null ? 'unsupported' : 'ios_install')
+    })
+    return {
+      ...UNSUPPORTED,
+      subscribe(listener) {
+        listeners.add(listener)
+        return () => {
+          listeners.delete(listener)
+        }
+      },
+      current: () => state,
+    }
+  }
+
   const registration = (): Promise<ServiceWorkerRegistration> => navigator.serviceWorker.ready
 
   async function refresh(): Promise<void> {
+    await registration()
+    if ((await keyOnce()) === null) return change('unsupported')
     if (Notification.permission === 'denied') return change('denied')
     const subscription = await (await registration()).pushManager.getSubscription()
     change(subscription === null || Notification.permission !== 'granted' ? 'off' : 'on')
@@ -75,7 +99,8 @@ export function createBrowserPush(publicKey: string | null): PushPort {
     current: () => state,
     async enable() {
       const permission = await Notification.requestPermission()
-      if (permission !== 'granted') {
+      const publicKey = await keyOnce()
+      if (permission !== 'granted' || publicKey === null) {
         await refresh()
         return null
       }

@@ -1,5 +1,5 @@
 import { CALENDAR_DATE_ZONE, DATE_FORMATS, DATE_LOCALE, PANEL_IDS, ROUTES, SEARCH_PARAMS, type PageId } from '@config'
-import { NotificationKind, type CalendarDate, type PushOutcome, type PushPayload } from '@contracts'
+import { NotificationKind, PUSH_MESSAGE, type CalendarDate, type PushOutcome, type PushPayload } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import { DateFormatter, getDayOfWeek, parseDate } from '@internationalized/date'
 
@@ -71,6 +71,10 @@ function urlOf(panel: string, entity: string | null): string {
 
 export function pushNotice(payload: PushPayload, staging: boolean): PushNotice {
   const title = t(staging ? 'app.stagingName' : 'app.name')
+  if (payload.kind === PUSH_MESSAGE) {
+    // Its words wait in the app, which opens on them (D-576).
+    return { title, body: t('notifications.push.message') + payload.author_name, tag: PUSH_MESSAGE, url: ROUTES.workspace }
+  }
   const days = daysText(payload.start_date, payload.end_date)
   const many = payload.count > 1
   if (payload.kind === NotificationKind.enum.my_request) {

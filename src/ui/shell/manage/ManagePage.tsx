@@ -11,6 +11,7 @@ import {
   useRosterPermissions,
   useRotationScope,
   useRoundPlanning,
+  useSentMessages,
   useSetupAccess,
   useSetupProgress,
   useShellPlace,
@@ -32,6 +33,7 @@ import { PageFrame, PageHead, PageHeading } from '../PageFrame'
 import { AddSoldiersPage } from './AddSoldiersPage'
 import { useScreens } from '../screens/screens'
 import { JoinsPage } from './JoinsPage'
+import { MessagesDrawer } from './MessagesDrawer'
 import { PageTop } from './PageTop'
 import { DESIGNED_TOOLS, KEPT_TOOLS, ROUND_ROW_AFTER, useInboxEntry, useSettingsSections } from './rows'
 import { RulesPage } from './RulesPage'
@@ -160,6 +162,20 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
   const inbox = queues && requests !== null ? rowOf(requests) : null
   const tree = rowOf(setup.get('units'))
   const kept = [...(inbox === null ? [] : [inbox]), ...(tree === null ? [] : [tree]), ...KEPT_TOOLS.map((module) => rowOf(work.get(module))).filter((row) => row !== null)]
+  // A message to the people is the administrator's alone: whoever may not send is refused the list, and has no row (D-576).
+  const paired = useScreens() !== null
+  const { sent } = useSentMessages()
+  const [writing, setWriting] = useState(false)
+  const messages =
+    paired && sent.status === 'ready' ? (
+      <Row
+        labelKey="messages.title"
+        value={null}
+        onPress={() => {
+          setWriting(true)
+        }}
+      />
+    ) : null
   const opener = useOpener(SETTINGS_OPENER)
   // Only the index takes the keyboard back on its row: the column beside an open page must not take it while it opens.
   const settingsRef = current === null ? opener.ref : undefined
@@ -172,6 +188,7 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
     <>
       {designed.length > 0 ? <ul className="flex flex-col">{designed}</ul> : null}
       <ul className="flex flex-col">
+        {messages}
         {kept}
         {sections.length > 0 ? (
           <Row
@@ -188,6 +205,13 @@ function ToolRows({ current }: { readonly current: PageId | null }) {
           </SetupProgress>
         ) : null}
       </ul>
+      {writing ? (
+        <MessagesDrawer
+          onClose={() => {
+            setWriting(false)
+          }}
+        />
+      ) : null}
     </>
   )
 }

@@ -39,6 +39,7 @@ export interface DataPort {
     | 'leave_events'
     | 'leave_comments'
     | 'leave_notes'
+    | 'announcements'
     | 'availability_rules'
     | 'property_definitions'
     | 'report_confirmations'
@@ -66,6 +67,7 @@ export interface DataPort {
     readonly leaves: Pick<DataCommands['leaves'], 'create' | 'createBatch' | 'createMany' | 'createForSoldiers' | 'duplicate' | 'update' | 'transition' | 'askChange' | 'answerChange'>
     readonly leave_comments: DataCommands['leave_comments']
     readonly leave_notes: DataCommands['leave_notes']
+    readonly announcements: DataCommands['announcements']
     readonly availability_rules: DataCommands['availability_rules']
     readonly property_definitions: DataCommands['property_definitions']
     readonly day_reports: DataCommands['day_reports']

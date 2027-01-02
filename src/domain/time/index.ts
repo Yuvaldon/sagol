@@ -19,6 +19,11 @@ export function todayIn(timezone: string, now: Timestamp): CalendarDate {
   return toCalendarDate(parseAbsolute(now, timezone)).toString()
 }
 
+/** The whole hour of the day in `timezone` at the instant `now`, 0 to 23. */
+export function hourIn(timezone: string, now: Timestamp): number {
+  return parseAbsolute(now, timezone).hour
+}
+
 /** A clock for an organization: `today` is derived from `now` in its time zone. */
 export function clockAt(timezone: string, now: Timestamp): Clock {
   return { today: todayIn(timezone, now), now }

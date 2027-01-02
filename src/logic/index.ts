@@ -16,7 +16,7 @@ export type {
   ViewAsPort,
 } from './ports'
 export { useAppUpdate, useInstallInvitation, useInstallOffer, useVersion } from './shell/hooks'
-export { useDeviceNotifications, useNotificationKinds, type DeviceNotifications, type NotificationKinds } from './shell/push'
+export { useDeviceNotifications, useNotificationKinds, type AwaitingChoice, type DeviceNotifications, type NotificationKinds } from './shell/push'
 export { useReadUpdates, useMyUpdates, type MyUpdateLine, type MyUpdates } from './leaves/updatesHooks'
 export {
   daysFrom,
@@ -29,6 +29,8 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
+export { useSentMessages, useUnreadMessage, type SentMessages, type UnreadMessage } from './shell/announcements'
+export { useNotificationInvitation, type InvitationWay, type NotificationInvitation } from './shell/invitation'
 export { usePeopleLists, useWaiting, type PeopleLists, type Waiting } from './shell/waiting'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
 export { useDayPart, useMyFirstName, useMyMove } from './home/greeting'
@@ -749,4 +751,5 @@ export {
 } from './roster/cardEdit'
 export { changedSelection, heldByMany, useSetTagsOfMany, useTagSetters, type HeldBy, type ManyTagsRequest, type TagAnswer, type TagAnswers } from './tags/many'
 export { PEOPLE_SORTS, type PeopleSort } from './view-state/peopleOptions'
-export { usePeopleView, type PeopleView, type PeopleViewState } from './view-state/people'
+export { usePeopleView, type PeopleView, type PeopleOption,
+  type PeopleViewState } from './view-state/people'

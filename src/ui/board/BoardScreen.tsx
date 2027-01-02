@@ -1,6 +1,7 @@
+import { FEATURE_IDS } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { useRotationScope, useSavedViews, useToday } from '@logic'
+import { useFeature, useRotationScope, useSavedViews, useToday } from '@logic'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -11,6 +12,7 @@ import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { RoutineBand } from './RoutineBand'
 import { BoardOptions } from './BoardOptions'
+import { ChosenConditions } from './ChosenConditions'
 import { ProfileMenu } from '../shell/screens/ProfileMenu'
 import { useScreens } from '../shell/screens/screens'
 import { WhoSwitch } from '../shell/screens/WhoSwitch'
@@ -157,6 +159,7 @@ export interface BoardScreenProps {
 
 export function BoardScreen({ head, tray = null, children }: BoardScreenProps) {
   const focusMode = useFocusMode()
+  const builds = useFeature(FEATURE_IDS.ruleBuilder)
   const { view } = useBoardView()
   const saved = useSavedViews(view)
   const scope = useRotationScope()
@@ -179,6 +182,7 @@ export function BoardScreen({ head, tray = null, children }: BoardScreenProps) {
   return (
     <div className="flex h-full flex-col">
       {focusMode.on ? <FocusCapsule title={title} /> : <Head {...head} onSavedViews={openSaved} />}
+      {focusMode.on || builds ? null : <ChosenConditions phone={false} />}
       {scope.ready && scope.none ? <RoutineBand /> : null}
       {/* The head is in the flow: what scrolls below it starts at its own top. */}
       <div className="below-bars relative min-h-none flex-1">{children}</div>

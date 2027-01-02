@@ -174,6 +174,7 @@ const INPUT_TABLES: Record<string, Target> = {
   AnswerLeaveChangeInput: { table: 'leaves' },
   AddLeaveCommentInput: { table: 'leave_comments' },
   SaveLeaveNoteInput: { table: 'leave_notes' },
+  SendAnnouncementInput: { table: 'announcements' },
   EditLeaveCommentInput: { table: 'leave_comments' },
   ArchiveLeaveCommentInput: { table: 'leave_comments' },
   CreateDeploymentInput: { table: 'deployments' },
@@ -455,10 +456,10 @@ describe('import and export (D-050)', () => {
     expect(ImportCommand.options).toHaveLength(ImportOperation.options.length)
   })
 
-  it('exports every table but the devices, which belong to the browsers (D-351), the notes to oneself (D-534), and the derived counter (D-373)', () => {
+  it('exports every table but the messages and the sent summaries (D-572, D-576), the devices, which belong to the browsers (D-351), the notes to oneself (D-534), and the derived counter (D-373)', () => {
     expect(Object.keys(OrganizationExport.shape.tables.shape).sort()).toEqual(
       Object.keys(TABLE_SCHEMAS)
-        .filter((table) => table !== 'push_subscriptions' && table !== 'leave_notes' && table !== 'change_counters')
+        .filter((table) => !['push_subscriptions', 'push_summaries', 'announcements', 'announcement_reads', 'leave_notes', 'change_counters'].includes(table))
         .sort(),
     )
   })
@@ -523,7 +524,7 @@ describe('auth and session (D-048)', () => {
     expect(Session.safeParse({ status: 'linked', identity }).success).toBe(false)
   })
 
-  it('has one repository per table but the push subscriptions, which nothing reads back (D-351)', () => {
-    expectTypeOf<keyof DataRepositories>().toEqualTypeOf<Exclude<TableName, 'push_subscriptions'>>()
+  it('has one repository per table but the push subscriptions, the sent summaries and who read a message, which nothing reads back (D-351, D-572, D-576)', () => {
+    expectTypeOf<keyof DataRepositories>().toEqualTypeOf<Exclude<TableName, 'push_subscriptions' | 'push_summaries' | 'announcement_reads'>>()
   })
 })

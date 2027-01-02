@@ -1,5 +1,5 @@
 import { NOTIFICATIONS } from '@config'
-import { type NotificationKind, type Result } from '@contracts'
+import type { NotificationKind, NotificationPace, Result } from '@contracts'
 import { useMutation } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import type { PushAvailability, PushPort, DataPort } from '../ports'
@@ -38,6 +38,8 @@ export interface DeviceNotifications {
   /** Unsubscribes the browser, then the server (D-356). */
   readonly disable: () => Promise<Result<null>>
   readonly isPending: boolean
+  /** Whether they are on now, asked of the browser after a change and not of the last render. */
+  readonly isOn: () => boolean
 }
 
 /** The "התראות במכשיר הזה" switch (D-356). */
@@ -55,6 +57,7 @@ export function useDeviceNotifications(): DeviceNotifications {
     enable: () => mutation.mutateAsync(true),
     disable: () => mutation.mutateAsync(false),
     isPending: mutation.isPending,
+    isOn: () => push.current() === 'on',
   }
 }
 
@@ -105,7 +108,13 @@ export interface NotificationKinds {
   /** NULL while the preferences cannot be read, so the choice is not offered (D-076). */
   readonly kinds: Readonly<Record<NotificationKind, boolean>> | null
   readonly setKind: (kind: NotificationKind, on: boolean) => Promise<PreferenceSaved>
+  /** How what awaits the soldier's approval is told (D-571): the pace, or `off`. NULL as above. */
+  readonly awaiting: AwaitingChoice | null
+  readonly setAwaiting: (choice: AwaitingChoice) => Promise<PreferenceSaved>
 }
+
+/** One choice of three, of a kind that is on or off and, when it is on, has a pace. */
+export type AwaitingChoice = NotificationPace | 'off'
 
 /** Which kinds the soldier wants, on every device they subscribed (D-358). */
 export function useNotificationKinds(): NotificationKinds {
@@ -116,5 +125,11 @@ export function useNotificationKinds(): NotificationKinds {
     kinds,
     // Over the row as stored at save time: two quick switches both stay.
     setKind: (kind, on) => save.run((stored) => ({ notifications: { ...stored.notifications, [kind]: on } })),
+    awaiting: kinds === null ? null : kinds.awaiting_me ? kinds.awaiting_pace : 'off',
+    setAwaiting: (choice) =>
+      save.run((stored) => ({
+        // Turned off, the pace is kept for when it comes back.
+        notifications: { ...stored.notifications, awaiting_me: choice !== 'off', ...(choice === 'off' ? {} : { awaiting_pace: choice }) },
+      })),
   }
 }

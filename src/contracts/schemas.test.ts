@@ -123,7 +123,7 @@ describe('settings defaults (D-041)', () => {
       saved_views: [],
       start_view_id: null,
       updates_seen_at: null,
-      notifications: { my_request: true, awaiting_me: true },
+      notifications: { my_request: true, awaiting_me: true, awaiting_pace: 'dynamic' },
     })
   })
 
@@ -135,7 +135,7 @@ describe('settings defaults (D-041)', () => {
       saved_views: [],
       start_view_id: null,
       updates_seen_at: null,
-      notifications: { my_request: true, awaiting_me: true },
+      notifications: { my_request: true, awaiting_me: true, awaiting_pace: 'dynamic' },
     })
   })
 
@@ -152,7 +152,7 @@ describe('settings defaults (D-041)', () => {
       saved_views: [],
       start_view_id: null,
       updates_seen_at: null,
-      notifications: { my_request: true, awaiting_me: true },
+      notifications: { my_request: true, awaiting_me: true, awaiting_pace: 'dynamic' },
     })
   })
 
@@ -202,7 +202,7 @@ describe('settings defaults (D-041)', () => {
     const seen = '2026-11-13T08:00:00.000Z'
     const read = SoldierPreferences.parse({ updates_seen_at: seen, notifications: { awaiting_me: false } })
     expect(read.updates_seen_at).toBe(seen)
-    expect(read.notifications).toEqual({ my_request: true, awaiting_me: false })
+    expect(read.notifications).toEqual({ my_request: true, awaiting_me: false, awaiting_pace: 'dynamic' })
   })
 })
 
@@ -254,7 +254,7 @@ describe('the stored dashboard (D-349, D-361)', () => {
       saved_views: [],
       start_view_id: null,
       updates_seen_at: null,
-      notifications: { my_request: true, awaiting_me: true },
+      notifications: { my_request: true, awaiting_me: true, awaiting_pace: 'dynamic' },
     })
   })
 

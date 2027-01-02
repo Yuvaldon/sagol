@@ -33,6 +33,13 @@ export interface OptionAction {
   readonly stays?: boolean
 }
 
+/** One thing that is other than the default, in words that stand alone, and what puts it back (D-577). */
+export interface OptionChip {
+  readonly key: string
+  readonly text: string
+  readonly reset: () => void
+}
+
 export interface OptionRow {
   readonly key: string
   readonly labelKey: I18nKey
@@ -46,6 +53,8 @@ export interface OptionRow {
     readonly options: readonly OptionChoice[]
     readonly onChange: (key: string) => void
   }
+  /** What of the row is other than the default: each a capsule of the row under the head (`ChosenRow`). */
+  readonly chips?: readonly OptionChip[]
   /** What the level offers besides its choices. */
   readonly actions?: readonly OptionAction[]
 }

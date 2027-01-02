@@ -76,6 +76,8 @@ export interface BoardFiltersState {
   readonly active: boolean
   /** Removes every condition of the filter row; the unit stays, as it is the scope and not a condition (D-173). */
   clearAll(): void
+  /** The conditions, the order and the grouping, all back to what the board starts with (D-577). */
+  startOver(): void
 }
 
 export function useBoardFilters(): BoardFiltersState {
@@ -85,12 +87,18 @@ export function useBoardFilters(): BoardFiltersState {
   const read = useMemo(() => readRules(filter), [filter])
   const leaves = search.leaves ?? NO_LEAVE_CONDITIONS
   const active = read.kind === 'other' || read.filter.rules.length > 0 || hasLeaveConditions(leaves) || search.presence !== undefined
-  const clearAll = useCallback(() => {
+  const none = useMemo(() => {
     // A filter the builder does not read has no unit it can keep (D-104).
     const unitId = read.kind === 'rules' ? read.filter.unitId : null
-    change({ filter: writeRules({ ...NO_RULES, unitId }), leaves: undefined, presence: undefined })
-  }, [read, change])
-  return { active, clearAll }
+    return { filter: writeRules({ ...NO_RULES, unitId }), leaves: undefined, presence: undefined }
+  }, [read])
+  const clearAll = useCallback(() => {
+    change(none)
+  }, [none, change])
+  const startOver = useCallback(() => {
+    change({ ...none, sort: undefined, order: undefined, sorts: undefined, group: undefined })
+  }, [none, change])
+  return { active, clearAll, startOver }
 }
 
 export interface TableSortState {
@@ -143,6 +151,8 @@ export interface SortRulesState {
   move(index: number, by: -1 | 1): void
   /** Writes a list as it is; the default leaves the param out. */
   set(rules: readonly SortRule[]): void
+  /** Back to the order the board starts with. */
+  reset(): void
 }
 
 /** The board's sort rules (D-313). */
@@ -162,6 +172,9 @@ export function useSortRules(): SortRulesState {
       rules,
       changed: !isDefaultSort(rules),
       set,
+      reset: () => {
+        set(DEFAULT_SORT_RULES)
+      },
       add: (target) => {
         if (rules.some((rule) => sameTarget(rule, target))) return
         set([...rules, { ...target, order: defaultRuleOrder(target) }])

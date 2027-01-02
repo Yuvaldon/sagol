@@ -8,6 +8,12 @@ export const NOTIFICATIONS = {
    * and two more for the taking back to reach the server.
    */
   answerHoldMs: 8_000,
+  /** A request that starts within this many days from today is told at once; a later one waits for the summary (D-571). */
+  soonDays: 1,
+  /** The hour of the day, in the organization's time, of the summary of what still waits for an answer (D-572). */
+  summaryHour: 20,
+  /** A summary that did not go out on its hour still goes within this many hours; the job knocks every hour (D-572). */
+  summaryWindowHours: 2,
   /** One command sends at most this many pushes, to stay inside the free plan's CPU per call (D-354). */
   maxPushesPerCommand: 150,
   /** A push the service could not deliver within this many seconds is dropped: a day-old update is in the app (D-411). */

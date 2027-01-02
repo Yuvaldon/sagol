@@ -1,5 +1,6 @@
 import {
   AccessGrantId,
+  AnnouncementId,
   AuthUserId,
   LeaveId,
   LeaveTypeGroupId,
@@ -24,7 +25,7 @@ import type { ContractHarness } from '../contract-tests/harness'
 import { seedActor, seedRotation } from '../contract-tests/support'
 import { createCommandGateway, type GatewayResponse } from './gateway'
 import { CATALOG_QUERY, catalogOf, createPostgresStore, type SqlClient, type StoreCatalog } from './postgresStore'
-import { createPushDispatch, type CommittedCall, type PushDevice, type PushSender } from './push'
+import { createPushDispatch, createPushSummary, type CommittedCall, type PushDevice, type PushSender } from './push'
 
 // The push dispatch (D-354, D-355) over the migrated schema: the gateway hands each committed call over, and the
 // dispatch reads who should hear about it from the committed state. The push service is a fake sender.
@@ -110,14 +111,15 @@ async function dispatchCommitted() {
   return calls.length
 }
 
-const pendingLeave = async () => {
+/** A request of Noa's, from tomorrow unless said otherwise: told at once to who keeps the choice as it comes (D-571). */
+const pendingLeave = async (start_date = '2026-11-09', end_date = '2026-11-10') => {
   const response = await command(owner, 'leaves', 'create', {
     id: LeaveId.parse(crypto.randomUUID()),
     soldier_id: noa.soldierId,
     leave_type_id: typeId,
     deployment_id: rotation,
-    start_date: '2026-11-15',
-    end_date: '2026-11-16',
+    start_date,
+    end_date,
     availability_effect_override: null,
     reason: null,
     properties: {},
@@ -201,7 +203,7 @@ describe('push dispatch (D-354, D-355)', () => {
     expect(sender.sent).toEqual([
       {
         endpoint: devices.ari.endpoint,
-        payload: expect.objectContaining({ kind: 'awaiting_me', soldier_name: 'Noa Cohen', count: 1, start_date: '2026-11-15' }),
+        payload: expect.objectContaining({ kind: 'awaiting_me', soldier_name: 'Noa Cohen', count: 1, start_date: '2026-11-09' }),
       },
     ])
     expect(logs).toEqual([JSON.stringify({ push: { sent: 1, gone: 0, failed: 0 } })])
@@ -319,5 +321,99 @@ describe('push dispatch (D-354, D-355)', () => {
     })
     await expect(broken({ identity: owner, viewAs: null, changes: [{ table: 'leave_events', ids: [crypto.randomUUID()] }] })).resolves.toBeUndefined()
     expect(logs).toEqual([JSON.stringify({ push: { code: 'dispatch_failed' } })])
+  })
+})
+
+describe('the pace and the summary of what awaits an answer (D-571, D-572)', () => {
+  const EVENING = '2026-11-08T18:00:00.000Z'
+  const summaryAt = (now: string) => createPushSummary({ transact, catalog, time: { now: () => now }, sender, log: (line) => logs.push(line) })
+  /** What Ari got: whoever else may answer hears of the same by their own choice. */
+  const toAri = () => sender.sent.filter((push) => push.endpoint === devices.ari.endpoint)
+  const choose = async (notifications: object) => {
+    const [stored] = await sql.unsafe('SELECT version FROM soldier_preferences WHERE soldier_id = $1', [ari.soldierId])
+    const preferences = SoldierPreferences.parse({ notifications })
+    valueOf((await command(ari.identity, 'accounts', 'updateMyPreferences', { expected_version: stored?.version ?? null, preferences })).result)
+  }
+
+  beforeEach(async () => {
+    await sql.unsafe('DELETE FROM push_summaries')
+    await sql.unsafe("UPDATE leaves SET status = 'cancelled', version = version + 1")
+    await choose({})
+    committed = []
+  })
+
+  it('keeps a later request for the summary, which goes once, at its hour, with what still waits', async () => {
+    await pendingLeave('2026-11-20', '2026-11-21')
+    await pendingLeave('2026-11-15', '2026-11-16')
+    await dispatchCommitted()
+    expect(toAri()).toEqual([])
+
+    await summaryAt('2026-11-08T17:00:00.000Z')()
+    expect(toAri()).toEqual([])
+    await summaryAt(EVENING)()
+    expect(toAri()).toEqual([
+      { endpoint: devices.ari.endpoint, payload: expect.objectContaining({ kind: 'awaiting_me', count: 2, soldier_name: 'Noa Cohen', start_date: '2026-11-15' }) },
+    ])
+    sender.sent = []
+    await summaryAt('2026-11-08T19:00:00.000Z')()
+    expect(toAri()).toEqual([])
+    await summaryAt('2026-11-09T18:00:00.000Z')()
+    expect(toAri()).toHaveLength(1)
+  })
+
+  it('is silent when nothing waits', async () => {
+    await summaryAt(EVENING)()
+    expect(toAri()).toEqual([])
+    expect(logs).toEqual([])
+  })
+
+  it('tells of each at once to who chose so, and then nothing in the evening', async () => {
+    await choose({ awaiting_pace: 'each' })
+    committed = []
+    await pendingLeave('2026-11-15', '2026-11-16')
+    await dispatchCommitted()
+    expect(toAri()).toHaveLength(1)
+    sender.sent = []
+    await summaryAt(EVENING)()
+    expect(toAri()).toEqual([])
+  })
+
+  it('never throws', async () => {
+    const broken = createPushSummary({ transact: () => Promise.reject(new Error('down')), catalog, time: { now: () => EVENING }, sender, log: (line) => logs.push(line) })
+    await expect(broken()).resolves.toBeUndefined()
+    expect(logs).toEqual([JSON.stringify({ push: { code: 'summary_failed' } })])
+  })
+})
+
+describe('a message of an administrator (D-576)', () => {
+  it('tells everyone that there is one, not what it says, and nothing more when it is read or taken back', async () => {
+    const id = AnnouncementId.parse(crypto.randomUUID())
+    valueOf((await command(owner, 'announcements', 'send', { id, soldier_id: null, body: 'Bring your boots' })).result)
+    await dispatchCommitted()
+    expect(sender.sent).toContainEqual({ endpoint: devices.ari.endpoint, payload: { kind: 'message', author_name: 'Dana Levi' } })
+    expect(sender.sent.map((push) => push.endpoint)).not.toContain(devices.owner.endpoint)
+    sender.sent = []
+    await command(ari.identity, 'announcements', 'read', { id })
+    await command(owner, 'announcements', 'takeBack', { id })
+    expect(await dispatchCommitted()).toBe(2)
+    expect(sender.sent).toEqual([])
+  })
+})
+
+describe('a turn of a rotation (D-573)', () => {
+  it('is put in with no push to its soldier', async () => {
+    valueOf((await command(noa.identity, 'notifications', 'subscribe', devices.noa)).result)
+    const [turn] = await sql.unsafe('SELECT t.id FROM leave_types t JOIN leave_type_groups g ON g.id = t.group_id WHERE g.is_rotation_leave')
+    const created = (leave_type_id: LeaveTypeId, start_date: string) =>
+      command(owner, 'leaves', 'create', {
+        id: LeaveId.parse(crypto.randomUUID()), soldier_id: noa.soldierId, leave_type_id, deployment_id: rotation, start_date, end_date: start_date,
+        availability_effect_override: null, reason: null, properties: {}, as_approved: true, acknowledged_rule_ids: [], comment: null,
+      })
+    valueOf((await created(LeaveTypeId.parse(turn?.id), '2026-11-22')).result)
+    await dispatchCommitted()
+    expect(sender.sent).toEqual([])
+    valueOf((await created(typeId, '2026-11-24')).result)
+    await dispatchCommitted()
+    expect(sender.sent).toMatchObject([{ endpoint: devices.noa.endpoint, payload: { kind: 'my_request', outcome: 'created' } }])
   })
 })

@@ -2,7 +2,6 @@ import { ARCHIVE_ENTITY, NEW_ENTITY, PANEL_IDS } from '@config'
 import type { Soldier, SoldierId } from '@contracts'
 import { t } from '@i18n'
 import {
-  isGrouped,
   NO_GROUPING,
   UNIT_GROUPING,
   archivedRows,
@@ -25,11 +24,13 @@ import {
 } from '@logic'
 import { Search, SlidersHorizontal, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { ChosenRow } from '../../kit/ChosenRow'
 import { OptionsMenu, type OptionAction, type OptionRow } from '../../kit/OptionsMenu'
 import { SelectionTray, type TrayAction } from '../../kit/Tray'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { TextField } from '../../primitives/fields'
 import { useIsDesktop } from '../../patterns/media'
+import { peopleChips } from '../people/usePeopleOptions'
 import { PageFrame } from '../PageFrame'
 import { CapsuleButton } from './CapsuleButton'
 import { ArchiveManyDialog } from './ArchiveManyDialog'
@@ -53,11 +54,12 @@ function groupKeyOf(grouping: BoardGrouping): string {
 }
 
 function useOptionRows(view: PeopleViewState, list: PeopleList | null): OptionRow[] {
+  const order = t(view.sort === 'name' ? 'manage.people.sortName' : 'manage.people.sortRank')
   const sort: OptionRow = {
     key: 'sort',
     labelKey: 'manage.people.sort',
-    value: t(view.sort === 'name' ? 'manage.people.sortName' : 'manage.people.sortRank'),
-    changed: view.sort !== 'rank',
+    value: order,
+    ...peopleChips(view, 'sort', [t('manage.people.sort'), order].join(SEPARATOR)),
     choices: {
       selected: view.sort,
       options: [
@@ -76,11 +78,12 @@ function useOptionRows(view: PeopleViewState, list: PeopleList | null): OptionRo
     ...(list?.categories ?? []).map((category) => ({ grouping: { category: category.id }, label: category.name })),
   ]
   const applied = list?.grouping ?? null
+  const groups = groupings.find((choice) => applied !== null && groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? ''
   const group: OptionRow = {
     key: 'group',
     labelKey: 'manage.people.group',
-    value: groupings.find((choice) => applied !== null && groupKeyOf(choice.grouping) === groupKeyOf(applied))?.label ?? '',
-    changed: applied !== null && isGrouped(applied),
+    value: groups,
+    ...peopleChips(view, 'group', [t('manage.people.group'), groups].join(SEPARATOR)),
     choices: {
       selected: applied === null ? null : groupKeyOf(applied),
       options: groupings.map((choice) => ({ key: groupKeyOf(choice.grouping), label: choice.label })),
@@ -95,7 +98,7 @@ function useOptionRows(view: PeopleViewState, list: PeopleList | null): OptionRo
     key: 'inactive',
     labelKey: 'manage.people.inactive',
     value: shownHidden(view.inactive),
-    changed: view.inactive,
+    ...peopleChips(view, 'inactive', t('manage.people.inactive')),
     choices: {
       selected: view.inactive ? 'shown' : 'hidden',
       options: [
@@ -111,7 +114,7 @@ function useOptionRows(view: PeopleViewState, list: PeopleList | null): OptionRo
     key: 'days',
     labelKey: 'manage.people.days',
     value: shownHidden(view.days),
-    changed: !view.days,
+    ...peopleChips(view, 'days', [t('manage.people.days'), shownHidden(view.days)].join(SEPARATOR)),
     choices: {
       selected: view.days ? 'shown' : 'hidden',
       options: [
@@ -302,6 +305,7 @@ export function SoldiersPage({ name }: { readonly name: string }) {
           </>
         }
       />
+      <ChosenRow rows={rows} onClear={view.startOver} />
       {searching ? (
         // The field takes the keyboard as it opens: the search is what the press asked for.
         <TextField labelKey="manage.people.searchLabel" name="search" value={query} onChange={setQuery} error={null} autoFocus />

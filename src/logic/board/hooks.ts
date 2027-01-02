@@ -10,7 +10,7 @@ import { useTagCategories, useTags } from '../tags/hooks'
 import { usePlacementHints } from '../roster/hooks'
 import type { DayPresence } from '../view-state/boardMark'
 import { hasLeaveConditions, leaveMatches, type LeaveConditions } from '../view-state/conditions'
-import { appliedGrouping, groupsByCategory, sameGrouping, type BoardGrouping } from '../view-state/grouping'
+import { appliedGrouping, groupsByCategory, isGrouped, sameGrouping, type BoardGrouping } from '../view-state/grouping'
 import { useChangeSearch, useWorkspaceSearch } from '../view-state/search'
 import { DEFAULT_SORT_RULES, type SortRule } from '../view-state/sort-rules'
 import type { DateWindow } from '../view-state/window'
@@ -126,6 +126,10 @@ export interface BoardGroupingState {
   /** The categories the rows can be grouped by: live, `single`, in their order. */
   readonly categories: readonly TagCategory[]
   set(next: BoardGrouping): void
+  /** Whether the grouping asked for is other than the board's own. */
+  readonly changed: boolean
+  /** Back to the grouping the board starts with. */
+  reset(): void
 }
 
 /** The board's grouping (D-452): the URL's when it applies, else none (D-540). */
@@ -141,15 +145,20 @@ export function useBoardGrouping(): BoardGroupingState {
     [change],
   )
   return useMemo((): BoardGroupingState => {
-    if (categories.status !== 'ready') return { grouping: null, unavailable: null, categories: [], set }
+    const reset = () => {
+      change({ group: undefined })
+    }
+    if (categories.status !== 'ready') return { grouping: null, unavailable: null, categories: [], set, changed: false, reset }
     const grouping = appliedGrouping(held, categories.value)
     return {
+      changed: isGrouped(held ?? grouping),
+      reset,
       grouping,
       unavailable: held !== undefined && !sameGrouping(held, grouping) ? held : null,
       categories: categories.value.filter(groupsByCategory).sort((a, b) => a.sort_order - b.sort_order),
       set,
     }
-  }, [categories, held, set])
+  }, [categories, held, set, change])
 }
 
 const NO_SOLDIERS: readonly never[] = []

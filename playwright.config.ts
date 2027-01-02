@@ -65,7 +65,7 @@ export default defineConfig({
     {
       command: 'npm run dev -- --port 5175 --strictPort',
       url: SCREENS_URL,
-      env: { [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.screens, [ENV_VARIABLES.appStage]: APP_STAGES.staging },
+      env: { [ENV_VARIABLES.pushPublicKey]: SAMPLE_PUSH_PUBLIC_KEY, [ENV_VARIABLES.productScope]: PRODUCT_SCOPES.screens, [ENV_VARIABLES.appStage]: APP_STAGES.staging },
       reuseExistingServer: !onCi,
     },
     {

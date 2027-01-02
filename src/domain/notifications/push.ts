@@ -2,7 +2,9 @@ import {
   CommentVisibility,
   LeaveStatus,
   NotificationKind,
+  NotificationPace,
   PushOutcome,
+  type CalendarDate,
   type Leave,
   type LeaveComment,
   type LeaveEvent,
@@ -10,17 +12,24 @@ import {
   type LeaveId,
   type PushPayload,
   type SoldierId,
+  type Timestamp,
 } from '@contracts'
-import { changeStepOf } from '../leaves'
+import { changeStepOf, waitsForAnswer } from '../leaves'
 import { holdersOf, soldierTarget, type PolicyContext } from '../policy'
+import { addDays, compareDates, hourIn, todayIn } from '../time'
 
 // Who gets a push for one committed command (D-355): pure, over what the command wrote and the committed snapshot's
 // policy. One push per recipient and kind, however many leaves the command touched.
 
+/** What a push is decided by, of a leave. */
+export type WaitingLeave = Pick<Leave, 'id' | 'soldier_id' | 'start_date' | 'end_date' | 'status' | 'asked_change'>
+
 /** What one command wrote that may be news: its new events and comments, and the leaves they are on. */
 export interface PushCommandEffect {
   readonly actorId: SoldierId
-  readonly leaves: ReadonlyMap<LeaveId, Pick<Leave, 'id' | 'soldier_id' | 'start_date' | 'end_date'>>
+  readonly leaves: ReadonlyMap<LeaveId, WaitingLeave>
+  /** The turns of a rotation among them (D-573). */
+  readonly turns: ReadonlySet<LeaveId>
   readonly events: readonly LeaveEvent[]
   readonly comments: readonly LeaveComment[]
 }
@@ -29,6 +38,10 @@ export interface PushAudience {
   readonly policy: PolicyContext
   /** The soldier's own choice for the kind (D-358). */
   readonly wants: (soldierId: SoldierId, kind: NotificationKind) => boolean
+  /** When they hear of a request awaiting their approval (D-571). */
+  readonly paceOf: (soldierId: SoldierId) => NotificationPace
+  /** A leave that starts within this many days from today is told at once (D-571). */
+  readonly soonDays: number
   /** Soldiers with at least one subscription. */
   readonly subscribed: ReadonlySet<SoldierId>
 }
@@ -60,6 +73,11 @@ const OUTCOME_OF_EVENT: Readonly<Partial<Record<LeaveEventType, PushOutcome>>> =
 /** The outcome of an answer to a change the soldier asked for (D-557). */
 const OUTCOME_OF_CHANGE = { approved: PushOutcome.enum.change_approved, declined: PushOutcome.enum.change_declined } as const
 
+/** The first day of what waits: of the leave, or of the days asked for when they come before (D-557). */
+function firstDayOf({ start_date: start, asked_change: asked }: WaitingLeave): CalendarDate {
+  return asked !== null && compareDates(asked.start_date, start) < 0 ? asked.start_date : start
+}
+
 const APPROVE = { resource: 'leaves', action: 'approve' } as const
 
 export function pushRecipients(effect: PushCommandEffect, audience: PushAudience): PushRecipient[] {
@@ -73,7 +91,7 @@ export function pushRecipients(effect: PushCommandEffect, audience: PushAudience
     if (entry === undefined) mine.set(soldierId, { outcome, leave_ids: [leaveId] })
     else if (!entry.leave_ids.includes(leaveId)) entry.leave_ids.push(leaveId)
   }
-  const ask = (leave: Pick<Leave, 'id' | 'soldier_id'>) => {
+  const ask = (leave: WaitingLeave) => {
     let approvers = approversOf.get(leave.soldier_id)
     if (approvers === undefined) {
       approvers = holdersOf(audience.policy, APPROVE, soldierTarget(leave.soldier_id))
@@ -92,7 +110,8 @@ export function pushRecipients(effect: PushCommandEffect, audience: PushAudience
     if (leave === undefined || event.actor_id !== effect.actorId) continue
     if (event.event_type === 'created') {
       if (event.to_status === LeaveStatus.enum.pending) ask(leave)
-      else if (event.to_status === LeaveStatus.enum.approved) tell(leave.soldier_id, leave.id, PushOutcome.enum.created)
+      // A rotation is put in turn by turn: its turns are read in the app, and only a change of one is news (D-573).
+      else if (event.to_status === LeaveStatus.enum.approved && !effect.turns.has(leave.id)) tell(leave.soldier_id, leave.id, PushOutcome.enum.created)
       continue
     }
     // A change that was asked for waits as a request does; taken back, it is no news.
@@ -112,18 +131,62 @@ export function pushRecipients(effect: PushCommandEffect, audience: PushAudience
     tell(leave.soldier_id, leave.id, PushOutcome.enum.comment)
   }
 
-  const reaches = (soldierId: SoldierId, kind: NotificationKind) =>
-    audience.subscribed.has(soldierId) && audience.wants(soldierId, kind)
   const recipients: PushRecipient[] = []
   for (const [soldierId, entry] of mine) {
-    if (reaches(soldierId, NotificationKind.enum.my_request))
+    if (reaches(audience, soldierId, NotificationKind.enum.my_request))
       recipients.push({ soldier_id: soldierId, kind: NotificationKind.enum.my_request, ...entry })
   }
+  const lastSoonDay = addDays(audience.policy.clock.today, audience.soonDays)
+  const isSoon = (leaveId: LeaveId) => {
+    const leave = effect.leaves.get(leaveId)
+    return leave !== undefined && compareDates(firstDayOf(leave), lastSoonDay) <= 0
+  }
   for (const [soldierId, leaveIds] of awaiting) {
-    if (reaches(soldierId, NotificationKind.enum.awaiting_me))
-      recipients.push({ soldier_id: soldierId, kind: NotificationKind.enum.awaiting_me, leave_ids: leaveIds })
+    if (!reaches(audience, soldierId, NotificationKind.enum.awaiting_me)) continue
+    // What starts later waits for the day's summary, unless they chose to hear of every one (D-571).
+    const now = audience.paceOf(soldierId) === NotificationPace.enum.each ? leaveIds : leaveIds.filter(isSoon)
+    if (now.length > 0) recipients.push({ soldier_id: soldierId, kind: NotificationKind.enum.awaiting_me, leave_ids: now })
   }
   return recipients
+}
+
+function reaches({ subscribed, wants }: PushAudience, soldierId: SoldierId, kind: NotificationKind): boolean {
+  return subscribed.has(soldierId) && wants(soldierId, kind)
+}
+
+/**
+ * The day's summary (D-572): what still waits for an answer, to everyone who may give it and hears of it once a day. Who has
+ * nothing waiting gets none. The nearest leave first: the push describes it.
+ */
+export function summaryRecipients(leaves: readonly WaitingLeave[], audience: PushAudience): PushRecipient[] {
+  const waiting = leaves.filter(waitsForAnswer).toSorted((a, b) => compareDates(firstDayOf(a), firstDayOf(b)))
+  const of = new Map<SoldierId, LeaveId[]>()
+  const approversOf = new Map<SoldierId, SoldierId[]>()
+  for (const leave of waiting) {
+    const approvers = approversOf.get(leave.soldier_id) ?? holdersOf(audience.policy, APPROVE, soldierTarget(leave.soldier_id))
+    approversOf.set(leave.soldier_id, approvers)
+    for (const approver of approvers) {
+      if (approver === leave.soldier_id || audience.paceOf(approver) !== NotificationPace.enum.dynamic) continue
+      if (!reaches(audience, approver, NotificationKind.enum.awaiting_me)) continue
+      of.set(approver, [...(of.get(approver) ?? []), leave.id])
+    }
+  }
+  return [...of].map(([soldierId, leaveIds]) => ({ soldier_id: soldierId, kind: NotificationKind.enum.awaiting_me, leave_ids: leaveIds }))
+}
+
+export interface SummaryTime {
+  readonly timezone: string
+  readonly now: Timestamp
+  /** The hour of the day the summary goes out at. */
+  readonly hour: number
+  /** For how many hours a summary that did not go out may still go. */
+  readonly windowHours: number
+}
+
+/** The day whose summary is due at this moment, in the organization's own time; NULL at any other hour (D-572). */
+export function summaryDue({ timezone, now, hour, windowHours }: SummaryTime): CalendarDate | null {
+  const at = hourIn(timezone, now)
+  return at >= hour && at < hour + windowHours ? todayIn(timezone, now) : null
 }
 
 /** The push for one recipient, about the first of its leaves (D-357). `soldierName` is that leave's soldier's. */
