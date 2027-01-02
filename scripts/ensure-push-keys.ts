@@ -31,16 +31,17 @@ if (names.has(KEY) && names.has(SUBJECT)) {
   // only patterns; never a person's.
   const whole = required('APP_ORIGINS').split(',').map((origin) => origin.trim()).find((origin) => origin.startsWith('https://') && !origin.includes('*'))
   const subject = whole ?? `https://${required('PROJECT_REF')}.supabase.co`
-  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
-  const { kty, crv, x, y, d } = await crypto.subtle.exportKey('jwk', pair.privateKey)
+  const newKey = async () => {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
+    const { kty, crv, x, y, d } = await crypto.subtle.exportKey('jwk', pair.privateKey)
+    return { name: KEY, value: JSON.stringify({ kty, crv, x, y, d }) }
+  }
   const set = await fetch(secrets, {
     method: 'POST',
     headers,
-    body: JSON.stringify([
-      { name: KEY, value: JSON.stringify({ kty, crv, x, y, d }) },
-      { name: SUBJECT, value: subject },
-    ]),
+    // A key that is there stays: every browser that subscribed did so with its public half.
+    body: JSON.stringify([...(names.has(KEY) ? [] : [await newKey()]), { name: SUBJECT, value: subject }]),
   })
   if (!set.ok) throw new Error(`POST /secrets answered ${String(set.status)}`)
-  console.log('The project got a push key of its own.')
+  console.log(names.has(KEY) ? 'The project got the address it signs as.' : 'The project got a push key of its own.')
 }
