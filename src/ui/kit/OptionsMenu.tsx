@@ -177,8 +177,8 @@ export function OptionsMenu({ labelKey, icon, rows, footer, top, large = false }
         </AriaButton>
         <NameTooltip>{label}</NameTooltip>
       </TooltipTrigger>
-      <Popover placement="bottom end" offset={8} className="glass-menu w-menu max-w-full rounded-card p-xs shadow-menu">
-        <Dialog aria-label={label} className="max-h-sheet-height overflow-y-auto outline-none">
+      <Popover placement="bottom end" offset={8} className="glass-menu flex w-menu max-w-full flex-col rounded-card p-xs shadow-menu">
+        <Dialog aria-label={label} className="max-h-sheet-height min-h-none overflow-y-auto outline-none">
           {shown === null ? (
             <div className="flex flex-col">
               {top === undefined ? null : <div className="mb-2xs flex flex-col gap-2xs border-b border-divider-strong pb-2xs">{top(close)}</div>}

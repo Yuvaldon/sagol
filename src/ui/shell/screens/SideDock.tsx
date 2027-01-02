@@ -52,7 +52,7 @@ export function SideDock({ screens, today, onToday, options }: SideDockProps) {
   }, [open])
   return (
     <div className="pointer-events-none absolute inset-safe z-5">
-      <nav ref={bar} aria-label={t('workspace.navigation')} className="glass-bar pointer-events-auto absolute start-lg bottom-lg flex items-center rounded-full">
+      <nav ref={bar} aria-label={t('workspace.navigation')} className="pointer-events-auto absolute start-lg bottom-lg flex items-center rounded-full bg-surface shadow-float">
         {open ? (
           <>
             <AriaButton autoFocus aria-label={t('workspace.board')} aria-current="page" onPress={fold} className={`${BUTTON} bg-action-soft text-action-solid`}>

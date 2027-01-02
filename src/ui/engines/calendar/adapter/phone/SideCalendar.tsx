@@ -1,3 +1,4 @@
+import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
 import { dayOfMonth, monthWeeks } from '@logic'
@@ -10,7 +11,7 @@ import { EventMonth } from './EventMonth'
 import { MonthBeside } from './MonthBeside'
 import { useMonthTrack, type MonthRoom } from './monthTrack'
 import { WeekdayLetters } from './PhoneMonth'
-import { monthWeekPx, placed, placeVars } from './place'
+import { monthWeekPx, placedBeside, placeVars } from './place'
 
 // The calendar on a phone that lies on its side (D-565): the whole month at the start and its chosen day beside it, always. A
 // press on a day shows it, and nothing rises.
@@ -29,9 +30,10 @@ function MonthInRoom({ room, ...calendar }: CalendarProps & { readonly room: Mon
     },
     [marking, onChoose],
   )
+  const place = placedBeside({ ...frameOf(weeks.length), writes: roomy ? 'words' : 'names' })
   return (
-    <div className="absolute inset-none" style={placeVars(placed(0, { ...frameOf(weeks.length), writes: roomy ? 'words' : 'names' }, 0)) as CSSProperties}>
-      <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen ?? dayOfMonth(month, today)} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={marking.hold} />
+    <div className="absolute inset-none" style={placeVars(place) as CSSProperties}>
+      <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen ?? dayOfMonth(month, today)} range={range} lines={place.words === 0 ? BOARD.calendar.events.low : lines} inWords={roomy} onDay={onDay} onHold={marking.hold} />
     </div>
   )
 }

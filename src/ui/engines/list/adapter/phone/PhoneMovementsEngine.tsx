@@ -73,6 +73,8 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
   const actionsOf = useRowActions(leaves)
   const source = useMemo((): RowSource => ({ today, stored, actionsOf }), [today, stored, actionsOf])
   const list = useRef<HTMLDivElement>(null)
+  /** Free room at the list's end, as much as lets the day that is asked for come to the top. */
+  const end = useRef<HTMLDivElement>(null)
   /** The next scroll is the screen's own. */
   const placed = useRef(false)
 
@@ -87,6 +89,13 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
     [settle],
   )
 
+  const makeRoom = useCallback((top: number) => {
+    const element = list.current
+    if (element === null || end.current === null) return
+    const without = element.scrollHeight - end.current.offsetHeight
+    end.current.style.height = `${String(Math.max(0, top + element.clientHeight - without))}px`
+  }, [])
+
   // Days read before the ones in sight push them down: what was in sight stays where it was.
   const [first] = days
   const before = useRef<{ readonly day: CalendarDate; readonly top: number } | null>(null)
@@ -99,7 +108,9 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
     }
     const top = first === undefined ? undefined : element?.querySelector<HTMLElement>(`[${DAY}="${first.day}"]`)?.offsetTop
     before.current = first === undefined || top === undefined ? null : { day: first.day, top }
-  }, [first, days, place])
+    // What was read after them takes the place of the free room.
+    if (element !== null) makeRoom(element.scrollTop)
+  }, [first, days, place, makeRoom])
 
   const jumped = useRef(-1)
   useLayoutEffect(() => {
@@ -110,8 +121,10 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
     const target = days.find(({ day }) => day >= jump.day) ?? days.at(-1)
     const at = target === undefined ? null : element.querySelector<HTMLElement>(`[${DAY}="${target.day}"]`)
     jumped.current = jump.count
-    if (at !== null) place(at.offsetTop)
-  }, [jump, days, model.days, place])
+    if (at === null) return
+    makeRoom(at.offsetTop)
+    place(at.offsetTop)
+  }, [jump, days, model.days, place, makeRoom])
 
   const read = useCallback(() => {
     const element = list.current
@@ -158,6 +171,7 @@ function Movements({ told, today, jump, onSight, onNear }: { readonly told: Told
           ))}
         </ol>
         <div aria-hidden className="h-board-end" />
+        <div ref={end} aria-hidden />
       </div>
     </RowListContext>
   )

@@ -36,7 +36,7 @@ function daysWords({ start_date: first, end_date: last }: AddCapsuleProps['days'
 
 function Name({ soldierId }: { readonly soldierId: SoldierId }) {
   const person = usePerson(soldierId)
-  return person.status === 'ready' && person.value !== null ? [fullName(person.value.soldier), SEPARATOR].join('') : null
+  return person.status === 'ready' && person.value !== null ? <span className="min-w-none truncate">{[t('screens.askFor'), fullName(person.value.soldier)].join('')}</span> : null
 }
 
 export function AddCapsule({ marked, days, draft, className, plain = false }: AddCapsuleProps) {
@@ -55,9 +55,10 @@ export function AddCapsule({ marked, days, draft, className, plain = false }: Ad
         }}
         className={`${className} pointer-events-auto flex cursor-pointer items-center overflow-hidden rounded-full outline-focus outline-offset-2 data-focus-visible:outline-2 ${plain ? 'justify-center' : 'glass-bar justify-between gap-md ps-xl pe-md text-start text-body text-text-muted'}`}
       >
-        <span className={plain ? 'sr-only' : 'min-w-none truncate tabular-nums'}>
-          {marked === undefined ? t('screens.addOn') : <Name soldierId={marked} />}
-          {daysWords(days)}
+        {/* A long name gives way, and the days are always read. */}
+        <span className={plain ? 'sr-only' : 'flex min-w-none whitespace-pre tabular-nums'}>
+          {marked === undefined ? null : <Name soldierId={marked} />}
+          <span className="shrink-0">{[marked === undefined ? t('screens.addOn') : SEPARATOR, daysWords(days)].join('')}</span>
         </span>
         <Plus aria-hidden size={PLUS} strokeWidth={SHELL.tabStroke.action} className="shrink-0 text-action-solid" />
       </AriaButton>

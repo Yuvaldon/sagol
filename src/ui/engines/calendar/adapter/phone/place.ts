@@ -101,6 +101,16 @@ export function landing(at: number, from: Stop, velocity: number): Stop {
   return velocity < 0 ? stop(Math.max(from + 1, Math.ceil(at))) : stop(Math.min(from - 1, Math.floor(at)))
 }
 
+/**
+ * A month that stands beside its day (D-565): at rest, and where its weeks are too low for a name and the count of the rest, each
+ * request is the thin line it is over half a screen.
+ */
+export function placedBeside(frame: CalendarFrame): Placed {
+  const rest = placed(0, frame, 0)
+  const { topPx, heightPx } = events.name
+  return rest.weekPx >= topPx + heightPx + morePx ? rest : { ...placed(1, frame, 0), weekPx: rest.weekPx, monthPx: rest.monthPx }
+}
+
 /** What the page writes of a place, each as a custom property its parts are drawn by. */
 export function placeVars(at: Placed): Readonly<Record<`--${string}`, string>> {
   const px = (value: number) => `${value.toFixed(2)}px`

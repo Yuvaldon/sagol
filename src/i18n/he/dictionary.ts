@@ -270,6 +270,7 @@ export const dictionary = {
     openBar: 'פתיחת הסרגל',
     profile: 'פרופיל',
     addOn: 'בקשה ל־',
+    askFor: 'בקשה ל',
     reason: 'מה הסיבה?',
     shows: 'מה מוצג ביום',
     events: 'אירועים',
