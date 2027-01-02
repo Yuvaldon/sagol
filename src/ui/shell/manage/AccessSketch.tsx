@@ -4,23 +4,25 @@
 import { SHELL } from '@config'
 import type { CalendarDate } from '@contracts'
 import { daysFrom, monthSpan, useToday, weeksOf } from '@logic'
-import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, Copy, Ellipsis, Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, Copy, Ellipsis, Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { Button as AriaButton, Checkbox, CheckboxGroup, Heading, Input, Radio, RadioGroup, SearchField, TextField, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
+import { Button as AriaButton, Checkbox, CheckboxGroup, Heading, Input, Radio, RadioGroup, SearchField, Switch, Tab, TabList, TabPanel, Tabs, TextField, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { useUnfolded } from '../../board/day/openRow'
-import { GlassCircle } from '../../kit/Glass'
+import { ChosenRow } from '../../kit/ChosenRow'
+import { GlassCapsule, GlassCircle } from '../../kit/Glass'
 import { Month } from '../../kit/Month'
 import { OptionsMenu } from '../../kit/OptionsMenu'
 import { dayText } from '../../patterns/dates'
 import { FormSheet, RoundSend, WhomLine } from '../../patterns/FormSheet'
 import { Button } from '../../primitives/Button'
 import { Segmented } from '../../primitives/Segmented'
+import { SwitchTrack } from '../../primitives/SwitchField'
+import { CapsuleButton } from './CapsuleButton'
 import { useNotices } from '../notices'
 import { PageFrame, PageHeading } from '../PageFrame'
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const CAPSULE = 'inline-flex h-bar shrink-0 cursor-pointer items-center rounded-full bg-inner px-lg text-body font-semibold text-text outline-focus -outline-offset-2 data-focus-visible:outline-2 data-selected:bg-action-solid data-selected:text-on-action'
-const TILE = 'grid px-sm pt-xs pb-lg'
 
 const RANKS = ['מ״פ', 'סמ״פ', 'מ״מ', 'סמל', 'מ״כ', 'לוחם'] as const
 type Rank = (typeof RANKS)[number]
@@ -73,6 +75,8 @@ interface World {
   readonly templates: readonly Template[]
   readonly fixed: Readonly<Record<string, string>>
   readonly dated: readonly Dated[]
+  /** Assignments that were switched off: 'who template'. */
+  readonly off: readonly string[]
 }
 const day = (text: string) => text as CalendarDate
 const WORLD: World = {
@@ -80,7 +84,8 @@ const WORLD: World = {
   fixed: Object.fromEntries(
     PEOPLE.flatMap(({ id, rank }) => (rank === 'מ״פ' || rank === 'סמ״פ' ? [[id, 'מ״פ']] : rank === 'מ״מ' ? [[id, 'מ״מ']] : rank === 'סמל' || rank === 'מ״כ' ? [[id, 'מ״כ']] : [])).concat([['אורן ברק', ADMIN]]),
   ),
-  dated: [{ who: 'עידן רז', template: 'מ״פ', until: day('2026-11-14') }],
+  dated: [{ who: 'עידן רז', template: 'מ״פ', until: day('2026-11-14') }, { who: 'אורי ביטון', template: 'מ״כ', until: day('2026-11-21') }],
+  off: ['טל זמיר מ״כ'],
 }
 
 const fixedOf = (world: World, id: string) => world.fixed[id] ?? DEFAULT
@@ -117,8 +122,6 @@ function GiveCapsule({ words, onPress }: { readonly words: string; readonly onPr
   )
 }
 
-const Small = ({ children }: { readonly children: ReactNode }) => <h2 className="px-sm text-small font-bold text-text-muted">{children}</h2>
-
 /** A row that opens in its place, as everywhere in the app. */
 function Opening({ head, open, onToggle, children }: { readonly head: ReactNode; readonly open: boolean; readonly onToggle: () => void; readonly children: ReactNode }) {
   const { shown, folding } = useUnfolded(open)
@@ -137,32 +140,113 @@ function Opening({ head, open, onToggle, children }: { readonly head: ReactNode;
   )
 }
 
-function DatedRows({ rows, of, open, onOpen, onDrop, onChange }: { readonly rows: readonly Dated[]; readonly of: boolean; readonly open: string | null; readonly onOpen: (id: string | null) => void; readonly onDrop: (row: Dated) => void; readonly onChange: (row: Dated) => void }) {
+const TITLE =
+  'flex cursor-pointer items-center gap-xs -mx-sm rounded-control px-sm py-xs text-title font-bold tracking-tight text-text-faint outline-focus outline-offset-2 data-focus-visible:outline-2 data-selected:text-text'
+
+/** What one assignment is: its template, until when, whether it counts, what it includes, and what may be done with it. */
+function Held({ template, until, on, onToggle, onChange, onDrop }: { readonly template: Template; readonly until: CalendarDate | null; readonly on: boolean; readonly onToggle: ((on: boolean) => void) | null; readonly onChange: () => void; readonly onDrop: (() => void) | null }) {
+  return (
+    <div className="flex flex-col border-b border-divider pb-lg last:border-b-0">
+      <div className="flex min-h-touch items-center justify-between gap-md px-sm">
+        <span className="flex min-w-none items-baseline gap-sm">
+          <span className="truncate text-body font-bold">{template.name}</span>
+          {until === null ? null : <span className="shrink-0 text-small text-text-muted tabular-nums">עד {dayText(until)}</span>}
+        </span>
+        {onToggle === null ? (
+          <span className="shrink-0 text-small text-text-muted">ברירת מחדל</span>
+        ) : (
+          <Switch isSelected={on} onChange={onToggle} className="group flex min-h-touch shrink-0 cursor-pointer items-center gap-sm text-control font-semibold text-text outline-none">
+            <span className={on ? '' : 'text-text-muted'}>{on ? 'פעיל' : 'לא פעיל'}</span>
+            <SwitchTrack />
+          </Switch>
+        )}
+      </div>
+      <dl className={`flex flex-col pb-md ${on ? '' : 'text-text-faint'}`}>
+        {ASKS.map((ask, index) => {
+          const level = template.able[index] ?? 0
+          return level === 0 && ask.key !== 'who' ? null : (
+            <div key={ask.key} className="flex items-baseline justify-between gap-md px-sm py-2xs">
+              <dt className={`text-body ${on ? 'text-text-muted' : ''}`}>{ask.name}</dt>
+              <dd className="text-body font-semibold">{ask.choices[level]}</dd>
+            </div>
+          )
+        })}
+      </dl>
+      <div className={`grid gap-sm px-sm ${onDrop === null ? '' : 'grid-cols-2'}`}>
+        <Button variant="tile" onPress={onChange}>
+          שינוי
+        </Button>
+        {onDrop === null ? null : (
+          <Button variant="tile" onPress={onDrop}>
+            ביטול שיוך
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface Acts {
+  readonly change: (draft: Draft) => void
+  readonly toggle: (key: string, on: boolean) => void
+  readonly dropFixed: (who: string) => void
+  readonly dropDated: (row: Dated) => void
+}
+
+/** One list: whoever holds more than the default, each once, and a small date beside who holds something until then. */
+function PeopleList({ world, query, only, open, onOpen, acts }: { readonly world: World; readonly query: string; readonly only: string | null; readonly open: string | null; readonly onOpen: (id: string | null) => void; readonly acts: Acts }) {
+  const people = PEOPLE.filter(({ id, name }) => {
+    const held = [fixedOf(world, id), ...world.dated.filter((row) => row.who === id).map((row) => row.template)]
+    if (only !== null) return held.includes(only)
+    return query === '' ? held.some((one) => one !== DEFAULT) : name.includes(query)
+  })
   return (
     <ul className="flex flex-col">
-      {rows.map((row) => {
-        const id = `dated ${row.who} ${row.template}`
+      {people.map(({ id, name }) => {
+        const fixed = fixedOf(world, id)
+        const dated = world.dated.filter((row) => row.who === id)
+        const isOn = (template: string) => !world.off.includes(`${id} ${template}`)
+        const shown = [...(fixed === DEFAULT && dated.length > 0 ? [] : [fixed]), ...dated.map((row) => row.template)]
+        const quiet = shown.every((one) => !isOn(one))
+        const until = dated.find((row) => isOn(row.template))?.until ?? null
+        const opened = open === id
         return (
           <Opening
             key={id}
-            open={open === id}
-            onToggle={() => {
-              onOpen(open === id ? null : id)
-            }}
+            open={opened}
+            onToggle={() => { onOpen(opened ? null : id) }}
             head={
-              <span className="flex min-w-none flex-1 flex-col py-sm">
-                <span className="truncate text-heading">{row.who}</span>
-                <span className="truncate text-small text-text-muted tabular-nums">{[...(of ? [row.template] : []), `עד ${dayText(row.until)}`].join(' · ')}</span>
+              <span className="flex min-h-action min-w-none flex-1 items-center justify-between gap-md">
+                <span className="flex min-w-none items-baseline gap-sm">
+                  <span className={`truncate text-heading ${opened ? 'font-bold' : ''} ${quiet ? 'text-text-muted' : ''}`}>{name}</span>
+                  {opened ? null : <span className={`shrink-0 text-small ${quiet ? 'text-text-faint' : 'text-text-muted'}`}>{shown.join(' + ')}</span>}
+                </span>
+                {opened || (until === null && !quiet) ? null : <span className="shrink-0 text-small text-text-muted tabular-nums">{quiet ? 'לא פעיל' : until === null ? null : `עד ${dayText(until)}`}</span>}
               </span>
             }
           >
-            <div className="grid grid-cols-2 gap-sm px-sm pt-xs pb-lg">
-              <Button variant="tile" onPress={() => { onChange(row) }}>
-                שינוי תאריך
-              </Button>
-              <Button variant="tile" onPress={() => { onDrop(row) }}>
-                הסרה
-              </Button>
+            <div className="flex flex-col gap-sm pb-sm">
+              {fixed === DEFAULT && dated.length > 0 ? null : (
+                <Held
+                  template={world.templates.find((one) => one.id === fixed) ?? START[0]!}
+                  until={null}
+                  on={isOn(fixed)}
+                  onToggle={fixed === DEFAULT ? null : (on) => { acts.toggle(`${id} ${fixed}`, on) }}
+                  onChange={() => { acts.change({ who: [id], template: fixed, dated: false, until: null }) }}
+                  onDrop={fixed === DEFAULT ? null : () => { acts.dropFixed(id) }}
+                />
+              )}
+              {dated.map((row) => (
+                <Held
+                  key={row.template}
+                  template={world.templates.find((one) => one.id === row.template) ?? START[0]!}
+                  until={row.until}
+                  on={isOn(row.template)}
+                  onToggle={(on) => { acts.toggle(`${id} ${row.template}`, on) }}
+                  onChange={() => { acts.change({ who: [id], template: row.template, dated: true, until: row.until }) }}
+                  onDrop={() => { acts.dropDated(row) }}
+                />
+              ))}
             </div>
           </Opening>
         )
@@ -370,24 +454,17 @@ function NewSheet({ world, onClose, onMake }: { readonly world: World; readonly 
   )
 }
 
-function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChange, onFixed }: {
+function TemplatePage({ world, template, onBack, onSave, onPeople }: {
   readonly world: World
   readonly template: Template
   readonly onBack: () => void
-  readonly onGive: () => void
   readonly onSave: (able: Able) => void
-  readonly onDrop: (row: Dated) => void
-  readonly onChange: (row: Dated) => void
-  readonly onFixed: (id: string) => void
+  readonly onPeople: () => void
 }) {
   const [able, setAble] = useState(template.able)
   const [open, setOpen] = useState<string | null>(null)
-  const [whole, setWhole] = useState(false)
-  const people = holders(world, template.id)
-  const dated = world.dated.filter((row) => row.template === template.id)
   const changed = able.some((level, index) => level !== template.able[index])
-  const count = people.length + dated.length
-  const shown = whole ? people : people.slice(0, 4)
+  const count = holders(world, template.id).length + world.dated.filter((row) => row.template === template.id).length
   const byDefault = template.id === DEFAULT
   return (
     <PageFrame
@@ -402,9 +479,7 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
               <Check aria-hidden size={20} strokeWidth={2.6} />
             </AriaButton>
           </div>
-        ) : byDefault ? null : (
-          <GiveCapsule words={'הרשאה חדשה'} onPress={onGive} />
-        )
+        ) : null
       }
     >
       <Top
@@ -454,37 +529,10 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
           )
         })}
       </ul>
-      <AriaButton className={`flex min-h-touch cursor-pointer items-center justify-between gap-md rounded-control px-sm text-body text-text-muted ${FOCUS}`}>
-        תצוגה מקדימה
-        <Eye aria-hidden size={20} className="shrink-0" />
+      <AriaButton data-sketch="people" onPress={onPeople} className={`flex min-h-touch cursor-pointer items-center justify-between gap-md rounded-control px-sm text-body text-text-muted tabular-nums ${FOCUS}`}>
+        {counted(count)}
+        <ChevronLeft aria-hidden size={18} className="shrink-0 text-text-faint" />
       </AriaButton>
-      <section className="flex flex-col gap-2xs pt-md">
-        {byDefault ? (
-          <Small>{counted(count)}</Small>
-        ) : (
-          <>
-            {dated.length === 0 ? null : <Small>זמני</Small>}
-            <DatedRows rows={dated} of={false} open={open} onOpen={setOpen} onDrop={onDrop} onChange={onChange} />
-            {people.length === 0 ? null : <div className={dated.length === 0 ? '' : 'pt-md'}><Small>קבוע</Small></div>}
-            <ul className="flex flex-col">
-              {shown.map(({ id, name }) => (
-                <Opening key={id} open={open === id} onToggle={() => { setOpen(open === id ? null : id) }} head={<span className="min-w-none flex-1 truncate text-heading">{name}</span>}>
-                  <div className={TILE}>
-                    <Button variant="tile" onPress={() => { onFixed(id) }}>
-                      הסרה
-                    </Button>
-                  </div>
-                </Opening>
-              ))}
-            </ul>
-            {shown.length === people.length ? null : (
-              <div className="px-sm pt-sm">
-                <Button onPress={() => { setWhole(true) }}>עוד {people.length - shown.length}</Button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
     </PageFrame>
   )
 }
@@ -492,10 +540,13 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
 export function AccessSketch({ onClose }: { readonly onClose: () => void }) {
   const notices = useNotices()
   const [world, setWorld] = useState(WORLD)
+  const [tab, setTab] = useState<'people' | 'templates'>('people')
   const [at, setAt] = useState<string | null>(null)
   const [giving, setGiving] = useState<Draft | null>(null)
   const [making, setMaking] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
+  const [only, setOnly] = useState<string | null>(null)
+  const [query, setQuery] = useState<string | null>(null)
   const template = world.templates.find(({ id }) => id === at) ?? null
   // The card of a person leads here with that person in hand.
   useEffect(() => {
@@ -504,8 +555,12 @@ export function AccessSketch({ onClose }: { readonly onClose: () => void }) {
     sessionStorage.removeItem('sketch-who')
     setGiving({ who: [who], template: fixedOf(WORLD, who), dated: false, until: null })
   }, [])
-  const drop = (row: Dated) => { setWorld({ ...world, dated: world.dated.filter((one) => one !== row) }) }
-  const redate = (row: Dated) => { setGiving({ who: [row.who], template: row.template, dated: true, until: row.until }) }
+  const acts: Acts = {
+    change: setGiving,
+    toggle: (key, on) => { setWorld({ ...world, off: on ? world.off.filter((one) => one !== key) : [...world.off, key] }) },
+    dropFixed: (who) => { setWorld({ ...world, fixed: { ...world.fixed, [who]: DEFAULT } }) },
+    dropDated: (row) => { setWorld({ ...world, dated: world.dated.filter((one) => one !== row) }) },
+  }
   const sheets = (
     <>
       {giving === null ? null : (
@@ -541,57 +596,86 @@ export function AccessSketch({ onClose }: { readonly onClose: () => void }) {
   )
   if (template !== null) {
     return (
-      <>
-        <TemplatePage
-          key={template.id + template.able.join()}
-          world={world}
-          template={template}
-          onBack={() => { setAt(null) }}
-          onGive={() => { setGiving({ who: [], template: template.id, dated: false, until: null }) }}
-          onSave={(able) => {
-            setWorld({ ...world, templates: world.templates.map((one) => (one.id === template.id ? { ...one, able } : one)) })
-          }}
-          onDrop={drop}
-          onChange={redate}
-          onFixed={(id) => { setWorld({ ...world, fixed: { ...world.fixed, [id]: DEFAULT } }) }}
-        />
-        {sheets}
-      </>
+      <TemplatePage
+        key={template.id + template.able.join()}
+        world={world}
+        template={template}
+        onBack={() => { setAt(null) }}
+        onSave={(able) => { setWorld({ ...world, templates: world.templates.map((one) => (one.id === template.id ? { ...one, able } : one)) }) }}
+        onPeople={() => { setOnly(template.id); setQuery(null); setOpen(null); setTab('people'); setAt(null) }}
+      />
     )
   }
+  const filter = [
+    {
+      key: 'template',
+      labelKey: 'workspace.groupKeys.rank' as const,
+      value: only ?? 'הכול',
+      changed: only !== null,
+      chips: only === null ? [] : [{ key: only, text: only, reset: () => { setOnly(null) } }],
+      choices: { selected: only ?? '', options: [{ key: '', label: 'הכול' }, ...world.templates.map(({ id, name }) => ({ key: id, label: name }))], onChange: (key: string) => { setOnly(key === '' ? null : key) } },
+    },
+  ]
   return (
     <>
-      <PageFrame tray={<GiveCapsule words="הרשאה חדשה" onPress={() => { setGiving({ who: [], template: null, dated: false, until: null }) }} />}>
-        <Top title="הרשאות" onBack={onClose} />
-        {world.dated.length === 0 ? null : (
-          <section className="flex flex-col gap-2xs">
-            <Small>זמני</Small>
-            <DatedRows rows={world.dated} of open={open} onOpen={setOpen} onDrop={drop} onChange={redate} />
-          </section>
-        )}
-        <section className="flex flex-col gap-2xs">
-          {world.dated.length === 0 ? null : <Small>קבוע</Small>}
-          <ul className="flex flex-col">
-            {world.templates.map((one) => (
-              <li key={one.id} className="border-b border-divider">
-                <AriaButton onPress={() => { setAt(one.id) }} className={`flex min-h-action w-full min-w-none cursor-pointer items-center gap-md rounded-control px-sm py-sm text-start ${FOCUS}`}>
-                  <span className="flex min-w-none flex-1 items-baseline gap-sm">
-                    <span className="truncate text-heading">{one.name}</span>
-                    {one.id === DEFAULT ? <span className="shrink-0 text-small text-text-muted">ברירת מחדל</span> : null}
-                  </span>
-                  <span className="shrink-0 text-body text-text-muted tabular-nums">{holders(world, one.id).length}</span>
-                  <ChevronLeft aria-hidden size={18} className="shrink-0 text-text-faint" />
-                </AriaButton>
-              </li>
-            ))}
-            <li>
-              <AriaButton onPress={() => { setMaking(true) }} className={`flex min-h-tab w-full cursor-pointer items-center justify-between gap-md rounded-control px-sm text-start text-body text-text-muted ${FOCUS}`}>
-                תבנית חדשה
-                <Plus aria-hidden size={18} className="shrink-0" />
-              </AriaButton>
-            </li>
-          </ul>
-        </section>
+      <PageFrame
+        tray={
+          tab === 'people' ? (
+            <GiveCapsule words="הרשאה חדשה" onPress={() => { setGiving({ who: [], template: null, dated: false, until: null }) }} />
+          ) : (
+            <GiveCapsule words="תבנית חדשה" onPress={() => { setMaking(true) }} />
+          )
+        }
+      >
+        <Tabs selectedKey={tab} onSelectionChange={(key) => { setTab(key === 'templates' ? 'templates' : 'people') }} className="contents">
+          <header className="-ms-md flex min-h-touch items-center gap-2xs">
+            <GlassCircle quiet labelKey="shell.back" onPress={onClose}>
+              <ArrowRight aria-hidden size={SHELL.cornerIconPx} />
+            </GlassCircle>
+            <PageHeading className="sr-only">הרשאות</PageHeading>
+            <TabList aria-label="הרשאות" className="flex min-w-none flex-1 items-center gap-lg px-sm">
+              <Tab id="people" className={TITLE}>הרשאות</Tab>
+              <Tab id="templates" className={TITLE}>תבניות</Tab>
+            </TabList>
+            {tab === 'people' ? (
+              <GlassCapsule>
+                <CapsuleButton labelKey="manage.people.search" pressed={query !== null} onPress={() => { setQuery(query === null ? '' : null) }}>
+                  <Search aria-hidden size={20} />
+                </CapsuleButton>
+                <OptionsMenu labelKey="manage.people.options" icon={<SlidersHorizontal aria-hidden size={20} />} rows={filter as never} footer={[]} />
+              </GlassCapsule>
+            ) : null}
+          </header>
+          <TabPanel key={tab} id={tab} className="flex flex-col gap-md outline-none">
+            {tab === 'people' ? (
+              <>
+                <ChosenRow rows={filter as never} onClear={() => { setOnly(null) }} className="px-xs" />
+                {query === null ? null : (
+                  <SearchField aria-label="חיפוש חייל" autoFocus value={query} onChange={setQuery} className="flex h-touch min-w-none items-center gap-sm rounded-full bg-inner px-lg outline-focus has-data-focus-visible:outline-2">
+                    <Search aria-hidden size={20} className="shrink-0 text-text-muted" />
+                    <Input placeholder="חיפוש חייל" className="h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted" />
+                  </SearchField>
+                )}
+                <PeopleList world={world} query={query ?? ''} only={only} open={open} onOpen={setOpen} acts={acts} />
+              </>
+            ) : (
+              <ul className="flex flex-col">
+                {world.templates.map((one) => (
+                  <li key={one.id} className="border-b border-divider last:border-b-0">
+                    <AriaButton onPress={() => { setAt(one.id) }} className={`flex min-h-action w-full min-w-none cursor-pointer items-center gap-md rounded-control px-sm py-sm text-start ${FOCUS}`}>
+                      <span className="flex min-w-none flex-1 items-baseline gap-sm">
+                        <span className="truncate text-heading">{one.name}</span>
+                        {one.id === DEFAULT ? <span className="shrink-0 text-small text-text-muted">ברירת מחדל</span> : null}
+                      </span>
+                      <span className="shrink-0 text-body text-text-muted tabular-nums">{holders(world, one.id).length + world.dated.filter((row) => row.template === one.id).length}</span>
+                      <ChevronLeft aria-hidden size={18} className="shrink-0 text-text-faint" />
+                    </AriaButton>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </TabPanel>
+        </Tabs>
       </PageFrame>
       {sheets}
     </>

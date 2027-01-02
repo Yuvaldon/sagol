@@ -1,8 +1,8 @@
 import { test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { NOW } from './support/leaves.ts'
-import { COMMANDER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
-import { enterAsOwner, openProfile, signOut, waitForSettledScreen } from './support/workspace.ts'
+import { setUpPlatoon } from './support/platoon.ts'
+import { enterAsOwner, waitForSettledScreen } from './support/workspace.ts'
 
 // Pictures only, invented people (throwaway branch).
 test.use({ actionTimeout: 4_000 })
@@ -38,35 +38,36 @@ test('centre', async ({ page }) => {
   await page.getByRole('main').waitFor()
   await page.waitForTimeout(1500)
   await step('index', async () => { await page.getByRole('button', { name: 'הרשאות', exact: true }).waitFor(); await shot('00-index') ; await press(page.getByRole('button', { name: 'הרשאות', exact: true })) })
+  const main = page.getByRole('main')
+  const person = (name: string) => main.getByRole('button', { name: new RegExp(`^${name}`) })
+  const tab = (name: string) => press(page.getByRole('tab', { name, exact: true }))
   await step('list', async () => { await shot('01-list') })
-  await step('dated row', async () => { await press(page.getByRole('button', { name: /עידן רז/ })); await shot('02-dated-open'); await press(page.getByRole('button', { name: /עידן רז/ })) })
-  // One: my sergeant approves over the weekend.
+  await step('both', async () => { await press(person('עידן רז')); await shot('02-both'); await press(person('עידן רז')) })
+  await step('one', async () => { await press(person('איתי כהן')); await shot('03-one'); await page.getByRole('switch').first().click({ force: true }); await page.waitForTimeout(400); await shot('04-off'); await press(person('איתי כהן')); await shot('05-list-off') })
+  await step('search', async () => { await press(page.getByRole('button', { name: he.manage.people.search })); await page.keyboard.type('דהן'); await shot('06-search'); await press(person('יואב דהן')); await shot('07-default-person', ['light']); await press(person('יואב דהן')); await press(page.getByRole('button', { name: he.manage.people.search })) })
   await step('weekend', async () => {
     await give(); await shot('10-pick')
     await press(form.getByRole('button', { name: 'סמל', exact: true }).or(form.getByRole('radio', { name: 'סמל', exact: true }))); await press(form.locator('label').filter({ hasText: 'נועם לוי' })); await shot('11-pick-sergeant')
-    await press(form.locator('[data-sketch=picked]')); await shot('12-form-empty')
-    await press(form.getByRole('radiogroup').locator('label').filter({ hasText: 'מ״מ' })); await shot('13-form-fixed')
+    await press(form.locator('[data-sketch=picked]')); await press(form.getByRole('radiogroup').locator('label').filter({ hasText: 'מ״מ' })); await shot('13-form-fixed')
     await press(form.getByRole('radio', { name: 'זמני' }).or(form.getByRole('button', { name: 'זמני' })).first()); await shot('14-form-month')
     await press(form.getByRole('gridcell', { name: /14 בנובמבר/ }).first()); await shot('15-form-dated')
-    await press(form.getByRole('button', { name: 'לתת', exact: true })); await shot('16-list-after')
+    await press(form.getByRole('button', { name: 'לתת', exact: true })); await page.waitForTimeout(3500); await shot('16-list-after')
   })
-  // Two: every squad commander may ask for his men.
-  await step('template', async () => {
-    await page.waitForTimeout(3000)
-    await press(page.getByRole('main').getByRole('button', { name: /^מ״מ/ })); await page.waitForTimeout(2500); await shot('20-template')
-    await press(page.getByRole('main').getByRole('button', { name: /^בקשות/ })); await shot('21-template-open')
-    await press(page.getByRole('radio', { name: 'עריכה' })); await shot('22-template-changed')
-    await press(page.getByRole('button', { name: 'ביטול' })); await press(page.getByRole('main').getByRole('button', { name: /^בקשות/ }))
-  })
-  // Three: all the platoon commanders at once.
   await step('all of a rank', async () => {
     await give(); await press(form.getByRole('button', { name: 'מ״מ', exact: true }).or(form.getByRole('radio', { name: 'מ״מ', exact: true }))); await press(form.locator('[data-sketch=all]')); await shot('30-pick-all-rank')
-    await press(form.locator('[data-sketch=picked]')); await shot('31-form-many')
-    await page.keyboard.press('Escape'); await page.waitForTimeout(400); await back()
+    await press(form.locator('[data-sketch=picked]')); await press(form.getByRole('radiogroup').locator('label').filter({ hasText: 'מ״מ' })); await shot('31-form-many')
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400)
   })
-  await step('default', async () => { await press(page.getByRole('main').getByRole('button', { name: /^חייל/ })); await shot('40-default'); await back() })
-  await step('squad', async () => { await press(page.getByRole('main').getByRole('button', { name: /^מ״כ/ })); await shot('41-squad'); await press(page.getByRole('button', { name: 'איתי כהן' })); await shot('42-squad-person', ['light']); await back() })
-  await step('new', async () => { await press(page.getByRole('button', { name: 'תבנית חדשה' })); await page.keyboard.type('מפקד תורן'); await shot('50-new') })
+  await step('templates', async () => { await tab('תבניות'); await shot('20-templates') })
+  await step('template', async () => {
+    await press(main.getByRole('button', { name: /^מ״מ/ })); await page.waitForTimeout(600); await shot('21-template')
+    await press(main.getByRole('button', { name: /^בקשות/ })); await shot('22-template-open')
+    await press(page.getByRole('radio', { name: 'עריכה' })); await shot('23-template-changed')
+    await press(page.getByRole('button', { name: 'ביטול' }))
+  })
+  await step('its people', async () => { await press(page.locator('[data-sketch=people]')); await shot('24-its-people') })
+  await step('default', async () => { await tab('תבניות'); await press(main.getByRole('button', { name: /^חייל/ })); await shot('40-default'); await back() })
+  await step('new', async () => { await give(); await page.keyboard.type('מפקד תורן'); await shot('50-new') })
   await step('new page', async () => { await press(form.getByRole('button', { name: 'המשך' })); await shot('51-new-page'); await back() })
   await step('from card', async () => {
     await page.evaluate(() => { sessionStorage.setItem('sketch-who', 'עידו אזולאי') }); await page.reload(); await page.getByRole('main').waitFor(); await page.waitForTimeout(1500); await shot('72-from-card')
@@ -89,18 +90,4 @@ test('card', async ({ page }) => {
     await page.waitForTimeout(1200)
   } catch (error) { console.log('MISS card', String(error).slice(0, 400)) }
   await shot('70-card')
-  await page.goto('/')
-  await openProfile(page).catch(() => undefined)
-  await page.keyboard.press('Escape')
-  await signOut(page)
-  await enterAsSoldier(page, COMMANDER)
-  await waitForSettledScreen(page)
-  await page.evaluate(() => {
-    const pill = document.createElement('div')
-    pill.className = 'glass-bar flex items-center gap-sm rounded-full text-body font-bold text-text'
-    pill.style.cssText = 'position:fixed;z-index:50;bottom:84px;left:50%;transform:translateX(-50%);height:44px;padding:0 18px'
-    pill.innerHTML = '<span>תצוגה מקדימה · מ״מ</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
-    document.body.append(pill)
-  })
-  await shot('71-like')
 })
