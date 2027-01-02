@@ -31,6 +31,8 @@ export interface OptionAction {
   readonly onPress: () => void
   /** Keeps the menu open after the press, as removing one condition among several does. */
   readonly stays?: boolean
+  /** It takes something away, as archiving does: last, and in the color of an error (D-461). */
+  readonly tone?: 'danger'
 }
 
 /** One thing that is other than the default, in words that stand alone, and what puts it back (D-577). */
@@ -79,7 +81,7 @@ function ActionButton({ action, close, stayed }: { readonly action: OptionAction
         // The pressed row may leave with what it acted on: the keyboard goes back to the level's start.
         else stayed?.()
       }}
-      className={ROW}
+      className={`${ROW} ${action.tone === 'danger' ? 'text-status-error' : ''}`}
     >
       {action.icon}
       <span className="flex min-w-none flex-1 flex-col">
@@ -211,7 +213,7 @@ export function OptionsMenu({ labelKey, icon, rows, footer, top, large = false }
                 </AriaButton>
               ))}
               {footer.length === 0 ? null : (
-                <div className="mt-2xs flex flex-col border-t border-divider-strong pt-2xs">
+                <div className={`flex flex-col ${rows.length === 0 && top === undefined ? '' : 'mt-2xs border-t border-divider-strong pt-2xs'}`}>
                   {footer.map((action) => (
                     <ActionButton key={action.key} action={action} close={close} />
                   ))}

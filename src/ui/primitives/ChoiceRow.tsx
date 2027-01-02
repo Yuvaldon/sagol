@@ -24,13 +24,15 @@ export interface ChoiceRowProps<T> {
   readonly error: I18nKey | null
   /** What the list is searched for, where it may be long. */
   readonly searchKey?: I18nKey
+  /** Its name stands inside the capsule, across from what is chosen, as in a card's other lines (D-593). */
+  readonly inside?: boolean
 }
 
 function textOf<T>(option: SelectOption<T>): string {
   return 'text' in option.label ? option.label.text : t(option.label.key)
 }
 
-export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, searchKey }: ChoiceRowProps<T>) {
+export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, searchKey, inside = false }: ChoiceRowProps<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const searches = searchKey !== undefined && options.length > FEW
@@ -40,9 +42,11 @@ export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, 
   const chosen = options.find((option) => option.value === value)
   return (
     <div className={FIELD}>
-      <span id={label} className={FIELD_LABEL}>
-        {fieldLabel(labelKey)}
-      </span>
+      {inside ? null : (
+        <span id={label} className={FIELD_LABEL}>
+          {fieldLabel(labelKey)}
+        </span>
+      )}
       <div className={open ? 'rounded-notices bg-inner' : ''}>
         <AriaButton
           aria-labelledby={`${label} ${list}-value`}
@@ -53,7 +57,12 @@ export function ChoiceRow<T>({ labelKey, name, value, options, onChange, error, 
           }}
           className={`flex cursor-pointer items-center justify-between gap-sm px-lg ${FIELD_BOX} data-focus-visible:outline-2`}
         >
-          <span id={`${list}-value`} className="truncate">
+          {inside ? (
+            <span id={label} className="shrink-0 text-body text-text-muted">
+              {fieldLabel(labelKey)}
+            </span>
+          ) : null}
+          <span id={`${list}-value`} className={`truncate ${inside ? 'flex-1 text-end text-input font-bold' : ''}`}>
             {chosen === undefined ? '' : textOf(chosen)}
           </span>
           <ChevronDown aria-hidden size={ICON} className={`shrink-0 text-text-muted transition-transform duration-ui ease-standard motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
