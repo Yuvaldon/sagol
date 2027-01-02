@@ -3,7 +3,7 @@
 // nothing of it is the app's.
 import { SHELL } from '@config'
 import type { CalendarDate } from '@contracts'
-import { daysFrom, monthSpan, useOverlayLayer, useToday, weeksOf } from '@logic'
+import { daysFrom, monthSpan, useToday, weeksOf } from '@logic'
 import { ArrowRight, CalendarDays, Check, ChevronDown, ChevronLeft, Copy, Ellipsis, Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button as AriaButton, Checkbox, CheckboxGroup, Heading, Input, Radio, RadioGroup, SearchField, TextField, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
@@ -47,6 +47,9 @@ const ASKS = [
   { key: 'setup', name: 'הגדרות היחידה', choices: ['לא', 'משנה'] },
   { key: 'access', name: 'הרשאות לאחרים', choices: ['לא', 'נותן'] },
 ] as const
+/** What is asked of one's own things only is said so. */
+const OWN: Readonly<Record<string, readonly string[]>> = { leaves: ['לא רואה', 'רואה את שלו', 'רואה ומבקש לעצמו'], people: ['לא רואה', 'רואה את שלו', 'מעדכן את שלו'] }
+const choicesOf = (ask: (typeof ASKS)[number], able: readonly number[]): readonly string[] => (able[0] === 0 ? (OWN[ask.key] ?? ask.choices) : ask.choices)
 type Able = readonly number[]
 interface Template {
   readonly id: string
@@ -95,6 +98,7 @@ const WORLD: World = {
 const fixedOf = (world: World, id: string) => world.fixed[id] ?? DEFAULT
 const holders = (world: World, template: string) => PEOPLE.filter(({ id }) => fixedOf(world, id) === template)
 const counted = (count: number) => (count === 1 ? 'חייל אחד' : `${String(count)} חיילים`)
+const heads = (count: number) => (count === 1 ? 'אדם אחד' : `${String(count)} אנשים`)
 const namesText = (ids: readonly string[]) => (ids.length === 0 ? null : ids.length <= 2 ? ids.join(', ') : `${ids[0] ?? ''} ועוד ${String(ids.length - 1)}`)
 
 /** The head of an inner page, as `PageTop` draws it, with a name that is data. */
@@ -266,8 +270,7 @@ function GiveSheet({ world, start, onClose, onGive }: { readonly world: World; r
   const before = [...new Set(who.map((id) => fixedOf(world, id)))].filter((id) => id !== template)
   const now = before.length === 1 ? (before[0] ?? '') : 'מה שיש להם'
   const ready = who.length > 0 && chosen !== null && (!dated || until !== null) && (dated || before.length > 0)
-  const note = chosen === null || who.length === 0 ? null : [saying(chosen), ...(before.length === 0 ? [] : [`${dated ? 'בנוסף ל' : 'במקום '}${now}`])]
-  useOverlayLayer(picking, () => { setPicking(false) })
+  const note = chosen === null || who.length === 0 ? null : [saying(chosen), ...(before.length === 0 ? [] : [`${dated ? 'בנוסף ל' : 'במקום '}${now}`]), ...(dated && before.length === 0 ? [`כבר ${chosen.name}`] : [])]
   return (
     <FormSheet label="הרשאה" onClose={picking ? () => { setPicking(false) } : onClose}>
       {picking ? (
@@ -357,8 +360,8 @@ function NewSheet({ world, onClose, onMake }: { readonly world: World; readonly 
         }}
         className="flex flex-col gap-md"
       >
-        <p className="px-md text-body font-semibold text-text-muted">מתחילים מ</p>
-        <RadioGroup aria-label="מתחילים מ" value={like} onChange={setLike} orientation="horizontal" className="no-bar -mx-md flex gap-xs overflow-x-auto px-md">
+        <p className="px-md text-body font-semibold text-text-muted">להתחיל כמו</p>
+        <RadioGroup aria-label="להתחיל כמו" value={like} onChange={setLike} orientation="horizontal" className="no-bar -mx-md flex gap-xs overflow-x-auto px-md">
           {world.templates.map(({ id, name: words }) => (
             <Radio key={id} value={id} className={CAPSULE}>
               {words}
@@ -402,7 +405,7 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
       tray={
         changed ? (
           <div data-sketch="save" className="glass-bar pointer-events-auto flex h-action w-full items-center gap-xs rounded-full ps-xl pe-snug text-body">
-            <span className="min-w-none flex-1 truncate font-semibold">ישתנה ל־{counted(count)}</span>
+            <span className="min-w-none flex-1 truncate font-semibold">ישתנה ל־{heads(count)}</span>
             <AriaButton aria-label="ביטול" onPress={() => { setAble(template.able) }} className={`inline-flex size-touch shrink-0 cursor-pointer items-center justify-center rounded-full text-text-muted ${FOCUS}`}>
               <X aria-hidden size={20} />
             </AriaButton>
@@ -411,7 +414,7 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
             </AriaButton>
           </div>
         ) : byDefault ? null : (
-          <GiveCapsule words={`לתת ${template.name} ל…`} onPress={onGive} />
+          <GiveCapsule words={`לתת הרשאת ${template.name}`} onPress={onGive} />
         )
       }
     >
@@ -444,12 +447,12 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
               head={
                 <span className="flex min-w-none flex-1 items-center justify-between gap-md">
                   <span className={`shrink-0 text-heading ${opened ? 'font-bold' : ''}`}>{ask.name}</span>
-                  {opened ? null : <span className={`min-w-none truncate text-body ${quiet ? 'text-text-faint' : 'font-semibold'} ${level === template.able[index] ? '' : 'text-action-solid'}`}>{ask.choices[level]}</span>}
+                  {opened ? null : <span className={`min-w-none truncate text-body ${quiet ? 'text-text-faint' : 'font-semibold'} ${level === template.able[index] ? '' : 'text-action-solid'}`}>{choicesOf(ask, able)[level]}</span>}
                 </span>
               }
             >
               <RadioGroup aria-label={ask.name} value={String(level)} onChange={(value) => { setAble(able.map((one, at) => (at === index ? Number(value) : one))) }} className="flex flex-col px-sm pb-md">
-                {ask.choices.map((choice, at) => (
+                {choicesOf(ask, able).map((choice, at) => (
                   <Radio key={choice} value={String(at)} className={`group flex min-h-touch cursor-pointer items-center gap-md text-body data-selected:font-bold ${FOCUS}`}>
                     <span aria-hidden className="flex size-tick shrink-0 items-center justify-center rounded-full border border-line text-on-action group-data-selected:border-action-solid group-data-selected:bg-action-solid">
                       <Check size={15} strokeWidth={3} className="invisible group-data-selected:visible" />
@@ -467,7 +470,7 @@ function TemplatePage({ world, template, onBack, onGive, onSave, onDrop, onChang
         <Eye aria-hidden size={20} className="shrink-0" />
       </AriaButton>
       <section className="flex flex-col gap-2xs pt-md">
-        <Small>{counted(count)}</Small>
+        <Small>{heads(count)}</Small>
         {byDefault ? (
           <p className="px-sm py-sm text-body">כל מי שלא קיבל הרשאה אחרת</p>
         ) : (
@@ -504,13 +507,12 @@ export function AccessSketch({ onClose }: { readonly onClose: () => void }) {
   const [making, setMaking] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const template = world.templates.find(({ id }) => id === at) ?? null
-  useOverlayLayer(true, () => { if (at === null) onClose(); else setAt(null) })
   // The card of a person leads here with that person in hand.
   useEffect(() => {
     const who = sessionStorage.getItem('sketch-who')
     if (who === null) return
     sessionStorage.removeItem('sketch-who')
-    setGiving({ who: [who], template: null, dated: false, until: null })
+    setGiving({ who: [who], template: fixedOf(WORLD, who), dated: false, until: null })
   }, [])
   const drop = (row: Dated) => { setWorld({ ...world, dated: world.dated.filter((one) => one !== row) }) }
   const redate = (row: Dated) => { setGiving({ who: [row.who], template: row.template, dated: true, until: row.until }) }

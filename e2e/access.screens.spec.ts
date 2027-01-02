@@ -45,8 +45,8 @@ test('centre', async ({ page }) => {
     await give(); await shot('10-pick')
     await press(form.getByRole('button', { name: 'סמל', exact: true }).or(form.getByRole('radio', { name: 'סמל', exact: true }))); await press(form.locator('label').filter({ hasText: 'נועם לוי' })); await shot('11-pick-sergeant')
     await press(form.locator('[data-sketch=picked]')); await shot('12-form-empty')
-    await press(form.locator('label').filter({ hasText: /^מ״מ$/ })); await shot('13-form-fixed')
-    await press(form.getByRole('radio', { name: 'זמני' })); await shot('14-form-month')
+    await press(form.getByRole('radiogroup').locator('label').filter({ hasText: 'מ״מ' })); await shot('13-form-fixed')
+    await press(form.getByRole('radio', { name: 'זמני' }).or(form.getByRole('button', { name: 'זמני' })).first()); await shot('14-form-month')
     await press(form.getByRole('button', { name: /14 בנובמבר/ }).first()); await shot('15-form-dated')
     await press(form.getByRole('button', { name: 'לתת', exact: true })); await shot('16-list-after')
   })
@@ -68,7 +68,10 @@ test('centre', async ({ page }) => {
   await step('squad', async () => { await press(page.getByRole('main').getByRole('button', { name: /^מ״כ/ })); await shot('41-squad'); await press(page.getByRole('button', { name: 'איתי כהן' })); await shot('42-squad-person', ['light']); await back() })
   await step('new', async () => { await press(page.getByRole('button', { name: 'תבנית חדשה' })); await page.keyboard.type('מפקד תורן'); await shot('50-new') })
   await step('new page', async () => { await press(form.getByRole('button', { name: 'המשך' })); await shot('51-new-page'); await back() })
-  await step('narrow', async () => { await page.setViewportSize({ width: 360, height: 740 }); await shot('60-narrow-list', ['light']); await give(); await shot('61-narrow-pick', ['light']) })
+  await step('from card', async () => {
+    await page.evaluate(() => { sessionStorage.setItem('sketch-who', 'עידו אזולאי') }); await page.reload(); await page.getByRole('main').waitFor(); await page.waitForTimeout(1500); await shot('72-from-card')
+  })
+  await step('narrow', async () => { await page.setViewportSize({ width: 360, height: 740 }); await page.reload(); await page.waitForTimeout(1200); await press(page.getByRole('button', { name: 'הרשאות', exact: true })); await shot('60-narrow-list', ['light']); await give(); await shot('61-narrow-pick', ['light']) })
 })
 
 test('card', async ({ page }) => {
