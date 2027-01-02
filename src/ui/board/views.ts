@@ -1,8 +1,9 @@
 import { DESKTOP_ONLY_VIEWS, VIEW_IDS, type ViewId } from '@config'
 import type { I18nKey } from '@i18n'
 import { useActiveView, type ActiveViewState } from '@logic'
-import { CalendarDays, ChartNoAxesGantt, List, Table, type LucideIcon } from 'lucide-react'
+import { CalendarDays, ChartNoAxesGantt, Table, type LucideIcon } from 'lucide-react'
 import { useViewDevice } from '../patterns/media'
+import { MovementsIcon } from '../theme/movementsIcon'
 
 // The board's views as the switcher names them (the handoff's board spec, §4; D-463, D-480): their words and icons, and
 // the views each device offers. The registry pairs each with its engine; what draws around the engines reads this.
@@ -15,7 +16,7 @@ export interface ViewMeta {
 const META: Readonly<Record<ViewId, ViewMeta>> = {
   calendar: { labelKey: 'workspace.views.calendar', Icon: CalendarDays },
   timeline: { labelKey: 'workspace.views.timeline', Icon: ChartNoAxesGantt },
-  list: { labelKey: 'workspace.views.list', Icon: List },
+  list: { labelKey: 'workspace.views.list', Icon: MovementsIcon },
   table: { labelKey: 'workspace.views.table', Icon: Table },
 }
 

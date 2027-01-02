@@ -3,6 +3,7 @@ import { t } from '@i18n'
 import { isWeekend, startsWeek } from '@logic'
 import { memo } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
+import { letterInk, numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
 import { DAY, NAMES } from './sight'
 
@@ -77,15 +78,13 @@ export const DayHead = memo(function DayHead({ days, today, marked, onMark }: Da
       >
         {index === 0 ? null : <DayLine day={day} />}
         <span className="sr-only">{[formatDate(day, 'full'), ...(isToday ? [t('board.todayTag')] : [])].join(SEPARATOR)}</span>
-        <span aria-hidden className="text-text-muted">
+        <span aria-hidden className={letterInk(day)}>
           {formatDate(day, 'weekdayNarrow')}
         </span>
         <span
           aria-hidden
           data-date
-          className={`board-date inline-flex items-center justify-center rounded-full tabular-nums ${
-            isToday ? 'bg-action-solid font-bold text-on-action' : day < today ? 'font-medium text-text-muted' : 'font-semibold text-text'
-          }`}
+          className={`board-date inline-flex items-center justify-center rounded-full tabular-nums ${numberInk(day, today)}`}
         >
           {day.endsWith(FIRST_OF_MONTH) ? (
             <>

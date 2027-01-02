@@ -1,6 +1,5 @@
 import { t, type I18nKey } from '@i18n'
-import type { LucideIcon } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { ComponentType, CSSProperties } from 'react'
 import { ToggleButton, ToggleButtonGroup, type Key } from 'react-aria-components'
 
 // A few states of one thing as icons in one small capsule (D-536), one always pressed: the lighter place under the chosen
@@ -9,10 +8,13 @@ import { ToggleButton, ToggleButtonGroup, type Key } from 'react-aria-components
 const ICON = 18
 const STROKE = 2
 
+/** An icon of the set, or a shape of the app's own that takes the color around it. */
+export type SwitchIcon = ComponentType<{ readonly size: number; readonly strokeWidth: number; readonly 'aria-hidden': true }>
+
 export interface IconSwitchOption<Id extends string> {
   readonly id: Id
   readonly labelKey: I18nKey
-  readonly Icon: LucideIcon
+  readonly Icon: SwitchIcon
 }
 
 export interface IconSwitchProps<Id extends string> {

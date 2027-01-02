@@ -1,7 +1,7 @@
 import { NEW_ENTITY, PANEL_IDS } from '@config'
 import type { CalendarDate, SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { boardPeople, dayOfMonth, monthReach, monthWeeks, opensRisen, reachWindow, startsLeave, steppedMonthDay, useBoardDay, useLeaveCreation, useOverlayLayer, usePanel, useRowActions } from '@logic'
+import { boardPeople, dayOfMonth, monthReach, monthSight, monthWeeks, opensRisen, reachWindow, startsLeave, steppedMonthDay, useBoardDay, useLeaveCreation, useOverlayLayer, usePanel, useRowActions } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
 import { useEscape } from '../../../../board/escape'
@@ -167,6 +167,7 @@ export function PhoneCalendarEngine({ today }: { readonly today: CalendarDate })
     <PhoneBoardScreen
       today={today}
       month={month}
+      sight={monthSight(month)}
       title={
         <YearTitle
           month={month}

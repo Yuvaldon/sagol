@@ -9,6 +9,7 @@ import {
   eventLanes,
   eventsOnDay,
   monthReach,
+  monthSight,
   monthWeeks,
   opensRisen,
   reachWindow,
@@ -340,6 +341,7 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       today={today}
       month={month}
       plain={plain}
+      sight={monthSight(month)}
       title={
         <YearTitle
           month={month}

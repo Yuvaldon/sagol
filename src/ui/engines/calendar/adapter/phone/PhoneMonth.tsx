@@ -5,6 +5,7 @@ import { Clock, type LucideIcon } from 'lucide-react'
 import { memo, useMemo, type CSSProperties } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
 import { typeName } from '../../../../board/labels'
+import { letterInk, numberInk } from '../../../../board/dayInk'
 import { formatDate } from '../../../../patterns/dates'
 import { iconOf } from '../../../../theme/icons'
 import { linesOf } from './place'
@@ -74,13 +75,7 @@ const Week = memo(function Week({ people, week, month, today, chosen, weekPx, on
       {week.map((day, index) => {
         const more = moreOn(lanes, index, lines)
         const look =
-          day === today
-            ? 'bg-action-solid font-bold text-on-action'
-            : day.slice(0, 7) !== month.slice(0, 7)
-              ? 'text-text-faint'
-              : day < today
-                ? 'font-medium text-text-muted'
-                : 'font-semibold'
+          day !== today && day.slice(0, 7) !== month.slice(0, 7) ? 'text-text-faint' : numberInk(day, today)
         return (
           <AriaButton
             key={day}
@@ -118,9 +113,9 @@ const Week = memo(function Week({ people, week, month, today, chosen, weekPx, on
 
 export function WeekdayLetters({ week }: { readonly week: readonly CalendarDate[] }) {
   return (
-    <div className="grid h-control shrink-0 grid-cols-7 items-center px-cozy text-center text-caption text-text-muted">
+    <div className="grid h-control shrink-0 grid-cols-7 items-center px-cozy text-center text-caption">
       {week.map((day) => (
-        <span key={day}>
+        <span key={day} className={letterInk(day)}>
           <span aria-hidden>{formatDate(day, 'weekdayNarrow')}</span>
           <span className="sr-only">{formatDate(day, 'weekdayLong')}</span>
         </span>
