@@ -408,7 +408,7 @@ am = amends, ref = refines, ext = extends.
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
 | D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
-| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549; am D-551 |
+| D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549; am D-551; am D-577 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
@@ -484,7 +484,7 @@ am = amends, ref = refines, ext = extends.
 | D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
 | D-556 | The month follows a finger sideways | logic, ui | |
 | D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
-| D-558 | The options of a board as ready made choices | config, logic, ui | |
+| D-558 | The options of a board as ready made choices | config, logic, ui | am D-577 |
 | D-559 | The month and the day of the movements | ui | |
 | D-560 | A range marked on the calendar | logic, ui | |
 | D-561 | One finger moves the timeline one way, and no farther than what is in sight | ui | |
@@ -503,6 +503,7 @@ am = amends, ref = refines, ext = extends.
 | D-574 | The app asks the server for its push key | contracts, data, app, supabase, ci | |
 | D-575 | The invitation to notifications at entry | config, logic, i18n, ui | |
 | D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | |
+| D-577 | What a screen was asked for stands in one row, and one press clears it | logic, i18n, ui, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7708,3 +7709,15 @@ A swipe over the month only changed it once the finger had left, so nothing said
   whom: a lock screen is read by anyone.
 - `announcements` and `announcement_reads`, never exported.
 **Why:** what the whole unit should know is now sent in another app, where nobody knows who saw it.
+
+## D-577 — What a screen was asked for stands in one row, and one press clears it
+2027-01-02 · accepted · amends D-558, D-536, D-482
+
+- Under the head of a screen that can be filtered, sorted or grouped stands one row of capsules, only while something is other
+  than what the screen starts with: one capsule for each condition, order and grouping, and a press takes out that one. Before
+  them all, and in its place also when they go on past the edge, an ✕ with no word takes out everything.
+- It never touches the month, the view, the unit or whose calendar it is. What a screen starts with, and whether something is
+  other than it, is decided in `logic` (`startOver`, `reset`, `changed`).
+- One component (`ChosenRow`), fed by the same rows as the options menu: the board's views on a phone and on a wide screen, the
+  people, and "חיילים" of "ניהול". Where the rule builder shows, a condition stays in the builder's own row.
+**Why:** a filter that is on and not seen looks like missing soldiers, and putting a screen back took a visit to the menu for each choice.
