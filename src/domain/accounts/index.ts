@@ -4,6 +4,7 @@ export {
   assessLink,
   approvalEnrichment,
   autoLinkTarget,
+  isInvited,
   canReviewLinkRequest,
   linkRequestTransitionIssues,
   namesClose,

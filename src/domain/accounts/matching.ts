@@ -248,6 +248,11 @@ export function autoLinkTarget(claim: AutoLinkTargetClaim, data: LinkMatchData, 
   return STRONG_MATCHES.has(best.match) ? best.soldier_id : null
 }
 
+/** Whether the verified email alone links this identity (D-445): the unit entered it ahead, for one soldier. */
+export function isInvited(claim: Pick<AutoLinkTargetClaim, 'auth_user_id' | 'verified_email'>, data: LinkMatchData, options: NameMatchOptions): boolean {
+  return autoLinkTarget({ ...claim, personal_id: null, first_name: '', last_name: '' }, data, options) !== null
+}
+
 export const ACCOUNT_REVIEW_PERMISSION = {
   resource: 'accounts',
   action: 'approve',
