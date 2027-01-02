@@ -29,7 +29,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
-export { useSentMessages, useUnreadMessage, type SentMessages, type UnreadMessage } from './shell/announcements'
+export { recipientsOf, sentTo, useMessagePeople, useSentMessages, useUnreadMessage, type SentMessages, type UnreadMessage } from './shell/announcements'
 export { useNotificationInvitation, type InvitationWay, type NotificationInvitation } from './shell/invitation'
 export { usePeopleLists, useWaiting, type PeopleLists, type Waiting } from './shell/waiting'
 export { useShellAccess, useShellPlace, useStartOverWith, type ShellAccess, type ShellPlace } from './shell/place'
