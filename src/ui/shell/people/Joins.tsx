@@ -77,9 +77,9 @@ function Difference({ difference }: { readonly difference: JoinDifference }) {
         <dl className="flex flex-col gap-sm">
           <Line labelKey={field === 'email' ? 'screens.join.enteredWith' : 'screens.join.typed'} ltr={ltr}>
             {/* Two numbers are read digit by digit; two names, or two addresses, whole. */}
-            <Value text={difference.asked} other={field === 'personal_id' ? difference.held : null} asked />
+            <Value text={difference.asked} other={field === 'personal_id' ? (difference.held ?? null) : null} asked />
           </Line>
-          {'held' in difference ? (
+          {'held' in difference && difference.held !== null ? (
             <Line labelKey="screens.join.listed" ltr={ltr}>
               <Value text={difference.held} other={field === 'personal_id' ? difference.asked : null} />
             </Line>
