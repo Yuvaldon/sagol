@@ -53,10 +53,10 @@ test('centre', async ({ page }) => {
   // Two: every squad commander may ask for his men.
   await step('template', async () => {
     await page.waitForTimeout(3000)
-    await press(page.getByRole('main').getByRole('button', { name: /^מ״מ/ })); await shot('20-template')
-    await press(page.getByRole('button', { name: /^יציאות ובקשות/ })); await shot('21-template-open')
-    await press(page.locator('label').filter({ hasText: /^רואה ומגיש בשמם$/ })); await shot('22-template-changed')
-    await press(page.getByRole('button', { name: 'ביטול' })); await press(page.getByRole('button', { name: /^יציאות ובקשות/ }))
+    await press(page.getByRole('main').getByRole('button', { name: /^מ״מ/ })); await page.waitForTimeout(2500); await shot('20-template')
+    await press(page.getByRole('main').getByRole('button', { name: /^בקשות/ })); await shot('21-template-open')
+    await press(page.getByRole('radio', { name: 'עריכה' })); await shot('22-template-changed')
+    await press(page.getByRole('button', { name: 'ביטול' })); await press(page.getByRole('main').getByRole('button', { name: /^בקשות/ }))
   })
   // Three: all the platoon commanders at once.
   await step('all of a rank', async () => {
@@ -99,7 +99,7 @@ test('card', async ({ page }) => {
     const pill = document.createElement('div')
     pill.className = 'glass-bar flex items-center gap-sm rounded-full text-body font-bold text-text'
     pill.style.cssText = 'position:fixed;z-index:50;bottom:84px;left:50%;transform:translateX(-50%);height:44px;padding:0 18px'
-    pill.innerHTML = '<span>כמו מ״מ</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    pill.innerHTML = '<span>תצוגה מקדימה · מ״מ</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
     document.body.append(pill)
   })
   await shot('71-like')
