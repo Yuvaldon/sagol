@@ -37,7 +37,7 @@ test('a message waits for each soldier once, and then the phone is asked for not
     await page.getByRole('button', { name: he.navigation.tab, exact: true }).tap()
     await expect(page.getByRole('button', { name: he.messages.title, exact: true })).toBeVisible()
     await expect(invitation(page)).toHaveCount(0)
-    await page.goBack()
+    await page.getByRole('main').getByRole('button', { name: he.shell.back, exact: true }).tap()
     await expect(invitation(page)).toBeVisible()
     await invitation(page).getByRole('button', { name: he.notifications.invitation.no }).tap()
     await expect(page.getByText(he.notifications.invitation.later)).toBeVisible()
