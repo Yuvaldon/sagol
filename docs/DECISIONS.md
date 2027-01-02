@@ -424,7 +424,7 @@ am = amends, ref = refines, ext = extends.
 | D-495 | The rule form after the other screens: the drawer's sentence, then "עוד" | i18n, ui | am D-496 |
 | D-496 | R5·6 after review: a pinch never steps the week, the wide head stays, the panel's Escape from anywhere | ui | am D-501; am D-512 |
 | D-497 | A phone's board fits its screen: a cell's lines by its height, the page never scrolls | ui, e2e | am D-501 |
-| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549 |
+| D-498 | One swipe row answers every request row: two squares under it, the row shrinks from its edge, keyboard and hover paths | config, i18n, ui, e2e | am D-500; am D-516; ref D-549; am D-568 |
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
@@ -442,7 +442,7 @@ am = amends, ref = refines, ext = extends.
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
-| D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
+| D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | am D-568 |
 | D-517 | One row for every leave and request, that opens in its place; one rule for who leaves, who returns and what waits on a day | config, logic, i18n, ui, e2e | |
 | D-518 | A phone's calendar is a month and a day that rises from it, placed by one number; its month opens the year | config, logic, i18n, ui, e2e | |
 | D-519 | A phone's movements: day after day, only days on which someone moves or asks, with the day and the group in sight above their rows | logic, ui, e2e | |
@@ -463,7 +463,7 @@ am = amends, ref = refines, ext = extends.
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
 | D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553; am D-556 |
-| D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
+| D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | am D-568 |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
@@ -484,6 +484,7 @@ am = amends, ref = refines, ext = extends.
 | D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
 | D-556 | The month follows a finger sideways | logic, ui | |
 | D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
+| D-568 | The quick answers come in with the finger | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7529,3 +7530,12 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - Cancelling an approved leave altogether stays with `leaves:delete`.
 
 **Why:** the days of an approved leave change for a soldier more often than the leave falls away, and a request that first loses its approval would take a soldier's place at home before anyone answered.
+
+## D-568 — The quick answers come in with the finger
+2027-01-02 · accepted · amends D-498, D-516, D-537
+
+- A row that gives a quick answer is moved by one number, how many pixels of its end are uncovered: the row's end, its answers, its sign and the words that give way all follow it, under a finger and as it springs.
+- An answer grows from the row's edge into the room that is its own, and never past what is uncovered, so a row with no ground of its own needs none. It can be pressed once the row stands open.
+- The reason fades and closes as the finger goes on, and the days come into its place; nothing switches at the first touch. A finger that only passes a row does not light it.
+
+**Why:** the answers lay whole under the row and only its fill hid them. Since the rows lost their cards they showed at once, with the clock over the ✕, and the words jumped.
