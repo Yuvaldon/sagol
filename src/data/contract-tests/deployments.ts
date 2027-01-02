@@ -952,6 +952,36 @@ export function describeDeploymentContract(
         expect(await harnessOf().rows("leaves")).toHaveLength(2);
       });
 
+      it("creates one request for several soldiers, each leave its own and none a round, all or none (D-544)", async () => {
+        const type = await leaveType();
+        const people = [await soldier(null, "Avi"), await soldier(null, "Dana")];
+        for (const person of people) await serve(person.id);
+        const stranger = await soldier(null, "Noa");
+        const leavesOf = (ids: readonly (typeof stranger)["id"][]) =>
+          ids.flatMap((id) => {
+            const row = draft(id, type.id);
+            return [
+              { ...row, deployment_id: rotation },
+              { ...row, id: newLeaveId(), start_date: MID_MONTH, end_date: MONTH_END, deployment_id: rotation },
+            ];
+          });
+        const ask = (ids: readonly (typeof stranger)["id"][]) =>
+          adapter().commands.leaves.createForSoldiers({ leaves: leavesOf(ids), as_approved: false, acknowledged_rule_ids: [] });
+        const created = valueOf(await ask(people.map((person) => person.id)));
+        expect(created.map((leave) => [leave.soldier_id, leave.batch_id, leave.start_date])).toEqual(
+          people.flatMap((person) => [
+            [person.id, null, TODAY],
+            [person.id, null, MID_MONTH],
+          ]),
+        );
+        expect(await harnessOf().rows("leave_batches")).toHaveLength(0);
+
+        // One soldier who serves in no rotation refuses it for all of them.
+        const refused = await ask([...people.map((person) => person.id), stranger.id]);
+        expect(new Set(issuesOf(refused).map((issue) => issue.path[1]))).toEqual(new Set([4, 5]));
+        expect(await harnessOf().rows("leaves")).toHaveLength(4);
+      });
+
       it("checks each row of a sheet as a single request: its own rotation, its days, distinct ids (D-275)", async () => {
         const type = await leaveType();
         const person = await soldier(null, "Avi");

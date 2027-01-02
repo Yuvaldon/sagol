@@ -115,7 +115,7 @@ const COMMAND_METHODS = {
   tags: SORTED_RESTORABLE,
   leave_type_groups: SORTED_RESTORABLE,
   leave_types: SORTED_RESTORABLE,
-  leaves: { create: true, update: true, transition: true, createBatch: true, createMany: true, duplicate: true },
+  leaves: { create: true, update: true, transition: true, createBatch: true, createMany: true, createForSoldiers: true, duplicate: true },
   leave_comments: { add: true, edit: true, archive: true },
   leave_notes: { save: true },
   availability_rules: RESTORABLE,
