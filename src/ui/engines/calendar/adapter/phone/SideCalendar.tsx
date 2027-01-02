@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSPro
 import { useStillDay } from '../../../../board/day/dayStand'
 import { DayTrack } from '../../../../board/day/DayTrack'
 import { useShellChrome } from '../../../../shell/chrome'
+import { useSideRail } from '../../../../shell/screens/sideBoard'
 import { NONE, useMarking, useStandingMonth, type CalendarProps } from './calendarParts'
 import { EventMonth } from './EventMonth'
 import { MonthAbove } from './MonthAbove'
@@ -76,6 +77,8 @@ export function SideCalendar(calendar: CalendarProps) {
     }
   }, [chooseDay, day, range])
   const still = useStillDay()
+  /** Alone it has the whole height; otherwise the bar stands at its foot. */
+  const rail = useSideRail()
   const turn = useMonthTurn({ month, day, stop: 1 })
   const beside = (step: -1 | 1) => {
     if (track.room === null) return null
@@ -85,7 +88,7 @@ export function SideCalendar(calendar: CalendarProps) {
   const week = useMemo(() => monthWeeks(month)[0], [month])
   return (
     <div className="flex h-full">
-      <div className="flex h-full min-w-none flex-1 flex-col pt-xs">
+      <div className={`flex h-full min-w-none flex-1 flex-col ${rail ? 'pt-xs' : 'pb-above-bottom-bar'}`}>
         <WeekdayLetters week={week ?? NONE} />
         <div ref={bind} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
           <div className="side-track absolute inset-none">

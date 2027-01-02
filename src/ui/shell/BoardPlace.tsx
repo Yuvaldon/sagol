@@ -40,17 +40,19 @@ function useStartOnce(started: boolean, onStarted: () => void) {
 
 /**
  * A phone turned on its side enters focus mode (§2), and turning it back brings the bars back (D-512): what the turn hid,
- * the turn returns. Focus mode that was on before the turn stays on.
+ * the turn returns. Focus mode that was on before the turn stays on. A phone of the pilot's two screens has it from the scope
+ * itself (D-595).
  */
 function useLandscapeFocus() {
   const { available, on, enter, leave } = useFocusMode()
+  const paired = useScreens() !== null
   const turned = useRef(false)
   const focused = useRef(on)
   useEffect(() => {
     focused.current = on
   }, [on])
   useEffect(() => {
-    if (!available || typeof window.matchMedia !== 'function') return
+    if (!available || paired || typeof window.matchMedia !== 'function') return
     const query = window.matchMedia(FOCUS_MODE.landscape)
     const onChange = () => {
       if (query.matches && !focused.current) {
@@ -65,7 +67,7 @@ function useLandscapeFocus() {
     return () => {
       query.removeEventListener('change', onChange)
     }
-  }, [available, enter, leave])
+  }, [available, paired, enter, leave])
 }
 
 export interface BoardPlaceProps {

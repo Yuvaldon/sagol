@@ -13,7 +13,6 @@ import { useAskedHere } from './askedHere'
 import { useHeldTab } from './heldTab'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
-import { useSideBoard } from './sideBoard'
 import { ViewColumn } from './ViewColumn'
 
 // The foot of the pilot's two screens (D-536, D-541): one row that stays where it is, whatever is read or raised. The two
@@ -117,10 +116,8 @@ export function ScreensDock({ current, pair }: ScreensDockProps) {
   const chrome = useShellChrome()
   const screens = useScreens()
   const keyboard = useKeyboardRoom()
-  const side = useSideBoard()
   const shown: Destination = current === 'manage' ? 'manage' : 'board'
-  // On its side the board has one circle of its own instead (D-565).
-  if (chrome.covered || screens === null || (side && shown === 'board')) return null
+  if (chrome.covered || screens === null) return null
   const capsule = pair ? 'pair-capsule' : 'lone-capsule'
   // Over the calendar the keyboard belongs to what opens above it, and the row stays under it.
   const room: Room = { '--keyboard': `${String(shown === 'manage' ? keyboard : 0)}px` }

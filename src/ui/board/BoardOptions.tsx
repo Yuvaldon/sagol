@@ -220,9 +220,9 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
   const conditions = builds ? [filter] : alone ? [] : choices
   // The order and the groups are the timeline's rows; the other views of a phone have their own, and no range to choose.
   const rows = [unit, onNewBoard ? null : range, ...ordered, ...conditions].filter((row) => row !== null)
-  // The pilot's two screens keep to the views and what orders them (D-536).
-  const footer: OptionAction[] = screens !== null && phone ? [] : [
-    ...(onSavedViews === null
+  // On a phone the pilot's two screens keep no views of one's own (D-536).
+  const footer: OptionAction[] = [
+    ...(onSavedViews === null || (screens !== null && phone)
       ? []
       : [
           {
@@ -233,7 +233,7 @@ export function BoardOptions({ view, phone, onSavedViews, phoneTop }: BoardOptio
             onPress: onSavedViews,
           },
         ]),
-    ...(focusMode.available
+    ...(focusMode.available && !focusMode.on
       ? [
           {
             key: 'focus',

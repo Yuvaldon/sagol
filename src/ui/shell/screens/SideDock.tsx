@@ -59,7 +59,7 @@ export function SideDock({ screens, today, onToday, options, named }: SideDockPr
   }, [open])
   const adds = asked !== null && screens.requests ? asked : null
   return (
-    <div className="side-rail pointer-events-none absolute inset-safe z-5" data-open={open} data-longest={onToday !== null && options !== null}>
+    <div className="side-rail pointer-events-none absolute inset-none z-5" data-open={open} data-longest={onToday !== null && options !== null}>
       {named ? null : (
         <div className="rail-who absolute flex items-center justify-center">
           <span className="pointer-events-auto inline-flex max-w-full">
