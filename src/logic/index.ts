@@ -241,6 +241,7 @@ export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-stat
 export { askedDays, coversDay, heldRange, pressedRange, type MarkedDays } from './view-state/markedDays'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useOwnRest } from './view-state/ownRest'
+export { useStandsAlone, type StandsAlone } from './view-state/standsAlone'
 export { useRowSize } from './view-state/rowSize'
 export { datePressed, dayBeside, dayInSight, dayOfMonth, dayPressed, daysInSight, isInSight, isWeekend, leadHolding, middleDay, monthHolding, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, turnBeside, widerReach, yearMonths, type DayStop, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'

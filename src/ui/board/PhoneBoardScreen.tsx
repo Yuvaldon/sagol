@@ -10,7 +10,7 @@ import { useFocusMode } from '../shell/focusMode'
 import { SavedViewsSheet } from '../shell/SavedViewsSheet'
 import { ScreenHead } from '../shell/screens/ScreenHead'
 import { useScreens } from '../shell/screens/screens'
-import { useSideBoard } from '../shell/screens/sideBoard'
+import { useSideRail } from '../shell/screens/sideBoard'
 import { SideDock } from '../shell/screens/SideDock'
 import { BoardOptions } from './BoardOptions'
 import { ChosenConditions } from './ChosenConditions'
@@ -21,7 +21,8 @@ import { useBoardView } from './views'
 
 // The frame of a view of the board on a phone (D-511, G8): the month, large and alone at the start; at the end the way
 // back to today and the options, always there and always in their places, at one size. No bell, no count, no arrow.
-// Focus mode leaves the board alone with its month, and an X at the bottom, on the side a thumb does not rest on.
+// Focus mode leaves the board alone with its month, and an X at the bottom, on the side a thumb does not rest on; on a phone's side
+// it keeps the rail too (D-594).
 
 const FOCUS = 'outline-focus -outline-offset-2 data-focus-visible:outline-2'
 const TODAY_ICON = 24
@@ -55,7 +56,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
   const scope = useRotationScope()
   const [savedViews, setSavedViews] = useState(false)
   const screens = useScreens()
-  const side = useSideBoard()
+  const side = useSideRail()
   const words = (
     <h2 className="sr-only" aria-live="polite">
       {monthTitle(month, today)}
@@ -80,6 +81,16 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
       }
     />
   )
+  const exit = (
+    <AriaButton
+      ref={focusMode.bind('restore')}
+      aria-label={t('workspace.focusExit')}
+      onPress={focusMode.leave}
+      className={`glass-regular absolute end-lg bottom-lg z-5 inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}
+    >
+      <X aria-hidden size={EXIT_ICON} />
+    </AriaButton>
+  )
   if (side && screens !== null) {
     return (
       <div className="flex h-full flex-col">
@@ -89,13 +100,14 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
           <div className={`below-bars relative h-full ${corner ? '' : 'beside-rail'}`}>{children}</div>
           {corner ? null : <div className="rail-title absolute start-none top-none z-3 flex justify-center">{shownTitle}</div>}
           <SideDock screens={screens} today={today} onToday={isInSight(sight, today) ? null : onToday} options={plain ? null : menu} named={corner} />
+          {exit}
         </div>
       </div>
     )
   }
   return (
     <div className="flex h-full flex-col">
-      {focusMode.on ? null : screens !== null ? (
+      {focusMode.on ? words : screens !== null ? (
         <>
           {words}
           <ScreenHead
@@ -132,16 +144,7 @@ export function PhoneBoardScreen({ today, month, sight, title, onToday, bindBesi
       {plain || focusMode.on || builds ? null : <ChosenConditions phone />}
       {scope.ready && scope.none ? <RoutineBand /> : null}
       <div className="below-bars relative min-h-none flex-1">{children}</div>
-      {focusMode.on ? (
-        <AriaButton
-          ref={focusMode.bind('restore')}
-          aria-label={t('workspace.focusExit')}
-          onPress={focusMode.leave}
-          className={`glass-regular absolute end-lg bottom-lg z-5 inline-flex size-tab cursor-pointer items-center justify-center rounded-full text-text ${FOCUS}`}
-        >
-          <X aria-hidden size={EXIT_ICON} />
-        </AriaButton>
-      ) : null}
+      {focusMode.on ? exit : null}
       {savedViews ? (
         <SavedViewsSheet
           onClose={() => {

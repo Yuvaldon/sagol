@@ -406,7 +406,7 @@ am = amends, ref = refines, ext = extends.
 | D-477 | Corrections to the drawers of "היום": old links, the sent state, the dates month, the keyboard | logic, ui | |
 | D-478 | "איתך היום": a presence-only permission, `presence:view`, answered by name on the server | contracts, domain, config, data, logic, i18n, ui, backend | sup D-479 (reach); ref D-479 |
 | D-479 | "איתך היום" after review: the own unit only, the rank constraint on oneself, a narrow read, export format 7 | contracts, domain, config, data, logic, ui, backend | |
-| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565 |
+| D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512; am D-558; am D-565; am D-595 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505; ref D-549; am D-551; am D-577 |
 | D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
@@ -438,7 +438,7 @@ am = amends, ref = refines, ext = extends.
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | am D-610 |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558; am D-561; am D-562; am D-563; am D-564; am D-565 |
-| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565 |
+| D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565; am D-595 |
 | D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
@@ -491,7 +491,7 @@ am = amends, ref = refines, ext = extends.
 | D-562 | A row is as high as the days in sight ask for | ui | |
 | D-563 | How many days the timeline shows, in a word | ui | |
 | D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
-| D-565 | A phone on its side is all board | ui | am D-594 |
+| D-565 | A phone on its side is all board | ui | am D-594; am D-595 |
 | D-566 | The views over a held board tab | logic, ui | |
 | D-567 | A request is called a request | i18n | ref D-610 |
 | D-568 | The quick answers come in with the finger | ui | |
@@ -521,6 +521,7 @@ am = amends, ref = refines, ext = extends.
 | D-592 | A lighter look, and one's own days on both calendars | config, logic, i18n, ui, docs, e2e | |
 | D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
 | D-594 | A phone on its side keeps one rail in every view | config, ui, e2e | |
+| D-595 | Focus on every screen of the two, and on a phone's side from the start | logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
 | D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
@@ -7977,6 +7978,18 @@ thing in the month that looked drawn on.
 **Alternatives rejected:** a menu that opens over the days; the switch inside the menu (a press more, and it is out of sight); a switch for the month in the
 rail (a finger does it).
 **Why:** the owner, on his own phone: half of a low screen was a strip with one button, and the movements still had a bar.
+
+## D-595 — Focus on every screen of the two, and on a phone's side from the start
+2027-01-02 · accepted · amends D-480, D-512, D-565 · decided by the owner
+
+- **The mode there was** (D-301, D-480), as it looked and as it was left: "מיקוד" at the end of the view's options, and an X in see-through glass at the foot, on the
+  side no thumb rests on. It may lie over days. It is in the calendar, the timeline and the movements, upright and on a phone's side.
+- **Upright it is off** until it is asked for, and then only the X is left beside the board. This device keeps it.
+- **On its side it is on** from the start, with the rail (D-594) and the same X in the same place. Left there, the head and the bar come back around the same board, and the
+  options bring it on again. So does the next turn of the phone: nobody is left on a low screen with no way back to it.
+- **One's own calendar** has no options (D-536), so it is asked for from everyone's.
+**Alternatives rejected:** keeping what was left on its side (one's own calendar has no way back to it there); no X on its side (the same mode would end another way).
+**Why:** the owner: on a small screen the board is what one came for, and D-565 took the way to it upright.
 
 ## D-600 — The approved leaves are written to the company's sheet
 2027-01-02 · accepted

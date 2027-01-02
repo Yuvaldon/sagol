@@ -37,7 +37,7 @@ import { WritingScope } from './screens/WritingScope'
 import { FailureScreen, LoadingScreen } from './states'
 import { SideRail, TabBar } from './TabBar'
 import { useDeferredCode } from '../patterns/deferred'
-import { useIsDesktop } from '../patterns/media'
+import { useIsDesktop, useIsSideways } from '../patterns/media'
 import { TodayPage } from './today/TodayPage'
 
 /**
@@ -92,8 +92,8 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
   const over = paired && place.page !== null && place.page !== TWO_SCREENS.list
   const onBoard = tab === 'board' && !over
   const desktop = useIsDesktop()
-  // On a phone of the two screens there is none: on its side the board has a way of its own (D-565).
-  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard && !(paired && (!desktop || whose.who === 'me')))
+  const sideways = useIsSideways()
+  const focusMode = useFocusModeScope(onBoard && boardShown && !noBoard, paired && !desktop && sideways)
   useOverlayHistory()
   useDeferredCode()
   useAppliedAppearance()
@@ -153,7 +153,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
             </div>
           ) : null}
           <div className="pointer-events-none absolute inset-safe">
-            <ConnectionLine dock={!desktop && barShown} onBoard={onBoard} />
+            <ConnectionLine dock={!desktop && barShown} />
           </div>
         </div>
         <ModuleDrawer />
