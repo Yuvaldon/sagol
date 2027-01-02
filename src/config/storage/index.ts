@@ -69,4 +69,6 @@ export const OUTBOX = {
   store: 'outbox',
   /** An act the server hasn't answered by then goes on by itself, and the screen doesn't wait for it. */
   patienceMs: 4_000,
+  /** An act that was not served though there is a connection is sent again after this long. */
+  againMs: 10_000,
 } as const
