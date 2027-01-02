@@ -30,17 +30,21 @@ export const FEATURE_IDS = {
   ruleBuilder: 'rule_builder',
   /** The switch of who approves, whether what they enter is approved at once. Where it is hidden, it is (D-589). */
   approveChoice: 'approve_choice',
+  /** "הרשאות" of "ניהול" (D-611): the people and what each holds, and the templates they hold it by. */
+  accessCentre: 'access_centre',
+  /** The screens of roles and of personal grants it stands in place of, pair by pair (D-165). */
+  rawAccess: 'raw_access',
 } as const
 export type FeatureId = (typeof FEATURE_IDS)[keyof typeof FEATURE_IDS]
 
 /** What the pilot shows before the full app does: its new screens, one at a time (D-512). */
 const PILOT_FIRST: readonly FeatureId[] = [FEATURE_IDS.phoneBoard]
 /** The pilot in its two screens (D-536): its boards, put together anew. */
-const SCREENS_FIRST: readonly FeatureId[] = [...PILOT_FIRST, FEATURE_IDS.twoScreens]
+const SCREENS_FIRST: readonly FeatureId[] = [...PILOT_FIRST, FEATURE_IDS.twoScreens, FEATURE_IDS.accessCentre]
 const allBut = (shown: readonly FeatureId[]) => Object.values(FEATURE_IDS).filter((id) => !shown.includes(id))
 
 export const HIDDEN_FEATURES: Readonly<Record<ProductScopeName, readonly FeatureId[]>> = {
-  [PRODUCT_SCOPES.pilot]: allBut([...PILOT_FIRST, FEATURE_IDS.queueRows, FEATURE_IDS.ruleBuilder, FEATURE_IDS.approveChoice]),
+  [PRODUCT_SCOPES.pilot]: allBut([...PILOT_FIRST, FEATURE_IDS.queueRows, FEATURE_IDS.ruleBuilder, FEATURE_IDS.approveChoice, FEATURE_IDS.rawAccess]),
   [PRODUCT_SCOPES.screens]: allBut(SCREENS_FIRST),
   [PRODUCT_SCOPES.full]: SCREENS_FIRST,
 }

@@ -25,6 +25,7 @@ import { ActionMenu, type RowAction } from '../../patterns/ActionMenu'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { unitStateLabel } from '../../patterns/units'
 import { Button } from '../../primitives/Button'
+import { AccessFact } from '../manage/access/AccessFact'
 import { MoveDialog } from '../manage/MoveDialog'
 import { TagList } from '../person/Profile'
 import { useCardActions } from '../person/useCardActions'
@@ -137,6 +138,7 @@ function Facts({ person, details }: { readonly person: Person; readonly details:
       <Fact labelKey="screens.unitAndRank">
         <span className="min-w-none truncate pe-control text-body">{place}</span>
       </Fact>
+      <AccessFact soldierId={person.soldier.id} />
       <AriaButton
         onPress={() => {
           openPerson(person.soldier.id)

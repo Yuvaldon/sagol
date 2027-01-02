@@ -1,6 +1,6 @@
 import { FEATURE_IDS, LINKED_ENTITY, PANEL_IDS, SETUP_SECTIONS, type SetupPanel, type SetupSectionId, type WorkModule } from '@config'
 import type { I18nKey } from '@i18n'
-import { useFeature, usePanel, usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace, useAnyLinkedAccount } from '@logic'
+import { useAccessCentre, useFeature, usePanel, usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace, useAnyLinkedAccount } from '@logic'
 import { useInboxAccess } from '../inboxAccess'
 import { useNavigationEntries, useSetupEntries, type ModuleEntry } from '../moduleEntries'
 
@@ -115,5 +115,6 @@ export function useManageAccess(): boolean {
   const steps = useSetupAccess()
   const inbox = useInboxEntry()
   const round = useRoundPlanning()
-  return work.size > 0 || setup.size > 0 || steps.length > 0 || inbox !== null || round !== null
+  const centre = useAccessCentre()
+  return centre.allowed || work.size > 0 || setup.size > 0 || steps.length > 0 || inbox !== null || round !== null
 }
