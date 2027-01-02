@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
+import { expectNothingOfTheBrowser } from './support/browserMarks.ts'
 import { closeDrawer, createType, drawer } from './support/leaves.ts'
 import { createSoldier, openSoldiers, soldierList, soldierRow } from './support/soldiers.ts'
 import { OWNER, enterAsOwner, expectNoAxeViolations, navigation, openModule, openTab } from './support/workspace.ts'
@@ -29,6 +30,7 @@ test('the side rail, "ניהול" beside its page, the soldiers\' table and a ca
     await openSoldiers(page)
     const tools = page.getByRole('navigation', { name: he.navigation.tab })
     await expect(tools.getByRole('button', { name: he.soldiers.open, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expectNothingOfTheBrowser(page)
     await expectNoAxeViolations(page)
   })
 

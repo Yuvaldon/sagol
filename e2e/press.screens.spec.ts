@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { NAMES, setUpPlatoon } from './support/platoon.ts'
+import { expectNothingOfTheBrowser } from './support/browserMarks.ts'
 import { expectEveryPressShown } from './support/press.ts'
 import { capsule, navigation, openModule, openProfile, waitForSettledScreen } from './support/workspace.ts'
 
 // A press shows on every control, on the shape that is drawn and never on a square around it (D-524, D-582), in the day's
-// and in the night's colors. Sample data, tests only.
+// and in the night's colors, and nothing is drawn by the browser in the app's place (D-584). Sample data, tests only.
 
 const main = (page: Page) => page.getByRole('main')
 const day = (page: Page, date: string) => main(page).locator(`[data-day="${date}"]`)
@@ -21,6 +22,7 @@ test('a press shows on every control, in its own shape', async ({ page }) => {
   const look = async () => {
     await waitForSettledScreen(page)
     expect(await expectEveryPressShown(page)).toBeGreaterThan(2)
+    await expectNothingOfTheBrowser(page)
   }
 
   await test.step('under a finger a day is lit in its round shape alone, and what is held selects nothing', async () => {
