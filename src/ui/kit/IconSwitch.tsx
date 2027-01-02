@@ -51,7 +51,7 @@ export function IconSwitch<Id extends string>({ labelKey, options, value, onChan
           key={id}
           id={id}
           aria-label={t(name)}
-          className={`${upright ? 'icon-switch-side-upright' : 'icon-switch-side press-room'} inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid`}
+          className={`${upright ? 'icon-switch-side-upright relative' : 'icon-switch-side press-room'} inline-flex cursor-pointer items-center justify-center rounded-full text-text-muted outline-focus data-focus-visible:outline-2 data-selected:text-action-solid`}
         >
           <Icon aria-hidden size={ICON} strokeWidth={STROKE} />
         </ToggleButton>
