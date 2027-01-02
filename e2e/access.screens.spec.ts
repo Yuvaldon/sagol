@@ -20,6 +20,7 @@ const starting = (name: string) => new RegExp(`^${name}`)
 /** A screen at rest: nothing moves, and it is read as well as it is seen. */
 let shot = 0
 let at = ''
+let missed = 0
 async function picture(page: Page, name: string) {
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme })
@@ -31,7 +32,7 @@ async function picture(page: Page, name: string) {
 async function step(page: Page, name: string, run: () => Promise<void>) {
   at = name
   const failed = (error: unknown) => { console.log('MISS', name, String(error).slice(0, 900)) }
-  try { await run(); console.log('ok', name) } catch (error) { failed(error); await picture(page, `miss-${String(shot).padStart(2, '0')}`) }
+  try { await run(); console.log('ok', name) } catch (error) { failed(error); missed += 1; await picture(page, `miss-${String(missed)}`); await page.keyboard.press('Escape'); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.waitForTimeout(500) }
 }
 async function looks(page: Page) {
   await waitForSettledScreen(page)

@@ -138,7 +138,10 @@ function HeldPart({ person, held, template, view, onChange }: PartProps) {
 
 /** The name, what they hold, and at the end of the line until when, or that it is off. */
 function Head({ person, view, open }: { readonly person: PersonAccess; readonly view: AccessView; readonly open: boolean }) {
-  const names = person.held.flatMap((one) => view.templates.find((template) => template.role.id === one.role_id)?.role.name ?? [])
+  const held = person.held.flatMap((one) => view.templates.find((template) => template.role.id === one.role_id) ?? [])
+  // What everyone has is not said beside what was added to it.
+  const more = held.filter((template) => !template.isDefault)
+  const names = (more.length === 0 ? held : more).map((template) => template.role.name)
   const quiet = person.held.length > 0 && !person.held.some(isOn)
   const until = person.held.filter(isOn).map((one) => untilOf(one, view.timezone)).find((day) => day !== null) ?? null
   const mark = quiet ? t('access.off') : until === null ? null : untilText(until)

@@ -20,8 +20,9 @@ export const STEP_KEYS: Readonly<Record<AccessStep, I18nKey>> = {
   approve: 'access.steps.approve',
 }
 
+/** A role that says nothing of its reach is given by rank, and the rank says over whom (D-029). */
 export function reachText(reach: ReachChoice | null): string {
-  if (reach === null) return t('access.steps.none')
+  if (reach === null) return t('access.byRank')
   return reach.name ?? t(reach.reach === 'self' ? 'access.reach.self' : 'access.reach.organization')
 }
 
