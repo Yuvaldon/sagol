@@ -269,7 +269,7 @@ export const dictionary = {
     everyone: 'חזרה לכולם',
     openBar: 'פתיחת הסרגל',
     profile: 'פרופיל',
-    addOn: 'הוספה ל־',
+    addOn: 'בקשה ל־',
     reason: 'מה הסיבה?',
     shows: 'מה מוצג ביום',
     events: 'אירועים',
