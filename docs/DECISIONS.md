@@ -7730,8 +7730,9 @@ A swipe over the month only changed it once the finger had left, so nothing said
 With no network the app opens on what the phone last knew and shows what its person may see, as it stood then.
 
 - **Whether there is a connection is told by the calls themselves** (`data/device/connection.ts`): one that came back says there is, one that never did says there is
-  none, and until one comes back the app asks the backend's own sign of life every ten seconds. The browser's word alone is not enough: a phone can hold a signal
-  that carries nothing. A call given up by its own caller says nothing.
+  none, and until one comes back the app asks the function itself, after two seconds and then after ever longer waits, up to a minute. The browser's word alone is not
+  enough: a phone can hold a signal that carries nothing. A call given up by its own caller says nothing, and an answer that the server is down is no connection to
+  it: the line then says "אין חיבור לשרת".
 - **The phone holds the whole of it, not only what was opened.** Beside the screens' own lists, once the app has opened and then at most every ten minutes, it reads
   every leave, every soldier's details and what may be done about each, as far as the server lets this person see them (`logic/offline/whole.ts`). A list nobody
   opened yet is taken from them.
@@ -7753,6 +7754,8 @@ A new request, an approval and a rejection work with no connection too: they sho
 
 - **The server decides, as always.** An act carries the version of the leave its person saw (D-063), so what someone else changed meanwhile is refused and never written
   over. Acts go one at a time, in the order they were done, as the user who did them.
+- **An act is kept before it is sent**, so an app that is closed in the middle loses nothing; it is tried again while the app is open, and one that was already tried is
+  never taken back on the phone alone.
 - **An answer that was lost on its way is no refusal.** An act that is refused is first looked for on the server: where it already landed, it is done.
 - **What waits is marked softly:** the row's sign becomes a quiet crossed cloud, and the opened row, the answered row and the toast say "יישלח כשיחזור החיבור". Taking
   back an answer that was not sent forgets it.
