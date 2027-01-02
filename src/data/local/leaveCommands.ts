@@ -19,6 +19,7 @@ import {
   COMMENT_PERMISSIONS,
   LEAVE_PERMISSIONS,
   archivedSoldierIssues,
+  askedChangeAfterEdit,
   isMaterialLeaveUpdate,
   issuesFromSchema,
   leaveEditKind,
@@ -50,7 +51,7 @@ import { LEAVE_TABLES, leaveReasonCheck, leaveTypeOf, ruleData, visibleLeave, vi
 export type LocalLeaveCommands = Pick<DataCommands['leaves'], 'create' | 'update' | 'transition'>
 
 /** A leave of an archived soldier can only be cancelled (D-124): the state step, after the version. */
-async function requireOpenSoldier(database: Store, leave: Leave, issues: (soldier: { archived_at: string | null }) => Issue[]) {
+export async function requireOpenSoldier(database: Store, leave: Leave, issues: (soldier: { archived_at: string | null }) => Issue[]) {
   const soldier = await tableOf(database, 'soldiers').get(leave.soldier_id)
   const found = soldier === undefined ? [] : issues(soldier)
   if (found.length > 0) failValidation(found)
@@ -158,10 +159,13 @@ function reviewOf({ status, reviewed_by, reviewed_at }: LeaveReviewState): Leave
   return { status, reviewed_by, reviewed_at }
 }
 
+/** What an edit can leave different: the columns it sets, and a change that was asked for, which it ends (D-557). */
+const TOLD_COLUMNS = [...EDITED_COLUMNS, 'asked_change'] as const
+
 /** Before and after of every edited column that differs, as the event stores it (D-117). */
 function changedColumns(before: Leave, after: Leave): LeaveEvent['changes'] {
   return Object.fromEntries(
-    EDITED_COLUMNS.filter((column) => !sameValue(before[column], after[column])).map((column) => [
+    TOLD_COLUMNS.filter((column) => !sameValue(before[column], after[column])).map((column) => [
       column,
       { before: before[column], after: after[column] },
     ]),
@@ -170,7 +174,8 @@ function changedColumns(before: Leave, after: Leave): LeaveEvent['changes'] {
 
 /** The stored leave with an edit merged in, parsed as a row; or its issues, relative to the row. */
 function editedLeave(scope: ActorScope, before: Leave, columns: LeaveEditColumns, review: LeaveReviewState): Leave | Issue[] {
-  const candidate = { ...before, ...columns, ...reviewOf(review), ...updatedBy(scope.soldier_id, scope.now, before.version) }
+  const asked_change = askedChangeAfterEdit(before, isMaterialLeaveUpdate(before, columns))
+  const candidate = { ...before, ...columns, ...reviewOf(review), asked_change, ...updatedBy(scope.soldier_id, scope.now, before.version) }
   const parsed = TABLE_SCHEMAS.leaves.safeParse(candidate)
   return parsed.success ? parsed.data : issuesFromSchema(parsed.error.issues, candidate)
 }
@@ -288,6 +293,7 @@ export function createLeaveCommands(dependencies: LocalDependencies): LocalLeave
             availability_effect_override: input.availability_effect_override,
             reason,
             properties: input.properties,
+            asked_change: null,
             created_at: audit.created_at,
             created_by: audit.created_by,
             updated_at: audit.updated_at,
@@ -345,6 +351,8 @@ export function createLeaveCommands(dependencies: LocalDependencies): LocalLeave
           const after = parsedRow('leaves', {
             ...before,
             ...reviewOf(plan.next),
+            // Whatever was asked of it is over with the step (D-557).
+            asked_change: null,
             ...updatedBy(scope.soldier_id, scope.now, before.version),
           })
           // A request that comes back to life must fit its rotation as it is now (D-216).

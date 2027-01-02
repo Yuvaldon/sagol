@@ -11,6 +11,7 @@ import { createChangeCounterRepository } from './changeCounters'
 import { createCommandRankCommands, createCommandRankRepository } from './commandRanks'
 import type { LocalDependencies } from './dependencies'
 import { createDeploymentCommands, createDeploymentMemberRepository, createDeploymentRepository } from './deployments'
+import { createLeaveChangeCommands } from './leaveChange'
 import { createLeaveCommands } from './leaveCommands'
 import { createLeaveBatchRepository, createLeaveCreationCommands } from './leaveCreation'
 import { createSeniorityOverrideCommands, createSeniorityOverrideRepository } from './seniorityOverrides'
@@ -184,7 +185,7 @@ export function createAdapterCore(dependencies: LocalDependencies): LocalDataAda
       tags: createTagCommands(dependencies),
       leave_type_groups: createLeaveTypeGroupCommands(dependencies),
       leave_types: createLeaveTypeCommands(dependencies),
-      leaves: { ...createLeaveCommands(dependencies), ...createLeaveCreationCommands(dependencies) },
+      leaves: { ...createLeaveCommands(dependencies), ...createLeaveChangeCommands(dependencies), ...createLeaveCreationCommands(dependencies) },
       leave_comments: createLeaveCommentCommands(dependencies),
       leave_notes: createLeaveNoteCommands(dependencies),
       availability_rules: createAvailabilityRuleCommands(dependencies),

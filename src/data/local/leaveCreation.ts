@@ -121,6 +121,7 @@ async function createLeaves(
       organization_id: scope.organization_id,
       batch_id: creation.batch_id,
       ...plan.next,
+      asked_change: null,
       created_at: audit.created_at,
       created_by: audit.created_by,
       updated_at: audit.updated_at,

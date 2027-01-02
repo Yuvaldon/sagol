@@ -290,6 +290,91 @@ export function describeLeaveWorkflowContract(
         expect(valueOf(await step(waits, 'cancel'))).toMatchObject({ status: 'cancelled', updated_by: soldierId })
       })
 
+      describe('a change asked for on one’s own approved leave (D-557)', () => {
+        const ask = (leave: Leave, start_date: string, end_date = start_date) => leaves().askChange({ id: leave.id, expected_version: leave.version, start_date, end_date })
+        const answer = (leave: Leave, kind: 'approve' | 'decline' | 'withdraw') =>
+          leaves().answerChange({ id: leave.id, expected_version: leave.version, answer: kind, acknowledged_rule_ids: [] })
+        const waiting = async () => valueOf(await adapter().repositories.leaves.list({ ids: null, window: null, soldier_ids: null, statuses: null, waiting: true }))
+
+        /** An approved leave of a soldier who may only see and ask, signed in as them. */
+        async function granted() {
+          const type = await createType()
+          const { soldierId, identity } = await actorWith([VIEW_LEAVES, VIEW_TYPES, CREATE_LEAVES])
+          harnessOf().signIn(owner)
+          await seedServing(harnessOf(), organization, rotation, [soldierId])
+          const leave = await leaveOf({ soldier_id: soldierId, leave_type_id: type.id, as_approved: true })
+          harnessOf().signIn(identity)
+          return { leave, identity, soldierId }
+        }
+
+        it('keeps the leave approved on its own days until an approver answers, and then moves it', async () => {
+          const { leave, identity, soldierId } = await granted()
+          const asked = valueOf(await ask(leave, NEXT_WEEK))
+          expect(asked).toMatchObject({
+            status: 'approved',
+            start_date: TODAY,
+            end_date: TOMORROW,
+            asked_change: { start_date: NEXT_WEEK, end_date: NEXT_WEEK },
+            reviewed_by: ownerId,
+            updated_by: soldierId,
+          })
+          expect((await waiting()).map((one) => one.id)).toEqual([leave.id])
+          expect(errorOf(await answer(asked, 'approve')).code).toBe('forbidden')
+          expect(errorOf(await answer(asked, 'decline')).code).toBe('forbidden')
+          harnessOf().signIn(owner)
+          const moved = valueOf(await answer(asked, 'approve'))
+          expect(moved).toMatchObject({ status: 'approved', start_date: NEXT_WEEK, end_date: NEXT_WEEK, asked_change: null, updated_by: ownerId })
+          expect(await eventOf(leave, 'rescheduled')).toMatchObject({
+            from_status: null,
+            to_status: null,
+            changes: { start_date: { before: TODAY, after: NEXT_WEEK }, asked_change: { before: { start_date: NEXT_WEEK, end_date: NEXT_WEEK }, after: null } },
+          })
+          expect(await waiting()).toEqual([])
+          harnessOf().signIn(identity)
+          expect(issuesOf(await answer(moved, 'withdraw'))).toEqual([{ path: ['answer'], code: 'invalid_transition' }])
+        })
+
+        it('keeps the first days when it is declined, and when its asker takes it back', async () => {
+          const { leave, identity } = await granted()
+          const withdrawn = valueOf(await answer(valueOf(await ask(leave, NEXT_WEEK)), 'withdraw'))
+          expect(withdrawn).toMatchObject({ status: 'approved', start_date: TODAY, end_date: TOMORROW, asked_change: null })
+          const again = valueOf(await ask(withdrawn, NEXT_WEEK))
+          harnessOf().signIn(owner)
+          expect(issuesOf(await answer(again, 'withdraw'))).toEqual([{ path: ['answer'], code: 'invalid_transition' }])
+          const declined = valueOf(await answer(again, 'decline'))
+          expect(declined).toMatchObject({ status: 'approved', start_date: TODAY, end_date: TOMORROW, asked_change: null, reviewed_by: ownerId })
+          harnessOf().signIn(identity)
+          expect(valueOf(await adapter().repositories.leaves.get(leave.id))).toMatchObject({ status: 'approved', start_date: TODAY })
+        })
+
+        it('is refused on another’s leave, on one that waits, for the same days, outside the rotation and at an old version', async () => {
+          const { leave, identity, soldierId } = await granted()
+          expect(issuesOf(await ask(leave, TODAY, TOMORROW))).toEqual([{ path: [], code: 'no_changes' }])
+          expect(issuesOf(await ask(leave, '2020-01-01'))).toHaveLength(1)
+          valueOf(await ask(leave, NEXT_WEEK))
+          expect(errorOf(await ask(leave, TOMORROW)).code).toBe('stale_version')
+          harnessOf().signIn(owner)
+          const another = await leaveOf({ as_approved: true })
+          const pending = await leaveOf({ soldier_id: soldierId, leave_type_id: leave.leave_type_id })
+          harnessOf().signIn(identity)
+          expect(issuesOf(await ask(another, NEXT_WEEK))).toEqual([{ path: [], code: 'invalid_transition' }])
+          expect(issuesOf(await ask(pending, NEXT_WEEK))).toEqual([{ path: [], code: 'invalid_transition' }])
+        })
+
+        it('is over once the leave is moved or cancelled, and stays while only its reason changes', async () => {
+          const { leave } = await granted()
+          const asked = valueOf(await ask(leave, NEXT_WEEK))
+          harnessOf().signIn(owner)
+          const change = (from: Leave, changes: { reason?: string; end_date?: string }) =>
+            leaves().update({ id: from.id, expected_version: from.version, changes, acknowledged_rule_ids: [] })
+          const reworded = valueOf(await change(asked, { reason: 'Exam' }))
+          expect(reworded.asked_change).toEqual(asked.asked_change)
+          const moved = valueOf(await change(reworded, { end_date: TODAY }))
+          expect(moved.asked_change).toBeNull()
+          expect(valueOf(await step(moved, 'cancel')).asked_change).toBeNull()
+        })
+      })
+
       it('answers not_found for a leave the actor cannot see, and the state for a step that cannot be', async () => {
         const approved = await leaveOf({ as_approved: true })
         await actorWith([APPROVE_LEAVES])
