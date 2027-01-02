@@ -15,12 +15,13 @@ import {
 } from '@logic'
 import { CalendarDays, ChevronLeft, Minus, Plus } from 'lucide-react'
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Button as AriaButton, Dialog, Input, Modal, Switch, TextField, ToggleButton, ToggleButtonGroup, type Key } from 'react-aria-components'
+import { Button as AriaButton, Dialog, Input, Modal, Switch, TextField } from 'react-aria-components'
 import { dayText, formatDate } from '../../../patterns/dates'
 import { useKeyboardRoom } from '../../../patterns/keyboardRoom'
 import { FailureNotice } from '../../../patterns/Notices'
 import { IconButton } from '../../../primitives/Button'
 import { ModalOverlay } from '../../../primitives/overlays'
+import { Segmented } from '../../../primitives/Segmented'
 import { SwitchTrack } from '../../../primitives/SwitchField'
 import { RequestMonth } from './RequestMonth'
 import { TypeLine } from './TypeLine'
@@ -37,9 +38,9 @@ const WORD = ' '
 const ONE_DAY = 1
 const TWO_DAYS = 2
 
-const RHYTHMS: readonly { readonly id: RequestRhythm; readonly labelKey: I18nKey }[] = [
-  { id: 'week', labelKey: 'request.everyWeek' },
-  { id: 'days', labelKey: 'request.everyDays' },
+const RHYTHMS: readonly { readonly id: RequestRhythm; readonly label: I18nKey }[] = [
+  { id: 'week', label: 'request.everyWeek' },
+  { id: 'days', label: 'request.everyDays' },
 ]
 
 type Room = CSSProperties & Record<'--keyboard' | '--keyboard-closed', string>
@@ -89,10 +90,6 @@ interface RepeatRowsProps {
 /** Whether it comes back, how often, and until when. */
 function RepeatRows({ values, until, part, onValues, onPart }: RepeatRowsProps) {
   const active = part === 'until'
-  const choose = (keys: Set<Key>) => {
-    const chosen = RHYTHMS.find(({ id }) => keys.has(id))
-    if (chosen !== undefined) onValues(withRhythmOf(values, chosen.id))
-  }
   return (
     <>
       <Switch
@@ -108,25 +105,15 @@ function RepeatRows({ values, until, part, onValues, onPart }: RepeatRowsProps) 
       </Switch>
       {values.repeats ? (
         <>
-          <ToggleButtonGroup
-            aria-label={t('request.rhythm')}
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[values.rhythm]}
-            onSelectionChange={choose}
-            className="flex h-touch shrink-0 rounded-full bg-inner p-xs"
-          >
-            {RHYTHMS.map(({ id, labelKey }) => (
-              <ToggleButton
-                key={id}
-                id={id}
-                isDisabled={id === 'week' && !weekFits(values)}
-                className="flex flex-1 cursor-pointer items-center justify-center rounded-full text-body font-semibold text-text-muted outline-focus data-disabled:text-text-faint data-focus-visible:outline-2 data-selected:bg-tab-active data-selected:text-action-solid"
-              >
-                {t(labelKey)}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+          <Segmented<RequestRhythm>
+            labelKey="request.rhythm"
+            wide
+            options={RHYTHMS.map((rhythm) => ({ ...rhythm, isDisabled: rhythm.id === 'week' && !weekFits(values) }))}
+            value={values.rhythm}
+            onChange={(rhythm) => {
+              onValues(withRhythmOf(values, rhythm))
+            }}
+          />
           {values.rhythm === 'week' ? null : (
             <div className={ROW}>
               <span aria-live="polite" className="tabular-nums">

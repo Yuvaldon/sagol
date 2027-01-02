@@ -50,7 +50,7 @@ export function MoveDialog({ soldierIds, onClose }: { readonly soldierIds: reado
   return (
     <SmallDialog
       titleKey="manage.move.title"
-      hintKey="manage.move.hint"
+      hintKey={soldierIds.length === 1 ? 'manage.move.hintOne' : 'manage.move.hint'}
       confirmKey="manage.move.submit"
       isPending={move.isPending || missing}
       onCancel={() => {

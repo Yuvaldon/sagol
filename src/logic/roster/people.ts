@@ -12,6 +12,7 @@ import { useCanAnswers } from '../permissions/hooks'
 import type { Loaded } from '../queries/loaded'
 import { useToday } from '../session/today'
 import { useTagCategories, useTags } from '../tags/hooks'
+import { shownTags, type ShownTag } from '../tags/tags'
 import { appliedGrouping, groupsByCategory, type BoardGrouping } from '../view-state/grouping'
 import type { PeopleView } from '../view-state/people'
 import { useRotationScope } from '../view-state/rotation'
@@ -169,8 +170,8 @@ export interface Person {
   readonly soldier: Soldier
   readonly rank: CommandRank | null
   readonly unit: UnitState
-  /** The tags held now, by name. */
-  readonly tags: readonly string[]
+  /** The live tags held now. */
+  readonly tags: readonly ShownTag[]
 }
 
 /** One soldier the actor sees, for their card; NULL for one they do not see (a link may name anyone, D-076). */
@@ -191,7 +192,7 @@ export function usePerson(soldierId: SoldierId): Loaded<Person | null> {
     const tagById = new Map(tags.value.map((tag) => [tag.id, tag]))
     const held = source.value.soldierTags.flatMap((row) => {
       const tag = row.soldier_id === soldierId ? tagById.get(row.tag_id) : undefined
-      return tag === undefined || tag.archived_at !== null ? [] : [tag]
+      return tag === undefined ? [] : [tag]
     })
     return {
       status: 'ready',
@@ -199,7 +200,7 @@ export function usePerson(soldierId: SoldierId): Loaded<Person | null> {
         soldier,
         rank: source.value.ranks.find((rank) => rank.id === soldier.command_rank_id) ?? null,
         unit: unitStateOn(own, unitById, soldierId, today, reads(soldierId)),
-        tags: tagNames(soldierId, new Map([[soldierId, held]]), categories.value),
+        tags: shownTags(held, categories.value),
       },
     }
   }, [source, tags, categories, soldierId, today, reads])

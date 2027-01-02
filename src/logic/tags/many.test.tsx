@@ -16,7 +16,7 @@ function category(n: number, overrides: Partial<TagCategory> = {}): TagCategory 
 }
 
 function tag(n: number, categoryN: number): Tag {
-  return { id: TagId.parse(uuid(n)), organization_id: ORGANIZATION, category_id: TagCategoryId.parse(uuid(categoryN)), name: `t${String(n)}`, color_key: null, sort_order: n, ...audit }
+  return { id: TagId.parse(uuid(n)), organization_id: ORGANIZATION, category_id: TagCategoryId.parse(uuid(categoryN)), name: `t${String(n)}`, color_key: null, icon_key: null, sort_order: n, ...audit }
 }
 
 function soldier(n: number): Soldier {

@@ -47,7 +47,7 @@ export function TagPickerList({ groups, categories, tags, stateOf, onToggle, onC
   const exists = tags.some((tag) => tag.archived_at === null && tag.name.toLocaleLowerCase() === name.toLocaleLowerCase())
   const create = async (category: TagCategory) => {
     setFailure(null)
-    const result = await commands.create.run({ values: { name, category_id: category.id, color_key: null }, all: tags })
+    const result = await commands.create.run({ values: { name, category_id: category.id, icon_key: null }, all: tags })
     if (!result.ok) {
       setFailure(result.error)
       return

@@ -1,21 +1,24 @@
-import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS } from '@config'
-import type { AppError, Tag, TagCategory, TagCategoryId } from '@contracts'
+import { NEW_ENTITY, PANEL_IDS, tagLookOf } from '@config'
+import type { AppError, Tag, TagCategory } from '@contracts'
 import { t } from '@i18n'
 import {
   archivedRows,
+  inCategory,
   liveCategories,
   newTagValues,
-  tagColorOf,
+  shownTag,
   tagFormIssues,
   tagFormValues,
+  tagIconsOf,
   tagSections,
   tagsOfCategory,
-  useFeature,
   usePanel,
   useTagCategories,
   useTagCommands,
   useTagPermissions,
   useTags,
+  withIcon,
+  type ShownTag,
 } from '@logic'
 import { useForm } from '@tanstack/react-form'
 import { Archive, ArrowDown, ArrowUp, Plus } from 'lucide-react'
@@ -29,21 +32,18 @@ import { EntityForm } from '../../patterns/EntityForm'
 import { EmptyNotice, FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { CLEAN_FORM, fieldError, formStateOf, validatorResult } from '../../patterns/forms'
 import { Button } from '../../primitives/Button'
-import { ColorField } from '../../primitives/ColorField'
-import { SelectField, type SelectOption } from '../../primitives/SelectField'
 import { TextField } from '../../primitives/fields'
-import { toneOf } from '../../theme/palette'
+import { TagChip } from '../../kit/TagChip'
+import { CategorySwitch } from './CategorySwitch'
 import { TagCategoryInPlace } from './TagCategoriesModule'
+import { TagIconGrid } from './TagIconGrid'
 
-// The tags section of the tags drawer (D-130): tags under their categories, each with its color. Up and down in the
+// The tags section of the tags drawer (D-130): tags under their categories, each as it shows everywhere. Up and down in the
 // row menu order a tag inside its category. A tag's category is chosen when it is created: the first live one unless
-// changed, and with none yet the field makes one in place (D-285).
+// changed, and with none yet the form makes one in place (D-285). Its color is the category's, and its icon one of the
+// category's set, or none (D-546).
 
-const TAG_FIELDS: readonly string[] = ['name', 'category_id', 'color_key']
-
-function categoryOptions(categories: readonly TagCategory[]): SelectOption<TagCategoryId | null>[] {
-  return liveCategories(categories).map((category) => ({ key: category.id, label: { text: category.name }, value: category.id }))
-}
+const TAG_FIELDS: readonly string[] = ['name', 'category_id', 'icon_key']
 
 function TagForm({
   tag,
@@ -67,9 +67,9 @@ function TagForm({
     if (onDone === undefined) panel.open(PANEL_IDS.tags)
     else onDone(null)
   }
-  const firstCategory = liveCategories(categories)[0]?.id ?? null
-  // Where categories are out of sight (D-502), a new tag joins the first one; with none yet, one must still be made.
-  const picksCategory = useFeature(FEATURE_IDS.tagCategories) || firstCategory === null
+  const live = liveCategories(categories)
+  // A new tag is of the first category until another is chosen, and its icons follow (D-546).
+  const firstCategory = live[0]?.id ?? null
 
   const form = useForm({
     defaultValues: opened === null ? newTagValues(firstCategory) : tagFormValues(opened),
@@ -112,42 +112,41 @@ function TagForm({
           />
         )}
       </form.Field>
-      {opened === null && picksCategory ? (
-        <form.Field name="category_id">
-          {(field) => (
-            <>
-              <SelectField
-                labelKey="tags.category"
-                name={field.name}
-                value={field.state.value}
-                options={categoryOptions(categories)}
-                onChange={field.handleChange}
-                error={fieldError(field.state.meta.errors, field.name, state.answered)}
-              />
-              {/* A unit's first category is offered with a name in it, and saved before the tag (D-285). */}
-              <TagCategoryInPlace
-                isMissing={firstCategory === null}
-                initialName={firstCategory === null ? t('tags.firstCategoryName') : undefined}
-                onCreated={(category) => {
-                  field.handleChange(category.id)
+      {/* A unit's first category is offered with a name in it, and saved before the tag (D-285). */}
+      {opened === null && live.length === 0 ? (
+        <TagCategoryInPlace
+          isMissing
+          initialName={t('tags.firstCategoryName')}
+          onCreated={(category) => {
+            form.setFieldValue('category_id', category.id)
+          }}
+        />
+      ) : null}
+      <form.Subscribe selector={(shown) => shown.values}>
+        {(values) => (
+          <>
+            {opened !== null || live.length < 2 ? null : (
+              <CategorySwitch
+                categories={live}
+                value={values.category_id}
+                onChange={(category) => {
+                  const next = inCategory(values, category)
+                  form.setFieldValue('category_id', next.category_id)
+                  form.setFieldValue('icon_key', next.icon_key)
                 }}
               />
-            </>
-          )}
-        </form.Field>
-      ) : null}
-      <form.Field name="color_key">
-        {(field) => (
-          <ColorField
-            labelKey="palette.label"
-            name={field.name}
-            value={field.state.value}
-            onChange={field.handleChange}
-            error={fieldError(field.state.meta.errors, field.name, state.answered)}
-          />
+            )}
+            <TagIconGrid
+              icons={tagIconsOf(categories.find((category) => category.id === values.category_id) ?? null)}
+              look={tagLookOf(categories.find((category) => category.id === values.category_id)?.color_key ?? null)}
+              value={values.icon_key}
+              onPress={(icon) => {
+                form.setFieldValue('icon_key', withIcon(values, icon).icon_key)
+              }}
+            />
+          </>
         )}
-      </form.Field>
-      <p className="text-name text-text-muted">{t('tags.colorHint')}</p>
+      </form.Subscribe>
     </EntityForm>
   )
 }
@@ -168,20 +167,19 @@ function TagEditor(props: { readonly tag: Tag | null; readonly categories: reado
 
 function TagRow({
   tag,
-  color,
+  shown,
   canUpdate,
   actions,
 }: {
   readonly tag: Tag
-  readonly color: string | null
+  readonly shown: ShownTag
   readonly canUpdate: boolean
   readonly actions: readonly RowAction[]
 }) {
   const panel = usePanel()
-  const text = <span className="truncate text-name font-semibold">{tag.name}</span>
+  const text = <TagChip tag={shown} />
   return (
     <li className="flex items-center gap-2xs border-b border-line bg-surface">
-      <span aria-hidden className={`ms-xs size-dot shrink-0 rounded-pill ${toneOf(color).fill}`} />
       {canUpdate ? (
         <AriaButton
           onPress={() => {
@@ -333,7 +331,7 @@ export function TagsModule() {
               <TagRow
                 key={tag.id}
                 tag={tag}
-                color={tagColorOf(tag, categories.value)}
+                shown={shownTag(tag, section.category)}
                 canUpdate={permissions.update}
                 actions={actionsOf(tag)}
               />

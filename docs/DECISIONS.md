@@ -31,7 +31,7 @@ am = amends, ref = refines, ext = extends.
 | D-012 | Leaves: whole days, overlaps, availability by union | contracts, domain, data, ui | ext D-032, D-049; ref D-070; ref D-111; ref D-355; ref D-436; ref D-544 |
 | D-013 | Approval behavior | domain, data, logic, ui | ref D-041, D-063, D-064; ext D-049; ref D-114, D-115; ref D-117, D-121; ref D-355 |
 | D-014 | Availability rules | contracts, domain, data, logic, ui | ext D-031; ref D-047, D-071, D-073; ref D-139, D-140, D-141; ref D-145 |
-| D-015 | Tag categories with selection mode | contracts, domain, ui | ref D-065; ref D-130; ref D-260; ref D-285 |
+| D-015 | Tag categories with selection mode | contracts, domain, ui | ref D-065; ref D-130; ref D-260; ref D-285; ref D-546 |
 | D-016 | Notion-like custom properties | contracts, domain, data, ui | ref D-065; ref D-176, D-177 |
 | D-017 | Soft delete and audit columns | contracts, data, backend, ui | ref D-088, D-098 |
 | D-018 | Sensitive fields in `soldier_private` | contracts, data, backend | ref D-096, D-102; ref D-153 |
@@ -146,7 +146,7 @@ am = amends, ref = refines, ext = extends.
 | D-127 | One commit = one layer, and every commit passes | all, tooling, docs | |
 | D-128 | Closed items move to an archive; current state in ARCHITECTURE and Design.md | docs | ref D-154 |
 | D-129 | Two behaviors of the leaves panel | logic, ui | |
-| D-130 | Tags: categories, tags and a soldier's tags | domain, data, logic, ui, backend | ref D-260; ref D-285 |
+| D-130 | Tags: categories, tags and a soldier's tags | domain, data, logic, ui, backend | ref D-260; ref D-285; ref D-546 |
 | D-131 | The filter bar: soldier conditions | config, logic, ui | ref D-147; ref D-173; ref D-177; sup D-326 |
 | D-132 | Leave conditions on the board | config, logic, ui | ext D-382 |
 | D-133 | "Only who is missing" | config, logic, ui | ref D-161; ref D-213; am D-463 |
@@ -409,13 +409,13 @@ am = amends, ref = refines, ext = extends.
 | D-480 | The board of the new interface: one frame, the selected day, a range per view, the options menu | contracts, config, logic, i18n, ui | sup D-491 (wide grid); ref D-492; am D-497; am D-498; am D-501; am D-512 |
 | D-481 | Moving a leave out of the leave round: "בקשת הזזה", "אישור ההזזה", "השארה במועד המקורי" | logic, i18n, ui | ref D-492; ref D-498 |
 | D-482 | "ניהול" builds its designed pages: חיילים, הוספת חיילים, הצטרפות, כללי נוכחות | config, logic, i18n, ui | am D-487; am D-491; am D-502; ref D-505 |
-| D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489 |
+| D-483 | The person card and the multi-select of "חיילים" | logic, i18n, ui | am D-487; ext D-489; ref D-547 |
 | D-484 | "הצטרפות": the queue by readiness, "זה הוא?", and "אישור N" | logic, i18n, ui | am D-487; ref D-493 |
 | D-485 | "כללי נוכחות": "לא חל", the switch, the rule's drawer and the archive | domain, logic, i18n, ui | am D-487; ref D-495 |
 | D-486 | Leave-round planning has its own entry: a row of "ניהול" and a card of "היום" | config, logic, i18n, ui | |
 | D-487 | "ניהול" after review: settled access, partial results, no unit, private details, targets and layers | logic, i18n, ui | ref D-493; am D-491 |
 | D-488 | "אני" builds its designed screen: the profile, "הסבב שלי", "כל הבקשות", "העדפות", and the bell's drawer | domain, config, logic, i18n, ui | am D-490; am D-513 |
-| D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490 |
+| D-489 | The person card's edit in place and the tag picker, one component with the profile of "אני" | logic, i18n, ui | am D-490; ref D-547 |
 | D-490 | "אני" after review: a save that stops halfway, a tag made in the edit, the bell's drawer, failed reads | logic, ui | am D-499 |
 | D-491 | The desktop pass: the side rail, the side panel, "ניהול" beside its page, the people table, the wide board | config, logic, contracts, i18n, ui | am D-496 |
 | D-492 | A moved leave's first place, the pinch, and the title that gives way on scroll | config, logic, i18n, ui | am D-496; am D-501; am D-512 |
@@ -428,7 +428,7 @@ am = amends, ref = refines, ext = extends.
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
-| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504; ref D-544 |
+| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504; ref D-544; ref D-546 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | am D-513 |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -472,6 +472,8 @@ am = amends, ref = refines, ext = extends.
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
 | D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | |
 | D-545 | A drawer has one main action, at its foot | ui | |
+| D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
+| D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7370,3 +7372,31 @@ Drawers ended in two small buttons at a corner, some in a wide one, and a card c
   round button (D-544).
 
 **Why:** the owner: the same place and the same look for the one thing a drawer is for.
+
+## D-546 — A tag looks as its category, and may have an icon
+2027-01-02 · accepted · refines D-015, D-130, D-502, D-536
+A tag had a color of its own, picked from twelve, and showed as a dot beside plain words.
+- **Look.** A tag's color is its category's: the category's color key gives one of two quiet looks, a cool one and a warm one (`tagLookOf`). `tags.color_key` stays as stored
+  and shows nowhere.
+- **Icon.** `tags.icon_key`, one added column, NULL for none. Each look has its own closed set of twenty (`TAG_ICONS`), and the gateway checks the key as it does a color's. No
+  screen assumes an icon. lucide first; four are Tabler's (MIT), and the weapons are ours, since no set holds them.
+- **Form.** Name, which category as a switch when there is more than one (the first by order to begin with), the icons all in sight, one action. A second press on an icon lets
+  it go, and it goes with its category. The category is still set at creation only.
+- **Switches.** Every switch between two or three things is drawn 36 high and pressed over 44 (`--spacing-switch`, `press-room`): mine and everyone's, events and report, how
+  often a request comes back, a tag's category.
+- An export stays format 7: a file without the key loads with no icon.
+
+**Why:** the owner: a tag says what it is by its icon, and its color says only which kind it is, so a card with six of them is not a rainbow.
+
+## D-547 — A soldier opens, and is edited, in their own row
+2027-01-02 · accepted · refines D-483, D-489, D-536
+A soldier opened among the people showed a part of them, and the rest in a drawer over the list.
+- **In place, to the top.** A press on a name opens all there is about them in their own row, which comes up to the top of the page; the name stays there, and a press on it, or
+  the phone's back, folds the row back to where it was. Another that opens closes the first (`useInPlace`). There is no full card in the pilot's two screens.
+- **What it says.** One line of where they are (the mark says present or not, the words say when that changes, and the state is written only when nothing will), the tags,
+  the phone that a press calls, the number that a press copies, the unit and the rank, the way to their calendar, and their requests. A closed row shows the rank and no tags.
+- **Three dots.** An edit, another unit, and the archive; ending the link of an account stays there for who may.
+- **Edit in the same place.** The heading becomes the two fields of the name, each tag gets a cross and a plus before them opens the tags of one category at a time, the rank is
+  a row that opens in its place (`ChoiceRow`), and one ✓ saves it all. What the reader may not change stays words. The phone's back leaves the edit first.
+
+**Why:** the owner: no drawer that only shows more, and no two saves for one person.

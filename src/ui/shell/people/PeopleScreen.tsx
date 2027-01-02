@@ -1,5 +1,4 @@
 import { ARCHIVE_ENTITY, PANEL_IDS, type PeopleListId } from '@config'
-import type { SoldierId } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
   archivedRows,
@@ -27,6 +26,8 @@ import { TextField } from '../../primitives/fields'
 import { useShellChrome } from '../chrome'
 import { CapsuleButton } from '../manage/CapsuleButton'
 import { PageFrame, PageHeading } from '../PageFrame'
+import { usePageScroll } from '../pageScroll'
+import { useInPlace } from './inPlace'
 import { PersonRow } from './PersonRow'
 import { usePeopleOptions } from './usePeopleOptions'
 import { WaitingList } from './WaitingList'
@@ -83,7 +84,7 @@ function useFooter(): readonly OptionAction[] {
 function People({ view, query }: { readonly view: PeopleView; readonly query: string }) {
   const today = useToday()
   const list = usePeopleList(view, query)
-  const [open, setOpen] = useState<SoldierId | null>(null)
+  const { open, toggle } = useInPlace(usePageScroll())
   if (view.report) return today === null ? <LoadingNotice /> : <ReportOfDay day={today} />
   if (list.status === 'failed') return <FailureNotice error={list.error} />
   if (list.status === 'loading') return <LoadingNotice />
@@ -108,8 +109,9 @@ function People({ view, query }: { readonly view: PeopleView; readonly query: st
             key={item.key}
             row={item}
             open={open === item.soldier.id}
-            onToggle={() => {
-              setOpen(open === item.soldier.id ? null : item.soldier.id)
+            other={open !== null && open !== item.soldier.id}
+            onToggle={(row) => {
+              toggle(item.soldier.id, row)
             }}
           />
         ),

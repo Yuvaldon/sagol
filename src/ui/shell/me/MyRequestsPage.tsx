@@ -21,8 +21,8 @@ const SEPARATOR = ' · '
 const NO_TYPES: readonly never[] = []
 
 const PARTS = [
-  { id: 'open', labelKey: 'me.openTab', icon: null },
-  { id: 'history', labelKey: 'me.historyTab', icon: null },
+  { id: 'open', label: 'me.openTab' },
+  { id: 'history', label: 'me.historyTab' },
 ] as const
 
 function Rows({ leaves, named, emptyKey }: { readonly leaves: readonly Leave[]; readonly named: LeaveId | null; readonly emptyKey: 'me.noOpenRequests' | 'me.emptyHistory' }) {

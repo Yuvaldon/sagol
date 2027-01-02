@@ -31,13 +31,13 @@ type TemplateChoice = DashboardTemplateId | 'custom'
 
 const ICON = 16
 const TEMPLATE_OPTIONS: readonly SegmentedOption<DashboardTemplateId>[] = [
-  { id: 'leaves', labelKey: TEMPLATE_KEYS.leaves, icon: <CalendarRange aria-hidden size={ICON} /> },
-  { id: 'control', labelKey: TEMPLATE_KEYS.control, icon: <Gauge aria-hidden size={ICON} /> },
-  { id: 'report', labelKey: TEMPLATE_KEYS.report, icon: <ClipboardList aria-hidden size={ICON} /> },
+  { id: 'leaves', label: TEMPLATE_KEYS.leaves, icon: <CalendarRange aria-hidden size={ICON} /> },
+  { id: 'control', label: TEMPLATE_KEYS.control, icon: <Gauge aria-hidden size={ICON} /> },
+  { id: 'report', label: TEMPLATE_KEYS.report, icon: <ClipboardList aria-hidden size={ICON} /> },
 ]
 const CUSTOM_OPTION: SegmentedOption<'custom'> = {
   id: 'custom',
-  labelKey: 'dashboard.templateCustom',
+  label: 'dashboard.templateCustom',
   icon: <SlidersHorizontal aria-hidden size={ICON} />,
 }
 
