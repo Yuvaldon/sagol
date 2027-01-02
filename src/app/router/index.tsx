@@ -23,17 +23,25 @@ function destinationOf(session: Session): RoutePath {
 function SessionGate() {
   const session = useSession()
   const pathname = useLocation({ select: (location) => location.pathname })
-  if (session.status === 'loading') return <LoadingScreen />
-  if (session.status === 'failed') return <FailureScreen error={session.error} />
-  const destination = destinationOf(session.value)
-  // The search stays, so a deep link to a panel survives signing in (D-092).
-  if (pathname !== destination) return <Navigate to={destination} search={true} replace />
-  // The testing tools stand beside every screen, so the way back from another soldier is never lost with one (D-507).
+  const destination = session.status === 'ready' ? destinationOf(session.value) : null
   return (
     <>
-      <Outlet />
+      {session.status === 'loading' ? (
+        <LoadingScreen />
+      ) : session.status === 'failed' ? (
+        <FailureScreen error={session.error} />
+      ) : pathname !== destination && destination !== null ? (
+        // The search stays, so a deep link to a panel survives signing in (D-092).
+        <Navigate to={destination} search={true} replace />
+      ) : (
+        // The testing tools stand beside every screen, so the way back from another soldier is never lost with one (D-507).
+        <>
+          <Outlet />
+          <TestingTools />
+        </>
+      )}
+      {/* It sees the way from one screen to the other, so it stays through all of them (D-548). */}
       <EntryVeil place={destination} />
-      <TestingTools />
     </>
   )
 }
