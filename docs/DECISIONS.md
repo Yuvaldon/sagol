@@ -7996,7 +7996,7 @@ rail (a finger does it).
 2027-01-02 · accepted · amends D-563, D-564 · decided by the owner
 
 - **Who gets the room.** A day opened on the timeline takes four tenths of an upright screen and about a third of one on its side: the days are what one came for.
-- **The edge between them has a fine handle.** A finger on it gives the day from a fifth to half of the screen, and there it stays, upright and on a side each its own. Let go
+- **The edge between them has a fine handle.** A finger on it gives the day from a fifth of the screen (upright; on its side a little more, as its rows need) to half of it, and there it stays, upright and on a side each its own. Let go
   near the end, the day closes; raised far, upright, it goes up to the dates as before (D-570). The arrows move it too.
 - **Nothing is laid out again under the finger.** The day slides over the board, which goes on under it with its days as wide as they were; once let go, both take
   their places and the days fit what is left.
