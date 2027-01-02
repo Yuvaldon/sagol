@@ -1,0 +1,59 @@
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [INEFFECTIVE_DYNAMIC_IMPORT] src/ui/modules/setup/SetupModule.tsx is dynamically imported by src/ui/shell/ModuleDrawer.tsx but also statically imported by src/ui/shell/manage/SettingsPage.tsx, dynamic import will not move module into another chunk.
+[WebServer] 
+[WebServer] [warn] `inlineDynamicImports` option is deprecated, please use `codeSplitting: false` instead.
+
+Running 1 test using 1 worker
+
+ok 01-calendar
+MISS 02-day TimeoutError: locator.tap: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('[data-date="2026-11-10"]').first()
+
+ok 03-gantt
+ok 04-options
+ok 05-movements
+ok 06-new
+ok 07-requests
+ok 08-request-open
+ok 09-people
+ok 10-person
+ok 20-tools
+ok 21-settings
+ok 22-soldiers
+ok 23-rules
+ok 24-preferences
+ok 25-add_soldiers
+ok 26-joins
+ok 27-card
+ok 30-leave_types
+ok 31-command_ranks
+ok 32-roles
+ok 33-rank_bindings
+ok 34-access_grants
+ok 35-deployments
+ok 36-units
+ok 37-notifications
+ok 38-report
+ok 40-wide-calendar
+MISS 41-wide-day TimeoutError: locator.click: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('[data-date="2026-11-10"]').first()
+
+ok 42-wide-gantt
+ok 43-wide-table
+  ✓  1 [screens] › e2e/words.screens.spec.ts:30:1 › commander (2.0m)
+
+  1 passed (2.7m)
