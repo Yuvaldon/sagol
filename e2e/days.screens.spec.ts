@@ -46,9 +46,10 @@ test('a finger goes from day to day, under the calendar and under the timeline',
   await test.step('the day that comes next stands beside this one, already written, and nothing moves up or down', async () => {
     const { x, y, top } = await middleOf(name(page))
     const session = await page.context().newCDPSession(page)
-    await touch(session, 'touchStart', 100, y)
+    // Clear of the switch across from the day's name, which keeps its own finger.
+    await touch(session, 'touchStart', 150, y)
     // Once it went sideways, going down with it changes nothing.
-    for (const [at, down] of [[112, 0], [150, 20], [200, 40], [250, 40]] as const) await touch(session, 'touchMove', at, y + down)
+    for (const [at, down] of [[162, 0], [200, 20], [250, 40], [300, 40]] as const) await touch(session, 'touchMove', at, y + down)
     await expect(page.locator('[data-day-beside="1"]')).toContainText('13')
     await expect(page.locator('[data-day-beside="1"]')).toBeInViewport()
     const now = await middleOf(name(page))
