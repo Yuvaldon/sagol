@@ -80,6 +80,7 @@ function UnitChip({
         className="group inline-flex min-h-touch min-w-touch shrink-0 cursor-pointer items-center justify-center outline-none"
       >
         <span
+          data-press-shape=""
           className={`inline-flex min-h-badge items-center gap-2xs rounded-full px-md text-small font-semibold outline-focus outline-offset-2 group-data-focus-visible:outline-2 ${
             name === null ? 'border border-dashed border-line-dashed text-text-muted' : 'bg-action-soft text-on-action-soft'
           }`}

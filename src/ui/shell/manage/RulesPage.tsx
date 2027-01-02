@@ -86,7 +86,7 @@ function RuleRow({
           className="group inline-flex min-h-touch min-w-touch shrink-0 cursor-pointer items-center justify-center outline-none"
         >
           {/* A quiet pill, as the handoff draws it, inside a 44 px target. */}
-          <span className="inline-flex min-h-badge items-center rounded-full bg-inner px-md text-small font-semibold text-text-muted outline-focus outline-offset-2 group-data-focus-visible:outline-2">
+          <span data-press-shape="" className="inline-flex min-h-badge items-center rounded-full bg-inner px-md text-small font-semibold text-text-muted outline-focus outline-offset-2 group-data-focus-visible:outline-2">
             {t('manage.rules.notApplied')}
           </span>
         </AriaButton>
@@ -103,7 +103,7 @@ function RuleRow({
           }}
           className="group flex min-h-touch min-w-touch shrink-0 cursor-pointer items-center justify-center outline-none"
         >
-          <span className="flex h-icon w-control shrink-0 items-center rounded-pill border border-line bg-inner p-2xs outline-focus outline-offset-2 group-data-focus-visible:outline-2 group-data-selected:border-action-solid group-data-selected:bg-action-solid">
+          <span data-press-shape="" className="flex h-icon w-control shrink-0 items-center rounded-pill border border-line bg-inner p-2xs outline-focus outline-offset-2 group-data-focus-visible:outline-2 group-data-selected:border-action-solid group-data-selected:bg-action-solid">
             <span className="size-dot rounded-pill bg-text-muted group-data-selected:ms-auto group-data-selected:bg-on-action" />
           </span>
         </Switch>

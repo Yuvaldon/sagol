@@ -29,7 +29,8 @@
   --ease-*: initial;
   --container-*: initial;
 
-  --color-canvas: #f2f1ee;
+  /* A step lighter and Chrome finds it too bright for its own loading line, which is then blue (D-583). */
+  --color-canvas: #f1f0ed;
   --color-surface: #ffffff;
   /* A quiet block inside a card: a nested row, a read-only field. */
   --color-surface-subtle: #f7f6f3;
@@ -326,6 +327,10 @@
     --shade-float: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
     --shade-action: 0 12px 32px rgba(95, 43, 123, 0.28);
     --shade-float-action: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px rgba(20, 20, 18, 0.12), 0 0 0 1px rgba(20, 20, 18, 0.06);
+  }
+
+  :root {
+    color-scheme: light;
   }
 
   :root[data-appearance='dark'] {
@@ -1545,10 +1550,24 @@
     margin: 0;
     min-height: 100dvh;
   }
+
+  /* A control with no shape of its own is pressed in a round one (D-582). */
+  [data-pressed] {
+    border-radius: var(--radius-chip);
+  }
 }
 
 /* A press shows on every control, on any ground (D-524): a light wash of the control's own ink over what it is drawn on.
    In no layer, so the glass of a control, which sets its whole ground, does not cover it. */
-:where(button, a, [role='button'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='radio'])[data-pressed] {
+:where([data-pressed], a:not([data-rac]):active) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent));
+}
+
+/* A control drawn smaller than what answers the finger shows the press on what is drawn (D-582): the part marked as its shape. */
+:where([data-pressed]:has([data-press-shape])) {
+  background-image: none;
+}
+
+:where([data-pressed] [data-press-shape]) {
   background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent));
 }

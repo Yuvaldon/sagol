@@ -122,7 +122,7 @@ function People({ view, query }: { readonly view: PeopleView; readonly query: st
 }
 
 const TITLE =
-  'flex cursor-pointer items-center gap-xs rounded-control py-xs text-title font-bold tracking-tight text-text-faint outline-focus outline-offset-2 data-focus-visible:outline-2 data-selected:text-text'
+  'flex cursor-pointer items-center gap-xs -mx-sm rounded-control px-sm py-xs text-title font-bold tracking-tight text-text-faint outline-focus outline-offset-2 data-focus-visible:outline-2 data-selected:text-text'
 
 export function PeopleScreen() {
   const { lists, shown, waiting, show } = usePeopleLists()
