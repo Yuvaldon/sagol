@@ -63,13 +63,9 @@ const STANDING = [
   'src/ui/shell/manage/MoveDialog.tsx',
   'src/ui/shell/manage/RuleDrawer.tsx',
   'src/ui/shell/manage/SoldiersPage.tsx',
-  'src/ui/shell/people/PeopleScreen.tsx',
-  'src/ui/shell/people/PersonEdit.tsx',
-  'src/ui/shell/people/PersonRow.tsx',
   'src/ui/shell/person/Profile.tsx',
   'src/ui/shell/person/TagPicker.tsx',
   'src/ui/shell/person/useCardActions.tsx',
-  'src/ui/shell/testing/ViewAsDrawer.tsx',
 ]
 
 const escaped = (path) => path.replaceAll('.', '\\.')

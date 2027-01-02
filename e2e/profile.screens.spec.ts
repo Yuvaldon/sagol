@@ -83,8 +83,10 @@ test('a tag takes its look from its category, and a soldier opens, and is edited
   await test.step('an edit takes the same place: the name, the tags, the phone and the rank, and one press saves them', async () => {
     await name.tap()
     await row.getByRole('button', { name: he.common.actions, exact: true }).tap()
-    await expect(page.getByRole('menuitem')).toHaveText([he.common.edit, he.manage.move.one, he.manage.archive.move])
-    await page.getByRole('menuitem', { name: he.common.edit, exact: true }).tap()
+    const actions = page.getByRole('dialog', { name: he.common.actions }).getByRole('button')
+    await expect(actions).toHaveText([he.common.edit, he.manage.move.one, he.manage.archive.move])
+    await expectNoAxeViolations(page)
+    await actions.filter({ hasText: he.common.edit }).tap()
     const edit = main(page).getByRole('region', { name: NAME })
     await expect(edit.getByLabel(he.soldiers.lastName)).toHaveValue(SOLDIER.last)
     await expect(name).toHaveCount(0)
