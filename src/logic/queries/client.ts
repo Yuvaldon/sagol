@@ -122,6 +122,11 @@ function refresh(client: QueryClient, queryKey: QueryKey): void {
   void client.invalidateQueries({ queryKey })
 }
 
+/** Everything again, as after a time with no connection: what could not be read then, and what may have changed since. */
+export function refreshEverything(client: QueryClient): void {
+  refresh(client, [])
+}
+
 /** The pending refresh of "איתך היום" per cache: changes inside its wait share one read (D-479). */
 const presenceRefreshes = new WeakMap<QueryClient, ReturnType<typeof setTimeout>>()
 

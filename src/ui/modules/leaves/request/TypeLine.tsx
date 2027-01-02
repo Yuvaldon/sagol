@@ -5,7 +5,8 @@ import { Button as AriaButton, Radio, RadioGroup } from 'react-aria-components'
 import { fitting } from './fitting'
 
 // What kind of request it is, in one line however many kinds there are (D-544): as many as fit whole, the most common first,
-// and "עוד", which lets the same line scroll through all of them. One chosen from the scroll moves to the head of the line.
+// and "עוד", which lets the same line scroll through all of them. One chosen from the scroll moves to the head of the line, and
+// so does one that is chosen as the line opens and has no room in it.
 
 const CAPSULE = 'inline-flex h-bar shrink-0 cursor-pointer items-center rounded-full bg-inner px-lg text-body font-semibold text-text outline-focus -outline-offset-2 data-focus-visible:outline-2'
 
@@ -23,6 +24,7 @@ export function TypeLine({ types, value, onChange }: TypeLineProps) {
   const [scrolls, setScrolls] = useState(false)
   const ordered = head === null ? types : types.toSorted((a, b) => Number(b.id === head) - Number(a.id === head))
   const order = ordered.map((type) => type.id).join()
+  const chosenAt = ordered.findIndex((type) => type.id === value)
   /** How many fit, of which order; none until the line is measured, before it is seen. */
   const [measured, setMeasured] = useState<{ readonly order: string; readonly count: number } | null>(null)
   const fits = measured?.order === order ? measured.count : null
@@ -44,8 +46,10 @@ export function TypeLine({ types, value, onChange }: TypeLineProps) {
     if (fits !== null || scrolls || element === null || last === null) return
     const widths = [...element.children].flatMap((capsule) => (capsule instanceof HTMLElement && capsule !== last ? [capsule.offsetWidth] : []))
     const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0
-    setMeasured({ order, count: fitting(widths, last.offsetWidth, element.clientWidth, gap) })
-  }, [fits, scrolls, order])
+    const count = fitting(widths, last.offsetWidth, element.clientWidth, gap)
+    if (chosenAt >= count) setHead(value)
+    else setMeasured({ order, count })
+  }, [fits, scrolls, order, chosenAt, value])
 
   if (types.length < 2) return null
   const whole = scrolls || fits === null || fits >= ordered.length

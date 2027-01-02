@@ -1,11 +1,12 @@
-import type { AppError, SoldierId } from '@contracts'
+import type { AppError } from '@contracts'
 import { t } from '@i18n'
 import {
-  newRequest,
   requestIssues,
   requestTimes,
   requestUntil,
+  startedRequest,
   useOverlayLayer,
+  useWaitsNow,
   type NewLeaveDraft,
   type RequestForm,
   type RequestPlan,
@@ -29,13 +30,6 @@ const CHEVRON = 17
 /** A field that is still empty says so itself. */
 const SILENT: ReadonlySet<string> = new Set(['required', 'reason_required'])
 
-/** Whom a draft names, of those the reader may ask for. */
-function draftSoldiers(draft: NewLeaveDraft | null, form: RequestForm): readonly SoldierId[] {
-  const named = draft?.soldier_ids ?? (draft?.soldier_id === undefined ? [] : [draft.soldier_id])
-  const offered = named.filter((id) => form.soldiers.some((soldier) => soldier.id === id))
-  return offered.length === 0 && form.selfOnly && form.self !== null ? [form.self] : offered
-}
-
 /** What stands in the way of the request, in words; NULL while there is nothing but what is still empty. */
 function noteOf(plan: RequestPlan): string | null {
   const issue = plan.issues.find(({ code }) => !SILENT.has(code))
@@ -47,15 +41,14 @@ export interface NewRequestProps {
   /** The days it starts with, and whom it is for. */
   readonly draft: NewLeaveDraft | null
   readonly onClose: () => void
-  readonly onSent: () => void
+  /** Told what was asked for; where it waits on this phone to be sent, that it does (D-579). */
+  readonly onSent: (words: string) => void
 }
 
 export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
   const gate = useRuleGate()
-  const [values, setValues] = useState<RequestValues>(() => {
-    const start = draft?.start_date ?? form.today
-    return newRequest(draftSoldiers(draft, form), form.types[0]?.id ?? null, { start, end: draft?.end_date ?? null })
-  })
+  const waitsNow = useWaitsNow()
+  const [values, setValues] = useState<RequestValues>(() => startedRequest(form, draft))
   // The order of the kinds stands while the form is open, whatever arrives meanwhile.
   const [types] = useState(form.types)
   const [picking, setPicking] = useState(false)
@@ -80,7 +73,7 @@ export function NewRequest({ form, draft, onClose, onSent }: NewRequestProps) {
     void gate.run(
       (acknowledged) => form.run(values, plan, acknowledged),
       (result) => {
-        if (result.ok) onSent()
+        if (result.ok) onSent(t(waitsNow(result.value.map(({ id }) => id)) ? 'offline.requestLater' : 'request.sent'))
         else setRefused(result.error)
       },
     )

@@ -54,6 +54,8 @@ function callLine(body: unknown, { result, rejection }: GatewayResponse): string
   return JSON.stringify(rejection === undefined ? { call, code } : { call, code, table: rejection.table, paths: rejection.paths })
 }
 
+const isUnserved = ({ result }: GatewayResponse): boolean => !result.ok && result.error.code === 'unavailable'
+
 export function createCommandHandler({ gateway, reads, verify, origins, log, pushPublicKey = null, onKnock }: CommandHandlerDependencies) {
   const matchers = origins.map(originMatcher)
   return async function serve(request: Request): Promise<Response> {
@@ -113,12 +115,13 @@ export function createCommandHandler({ gateway, reads, verify, origins, log, pus
     if (gathered.success) {
       const answers = await reads(identity, gathered.data, viewAs === null ? null : viewAs.data)
       for (const [index, answer] of answers.entries()) log(callLine(gathered.data.calls[index], answer))
-      return reply(200, { results: answers.map(({ result }) => result) })
+      // With no database behind it nothing was served, and the phone is told so as of any server that is down (D-578).
+      return reply(answers.every(isUnserved) ? 503 : 200, { results: answers.map(({ result }) => result) })
     }
     // The adapter's origin id only labels the call's announcement (D-348); a malformed one is dropped, not refused.
     const writer = LiveOrigin.safeParse(request.headers.get(REMOTE.originHeader))
     const answer = await gateway(identity, body, writer.success ? writer.data : null, viewAs === null ? null : viewAs.data)
     log(callLine(body, answer))
-    return reply(200, { result: answer.result, changes: answer.changes })
+    return reply(isUnserved(answer) ? 503 : 200, { result: answer.result, changes: answer.changes })
   }
 }

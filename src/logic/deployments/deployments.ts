@@ -152,6 +152,13 @@ export function isRotationClosable(deployment: Deployment, today: CalendarDate):
   return deployment.closed_at === null && end !== null && compareDates(end, today) <= 0
 }
 
+/** What a turn at home starts from when it is entered from a rotation: a day of that rotation, which is how a leave finds it (D-216). NULL once it is closed. */
+export function turnDraft(deployment: Pick<Deployment, 'start_date' | 'end_date' | 'closed_at'>, today: CalendarDate): { readonly start_date: CalendarDate; readonly end_date: CalendarDate } | null {
+  if (deployment.closed_at !== null) return null
+  const day = compareDates(today, deployment.start_date) < 0 || (deployment.end_date !== null && compareDates(deployment.end_date, today) < 0) ? deployment.start_date : today
+  return { start_date: day, end_date: day }
+}
+
 /** The live rotation that ended last before `rotation` starts: what a new rotation copies from (D-222). */
 export function previousRotation(rotations: readonly Deployment[], rotation: Pick<Deployment, 'id' | 'start_date'>): Deployment | null {
   const before = rotations.filter(

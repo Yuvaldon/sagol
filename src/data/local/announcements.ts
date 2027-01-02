@@ -15,6 +15,7 @@ import { compareInstants, isAddressedTo, mayAnnounce, readersOf, unreadAnnouncem
 import { loadActorScope, type ActorScope } from './actor'
 import type { LocalDependencies } from './dependencies'
 import { asResult, fail, failValidation, parseInput, parsedRow } from './failure'
+import { requireOwnSession } from './session'
 import { POLICY_TABLES } from './snapshot'
 import { tableOf, type Store } from './store'
 
@@ -113,6 +114,8 @@ export function createAnnouncementCommands(dependencies: LocalDependencies): Dat
     read: (raw) =>
       asResult(async () => {
         const input = parseInput(AnnouncementRef, raw)
+        // An administrator who looks as the soldier sees the message, and it still waits for the soldier (D-507).
+        await requireOwnSession(dependencies)
         const read = await database.transaction('rw', ANNOUNCEMENT_TABLES, async () => {
           const scope = await loadActorScope(dependencies)
           const announcement = await announcementOf(database, scope, input.id)

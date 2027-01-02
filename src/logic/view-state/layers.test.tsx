@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { useOverlayEntry, useOverlayHistory, type OverlayEntry } from './history'
-import { useOverlayLayer } from './layers'
+import { useNothingOpen, useOverlayLayer } from './layers'
 import { usePanel, type PanelState } from './panel'
 import { WorkspaceSearch, useChangeSearch, useWorkspaceSearch } from './search'
 
@@ -16,6 +16,7 @@ interface Handles {
   entry: OverlayEntry
   menu: boolean
   dialog: boolean
+  clear: boolean
   setMenu: (open: boolean) => void
   setDialog: (open: boolean) => void
 }
@@ -39,6 +40,7 @@ async function renderAt(entries: string[], options: { strict?: boolean; onNavBac
       entry: useOverlayEntry(options.onNavBack ?? (() => undefined)),
       menu,
       dialog,
+      clear: useNothingOpen(),
       setMenu,
       setDialog,
     })
@@ -73,10 +75,12 @@ describe('local overlay entries (D-337)', () => {
       handles.setMenu(true)
     })
     expect(position(history)).toBe(start + 1)
+    expect(handles.clear).toBe(false)
     await step(() => {
       history.back()
     })
     expect(handles.menu).toBe(false)
+    expect(handles.clear).toBe(true)
     expect(position(history)).toBe(start)
     expect(shown().view).toBe('table')
   })

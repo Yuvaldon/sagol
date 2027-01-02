@@ -33,6 +33,9 @@ describe('what does not match (D-549)', () => {
   })
 
   it('a number that was not typed, and an account that was unlinked', () => {
+    // A card the reader may not see: what the server found is still said, without what the card holds.
+    expect(joinDifferences(REQUEST, { soldier: ITAY, details: null, unlinkedBefore: false, found: 'personal_id_differs' })).toMatchObject([{ field: 'personal_id', held: null }])
+    expect(joinDifferences(REQUEST, { soldier: ITAY, details: null, unlinkedBefore: false, found: 'email_and_id_differ' })).toMatchObject([{ field: 'personal_id', held: null }, { field: 'email', held: null }])
     expect(joinDifferences({ ...REQUEST, claimed_personal_id: null }, { soldier: ITAY, details: null, unlinkedBefore: true })).toEqual([{ field: 'not_typed' }, { field: 'unlinked_before' }])
   })
 })

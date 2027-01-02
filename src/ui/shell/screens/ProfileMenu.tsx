@@ -1,7 +1,8 @@
 import { TWO_SCREENS } from '@config'
 import { Appearance, type AuthIdentity, type SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useAppearance, useInstallOffer, usePerson, useSession, useShellPlace, useSignOut, useVersion } from '@logic'
+import { fullName, useAppearance, useInstallOffer, usePerson, useSession, useShellPlace, useVersion } from '@logic'
+import { useSignOutStep } from '../offline/SignOutStep'
 import { CircleUserRound, Download, LogOut, Monitor, Moon, SlidersHorizontal, Sun, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Button as AriaButton, Dialog, DialogTrigger } from 'react-aria-components'
@@ -80,7 +81,10 @@ export function ProfileMenu({ identity }: { readonly identity: AuthIdentity }) {
   const place = useShellPlace()
   const appearance = useAppearance()
   const reportSave = useReportPreferenceSave()
-  const { signOut } = useSignOut()
+  const { signOut, question } = useSignOutStep(() => {
+    // The address keeps its search through sign-in (D-092): whoever signs in next starts on the calendar.
+    place.openTab(TWO_SCREENS.home)
+  })
   const { offer, install } = useInstallOffer()
   const defines = useSettingsSections().length > 0
   const [open, setOpen] = useState(false)
@@ -143,9 +147,8 @@ export function ProfileMenu({ identity }: { readonly identity: AuthIdentity }) {
                 label={t('account.signOut')}
                 Icon={LogOut}
                 onPress={() => {
-                  // The address keeps its search through sign-in (D-092): whoever signs in next starts on the calendar.
-                  place.openTab(TWO_SCREENS.home)
-                  void signOut()
+                  setOpen(false)
+                  signOut()
                 }}
               />
             </div>
@@ -154,6 +157,7 @@ export function ProfileMenu({ identity }: { readonly identity: AuthIdentity }) {
           </Dialog>
         </Popover>
       </DialogTrigger>
+      {question}
       {iosHintOpen ? (
         <InfoDialog
           titleKey="account.installIosTitle"

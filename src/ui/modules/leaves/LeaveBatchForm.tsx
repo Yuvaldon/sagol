@@ -36,6 +36,7 @@ export function LeaveBatchForm({
   today,
   approveNow,
   chosen: preset = [],
+  from = today,
 }: {
   readonly soldiers: readonly Soldier[]
   readonly canApprove: (soldierId: SoldierId) => boolean
@@ -45,6 +46,8 @@ export function LeaveBatchForm({
   readonly approveNow: boolean
   /** Soldiers chosen before the form opened, together on "חיילים" (D-482). */
   readonly chosen?: readonly SoldierId[]
+  /** The day it starts from: one of the rotation it was opened from, and today otherwise. */
+  readonly from?: CalendarDate | undefined
 }) {
   const panel = usePanel()
   const { createBatch } = useLeaveBatchCommands()
@@ -56,7 +59,7 @@ export function LeaveBatchForm({
 
   const properties = usePropertyFields('leave')
   const form = useForm({
-    defaultValues: { ...newLeaveBatchValues(today), soldier_ids: [...preset], as_approved: approveNow },
+    defaultValues: { ...newLeaveBatchValues(from), soldier_ids: [...preset], as_approved: approveNow },
     validators: { onSubmit: ({ value }) => validatorResult(leaveBatchIssues(value, typeOf(value.leave_type_id), rotationOf(value.soldier_ids, value))) },
     onSubmit: async ({ value }) => {
       setState(CLEAN_FORM)

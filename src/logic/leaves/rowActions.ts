@@ -1,6 +1,7 @@
 import type { Leave, LeaveId } from '@contracts'
 import { LEAVE_PERMISSIONS, mayAskChange } from '@domain'
 import { useCallback, useMemo } from 'react'
+import { useWaitsToBeSent } from '../offline/hooks'
 import { checkOn } from '../permissions/checks'
 import { useCan } from '../permissions/hooks'
 import { usePorts } from '../runtime/context'
@@ -78,12 +79,21 @@ const NOTHING: readonly RowAction[] = []
  * What each of a list's leaves offers the actor now, all asked at once. The soldiers of the leaves are live ones, as a
  * list's are. A hint: the command decides again.
  */
+/** What goes on without the server (D-579): the answer to a request, and taking back one that was not sent. */
+const WITHOUT_SERVER: ReadonlySet<RowAction> = new Set(['approve', 'decline', 'withdraw', 'cancel'])
+
+/** What is offered on a leave that still waits on this phone: an answer to it can be taken back in its place, and nothing more. */
+export function whileUnsent(actions: readonly RowAction[], waiting: boolean): readonly RowAction[] {
+  return waiting ? actions.filter((action) => WITHOUT_SERVER.has(action)) : NOTHING
+}
+
 export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => readonly RowAction[] {
   const { time } = usePorts()
   const actor = useActor()
   const today = useToday()
   const moves = useWaitingMoves(leaves)
   const mayNote = useMayNote()
+  const unsent = useWaitsToBeSent()
   const asked = useMemo(
     () =>
       leaves.map((leave) => ({
@@ -111,28 +121,26 @@ export function useRowActions(leaves: readonly Leave[]): (leaveId: LeaveId) => r
             const permission = steps?.get(transition)
             return permission !== undefined && can(checkOn(permission, leave.soldier_id))
           }
-          return [
-            leave.id,
-            rowActions({
-              waiting: leave.status === 'pending',
-              own: leave.soldier_id === actor?.soldier_id,
-              round: leave.batch_id !== null,
-              move: moves === null ? null : moves.has(leave.id) ? 'moved' : 'still',
-              change: { may: mayAsk && can(checkOn(LEAVE_PERMISSIONS.create, leave.soldier_id)), asked: leave.asked_change !== null },
-              note: mayNote(leave),
-              may: {
-                approveChange: leave.asked_change !== null && can(checkOn(LEAVE_PERMISSIONS.approve, leave.soldier_id)),
-                approve: step('approve'),
-                reject: step('reject'),
-                takeBack: can(checkOn(TAKE_BACK, leave.soldier_id)),
-                cancel: step('cancel'),
-                edit: isEditable(leave) && can(checkOn(EDIT_PERMISSION, leave.soldier_id)),
-              },
-            }),
-          ] as const
+          const actions = rowActions({
+            waiting: leave.status === 'pending',
+            own: leave.soldier_id === actor?.soldier_id,
+            round: leave.batch_id !== null,
+            move: moves === null ? null : moves.has(leave.id) ? 'moved' : 'still',
+            change: { may: mayAsk && can(checkOn(LEAVE_PERMISSIONS.create, leave.soldier_id)), asked: leave.asked_change !== null },
+            note: mayNote(leave),
+            may: {
+              approveChange: leave.asked_change !== null && can(checkOn(LEAVE_PERMISSIONS.approve, leave.soldier_id)),
+              approve: step('approve'),
+              reject: step('reject'),
+              takeBack: can(checkOn(TAKE_BACK, leave.soldier_id)),
+              cancel: step('cancel'),
+              edit: isEditable(leave) && can(checkOn(EDIT_PERMISSION, leave.soldier_id)),
+            },
+          })
+          return [leave.id, unsent(leave.id) ? whileUnsent(actions, leave.status === 'pending') : actions] as const
         }),
       ),
-    [asked, can, moves, actor, mayNote],
+    [asked, can, moves, actor, mayNote, unsent],
   )
   return useCallback((leaveId) => offered.get(leaveId) ?? NOTHING, [offered])
 }

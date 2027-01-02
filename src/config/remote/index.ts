@@ -7,6 +7,9 @@ export const REMOTE = {
   authPath: '/auth/v1',
   /** A call that has not answered by then fails as `unavailable`. */
   requestTimeoutMs: 20_000,
+  /** While the server is not reached, how long until the app asks again whether it is (D-578); each time twice as long, up to `askAtMostMs`. */
+  askAgainMs: 2_000,
+  askAtMostMs: 60_000,
   /** Path of Supabase Realtime under the backend URL: the socket that carries live changes (D-348). */
   realtimePath: '/realtime/v1',
   /** The broadcast event a committed write is announced under, on its organization's private topic. */

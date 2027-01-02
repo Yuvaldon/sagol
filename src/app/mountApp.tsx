@@ -1,5 +1,5 @@
 import { DOM, STARTUP_ERROR_CODES } from '@config'
-import { LogicProvider } from '@logic'
+import { LogicProvider, opensWithoutNetwork, type LogicPorts } from '@logic'
 import { FailureScreen, LoadingScreen, OfflineScreen, StartupFailureScreen, UiRoot, UpdateToast } from '@ui'
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -19,8 +19,9 @@ function render(root: Root, content: ReactNode): void {
 /**
  * The shell starts first, so the browser's install offer and a waiting version are heard from the first moment
  * (D-183, D-184). The env is parsed next, and the app does not start on an invalid one (D-074). The ports are
- * built before the router mounts, so a returning sign-in has settled first (D-207). A remote build without a
- * network waits on the offline screen and starts by itself when the network returns (D-185).
+ * built before the router mounts, so a returning sign-in has settled first (D-207). Without a network the app opens on
+ * what the phone knows (D-578); a phone that knows nothing waits on the offline screen, and starts by itself when the
+ * network returns (D-185).
  */
 export function mountApp(): void {
   const shell = createBrowserShell({ registerWorker: import.meta.env.PROD })
@@ -41,25 +42,33 @@ export function mountApp(): void {
   }
   const needsNetwork = env.value.authMode !== 'local'
   let composing = false
-  const start = (): void => {
-    if (composing) return
-    if (needsNetwork && !navigator.onLine) {
+  let composed: LogicPorts | null = null
+  const open = (ports: LogicPorts): void => {
+    if (workspaceOpen) return
+    composed = ports
+    if (needsNetwork && !navigator.onLine && !opensWithoutNetwork(ports)) {
       render(root, <OfflineScreen onRetry={start} />)
       return
     }
+    workspaceOpen = true
+    render(
+      root,
+      <LogicProvider ports={ports}>
+        <AppRouter />
+        <UpdateToast />
+      </LogicProvider>,
+    )
+  }
+  const start = (): void => {
+    if (composed !== null) {
+      open(composed)
+      return
+    }
+    if (composing) return
     composing = true
     render(root, <LoadingScreen />)
     composePorts(env.value, location.origin, shell).then(
-      (ports) => {
-        workspaceOpen = true
-        render(
-          root,
-          <LogicProvider ports={ports}>
-            <AppRouter />
-            <UpdateToast />
-          </LogicProvider>,
-        )
-      },
+      open,
       () => {
         composing = false
         takeWaitingUpdate()

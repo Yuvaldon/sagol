@@ -33,7 +33,7 @@ export interface PeopleDay {
 export function usePeopleDay({ model, stored }: BoardFrame, month: CalendarDate, today: CalendarDate): PeopleDay {
   const people = useMemo(() => boardPeople(model), [model])
   const soldiers = useMemo(() => new Map(people.map(({ item }) => [item.soldier.id, item.soldier])), [people])
-  const leaves = useMonthsLeaves(month, today)
+  const { leaves, read } = useMonthsLeaves(month, today)
   const types = useLeaveTypes()
   const groups = useLeaveTypeGroups()
   const events = useMemo(
@@ -67,6 +67,6 @@ export function usePeopleDay({ model, stored }: BoardFrame, month: CalendarDate,
     nameOf,
     aside: <IconSwitch<Shows> labelKey="screens.shows" options={SHOWS} value={shows} onChange={setShows} />,
     full: shows === 'report',
-    dayOf: (day) => (shows === 'report' ? <ReportOfDay day={day} /> : <DayOfAll day={day} today={today} events={events} people={people} source={source} soldierOf={soldierOf} />),
+    dayOf: (day) => (shows === 'report' ? <ReportOfDay day={day} /> : <DayOfAll read={read} day={day} today={today} events={events} people={people} source={source} soldierOf={soldierOf} />),
   }
 }

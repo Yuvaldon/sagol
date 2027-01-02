@@ -2,6 +2,7 @@ import type { AvailabilityRuleId, CalendarDate, CreateLeavesForSoldiersInput, Le
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
 import { useDeployments, useRotationMembership } from '../deployments/hooks'
+import { useLeaveActs } from '../offline/hooks'
 import { QUERY_KEYS } from '../queries/client'
 import { useSoldiers } from '../roster/hooks'
 import { usePorts } from '../runtime/context'
@@ -37,12 +38,13 @@ const NONE: readonly never[] = []
 
 /** Sends it, and shows its leaves at once: a refusal takes them all back, as the command writes all or none (D-115). */
 function useSendRequest() {
-  const { data, time } = usePorts()
+  const { time } = usePorts()
+  const acts = useLeaveActs()
   const session = useSession()
   const client = useQueryClient()
   const actor = session.status === 'ready' && session.value.status === 'linked' ? session.value : null
   return useMutation({
-    mutationFn: (input: CreateLeavesForSoldiersInput) => data.commands.leaves.createForSoldiers(input),
+    mutationFn: (input: CreateLeavesForSoldiersInput) => acts.request(input),
     onMutate: async (input) => {
       await client.cancelQueries({ queryKey: QUERY_KEYS.leaves })
       const previous = cachedLeaves(client)

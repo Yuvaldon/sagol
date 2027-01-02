@@ -1,5 +1,5 @@
 import type { AnyRouter, HistoryLocation, RouterHistory } from '@tanstack/react-router'
-import { useRouter } from '@tanstack/react-router'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { entryIndex, isLeavingEntry, isOverlayEntry, leaveOverlayEntry, overlayState } from './overlay'
 import { WorkspaceSearch } from './search'
@@ -175,4 +175,9 @@ export function useOverlayLayer(isOpen: boolean, onBack: () => void): void {
       closeLayer(router, layer)
     }
   }, [isOpen, router])
+}
+
+/** Whether nothing is open over the screen: no menu, no form, no drawer. */
+export function useNothingOpen(): boolean {
+  return useRouterState({ select: ({ location }) => !isOverlayEntry(location) })
 }

@@ -11,6 +11,7 @@ export interface HeldTab {
   readonly pointed: ViewId | null
   readonly hold: LongPress
   readonly close: () => void
+  readonly pressedOutside: (event: PointerEvent) => void
   readonly bindTab: (element: HTMLElement | null) => void
 }
 
@@ -66,5 +67,28 @@ export function useHeldTab(views: readonly ViewId[], onPick: (view: ViewId) => v
   const bindTab = useCallback((element: HTMLElement | null) => {
     tab.current = element
   }, [])
-  return { open: held !== null, pointed, hold, close, bindTab }
+  /** When a press outside the views closed them. */
+  const closedAt = useRef<number | null>(null)
+  const pressedOutside = useCallback(
+    (event: PointerEvent) => {
+      closedAt.current = event.timeStamp
+      close()
+    },
+    [close],
+  )
+  /** The press on the tab is the one that closed them: it does nothing more. */
+  const closes = useRef(false)
+  const press: LongPress = {
+    ...hold,
+    onPointerDown: (event) => {
+      closes.current = closedAt.current === event.timeStamp
+      hold.onPointerDown(event)
+    },
+    consumed: () => {
+      const closed = closes.current
+      closes.current = false
+      return hold.consumed() || closed
+    },
+  }
+  return { open: held !== null, pointed, hold: press, close, pressedOutside, bindTab }
 }

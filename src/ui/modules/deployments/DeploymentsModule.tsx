@@ -7,6 +7,7 @@ import {
   isDeploymentActive,
   liveDeployments,
   isRotationClosable,
+  turnDraft,
   previousRotation,
   startingMembers,
   useDeploymentCommands,
@@ -277,83 +278,86 @@ export function DeploymentsModule() {
     setFailure(null)
     panel.open(PANEL_IDS.deployments, { entity: NEW_ENTITY })
   }
-  const actionsOf = (deployment: Deployment): RowAction[] => [
-    ...(access.dashboard
-      ? [
-          {
-            id: 'dashboard',
-            labelKey: 'dashboard.open' as const,
-            icon: <LayoutDashboard aria-hidden size={14} />,
-            onAction: () => {
-              openDashboard(deployment)
+  const actionsOf = (deployment: Deployment): RowAction[] => {
+    const turn = turnDraft(deployment, today)
+    return [
+      ...(access.dashboard
+        ? [
+            {
+              id: 'dashboard',
+              labelKey: 'dashboard.open' as const,
+              icon: <LayoutDashboard aria-hidden size={14} />,
+              onAction: () => {
+                openDashboard(deployment)
+              },
             },
-          },
-        ]
-      : []),
-    ...(permissions.update(deployment)
-      ? [
-          {
-            id: 'members',
-            labelKey: 'deployments.editMembers' as const,
-            icon: <Users aria-hidden size={14} />,
-            onAction: () => {
-              setFailure(null)
-              setStaffing(deployment)
+          ]
+        : []),
+      ...(permissions.update(deployment)
+        ? [
+            {
+              id: 'members',
+              labelKey: 'deployments.editMembers' as const,
+              icon: <Users aria-hidden size={14} />,
+              onAction: () => {
+                setFailure(null)
+                setStaffing(deployment)
+              },
             },
-          },
-        ]
-      : []),
-    ...(small && !plans && permissions.update(deployment) && deployment.closed_at === null
-      ? [
-          {
-            id: 'turn',
-            labelKey: 'deployments.addTurn' as const,
-            icon: <House aria-hidden size={14} />,
-            onAction: () => {
-              panel.open(PANEL_IDS.leaves, { entity: ROUND_ENTITY })
+          ]
+        : []),
+      ...(small && !plans && permissions.update(deployment) && turn !== null
+        ? [
+            {
+              id: 'turn',
+              labelKey: 'deployments.addTurn' as const,
+              icon: <House aria-hidden size={14} />,
+              onAction: () => {
+                panel.open(PANEL_IDS.leaves, { entity: ROUND_ENTITY, draft: turn })
+              },
             },
-          },
-        ]
-      : []),
-    ...(permissions.closeOrReopen(deployment) && isRotationClosable(deployment, today)
-      ? [
-          {
-            id: 'close',
-            labelKey: 'deployments.close' as const,
-            icon: <Lock aria-hidden size={14} />,
-            onAction: () => {
-              lifecycle(deployment, commands.close)
+          ]
+        : []),
+      ...(permissions.closeOrReopen(deployment) && isRotationClosable(deployment, today)
+        ? [
+            {
+              id: 'close',
+              labelKey: 'deployments.close' as const,
+              icon: <Lock aria-hidden size={14} />,
+              onAction: () => {
+                lifecycle(deployment, commands.close)
+              },
             },
-          },
-        ]
-      : []),
-    ...(permissions.closeOrReopen(deployment) && deployment.closed_at !== null
-      ? [
-          {
-            id: 'reopen',
-            labelKey: 'deployments.reopen' as const,
-            icon: <LockOpen aria-hidden size={14} />,
-            onAction: () => {
-              lifecycle(deployment, commands.reopen)
+          ]
+        : []),
+      ...(permissions.closeOrReopen(deployment) && deployment.closed_at !== null
+        ? [
+            {
+              id: 'reopen',
+              labelKey: 'deployments.reopen' as const,
+              icon: <LockOpen aria-hidden size={14} />,
+              onAction: () => {
+                lifecycle(deployment, commands.reopen)
+              },
             },
-          },
-        ]
-      : []),
-    ...(permissions.archive(deployment)
-      ? [
-          {
-            id: 'archive',
-            labelKey: 'common.archive' as const,
-            icon: <Archive aria-hidden size={14} />,
-            tone: 'danger' as const,
-            onAction: () => {
-              setFailure(null)
-              archiving.ask(deployment)
+          ]
+        : []),
+      ...(permissions.archive(deployment)
+        ? [
+            {
+              id: 'archive',
+              labelKey: 'common.archive' as const,
+              icon: <Archive aria-hidden size={14} />,
+              tone: 'danger' as const,
+              onAction: () => {
+                setFailure(null)
+                archiving.ask(deployment)
+              },
             },
-          },
-        ]
-      : []),
-  ]
+          ]
+        : []),
+    ]
+  }
 
   return (
     <div className="flex flex-col gap-lg">

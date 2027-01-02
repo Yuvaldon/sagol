@@ -816,8 +816,9 @@ because a smaller input makes phones zoom the page, and `text-control` from `md`
   build has the public key: a switch for this device, then a check per kind (my requests, waiting for me); a blocked
   permission says so, and an iPhone outside the installed app is asked to install it first. The phone
   notification names the app, says what happened and the days, and opens the leave or the inbox.
-- **Offline**: a centered sheet "אין חיבור לרשת" with "ניסיון חוזר"; the app opens by itself when the network
-  returns.
+- **Offline** (D-578, D-579): the app opens on what the phone knows, with one quiet line above the bottom row; what was done
+  waits with a quiet crossed cloud on its row, and what was refused is a card at the top until it is read. A phone that
+  knows nothing shows a centered sheet "אין חיבור לאינטרנט" with "ניסיון חוזר", and opens by itself when the network returns.
 
 ## Range, sort and a calm screen (V19, D-211 … D-215)
 

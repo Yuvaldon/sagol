@@ -38,6 +38,8 @@ export { useQuickAction, type QuickAction } from './home/quickAction'
 export type { DayPart, Move, NextMove, When } from './leaves/nextMove'
 export { requestPart, useOpenNotice, type RequestPart } from './leaves/noticeTarget'
 export { LogicProvider } from './runtime/LogicProvider'
+export { opensWithoutNetwork } from './offline/opening'
+export { useConnection, useRefusals, useUnsent, useWaitsNow, useWaitsToBeSent, type ConnectionShown, type Refusal } from './offline/hooks'
 export { useFeature } from './runtime/features'
 export { fieldNameOf, formIssues } from './forms/issues'
 export { claimIssues, timeZoneChoices, type ClaimOrganizationValues } from './organization/claim'
@@ -59,7 +61,7 @@ export { useCan, useModuleAccess, type CanAnswer } from './permissions/hooks'
 export { WorkspaceSearch, useWorkspaceSearch } from './view-state/search'
 export { usePanel, type PanelState, type PanelTarget } from './view-state/panel'
 export { useOverlayEntry, useOverlayHistory, type OverlayEntry } from './view-state/history'
-export { useOverlayLayer } from './view-state/layers'
+export { useNothingOpen, useOverlayLayer } from './view-state/layers'
 export {
   FIRST_MOVEMENTS,
   boardWindowOf,
@@ -227,12 +229,13 @@ export { useKeepRoundDates } from './leaves/keepDates'
 export { decides, useRowActions, type RowAction, type RowStep } from './leaves/rowActions'
 export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'
 export { GivenAnswersProvider, useAnswersGiven, useGivenAnswers, type AnswersGiven, type AnswerStep, type GivenAnswer } from './leaves/given'
-export { useNewLeaveFill } from './leaves/fill'
+export { askedHere, useNewLeaveFill, type AskedHere } from './leaves/fill'
+export { changeForm, type ChangeForm } from './leaves/changeForm'
 export { markedLeaveDraft, useBoardMark, type BoardMarkState } from './view-state/mark'
 export { askedDays, coversDay, heldRange, pressedRange, type MarkedDays } from './view-state/markedDays'
 export type { BoardMark, DayPresence } from './view-state/boardMark'
 export { useRowSize } from './view-state/rowSize'
-export { datePressed, dayInSight, dayOfMonth, dayPressed, daysInSight, insideReach, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type DayStop, type Reach } from './view-state/reach'
+export { datePressed, dayInSight, dayOfMonth, dayPressed, daysInSight, isInSight, isWeekend, middleDay, monthReach, monthSight, monthWeeks, movementsReach, openingDay, opensRisen, reachFor, reachWindow, startsWeek, widerReach, yearMonths, type DayStop, type Reach } from './view-state/reach'
 export { boardLeaves, layerOf, type BoardLeave, type LeaveLayer } from './board/leaves'
 export {
   boardDays,
@@ -378,7 +381,7 @@ export {
 export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
 export {
   allowsDay,
-  newRequest,
+  startedRequest,
   pressedDay,
   requestIssues,
   requestSpan,
@@ -424,6 +427,7 @@ export {
   fullName,
   liveRanks,
   matchesName,
+  matchesWords,
   openMembershipOf,
   soldierHistory,
   soldierRows,
@@ -608,7 +612,7 @@ export {
 export {
   entryClaim,
   entryIssues,
-  invitedClaim,
+  entersAhead,
   nameToGreet,
   personalIdTyped,
   proposedFullName,
@@ -683,6 +687,7 @@ export {
   useRolePermissions,
   useRoles,
   useSetBaselineRole,
+  useAnyLinkedAccount,
   useSoldierAccounts,
 } from './access/hooks'
 export { exportFileOf, readImportFile, type ImportFile, type ImportFileProblem } from './transfer/file'
@@ -697,6 +702,7 @@ export {
   deploymentMembersIssues,
   isDeploymentActive,
   isRotationClosable,
+  turnDraft,
   liveDeployments,
   newDeploymentValues,
   type DeploymentFormValues,

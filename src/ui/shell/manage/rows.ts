@@ -1,6 +1,6 @@
 import { FEATURE_IDS, LINKED_ENTITY, PANEL_IDS, SETUP_SECTIONS, type SetupPanel, type SetupSectionId, type WorkModule } from '@config'
 import type { I18nKey } from '@i18n'
-import { useFeature, usePanel, usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace, useSoldierAccounts } from '@logic'
+import { useFeature, usePanel, usePendingRequests, useRotationScope, useRoundPlanning, useSetupAccess, useShellPlace, useAnyLinkedAccount } from '@logic'
 import { useInboxAccess } from '../inboxAccess'
 import { useNavigationEntries, useSetupEntries, type ModuleEntry } from '../moduleEntries'
 
@@ -55,8 +55,7 @@ export interface SettingsSection {
 function useLinkedAccountsEntry(): ModuleEntry | null {
   const queues = useFeature(FEATURE_IDS.queueRows)
   const panel = usePanel()
-  const accounts = useSoldierAccounts()
-  const linked = accounts.status === 'ready' && accounts.value.some((account) => account.revoked_at === null)
+  const linked = useAnyLinkedAccount()
   if (queues || !linked) return null
   return {
     id: 'linkedAccounts',

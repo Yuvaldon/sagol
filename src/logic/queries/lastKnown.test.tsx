@@ -1,5 +1,5 @@
 import { LAST_KNOWN } from '@config'
-import type { AuthIdentity, Session } from '@contracts'
+import type { AppError, AuthIdentity, Session } from '@contracts'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LogicProvider } from '../runtime/LogicProvider'
@@ -8,6 +8,7 @@ import { useSession, useSignOut } from '../session/hooks'
 import { TEST_NOW, allowEverything, fakePorts, organizationIn } from '../testing/ports'
 import { QUERY_KEYS, createQueryClient } from './client'
 import { keptOf, readKept, restoreKept } from './lastKnown'
+import { unwrap } from './results'
 
 // Test data only (iron rule 4).
 
@@ -30,16 +31,27 @@ function filled(session: Session = linked) {
   client.setQueryData([...QUERY_KEYS.soldierPrivate, 'other'], { phone: '050' })
   client.setQueryData([...QUERY_KEYS.leaveNotes, 'l2'], { body: 'a note' })
   client.setQueryData([...QUERY_KEYS.accessGrants, 'all'], [])
+  client.setQueryData([...QUERY_KEYS.announcements, 'unread'], [{ body: 'a message' }])
   return client
 }
 
 describe('what a phone keeps (D-543)', () => {
-  it('keeps what the screens are drawn from, without private details or the words about others', () => {
+  it('keeps everything its person may see on the screens, and nothing that needs the server (D-578)', () => {
     const kept = keptOf(filled(), context)
-    expect(kept?.entries.map(([key]) => key[1])).toEqual([undefined, 'organizations', '2026-11-07', 'soldiers', 'leaves'])
+    expect(kept?.entries.map(([key]) => key[1])).toEqual([undefined, 'organizations', '2026-11-07', 'soldiers', 'leaves', 'soldier_private', 'leave_notes'])
     const text = JSON.stringify(kept)
-    expect(text).toContain('my wedding')
-    for (const absent of ['a private matter', '050', 'a note', 'shoe']) expect(text).not.toContain(absent)
+    for (const shown of ['my wedding', 'a private matter', '050', 'a note', 'shoe']) expect(text).toContain(shown)
+    expect(text).not.toContain('a message')
+  })
+
+  it('keeps an answer that was asked again with no connection, and lets go of one that was refused', async () => {
+    const client = filled()
+    const ask = (key: string, code: string) =>
+      client.fetchQuery({ queryKey: [...QUERY_KEYS[key as 'soldiers' | 'leaves'], key === 'soldiers' ? 'live' : 'window'], queryFn: () => unwrap(Promise.resolve({ ok: false, error: { code } as AppError })), staleTime: 0 }).catch(() => null)
+    await ask('soldiers', 'unavailable')
+    await ask('leaves', 'forbidden')
+    expect(keptOf(client, context)?.entries.map(([key]) => key[1])).not.toContain('leaves')
+    expect(keptOf(client, context)?.entries.map(([key]) => key[1])).toContain('soldiers')
   })
 
   it('keeps nothing for who is not linked, or while an administrator looks as another soldier', () => {

@@ -30,7 +30,8 @@ export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerP
   const [query, setQuery] = useState('')
   const found = people.filter((person) => matchesName(person, query))
   const rows: Rows = { '--rows': Math.min(Math.max(people.length, 1), SHOWN) }
-  const all = people.length > 0 && chosen.length === people.length
+  // Everyone the list shows: what a search left out is not pressed with them.
+  const all = found.length > 0 && found.every((person) => chosen.includes(person.id))
   return (
     <div className="flex min-h-none flex-col gap-sm">
       <div className="flex min-h-touch items-center justify-between ps-md">
@@ -39,7 +40,8 @@ export function PeoplePicker({ people, chosen, onChange, onDone }: PeoplePickerP
         </Heading>
         <AriaButton
           onPress={() => {
-            onChange(all ? [] : people.map((person) => person.id))
+            const shown = new Set(found.map((person) => person.id))
+            onChange(all ? chosen.filter((id) => !shown.has(id)) : [...chosen, ...[...shown].filter((id) => !chosen.includes(id))])
           }}
           className={`inline-flex min-h-touch cursor-pointer items-center rounded-full px-md text-body font-bold text-action-solid ${FOCUS}`}
         >

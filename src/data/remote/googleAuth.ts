@@ -128,13 +128,15 @@ export interface SupabaseAuthServerAddress {
   readonly url: string
   /** The project's publishable key, which the auth server asks of every caller. */
   readonly apiKey: string
+  /** The app's `fetch`, where it listens to whether the server is reached (D-578). */
+  readonly fetch?: typeof fetch
 }
 
 /**
  * Loads Supabase's auth client in its own chunk, so a local build never fetches it, and builds the
  * provider on it: PKCE, the session in `localStorage` under the app's key, refreshed in place.
  */
-export async function loadGoogleAuth({ url, apiKey }: SupabaseAuthServerAddress, options: GoogleAuthOptions): Promise<GoogleAuth> {
+export async function loadGoogleAuth({ url, apiKey, fetch: call }: SupabaseAuthServerAddress, options: GoogleAuthOptions): Promise<GoogleAuth> {
   const { GoTrueClient } = await import('@supabase/auth-js')
   const client = new GoTrueClient({
     url: new URL(REMOTE.authPath, url).href,
@@ -144,6 +146,7 @@ export async function loadGoogleAuth({ url, apiKey }: SupabaseAuthServerAddress,
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    ...(call === undefined ? {} : { fetch: call }),
   })
   return createGoogleAuthProvider(client, { keptUser: browserKeptUser, ...options })
 }

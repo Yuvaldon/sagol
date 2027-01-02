@@ -361,6 +361,16 @@ describe('the pace and the summary of what awaits an answer (D-571, D-572)', () 
     expect(toAri()).toHaveLength(1)
   })
 
+  it('does not ask for what nobody can answer any more: a closed rotation', async () => {
+    await pendingLeave('2026-11-15', '2026-11-16')
+    await dispatchCommitted()
+    sender.sent = []
+    await sql.unsafe("UPDATE deployments SET closed_at = '2026-11-08T12:00:00.000Z', closed_by = (SELECT id FROM soldiers LIMIT 1), end_date = COALESCE(end_date, '2026-11-30'), version = version + 1")
+    await summaryAt(EVENING)()
+    expect(toAri()).toEqual([])
+    await sql.unsafe('UPDATE deployments SET closed_at = NULL, closed_by = NULL, version = version + 1')
+  })
+
   it('is silent when nothing waits', async () => {
     await summaryAt(EVENING)()
     expect(toAri()).toEqual([])

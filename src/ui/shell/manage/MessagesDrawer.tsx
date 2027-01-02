@@ -1,6 +1,6 @@
 import { ANNOUNCEMENT_MAX_LENGTH, type SentAnnouncement, type SoldierId } from '@contracts'
 import { t } from '@i18n'
-import { fullName, useSentMessages, useSoldiers, useTimezone } from '@logic'
+import { fullName, useSentMessages, useSoldiers, useSoldiersWithArchived, useTimezone } from '@logic'
 import { X } from 'lucide-react'
 import { useState } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -45,6 +45,8 @@ function SentRow({ message, to, onTakeBack }: { readonly message: SentAnnounceme
 export function MessagesDrawer({ onClose }: { readonly onClose: () => void }) {
   const { sent, send, isSending, takeBack } = useSentMessages()
   const soldiers = useSoldiers()
+  // A message that was sent keeps whom it was sent to, also once they were archived.
+  const everyone = useSoldiersWithArchived()
   const notices = useNotices()
   const [to, setTo] = useState<SoldierId | null>(null)
   const [body, setBody] = useState('')
@@ -55,8 +57,9 @@ export function MessagesDrawer({ onClose }: { readonly onClose: () => void }) {
     ...people.map((person) => ({ key: person.id, value: person.id, label: { text: fullName(person) } })),
   ]
   const nameOf = (id: SoldierId | null) => {
-    const person = id === null ? undefined : people.find((one) => one.id === id)
-    return person === undefined ? t('messages.everyone') : fullName(person)
+    if (id === null) return t('messages.everyone')
+    const person = everyone.status === 'ready' ? everyone.value.find((one) => one.id === id) : undefined
+    return person === undefined ? '' : fullName(person)
   }
   const words = body.trim()
   const submit = async () => {
@@ -73,7 +76,7 @@ export function MessagesDrawer({ onClose }: { readonly onClose: () => void }) {
   return (
     <StopDrawer title={t('messages.title')} opensAt="full" onClose={onClose}>
       <div className="flex flex-col gap-lg">
-        <ChoiceRow labelKey="messages.to" name="to" value={to} options={options} onChange={setTo} error={null} />
+        <ChoiceRow labelKey="messages.to" name="to" value={to} options={options} onChange={setTo} error={null} searchKey="request.search" />
         <TextAreaField
           labelKey="messages.body"
           name="body"

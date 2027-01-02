@@ -101,12 +101,13 @@ export function askedChangeAfterEdit(leave: Pick<Leave, 'asked_change'>, materia
 /** What an event says about a change that was asked for; NULL when it is about something else. */
 export type ChangeStep = 'asked' | 'approved' | 'declined' | 'withdrawn'
 
-export function changeStepOf(event: Pick<LeaveEvent, 'actor_id' | 'event_type' | 'changes'>, soldierId: SoldierId): ChangeStep | null {
+export function changeStepOf(event: Pick<LeaveEvent, 'actor_id' | 'event_type' | 'to_status' | 'changes'>, soldierId: SoldierId): ChangeStep | null {
   const change = event.changes['asked_change']
   if (change === undefined) return null
   if (change.after !== null) return 'asked'
   if (event.event_type === ASKED.event_type) return event.actor_id === soldierId ? 'withdrawn' : 'declined'
   const before = AskedChange.safeParse(change.before)
   const moved = before.success && event.changes['start_date']?.after === before.data.start_date && event.changes['end_date']?.after === before.data.end_date
-  return moved ? 'approved' : null
+  // Days that sent the leave back to wait for an answer are no approval of them.
+  return moved && event.to_status !== LeaveStatus.enum.pending ? 'approved' : null
 }

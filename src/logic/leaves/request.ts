@@ -15,6 +15,7 @@ import {
   type SoldierId,
 } from '@contracts'
 import { addDays, compareDates, daysBetween, leaveReasonIssues, optionalText } from '@domain'
+import type { NewLeaveDraft } from '../view-state/draft'
 import type { DaySelection } from './calendar'
 import { isRotationLeave, orderedLeaveTypes } from './leaveTypes'
 import type { RequestRotation } from './rotation'
@@ -71,6 +72,23 @@ export function newRequest(soldierIds: readonly SoldierId[], typeId: LeaveTypeId
   }
 }
 
+/** Whom and when the form opens for: those the draft names, of whom may be asked for, or the reader who asks for themself alone. */
+export function startedRequest(
+  offer: {
+    readonly today: CalendarDate
+    readonly soldiers: readonly { readonly id: SoldierId }[]
+    readonly selfOnly: boolean
+    readonly self: SoldierId | null
+    readonly types: readonly Pick<LeaveType, 'id'>[]
+  },
+  draft: NewLeaveDraft | null,
+): RequestValues {
+  const named = draft?.soldier_ids ?? (draft?.soldier_id === undefined ? [] : [draft.soldier_id])
+  const offered = named.filter((id) => offer.soldiers.some((soldier) => soldier.id === id))
+  const whom = offered.length === 0 && offer.selfOnly && offer.self !== null ? [offer.self] : offered
+  return newRequest(whom, offer.types[0]?.id ?? null, { start: draft?.start_date ?? offer.today, end: draft?.end_date ?? null })
+}
+
 /** A request that was made, as the form shows it to change it. */
 export function valuesOfLeave(leave: Pick<Leave, 'soldier_id' | 'leave_type_id' | 'start_date' | 'end_date' | 'reason'>): RequestValues {
   return { ...newRequest([leave.soldier_id], leave.leave_type_id, { start: leave.start_date, end: leave.end_date }), reason: leave.reason ?? '' }
@@ -124,8 +142,10 @@ export function allowsDay(values: RequestValues, part: RequestDayPart, day: Cale
  */
 export function pressedDay(values: RequestValues, part: RequestDayPart, day: CalendarDate): { readonly values: RequestValues; readonly part: RequestDayPart } {
   if (part === 'until') return { values: { ...values, until: day }, part }
-  if (part === 'start' || compareDates(day, values.start) < 0) return { values: withRhythm({ ...values, start: day, end: null }), part: 'end' }
-  return { values: withRhythm({ ...values, end: day }), part: 'end' }
+  // The day it comes back until stays while it is still ahead of them.
+  const until = values.until !== null && compareDates(values.until, day) < 0 ? null : values.until
+  if (part === 'start' || compareDates(day, values.start) < 0) return { values: withRhythm({ ...values, start: day, end: null, until }), part: 'end' }
+  return { values: withRhythm({ ...values, end: day, until }), part: 'end' }
 }
 
 /** The last day a soldier serves in the round that holds the request; NULL with no round, or with one that has no end. */

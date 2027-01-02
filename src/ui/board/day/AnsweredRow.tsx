@@ -1,5 +1,5 @@
 import { t } from '@i18n'
-import { useMayNote, type AnswerStep, type GivenAnswer } from '@logic'
+import { useMayNote, useWaitsToBeSent, type AnswerStep, type GivenAnswer } from '@logic'
 import type { I18nKey } from '@i18n'
 import { Button as AriaButton } from 'react-aria-components'
 import { useEffect, useState } from 'react'
@@ -13,12 +13,15 @@ import { OwnNoteEditor } from './OwnNote'
 
 const DONE: Readonly<Record<AnswerStep, I18nKey>> = { approve: 'leaves.badgeApproved', reject: 'leaves.badgeRejected' }
 
+const SEPARATOR = ' · '
+
 const WORD = 'inline-flex min-h-touch shrink-0 cursor-pointer items-center rounded-full bg-inner px-lg text-body font-semibold outline-focus outline-offset-2 data-focus-visible:outline-2'
 
 export function AnsweredRow({ answer, name }: { readonly answer: GivenAnswer; readonly name: string }) {
   const { takeBack, hold } = useRequestActions()
   const { id } = answer.leave
   const mayNote = useMayNote()
+  const unsent = useWaitsToBeSent()(id)
   const [writing, setWriting] = useState(false)
   /** The note closed again: the word that opened it takes the keyboard back. */
   const [left, setLeft] = useState(false)
@@ -51,11 +54,12 @@ export function AnsweredRow({ answer, name }: { readonly answer: GivenAnswer; re
       <div className="flex min-h-action w-full min-w-none items-center gap-sm ps-lg pe-snug py-snug">
         <span className="flex min-w-none flex-1 flex-col">
           <span className="truncate text-heading font-semibold text-text-muted">{name}</span>
-          <span className="text-small text-text-muted">{t(DONE[answer.step])}</span>
+          <span className="text-small text-text-muted">{[t(DONE[answer.step]), ...(unsent ? [t('offline.later')] : [])].join(SEPARATOR)}</span>
         </span>
         {answer.now === null || writing ? null : (
           <>
-            {mayNote(answer.now) ? (
+            {/* A note is kept on the server alone. */}
+            {mayNote(answer.now) && !unsent ? (
               <AriaButton
                 autoFocus={left}
                 onPress={() => {
