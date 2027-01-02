@@ -29,7 +29,7 @@ export type RestoreTagCategoryInput = z.infer<typeof RestoreTagCategoryInput>
 export const ReorderTagCategoriesInput = reorderInput(TagCategoryId)
 export type ReorderTagCategoriesInput = z.infer<typeof ReorderTagCategoriesInput>
 
-const tagContent = Tag.pick({ name: true, color_key: true }).shape
+const tagContent = Tag.pick({ name: true, color_key: true, icon_key: true }).shape
 
 export const CreateTagInput = z.strictObject({
   id: TagId,

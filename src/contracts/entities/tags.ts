@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { auditColumns, createdColumns } from '../common/audit'
 import { DeploymentId, OrganizationId, SoldierId, SoldierTagId, TagCategoryId, TagId } from '../common/ids'
-import { ColorKey, Integer, label } from '../common/scalars'
+import { ColorKey, IconKey, Integer, label } from '../common/scalars'
 import { TagLifetime, TagSelectionMode } from '../enums'
 
 /** `tag_categories` (D-015). */
@@ -18,13 +18,15 @@ export const TagCategory = z.object({
 })
 export type TagCategory = z.infer<typeof TagCategory>
 
-/** `tags`. A NULL color inherits the category color. */
+/** `tags`. What a tag looks like is its category's (D-546): `color_key` is kept as stored and shown nowhere. */
 export const Tag = z.object({
   id: TagId,
   organization_id: OrganizationId,
   category_id: TagCategoryId,
   name: label(100),
   color_key: ColorKey.nullable(),
+  /** NULL for a tag without an icon, which every screen takes as it is. */
+  icon_key: IconKey.nullable(),
   sort_order: Integer,
   ...auditColumns,
 })
