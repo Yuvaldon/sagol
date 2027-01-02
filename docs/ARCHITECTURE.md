@@ -93,6 +93,8 @@ The data layer is written as if it were the server:
   D-354): one read of the committed rows, the domain picks the recipients (D-355), and the `commands` function sends
   Web Push with VAPID (D-351), through its own Web Crypto sender that never follows a redirect (`webPush.ts`, D-435). Best effort, outside the transaction; it logs counts only. `push_subscriptions` is
   reached only through the gateway, like every table; without the VAPID secrets the function sends nothing.
+- An hourly job of the project knocks on the function, which sends one summary a day of what still waits for an answer, at its
+  hour and once (D-572). The function also tells any app the public key its browsers subscribe with (D-574).
 
 ## Identity and access (D-001 … D-006)
 

@@ -262,7 +262,7 @@ am = amends, ref = refines, ext = extends.
 | D-271 | Order of the slices after the journeys matrix | docs | am D-284 |
 | D-272 | The spreadsheet review: refinements of existing slices, no new ones | docs | ref D-338; ref D-349 |
 | D-273 | A phone's top strip: the sort in the view menu, the unit as an icon | ui | sup D-311 (sort placement) |
-| D-274 | The install offer also comes once, on its own, after sign-in | config, logic, ui | |
+| D-274 | The install offer also comes once, on its own, after sign-in | config, logic, ui | am D-575 |
 | D-275 | Several requests at once: the sheet, the recurring row, `leaves.createMany` | contracts, data, logic, ui | D-302; ref D-476; ref D-544 |
 | D-276 | Staging: a second free Supabase project, updated from main after every green CI | docs | ext D-281; ext D-292; ext D-295 |
 | D-278 | A floating surface fits its content | ui, scripts | |
@@ -324,14 +324,14 @@ am = amends, ref = refines, ext = extends.
 | D-348 | Live changes: a committed write is broadcast on its organization's private Realtime topic | data, config, backend | ref D-437; ref D-507 |
 | D-349 | The command dashboard: a fixed catalogue of modules, three templates, a stored layout per person | docs | ref D-361; ref D-362; ref D-404 |
 | D-350 | "הסבב שלי": a fixed personal board on top of "שלי" for every soldier | docs | ref D-362; sup D-488 |
-| D-351 | Phone notifications are Web Push with VAPID; browser installs are rows of `push_subscriptions` | contracts, data, backend, app | ref D-411 |
+| D-351 | Phone notifications are Web Push with VAPID; browser installs are rows of `push_subscriptions` | contracts, data, backend, app | ref D-411; am D-574 |
 | D-352 | In-app updates on "שלי" are derived from the events and the shared comments; only the seen time is stored | contracts, domain, data, logic, ui | |
 | D-353 | The service worker is built with `injectManifest` in `app`, and holds the push handlers | app, tooling | |
-| D-354 | Push dispatch runs after the commit, best effort, from the gateway only | data, config, backend | ref D-435 |
-| D-355 | Who gets a push: one push per recipient per command, decided by the policy at send time | domain, data | sup D-401 |
-| D-356 | The screens: "עדכונים" on שלי with its badge, and the "התראות" group in the profile | logic, ui | ext D-359 |
-| D-357 | A push payload carries facts only: no leave type, reason, comment or personal id | contracts, app | ext D-359 |
-| D-358 | Notifications are on per device and chosen per person; sign-out, revoke and archive end them | contracts, data, logic, app | ref D-433, D-434 |
+| D-354 | Push dispatch runs after the commit, best effort, from the gateway only | data, config, backend | ref D-435; ref D-572 |
+| D-355 | Who gets a push: one push per recipient per command, decided by the policy at send time | domain, data | sup D-401; am D-571; am D-573 |
+| D-356 | The screens: "עדכונים" on שלי with its badge, and the "התראות" group in the profile | logic, ui | ext D-359; am D-575 |
+| D-357 | A push payload carries facts only: no leave type, reason, comment or personal id | contracts, app | ext D-359; ref D-576 |
+| D-358 | Notifications are on per device and chosen per person; sign-out, revoke and archive end them | contracts, data, logic, app | ref D-433, D-434; am D-571 |
 | D-359 | The app's own service worker shows the notifications, and `app` and `i18n` may share a commit | app, i18n, tooling | |
 | D-360 | The dashboard is built now, for 1.0, as an R3 item under OI-222 | docs | |
 | D-361 | The stored board reads leniently and writes strictly; the plan reads its own leaves' events | contracts | |
@@ -433,7 +433,7 @@ am = amends, ref = refines, ext = extends.
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
-| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508; ref D-550 |
+| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508; ref D-550; ref D-576 |
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
@@ -497,6 +497,12 @@ am = amends, ref = refines, ext = extends.
 | D-568 | The quick answers come in with the finger | ui | |
 | D-569 | A row with room opens where it stands | ui | |
 | D-570 | The report takes the whole screen | ui | |
+| D-571 | What awaits an answer is told by its day | contracts, config, domain, data, logic, i18n, ui | |
+| D-572 | One summary a day of what still waits | contracts, config, domain, data, supabase, ci | |
+| D-573 | A turn of a rotation is no push as it is put in | domain, data | |
+| D-574 | The app asks the server for its push key | contracts, data, app, supabase, ci | |
+| D-575 | The invitation to notifications at entry | config, logic, i18n, ui | |
+| D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7649,3 +7655,56 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - The report raises the day to the whole screen, and the events bring it back to where it was. What the reader moves by hand in between decides, and nothing moves it again. Under the timeline the day rises up to the dates, by a finger too.
 
 **Why:** the switch of two words was the heaviest thing on the day, and the report is read whole.
+
+## D-571 — What awaits an answer is told by its day
+2027-01-02 · accepted · amends D-355, D-358
+- A request that awaits one's approval is told at once when it starts today or tomorrow (`NOTIFICATIONS.soonDays`), by the
+  nearer of the days there are and the days asked for. Any other waits for the day's summary (D-572).
+- It is the approver's to change, in one choice of three in the profile: every request, dynamic, which is how it comes, and off.
+  Stored as the kind's switch and a pace beside it, so a preference saved before reads as dynamic and off keeps the pace.
+- What a soldier hears of their own request is always told at once.
+**Why:** a push for each request is how people come to turn all of them off; what cannot wait is the one thing worth a push.
+
+## D-572 — One summary a day of what still waits
+2027-01-02 · accepted · refines D-354
+- At 20:00, in the organization's own time, who may approve and keeps the dynamic pace gets one push with how many requests
+  still wait for an answer, whenever they were sent. Nobody gets one when nothing waits.
+- A job of the project (`pg_cron` with `pg_net`, `scripts/hourly-knock.sql`, set by the Staging workflow) knocks on the function
+  every hour. The function alone decides whether it is the hour, and a row of `push_summaries` lets each day's go once: a knock
+  at any other time, by anyone, does nothing, so the job carries no secret.
+- A summary that did not go out at its hour still goes at the next knock, within two hours.
+**Why:** the rule stays in the domain with its tests, and the scheduler knows nothing but the time.
+
+## D-573 — A turn of a rotation is no push as it is put in
+2027-01-02 · accepted · amends D-355
+- A leave of the built-in rotation group that is created approved tells its soldier nothing. A change of its days does.
+**Why:** a rotation is put in turn by turn, and each soldier would get one push for every turn of it.
+
+## D-574 — The app asks the server for its push key
+2027-01-02 · accepted · amends D-351
+- The function answers a plain GET with the public half of the key it signs pushes with, or with none where it sends none. The
+  app asks once, only on a browser that could use it. `VITE_PUSH_PUBLIC_KEY` stays for a build with no server behind it.
+- The Staging workflow gives its project a key pair of its own, once, and prints it nowhere (`scripts/ensure-push-keys.ts`).
+**Why:** two halves of one key in two places are one more way to send nothing and not know why.
+
+## D-575 — The invitation to notifications at entry
+2027-01-02 · accepted · amends D-274, D-356
+- In the two screens, once on each phone that can get them: one sentence, a yes and a "not now". The phone's own question comes
+  only after a yes, since a phone asks once. On Android a yes first offers the home screen where the browser can; on an iPhone
+  outside the installed app it shows how to add it, and the installed app, which is another store, asks again.
+- "Not now", and a phone that answered no, are told once that it stays in the profile. Who answers others is told how it comes
+  (D-571).
+- It takes the place of the install offer of D-274 there; the row in the profile stays.
+**Why:** a soldier who knows the answer is on its way does not ask for it in another app.
+
+## D-576 — A message to the people, read once
+2027-01-02 · accepted · refines D-357, D-507
+- An administrator writes a message to one soldier or to everyone, from "ניהול". It stands before the app at each one's next
+  entry until they say they read it, one at a time, the oldest first, and then comes no more. Who sent it sees how many of how
+  many read it, and may take it back from whoever did not.
+- Only who is an administrator by D-507 may send, see what was sent and take it back: the server decides, and whoever is refused
+  the list has no row for it.
+- What was sent to everyone before a soldier joined is no news to them. To the phone goes only that there is a message and from
+  whom: a lock screen is read by anyone.
+- `announcements` and `announcement_reads`, never exported.
+**Why:** what the whole unit should know is now sent in another app, where nobody knows who saw it.
