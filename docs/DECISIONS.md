@@ -7895,6 +7895,7 @@ alone (whoever chose the other look would see the wrong one first).
 - **The choice is hidden, not deleted.** "לאשר מיד בקשות שאני יוצר" is the feature `approve_choice`, hidden in the pilot's two screens, and the kinds are
   `NOTIFICATIONS.perKind`. Saved values stay as they were: `heardKinds` and `entersApproved` read past them while the choice is not offered,
   and read them again once it is. A full form that has the switch in it opens with it on there.
+- **With no connection** what was entered as approved waits on the phone like the rest (D-579), and until it is sent its maker may take it back.
 - **For the expansion, not built:** a "plan mode". A draft opened from the board, in which several moves are seen together and approved at once, and soldiers
   see none of it until then. It is what the switch was meant to give.
 **Why:** the owner: two switches that both turn notifications off say nothing, and approving at once is the better default for who enters
