@@ -4,12 +4,17 @@ import { animate } from 'motion/react'
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
 import { reducedMotion } from '../../../../patterns/pointer'
 import { dragged, landed } from '../../core/split'
+import { SPLITTING } from './sight'
 
-// The edge between the timeline and its day, and the fine handle on it (D-596). A finger moves it by one number, which the screen wears and
-// nobody renders for, and the day stays where it was let go. Arrows move it too.
+// The edge between the timeline and its day, and the fine handle on it (D-596). Under a finger the day only slides: nothing is laid out
+// again and nothing renders until it is let go, and then both sides take their places once. It stays where it was let go. Arrows move it too.
 
 /** The custom property both sides are measured by. */
 export const SHARE = '--day-share'
+/** How far the day is from its place under a finger, in pixels. */
+const SHIFT = '--day-shift'
+/** A finger that moved less than this only touched it. */
+const STILL_PX = 3
 
 const LIMITS = BOARD.phone.split
 
@@ -30,6 +35,7 @@ interface Held {
   /** How many pixels one percent is. */
   readonly unit: number
   share: number
+  moves: boolean
 }
 
 export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: SplitHandleProps) {
@@ -41,16 +47,35 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     },
     [],
   )
-  const wear = (next: number) => root.current?.style.setProperty(SHARE, next.toFixed(2))
+  /** `pixels` more of the day than it has. */
+  const shift = (pixels: number) => {
+    root.current?.toggleAttribute(SPLITTING, true)
+    root.current?.style.setProperty(SHIFT, `${(pixels * way()).toFixed(1)}px`)
+  }
+  const rest = (at: number) => {
+    root.current?.style.setProperty(SHARE, at.toFixed(2))
+    root.current?.style.removeProperty(SHIFT)
+    root.current?.toggleAttribute(SPLITTING, false)
+  }
   /** Goes on by itself to where it lands, and only then is it so. */
-  const settle = (from: number, to: number, done: () => void) => {
+  const settle = (unit: number, from: number, to: number, done: () => void) => {
     settling.current?.stop()
     if (reducedMotion() || Math.abs(to - from) < 1) {
-      wear(to)
       done()
       return
     }
-    settling.current = animate(from, to, { duration: MOTION.uiMs / 1000, ease: [0.2, 0.8, 0.2, 1], onUpdate: wear, onComplete: done })
+    settling.current = animate(from, to, {
+      duration: MOTION.uiMs / 1000,
+      ease: [0.2, 0.8, 0.2, 1],
+      onUpdate: (at) => {
+        shift((at - share) * unit)
+      },
+      onComplete: done,
+    })
+  }
+  const stands = (at: number) => () => {
+    rest(at)
+    onShare(at)
   }
   const along = (event: PointerEvent) => (beside ? event.clientX : event.clientY)
   /** The way the day grows: up, or toward the board's side. */
@@ -62,33 +87,35 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     settling.current?.stop()
     event.currentTarget.setPointerCapture(event.pointerId)
     const size = beside ? day.offsetWidth : day.offsetHeight
-    held.current = { pointerId: event.pointerId, at: along(event), unit: size / share, share }
+    held.current = { pointerId: event.pointerId, at: along(event), unit: size / share, share, moves: false }
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const { current } = held
     if (current?.pointerId !== event.pointerId || current.unit === 0) return
-    current.share = dragged(share + ((along(event) - current.at) * way()) / current.unit, LIMITS, !beside)
-    wear(current.share)
+    const moved = (along(event) - current.at) * way()
+    if (!current.moves && Math.abs(moved) < STILL_PX) return
+    current.moves = true
+    current.share = dragged(share + moved / current.unit, LIMITS, !beside)
+    shift((current.share - share) * current.unit)
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const { current } = held
     if (current?.pointerId !== event.pointerId) return
     held.current = null
+    if (!current.moves) return
     const to = landed(current.share, LIMITS, !beside)
     if (to === 'closes') {
-      settle(current.share, 0, () => {
+      settle(current.unit, current.share, 0, () => {
         onClose()
         // The next day that opens stands where this one did.
-        wear(share)
+        rest(share)
       })
     } else if (to === 'raises') {
+      // It rises from where the finger left it.
+      rest(current.share)
       onRaise()
-      wear(share)
-    } else {
-      settle(current.share, to.share, () => {
-        onShare(to.share)
-      })
-    }
+      rest(share)
+    } else settle(current.unit, current.share, to.share, stands(to.share))
   }
   const onKeyDown = (event: KeyboardEvent) => {
     const grows = beside ? (way() === 1 ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'
@@ -96,9 +123,7 @@ export function SplitHandle({ root, beside, share, onShare, onRaise, onClose }: 
     if (event.key !== grows && event.key !== shrinks) return
     event.preventDefault()
     const to = Math.min(LIMITS.most, Math.max(LIMITS.least, share + (event.key === grows ? LIMITS.step : -LIMITS.step)))
-    settle(share, to, () => {
-      onShare(to)
-    })
+    stands(to)()
   }
   return (
     <div

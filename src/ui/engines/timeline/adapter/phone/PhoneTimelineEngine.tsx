@@ -51,7 +51,7 @@ function OnDayTimeline({ frame, beside, today, opened, side, share, onShare, onD
   const shared: CSSProperties & Record<typeof SHARE, number> = { [SHARE]: share }
   return (
     <div ref={root} style={shared} className="relative flex h-full overflow-clip">
-      <div className="h-full min-w-none flex-1">
+      <div className="board-beside h-full min-w-none flex-1">
         <PhoneTimeline
           {...timeline}
           frame={frame}

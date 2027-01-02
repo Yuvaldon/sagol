@@ -1170,9 +1170,45 @@
   width: calc(1% * var(--day-share));
 }
 
-/* On its way out under a finger the day is cut and not squeezed. */
-@utility min-w-day-beside {
-  min-width: 160px;
+/* Under a finger the day only slides, with its own ground after it, and the board goes on under it. */
+@utility day-slides {
+  [data-splitting] & {
+    will-change: transform;
+  }
+
+  [data-splitting] &::after {
+    content: '';
+    position: absolute;
+    background: var(--color-canvas);
+  }
+
+  [data-splitting] &.w-day-share {
+    margin-inline-start: auto;
+    transform: translateX(var(--day-shift, 0));
+
+    &::after {
+      inset-block: 0;
+      inset-inline-start: 100%;
+      width: 50vw;
+    }
+  }
+
+  [data-splitting] &.h-day-share {
+    transform: translateY(var(--day-shift, 0));
+
+    &::after {
+      inset-inline: 0;
+      top: 100%;
+      height: 100dvh;
+    }
+  }
+}
+
+@utility board-beside {
+  [data-splitting] > &:has(+ .w-day-share) {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 /* The edge between them: a fine handle, and as much around it as a finger finds. */
