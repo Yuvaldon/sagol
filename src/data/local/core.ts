@@ -33,6 +33,7 @@ import {
   createRolePermissionRepository,
   createRoleRepository,
 } from './permissions'
+import { createAnnouncementCommands, createAnnouncementRepository } from './announcements'
 import { createNotificationCommands } from './notifications'
 import { createOrganizationCommands, createOrganizationRepository } from './organizations'
 import {
@@ -93,6 +94,7 @@ export interface LocalDataAdapter {
     | 'leave_events'
     | 'leave_comments'
     | 'leave_notes'
+    | 'announcements'
     | 'availability_rules'
     | 'property_definitions'
     | 'seniority_overrides'
@@ -119,6 +121,7 @@ export interface LocalDataAdapter {
     readonly leaves: DataCommands['leaves']
     readonly leave_comments: DataCommands['leave_comments']
     readonly leave_notes: DataCommands['leave_notes']
+    readonly announcements: DataCommands['announcements']
     readonly availability_rules: DataCommands['availability_rules']
     readonly property_definitions: DataCommands['property_definitions']
     readonly seniority_overrides: DataCommands['seniority_overrides']
@@ -162,6 +165,7 @@ export function createAdapterCore(dependencies: LocalDependencies): LocalDataAda
       leave_events: createLeaveEventRepository(dependencies),
       leave_comments: createLeaveCommentRepository(dependencies),
       leave_notes: createLeaveNoteRepository(dependencies),
+      announcements: createAnnouncementRepository(dependencies),
       availability_rules: createAvailabilityRuleRepository(dependencies),
       property_definitions: createPropertyDefinitionRepository(dependencies),
       seniority_overrides: createSeniorityOverrideRepository(dependencies),
@@ -188,6 +192,7 @@ export function createAdapterCore(dependencies: LocalDependencies): LocalDataAda
       leaves: { ...createLeaveCommands(dependencies), ...createLeaveChangeCommands(dependencies), ...createLeaveCreationCommands(dependencies) },
       leave_comments: createLeaveCommentCommands(dependencies),
       leave_notes: createLeaveNoteCommands(dependencies),
+      announcements: createAnnouncementCommands(dependencies),
       availability_rules: createAvailabilityRuleCommands(dependencies),
       property_definitions: createPropertyDefinitionCommands(dependencies),
       seniority_overrides: createSeniorityOverrideCommands(dependencies),

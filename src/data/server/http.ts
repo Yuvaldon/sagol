@@ -1,8 +1,9 @@
-import { SoldierId, type AuthIdentity } from '@contracts'
+import { SoldierId, type AuthIdentity, type PushKeyAnswer } from '@contracts'
 import { REMOTE } from '@config'
 import { GatewayReads, GatewayRequest, type GatewayResponse } from './gateway'
 import { LiveOrigin } from './live'
 import { AuthServerUnavailable } from './supabaseIdentity'
+import { z } from 'zod'
 
 // The gateway over HTTP (D-201): one POST per adapter call. The caller's identity comes from the
 // bearer token alone; a request without one runs signed out, and a token that names no one is
@@ -21,7 +22,14 @@ export interface CommandHandlerDependencies {
   readonly origins: readonly string[]
   /** Where each call's line goes: the function's log (D-335). */
   readonly log: (line: string) => void
+  /** The public half of the key pushes are signed with, told to any app that asks (D-574); NULL or none where none is sent. */
+  readonly pushPublicKey?: string | null
+  /** The hourly job knocked (D-572): whoever it was, what there is to do decides by itself whether it is time. */
+  readonly onKnock?: () => void
 }
+
+/** The body of the hourly job's call. */
+const Knock = z.strictObject({ kind: z.literal('knock') })
 
 /** One origin entry as a matcher: literal text, with each `*` matching inside one DNS label only. */
 function originMatcher(entry: string): (origin: string) => boolean {
@@ -46,7 +54,7 @@ function callLine(body: unknown, { result, rejection }: GatewayResponse): string
   return JSON.stringify(rejection === undefined ? { call, code } : { call, code, table: rejection.table, paths: rejection.paths })
 }
 
-export function createCommandHandler({ gateway, reads, verify, origins, log }: CommandHandlerDependencies) {
+export function createCommandHandler({ gateway, reads, verify, origins, log, pushPublicKey = null, onKnock }: CommandHandlerDependencies) {
   const matchers = origins.map(originMatcher)
   return async function serve(request: Request): Promise<Response> {
     const origin = request.headers.get('origin')
@@ -54,7 +62,7 @@ export function createCommandHandler({ gateway, reads, verify, origins, log }: C
       origin !== null && matchers.some((matches) => matches(origin))
         ? {
             'access-control-allow-origin': origin,
-            'access-control-allow-methods': 'POST, OPTIONS',
+            'access-control-allow-methods': 'GET, POST, OPTIONS',
             'access-control-allow-headers': ALLOWED_HEADERS,
             vary: 'Origin',
           }
@@ -67,6 +75,7 @@ export function createCommandHandler({ gateway, reads, verify, origins, log }: C
 
     // The browser keeps the answer, so it asks once and not before every call (D-542).
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-max-age': String(REMOTE.preflightSeconds) } })
+    if (request.method === 'GET') return reply(200, { push_public_key: pushPublicKey } satisfies PushKeyAnswer)
     if (request.method !== 'POST') return reply(405)
 
     let identity: AuthIdentity | null = null
@@ -95,6 +104,10 @@ export function createCommandHandler({ gateway, reads, verify, origins, log }: C
       body = JSON.parse(text)
     } catch {
       body = undefined
+    }
+    if (Knock.safeParse(body).success) {
+      onKnock?.()
+      return reply(202)
     }
     const gathered = GatewayReads.safeParse(body)
     if (gathered.success) {

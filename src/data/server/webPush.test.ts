@@ -1,8 +1,8 @@
 import { NOTIFICATIONS } from '@config'
-import { PushPayload } from '@contracts'
+import { PushKeyAnswer, PushPayload } from '@contracts'
 import { instantAt, millisecondsUntil } from '@domain'
 import { describe, expect, it } from 'vitest'
-import { PushDeliveryError, createWebPushSender, decodeBase64Url, encodeBase64Url, encryptPush } from './webPush'
+import { PushDeliveryError, createWebPushSender, decodeBase64Url, encodeBase64Url, encryptPush, pushPublicKeyOf } from './webPush'
 
 // The owned Web Push request (D-435): the test plays the browser, decrypting what the sender posts, and the push
 // service, answering with each status. Test data only.
@@ -206,5 +206,13 @@ describe('the encryption against RFC 8291 Appendix A', () => {
       { keys: { privateKey, publicKey }, salt: decodeBase64Url(RFC8291.salt) },
     )
     expect(encodeBase64Url(body)).toBe(RFC8291.body)
+  })
+})
+
+describe('pushPublicKeyOf (D-574)', () => {
+  it('is the point a browser subscribes with, whole from the private key alone', async () => {
+    const { privateJwk, publicKey } = await vapidKeys()
+    expect(pushPublicKeyOf(privateJwk)).toBe(encodeBase64Url(new Uint8Array(await crypto.subtle.exportKey('raw', publicKey))))
+    expect(PushKeyAnswer.safeParse({ push_public_key: pushPublicKeyOf(privateJwk) }).success).toBe(true)
   })
 })

@@ -26,6 +26,30 @@ const post = (body: string, headers: Record<string, string> = {}) =>
   new Request('https://functions.example/commands', { method: 'POST', body, headers: { origin: APP, ...headers } })
 
 describe('createCommandHandler', () => {
+  it('tells an app the public key its browsers subscribe with, or that nothing is sent (D-574)', async () => {
+    const get = new Request('https://functions.example/commands', { headers: { origin: APP } })
+    const answered = await setup().serve(get)
+    expect(answered.status).toBe(200)
+    expect(answered.headers.get('access-control-allow-origin')).toBe(APP)
+    expect(await answered.json()).toEqual({ push_public_key: null })
+    const { gateway, reads, log } = setup()
+    const serve = createCommandHandler({ gateway, reads, verify: async () => identity, origins: [APP], log, pushPublicKey: 'the-key' })
+    expect(await (await serve(get)).json()).toEqual({ push_public_key: 'the-key' })
+    expect(gateway).not.toHaveBeenCalled()
+  })
+
+  it("hands the hour's knock to the summary, as nobody, and answers with nothing (D-572)", async () => {
+    const { gateway, reads, log } = setup()
+    const knocked = vi.fn()
+    const serve = createCommandHandler({ gateway, reads, verify: async () => identity, origins: [APP], log, onKnock: knocked })
+    const response = await serve(post('{"kind":"knock"}'))
+    expect([response.status, await response.text()]).toEqual([202, ''])
+    expect(knocked).toHaveBeenCalledWith()
+    expect(gateway).not.toHaveBeenCalled()
+    expect(log).not.toHaveBeenCalled()
+    expect((await setup().serve(post('{"kind":"knock"}'))).status).toBe(202)
+  })
+
   it('runs a call as the identity of the token, with CORS for the app', async () => {
     const { gateway, serve } = setup()
     const response = await serve(post('{"kind":"session"}', { authorization: 'Bearer abc' }))
@@ -80,7 +104,7 @@ describe('createCommandHandler', () => {
     const preflight = await serve(new Request('https://functions.example/commands', { method: 'OPTIONS', headers: { origin: APP } }))
     expect(preflight.status).toBe(204)
     expect(preflight.headers.get('access-control-allow-headers')).toContain('authorization')
-    expect((await serve(new Request('https://functions.example/commands', { method: 'GET' }))).status).toBe(405)
+    expect((await serve(new Request('https://functions.example/commands', { method: 'PUT' }))).status).toBe(405)
     const foreign = await serve(post('{}', { origin: 'https://evil.example' }))
     expect(foreign.headers.get('access-control-allow-origin')).toBeNull()
   })

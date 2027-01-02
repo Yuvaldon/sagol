@@ -2,6 +2,7 @@ import type { TimeSource } from '@contracts'
 import { NOTIFICATIONS } from '@config'
 import { instantAt, millisecondsUntil } from '@domain'
 import type { PushDevice, PushSender } from './push'
+import { z } from 'zod'
 
 // The `PushSender` port over the Web Push protocol (D-354, D-435), owned end to end: the payload is encrypted for the
 // install's keys (RFC 8291 over RFC 8188 `aes128gcm`), the request carries a VAPID token (RFC 8292), and it is posted
@@ -27,6 +28,14 @@ export class PushDeliveryError extends Error {
     super(`push_rejected_${String(status)}`)
     this.status = status
   }
+}
+
+const PrivateJwk = z.object({ x: z.string(), y: z.string() })
+
+/** The public half of a VAPID private key, as a browser subscribes with it: the uncompressed point, base64url (D-574). */
+export function pushPublicKeyOf(privateJwk: string): string {
+  const { x, y } = PrivateJwk.parse(JSON.parse(privateJwk))
+  return encodeBase64Url(concat(new Uint8Array([4]), decodeBase64Url(x), decodeBase64Url(y)))
 }
 
 export interface WebPushDependencies {

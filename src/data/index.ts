@@ -11,6 +11,7 @@ export type { IdentityStore } from './local/identity'
 export { browserDeviceStores, deviceStoreOver, type DeviceStore } from './device'
 export { browserViewAs, viewAsOver, type ViewAsChoice } from './device/viewAs'
 export { browserKeptRecord, keptRecordOver, type KeptRecord } from './device/lastKnown'
+export { askPushKey, type PushKeySource } from './remote/pushKey'
 export type { RemoteAdapterDependencies, RemoteDataAdapter } from './remote/adapter'
 export type { GoogleAuth, GoogleAuthOptions, SupabaseAuthServerAddress } from './remote/googleAuth'
 

@@ -7,5 +7,5 @@ export { createCommandGateway, createReadsGateway, GatewayReads, GatewayRequest,
 export { onceRetrying } from './once'
 export { createCommandHandler, type CommandHandlerDependencies } from './http'
 export { AuthServerUnavailable, supabaseTokenVerifier, type SupabaseAuthServer } from './supabaseIdentity'
-export { createPushDispatch, type CommittedCall, type PushDevice, type PushDispatchDependencies, type PushSender } from './push'
-export { createWebPushSender, PushDeliveryError, type WebPushDependencies } from './webPush'
+export { createPushDispatch, createPushSummary, type CommittedCall, type PushDevice, type PushDispatchDependencies, type PushSender } from './push'
+export { createWebPushSender, PushDeliveryError, pushPublicKeyOf, type WebPushDependencies } from './webPush'
