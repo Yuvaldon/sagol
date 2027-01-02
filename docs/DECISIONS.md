@@ -509,7 +509,7 @@ am = amends, ref = refines, ext = extends.
 | D-580 | A toast never covers a drawer | ui, docs, e2e | |
 | D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
-| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | am D-592 |
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
@@ -7931,7 +7931,7 @@ for others.
 **Why:** the owner saw the jump on his phone, and asked for the same smoothness as between days.
 
 ## D-592 — A lighter look, and one's own days on both calendars
-2027-01-02 · accepted · amends D-536, D-538, D-539 · decided by the owner
+2027-01-02 · accepted · amends D-536, D-538, D-539, D-583 · decided by the owner
 - **Colors.** The page is nearly white and neutral, not warm; a day of the month is a step off it, and what is behind it all is one gray scale. Green and amber are fresher, as
   lines and as signs. On its white bar the tab in sight has a light gray place. Dark keeps its own set, with the same roles.
 - **A request in the month** is a flat neutral ground with a short line of where it stands at its start, and only the line has a color. Over half a screen it is that line alone, which
@@ -7944,6 +7944,8 @@ for others.
   days of their own. It is kept on the device.
 - **On the timeline** presence is a light purple bar with small corners, an approved leave a neutral ground as high as it with a green line, and what waits is the bar at half its strength with an amber
   line: the soldier is still there. A leave of a day or two is its line alone, with no icon.
+- **The bar of the phone while the app opens** is a step darker than the light page (`opening-bar`) and takes the page's color once the browser has loaded it: on a
+  bar as light as the page Chrome draws its own loading line blue (D-583).
 **Alternatives rejected:** capsules of a tinted glass (they spoke another language than the lines of the other views, and looked like balloons); a purple run behind the numbers (D-536), which was the one
 thing in the month that looked drawn on.
 **Why:** the owner: the structure was right and the colors dated it.
