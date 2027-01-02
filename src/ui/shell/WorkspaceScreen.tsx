@@ -4,7 +4,6 @@ import { t } from '@i18n'
 import { useBoardWho, useCurrentOrganization, useFeature, useOverlayHistory, useShellAccess, useShellPlace } from '@logic'
 import { useCallback, useMemo, useState } from 'react'
 import { SheetIntentContext, useSheetIntentScope } from '../board/sheetIntent'
-import { useWrittenRequestsScope, WrittenRequestsContext } from '../modules/leaves/written'
 import { DayReportDialog } from '../modules/presence/DayReportDialog'
 import { useAppliedAppearance } from './appearance'
 import { BoardPlace } from './BoardPlace'
@@ -77,7 +76,6 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
   const paired = useFeature(FEATURE_IDS.twoScreens)
   const whose = useBoardWho(access.board)
   const screens = useMemo((): Screens | null => (paired ? { identity, whose, requests: access.requestsForSelf } : null), [paired, identity, whose, access.requestsForSelf])
-  const written = useWrittenRequestsScope()
   const tabs = useMemo(
     (): readonly TabId[] =>
       paired
@@ -108,7 +106,6 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
     <SheetIntentContext value={sheetIntent}>
       <BuilderOpenContext value={builder}>
       <ScreensContext value={screens}>
-      <WrittenRequestsContext value={written}>
       <PreferenceFailureContext value={preferenceFailure}>
       <SavedViewNoticeContext value={savedViewNotice}>
       <FocusModeContext value={focusMode}>
@@ -165,7 +162,6 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
       </FocusModeContext>
       </SavedViewNoticeContext>
       </PreferenceFailureContext>
-      </WrittenRequestsContext>
       </ScreensContext>
       </BuilderOpenContext>
     </SheetIntentContext>

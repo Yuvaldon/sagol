@@ -1,12 +1,14 @@
 import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS, ROUND_ENTITY } from '@config'
 import { t } from '@i18n'
-import { useFeature, useLeave, useLeaveTypes, usePanel } from '@logic'
+import { useFeature, useLeave, useLeaveTypes, usePanel, useRequestForm } from '@logic'
 import { Suspense } from 'react'
 import { StopDrawer } from '../kit/StopDrawer'
 import { typeNameOf } from '../modules/leaves/leaveText'
+import { NewRequest } from '../modules/leaves/request/NewRequest'
 import { deferred } from '../patterns/deferred'
 import { useFloats } from '../patterns/floats'
 import { LoadingNotice } from '../patterns/Notices'
+import { useNotices } from './notices'
 import { RequestsScope } from './today/RequestsScope'
 
 // The `leaves` panel in the drawer of the new interface (D-454): "יציאה חדשה", and the leave card, which the drawer
@@ -20,6 +22,26 @@ function Body() {
     <Suspense fallback={<LoadingNotice />}>
       <LeavesModule />
     </Suspense>
+  )
+}
+
+/** A new request of the pilot's two screens: the form opens small, on the days and the people it was asked for (D-544). */
+function NewRequestPanel({ onClose }: { readonly onClose: () => void }) {
+  const panel = usePanel()
+  const form = useRequestForm()
+  const notices = useNotices()
+  if (form === null) return null
+  return (
+    <NewRequest
+      key={JSON.stringify(panel.draft)}
+      form={form}
+      draft={panel.draft}
+      onClose={onClose}
+      onSent={() => {
+        notices.say(t('request.sent'))
+        onClose()
+      }}
+    />
   )
 }
 
@@ -41,16 +63,17 @@ function Panel() {
   const panel = usePanel()
   const floats = useFloats()
   const plans = useFeature(FEATURE_IDS.roundPlanner)
+  const small = useFeature(FEATURE_IDS.twoScreens)
   if (panel.panel !== PANEL_IDS.leaves) return null
   if (panel.entity === ROUND_ENTITY) {
-    if (!plans) return null
     return (
-      <StopDrawer inUrl title={t('manage.round.title')} opensAt="full" onClose={panel.close}>
+      <StopDrawer inUrl title={t(plans ? 'manage.round.title' : 'deployments.addTurn')} opensAt="full" onClose={panel.close}>
         <Body />
       </StopDrawer>
     )
   }
-  if (floats && panel.entity !== null && panel.entity !== NEW_ENTITY) {
+  if (small && panel.entity === NEW_ENTITY) return <NewRequestPanel onClose={panel.close} />
+  if (floats && panel.entity !== null) {
     return (
       <Suspense fallback={null}>
         <ActCard key={panel.entity} id={panel.entity} onClose={panel.close} />

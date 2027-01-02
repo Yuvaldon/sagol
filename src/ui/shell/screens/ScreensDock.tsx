@@ -1,15 +1,14 @@
-import { NEW_ENTITY, PANEL_IDS, SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
+import { SHELL, TOOLTIP, TWO_SCREENS, type TabId } from '@config'
 import { t, type I18nKey } from '@i18n'
-import { askedDay, useDateWindow, useNewLeaveFill, usePanel, useShellPlace, useToday, useWaiting, type NewLeaveDraft } from '@logic'
+import { askedDay, useDateWindow, useNewLeaveFill, useSession, useShellPlace, useToday, useWaiting } from '@logic'
 import { Calendar, Users, type LucideIcon } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Button as AriaButton, TooltipTrigger } from 'react-aria-components'
 import { useBoardView } from '../../board/views'
-import { useWrittenRequests } from '../../modules/leaves/written'
 import { useKeyboardRoom } from '../../patterns/keyboardRoom'
 import { NameTooltip } from '../../primitives/Button'
 import { useShellChrome } from '../chrome'
-import { AddCapsule, CapsuleFace } from './AddCapsule'
+import { AddCapsule } from './AddCapsule'
 import { useScreens } from './screens'
 import { SearchCapsule } from './SearchCapsule'
 
@@ -72,36 +71,20 @@ function Pair({ current }: { readonly current: Destination }) {
   )
 }
 
-/** Opens the full form, on days and a soldier where they are known. */
-function useOpenForm() {
-  const { open } = usePanel()
-  const written = useWrittenRequests()
-  return (draft: NewLeaveDraft) => {
-    written.hold(null)
-    open(PANEL_IDS.leaves, { entity: NEW_ENTITY, draft })
-  }
-}
-
-/** Over everyone's calendar a request is somebody's: a press opens the form, on the chosen day and the soldier it is on. */
-function FormCapsule({ className }: { readonly className: string }) {
+/** The capsule over the calendar: on the days and the soldier marked on it, or on the chosen day and whose calendar it is. */
+function CalendarCapsule({ className }: { readonly className: string }) {
   const screens = useScreens()
+  const session = useSession()
   const { day } = useShellChrome()
   const { view } = useBoardView()
   const marked = useNewLeaveFill(TWO_SCREENS.home, view)
   const today = useToday()
-  const openForm = useOpenForm()
-  if (today === null) return null
-  const person = screens?.whose.person ?? null
+  if (today === null || screens === null) return null
+  const { who, person } = screens.whose
+  const own = session.status === 'ready' && session.value.status === 'linked' ? session.value.soldier_id : null
+  const whose = who === 'me' ? own : person
   const asked = marked?.start_date ?? askedDay(day, today)
-  return (
-    <CapsuleFace
-      day={asked}
-      className={className}
-      onPress={() => {
-        openForm(marked ?? { start_date: asked, end_date: asked, ...(person === null ? {} : { soldier_id: person }) })
-      }}
-    />
-  )
+  return <AddCapsule day={asked} draft={{ ...(whose === null ? {} : { soldier_id: whose }), ...(marked ?? { start_date: asked, end_date: asked }) }} className={className} />
 }
 
 export interface ScreensDockProps {
@@ -124,11 +107,9 @@ export function ScreensDock({ current, pair }: ScreensDockProps) {
       {pair ? <Pair current={shown} /> : null}
       {shown === 'manage' ? (
         <SearchCapsule className={capsule} />
-      ) : !screens.requests ? null : screens.whose.who === 'me' ? (
-        <AddCapsule className={capsule} />
-      ) : (
-        <FormCapsule className={capsule} />
-      )}
+      ) : screens.requests ? (
+        <CalendarCapsule className={capsule} />
+      ) : null}
     </nav>
   )
 }

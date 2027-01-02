@@ -1,22 +1,20 @@
-import type { Leave, LeaveType, LeaveTypeGroup, Soldier } from '@contracts'
+import type { Leave, LeaveType, Soldier } from '@contracts'
 import { FEATURE_IDS } from '@config'
 import { t } from '@i18n'
-import { useFeature, useLeave, useLeaveMove, useLeaveTypeGroups, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowStep } from '@logic'
+import { useFeature, useLeave, useLeaveMove, useLeaveTypes, useRowActions, useSoldiersWithArchived, useToday, type RowStep } from '@logic'
 import { Clock, type LucideIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Fold } from '../../board/day/DayGroups'
 import { LeaveActions, LeaveFacts } from '../../board/day/LeaveFacts'
 import { StopDrawer } from '../../kit/StopDrawer'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { useRequestActions } from '../../shell/today/requestActions'
 import { iconOf } from '../../theme/icons'
-import { LeaveEditForm } from './LeaveEditForm'
 import { LeaveThread } from './LeaveThread'
 import { leaveDatesText, personNames, typeNameOf } from './leaveText'
 
 // The leave a press on the gantt opens (D-521): whose it is, its dates, why, and what may be done, which is what the rows
-// of every list offer (D-517). A change takes the same drawer, never a second one; any other action closes it first, and
-// its question or its toast stands over the board. What happened to the leave and what was written about it are folded.
+// of every list offer (D-517). An action closes it first, and its form, its question or its toast stands over the board. What happened to the leave and what was written about it are folded.
 
 const CLOCK = 20
 const ICON = 18
@@ -78,15 +76,11 @@ export function LeaveCard({ id, onClose }: LeaveCardProps) {
   const leave = useLeave(id)
   const soldiers = useSoldiersWithArchived()
   const types = useLeaveTypes()
-  const groups = useLeaveTypeGroups()
   const { run } = useRequestActions()
-  /** The change opened, counted: opened again on the leave as it is stored, once someone else changed it. */
-  const [editing, setEditing] = useState<number | null>(null)
   const people = soldiers.status === 'ready' ? soldiers.value : NO_ROWS
-  const waits = leave.status === 'loading' || soldiers.status === 'loading' || types.status === 'loading' || groups.status === 'loading'
+  const waits = leave.status === 'loading' || soldiers.status === 'loading' || types.status === 'loading'
   // Names and types are decoration here: whoever may not read them still reads the leave.
   const shownTypes = types.status === 'ready' ? types.value : NO_ROWS
-  const shownGroups: readonly LeaveTypeGroup[] = groups.status === 'ready' ? groups.value : NO_ROWS
   return (
     <StopDrawer inUrl title={leave.status === 'ready' && !waits ? personNames(people)(leave.value.soldier_id) : t('leaves.cardTitle')} onClose={onClose}>
       {leave.status === 'failed' ? (
@@ -97,27 +91,12 @@ export function LeaveCard({ id, onClose }: LeaveCardProps) {
         )
       ) : waits ? (
         <LoadingNotice />
-      ) : editing !== null ? (
-        <LeaveEditForm
-          key={editing}
-          leave={leave.value}
-          types={shownTypes}
-          groups={shownGroups}
-          onDone={onClose}
-          onReload={() => {
-            setEditing(editing + 1)
-          }}
-        />
       ) : (
         <Card
           leave={leave.value}
           types={shownTypes}
           soldiers={people}
           onAction={(action) => {
-            if (action === 'edit' || action === 'askMove') {
-              setEditing(0)
-              return
-            }
             onClose()
             run(action, leave.value)
           }}
