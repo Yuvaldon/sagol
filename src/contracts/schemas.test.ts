@@ -364,6 +364,8 @@ describe('scope anchors (D-028)', () => {
       granted_at: AT,
       revoked_at: null,
       revoked_by: null,
+      paused_at: null,
+      paused_by: null,
     }
     expect(issues(AccessGrant.safeParse(grant))).toEqual([
       SchemaIssue.enum.include_descendants_not_allowed,

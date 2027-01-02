@@ -6,6 +6,8 @@ import {
   SeniorityOverrideId,
   SoldierId,
   UnitId,
+  UnitLevelId,
+  type AssignAccessInput,
   type AuthIdentity,
   type CreateRankRoleBindingInput,
   type CreateRoleInput,
@@ -13,6 +15,7 @@ import {
   type OrganizationId,
   type Permission,
   type TableRow,
+  type UpdateRoleInput,
 } from '@contracts'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ContractHarness } from './harness'
@@ -44,7 +47,7 @@ const NO_ANCHOR = {
 } as const
 
 function roleInput(permissions: Permission[], overrides: Partial<CreateRoleInput> = {}): CreateRoleInput {
-  return { id: newRoleId(), name: 'Clerk', description: null, color_key: null, permissions, ...overrides }
+  return { id: newRoleId(), name: 'Clerk', description: null, color_key: null, reach: null, reach_level_id: null, permissions, ...overrides }
 }
 
 function grantInput(
@@ -85,12 +88,14 @@ export function describePermissionContract(
     let organization: OrganizationId
     let root: UnitId
     let ownerId: SoldierId
+    let owner: AuthIdentity
 
     beforeEach(async () => {
       const claimed = await claim()
       organization = claimed.input.organization.id
       root = claimed.input.root_unit_id
       ownerId = claimed.input.soldier.id
+      owner = claimed.owner
     })
 
     const actorWith = (pairs: readonly Permission[], scope: Parameters<typeof seedActor>[3], home?: UnitId) =>
@@ -342,6 +347,122 @@ export function describePermissionContract(
         harnessOf().signIn(identity)
         expect(errorOf(await adapter().repositories.access_grants.get(grant.id)).code).toBe('not_found')
         expect(errorOf(await adapter().commands.access_grants.revoke({ id: grant.id })).code).toBe('not_found')
+      })
+    })
+
+    describe('templates (D-611)', () => {
+      const assign = (role_id: RoleId, soldiers: readonly SoldierId[], overrides: Partial<AssignAccessInput> = {}) =>
+        adapter().commands.access_grants.assign({
+          role_id,
+          valid_to: null,
+          grants: soldiers.map((grantee_soldier_id) => ({ id: AccessGrantId.parse(crypto.randomUUID()), grantee_soldier_id })),
+          replaces: [],
+          ...overrides,
+        })
+      const template = async (permissions: Permission[], overrides: Partial<CreateRoleInput> = {}) =>
+        valueOf(await adapter().commands.roles.create(roleInput(permissions, { reach: 'organization', ...overrides })))
+      const live = async (soldierId: SoldierId) =>
+        valueOf(await adapter().repositories.access_grants.list({ grantee_soldier_ids: [soldierId], include_inactive: false })).map((row) => [row.role_id, row.valid_to])
+      const LATER = '2099-01-01T00:00:00.000Z'
+
+      it('gives one to several people in one act, and a fixed one takes the place of the one before it', async () => {
+        const [first, second] = [await soldier(), await soldier()]
+        const [low, high] = [await template([VIEW_SOLDIERS]), await template([VIEW_SOLDIERS, VIEW_GRANTS], { name: 'High' })]
+        const given = valueOf(await assign(low.id, [first.id, second.id]))
+        expect(given.map((row) => [row.grantee_soldier_id, row.anchor_type, row.granted_by])).toEqual([[first.id, 'role', ownerId], [second.id, 'role', ownerId]])
+        valueOf(await assign(high.id, [first.id]))
+        expect(await live(first.id)).toEqual([[high.id, null]])
+        expect(await live(second.id)).toEqual([[low.id, null]])
+        // The same one again changes nothing.
+        const [again] = valueOf(await assign(low.id, [second.id]))
+        expect(again?.id).toBe(given[1]?.id)
+      })
+
+      it('adds one with an end beside the fixed one, and a new end takes the place of the one before', async () => {
+        const person = await soldier()
+        const [fixed, dated] = [await template([VIEW_SOLDIERS]), await template([VIEW_SOLDIERS, VIEW_GRANTS], { name: 'Dated' })]
+        valueOf(await assign(fixed.id, [person.id]))
+        valueOf(await assign(dated.id, [person.id], { valid_to: '2098-01-01T00:00:00.000Z' }))
+        const [held] = valueOf(await assign(dated.id, [person.id], { valid_to: LATER }))
+        expect((await live(person.id)).toSorted()).toEqual([[fixed.id, null], [dated.id, LATER]].toSorted())
+        // A change of it to another one, which then has no end: both are gone, and the new one stands.
+        valueOf(await assign(dated.id, [person.id], { replaces: held === undefined ? [] : [held.id] }))
+        expect(await live(person.id)).toEqual([[dated.id, null]])
+      })
+
+      it('is all or none, and refuses what is not a template, a soldier it would not reach and a stranger to replace', async () => {
+        const person = await soldier()
+        const plain = valueOf(await adapter().commands.roles.create(roleInput([VIEW_SOLDIERS])))
+        expect(issuesOf(await assign(plain.id, [person.id]))).toEqual([{ path: ['role_id'], code: 'invalid_value' }])
+        const level = valueOf(await adapter().commands.unit_levels.create({ id: UnitLevelId.parse(crypto.randomUUID()), name: 'Platoon', sort_order: 0 }))
+        const leveled = await template([VIEW_SOLDIERS], { reach: 'level', reach_level_id: level.id })
+        expect(issuesOf(await assign(leveled.id, [person.id]))).toEqual([{ path: ['grants', '0', 'grantee_soldier_id'], code: 'invalid_value' }])
+        const role = await template([VIEW_SOLDIERS], { name: 'Whole' })
+        expect(errorOf(await assign(role.id, [person.id, SoldierId.parse(crypto.randomUUID())])).code).toBe('validation_failed')
+        expect(issuesOf(await assign(role.id, [person.id], { replaces: [(await ownerGrant()).id] }))).toEqual([{ path: ['replaces'], code: 'reference_not_found' }])
+        expect(await live(person.id)).toEqual([])
+      })
+
+      it('switches one off, which keeps it and gives nothing, and on again', async () => {
+        const home = await unit('Home')
+        const other = await soldier(home.id)
+        const { identity, soldierId } = await actorWith([], { anchor_type: 'organization' }, home.id)
+        const role = await template([VIEW_SOLDIERS])
+        const [grant] = valueOf(await assign(role.id, [soldierId]))
+        if (grant === undefined) throw new Error('no grant')
+        const sees = async () => {
+          harnessOf().signIn(identity)
+          const found = await adapter().repositories.soldiers.get(other.id)
+          return found.ok
+        }
+        expect(await sees()).toBe(true)
+        harnessOf().signIn(owner)
+        expect(valueOf(await adapter().commands.access_grants.setActive({ id: grant.id, is_active: false }))).toMatchObject({ paused_at: NOW, paused_by: ownerId, revoked_at: null })
+        expect(await live(soldierId)).toContainEqual([role.id, null])
+        expect(await sees()).toBe(false)
+        harnessOf().signIn(owner)
+        expect(valueOf(await adapter().commands.access_grants.setActive({ id: grant.id, is_active: true }))).toMatchObject({ paused_at: null, paused_by: null })
+        expect(await sees()).toBe(true)
+      })
+
+      it('keeps the last access manager: not switched off, not given less, and not by their own hand (D-059)', async () => {
+        const grant = await ownerGrant()
+        const last = [{ path: [], code: 'last_access_manager' }]
+        expect(issuesOf(await adapter().commands.access_grants.setActive({ id: grant.id, is_active: false }))).toEqual(last)
+        const less = await template([VIEW_SOLDIERS])
+        expect(issuesOf(await assign(less.id, [ownerId]))).toEqual(last)
+        expect(await live(ownerId)).toEqual([[grant.role_id, null]])
+      })
+
+      it('gives, and gives back, only within the actor’s own reach and pairs (D-060, D-156)', async () => {
+        const home = await unit('Home')
+        const person = await soldier(home.id)
+        const [whole, strong] = [await template([VIEW_SOLDIERS]), await template([VIEW_SOLDIERS, APPROVE_LEAVES], { name: 'Strong', reach: 'self' })]
+        const [off] = valueOf(await assign(strong.id, [person.id], { valid_to: LATER }))
+        if (off === undefined) throw new Error('no grant')
+        valueOf(await adapter().commands.access_grants.setActive({ id: off.id, is_active: false }))
+        const { identity } = await actorWith([CREATE_GRANTS, VIEW_GRANTS, VIEW_SOLDIERS], { anchor_type: 'unit', anchor_unit_id: home.id, include_descendants: true })
+        harnessOf().signIn(identity)
+        expect(errorOf(await assign(whole.id, [person.id])).code).toBe('forbidden')
+        expect(errorOf(await assign(strong.id, [person.id])).code).toBe('forbidden')
+        expect(errorOf(await adapter().commands.access_grants.setActive({ id: off.id, is_active: true })).code).toBe('forbidden')
+      })
+
+      it('sets over whom a role is given only for who gives access over the whole organization', async () => {
+        const role = valueOf(await adapter().commands.roles.create(roleInput([VIEW_SOLDIERS])))
+        const { identity } = await actorWith([UPDATE_ROLES, VIEW_ROLES, VIEW_SOLDIERS], { anchor_type: 'organization' })
+        harnessOf().signIn(identity)
+        const reach = (changes: UpdateRoleInput['changes']) => adapter().commands.roles.update({ id: role.id, expected_version: 1, changes })
+        expect(errorOf(await reach({ reach: 'organization' })).code).toBe('forbidden')
+        expect(valueOf(await reach({ reach: 'self' })).reach).toBe('self')
+        expect(errorOf(await adapter().commands.roles.update({ id: role.id, expected_version: 2, changes: { reach: 'level' } })).code).toBe('validation_failed')
+      })
+
+      it('never archives the default one', async () => {
+        const role = await template([VIEW_SOLDIERS], { reach: 'self' })
+        const current = valueOf(await adapter().repositories.organizations.current())
+        valueOf(await adapter().commands.organizations.update({ expected_version: current.version, changes: { baseline_role_id: role.id } }))
+        expect(issuesOf(await adapter().commands.roles.archive({ id: role.id, expected_version: role.version }))).toEqual([{ path: ['id'], code: 'invalid_value' }])
       })
     })
 
