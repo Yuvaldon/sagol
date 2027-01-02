@@ -439,7 +439,7 @@ am = amends, ref = refines, ext = extends.
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | |
 | D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514 |
-| D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | |
+| D-513 | The frame keeps its place: a bar that only loses height, top controls of one size, the bell on "היום" alone, no legend | config, i18n, ui, e2e | am D-552 |
 | D-514 | Where a marked name and a marked date meet on a phone's timeline stands out; the number of days asked for is the number seen | ui, e2e | |
 | D-515 | A marked date says who is present and who is away, in two numbers beside "today", and a press shows only them | logic, i18n, ui, e2e | |
 | D-516 | The swipe goes to the right, only uncovers, and makes the row shorter; its answers are two circles | config, ui, e2e | |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550; am D-551; am D-552; am D-553 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -478,6 +478,9 @@ am = amends, ref = refines, ext = extends.
 | D-549 | A request to join is answered in its row | logic, ui | |
 | D-550 | The emblem and the version at the foot of the profile | logic, ui, app | |
 | D-551 | What the people's screen holds has no second door among the tools | config, i18n, ui | |
+| D-552 | The way back to today is there once today is not | logic, ui | |
+| D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
+| D-554 | A Friday and a Saturday have an ink of their own | ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7453,3 +7456,34 @@ holds itself (D-540, D-549).
   the new list: each is answered in its row.
 
 **Why:** the owner: what already stands elsewhere comes off the tools.
+
+## D-552 — The way back to today is there once today is not
+2027-01-02 · accepted · amends D-513, D-536
+The head of the board keeps its parts in one place in every view: the options first, at the start, and the month after them.
+The way back to today is there only while today is out of sight, and its place stays empty otherwise, so nothing beside it
+moves. Every view says which days it has in sight (`Reach`): the calendar the days of its month, without those it borrows from
+its neighbours; the timeline the days between its two edges; the movements from the day at the top to the last one begun.
+Whether today is among them is one rule, `isInSight`, in logic. A keyboard that stood on the button when it went goes on
+from the head's first control. Only in the pilot's two screens; the head of before is as it was.
+
+**Why:** the owner: the head holds only what is needed now, and nothing in it jumps.
+
+## D-553 — The emblem stands for everyone, and the movements have their own icon
+2027-01-02 · accepted · amends D-536
+In the head's switch the company's emblem stands for everyone, and a person for oneself; the sign of people is left to one
+thing, the people's screen. It is flat: the action color when chosen, the quiet ink when not, and is named to a screen
+reader by what it does. The movements have an icon of their own, drawn on the same grid as the rest: two days on a line, a
+row beside each, and a shorter line between them, from right to left, as the list itself is. The icon of a list it replaces
+reads from left to right.
+
+**Why:** the owner: one sign for one thing, and an icon that reads as the list does.
+
+## D-554 — A Friday and a Saturday have an ink of their own
+2027-01-02 · accepted
+A Friday and a Saturday are told apart by the color of their letter and their number alone, a greyish purple as quiet as the
+ink beside it, in the month and above the timeline. One that has passed is fainter and lighter, as every past day is; today and
+a day of a neighbouring month look as they did, and so does a number on the block of the days one is present. The two colors
+are tokens (`weekend`, `weekend-past`), at 4.5 to 1 or more on the grounds they stand on, in light and in dark, and where a
+day's ink is chosen is one place, `dayInk.ts`. The timeline keeps its light strip behind the weekend.
+
+**Why:** the owner: the weekend is seen at a glance and not by a ground behind it, as a phone's own calendar has it.
