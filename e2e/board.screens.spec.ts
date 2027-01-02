@@ -193,6 +193,8 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await drag(page, at, { x: at.x, y: at.y + 260 }, { steps: 6 })
     await expect(day).toHaveCount(0)
     await expect(page.getByRole('group', { name: he.board.days }).getByRole('button', { pressed: true })).toHaveCount(0)
+    // A tap right after the list moved, as it does when the day gives its room back, is the end of a scroll.
+    await page.waitForTimeout(600)
     await date(/17 בנובמבר/).tap()
     await date(/17 בנובמבר/).tap()
     await expect(day).toBeVisible()
