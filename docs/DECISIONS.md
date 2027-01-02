@@ -7363,6 +7363,8 @@ Drawers ended in two small buttons at a corner, some in a wide one, and a card c
   "ביטול" beside the action. A form opened from a list inside a drawer goes back to it with the phone's own back.
 - **One frame** for what every drawer holds (`DrawerFrame`): its title, its tools beside ✕, the body that scrolls and the foot. The sheet of stops and the modules' drawer
   both draw it.
+- A form opened in a drawer takes the drawer's title for as long as it is there, so nothing is named twice. Every field is a filled capsule with no line around it, its name
+  small above it (`fieldLook`).
 - A form that is a part of a long card keeps its own two buttons beside it: it is not the card's one action. So does a dialog that asks something. The request's form keeps its
   round button (D-544).
 
