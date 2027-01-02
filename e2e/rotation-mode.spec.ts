@@ -52,7 +52,7 @@ test('routine, a rotation with a tag of its own, the close and the reopen', asyn
     await inPlace.locator('label').filter({ has: page.getByRole('radio', { name: he.palette.teal, exact: true }) }).click()
     await inPlace.getByRole('button', { name: he.common.create }).click()
     await expect(inPlace).toBeHidden()
-    await expect(drawer(page).getByRole('button', { name: new RegExp(`${he.tags.category}$`) })).toContainText('משימה')
+    await expect(drawer(page).getByRole('group', { name: he.icons.label })).toBeVisible()
     await page.getByRole('button', { name: he.common.create }).click()
     await expect(drawer(page).getByRole('list', { name: 'משימה' })).toContainText('שמירה')
     await closeDrawer(page)

@@ -109,6 +109,7 @@ export async function setUpPlatoon(page: Page) {
   const id = () => crypto.randomUUID()
   const rank = { commander: id(), fighter: id() }
   const role = { commander: id(), soldier: id() }
+  const tags = { military: id(), personal: id() }
   const scope = { anchor_steps: null, anchor_unit_id: null, anchor_level_id: null, anchor_soldier_id: null }
   const people = [
     { ...SOLDIER, rank: rank.fighter },
@@ -126,6 +127,11 @@ export async function setUpPlatoon(page: Page) {
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.commander, role_id: role.commander, anchor_type: 'home_unit', ...scope, include_descendants: true, subject_rank_constraint: 'junior' } },
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.commander, role_id: role.soldier, anchor_type: 'self', ...scope, include_descendants: false, subject_rank_constraint: 'any' } },
         { command: 'create_rank_role_binding', input: { id: id(), command_rank_id: rank.fighter, role_id: role.soldier, anchor_type: 'self', ...scope, include_descendants: false, subject_rank_constraint: 'any' } },
+        { command: 'create_tag_category', input: { id: tags.military, name: 'צבאי', selection_mode: 'multiple', default_lifetime: 'persistent', color_key: 'green', sort_order: 0 } },
+        { command: 'create_tag_category', input: { id: tags.personal, name: 'אישי', selection_mode: 'multiple', default_lifetime: 'persistent', color_key: 'amber', sort_order: 1 } },
+        { command: 'create_tag', input: { id: id(), category_id: tags.military, name: 'נהג האמר', color_key: null, icon_key: 'truck', sort_order: 0 } },
+        { command: 'create_tag', input: { id: id(), category_id: tags.military, name: 'מפעיל רחפן', color_key: null, icon_key: 'drone', sort_order: 1 } },
+        { command: 'create_tag', input: { id: id(), category_id: tags.personal, name: 'נשוי', color_key: null, icon_key: 'ring', sort_order: 0 } },
         ...people.map((one) => ({
           command: 'create_soldier',
           input: {

@@ -57,8 +57,8 @@ async function createTag(page: Page, name: string, category: string) {
   await switchTo(page, he.tags.open, he.tags.title)
   await drawer(page).getByRole('button', { name: he.tags.new }).first().click()
   await page.getByLabel(he.tags.name).fill(name)
-  await drawer(page).getByRole('button', { name: new RegExp(`${he.tags.category}$`) }).click()
-  await page.getByRole('option', { name: category, exact: true }).click()
+  // The first category is chosen, and with others beside it a switch chooses another (D-546).
+  await drawer(page).getByRole('radio', { name: category, exact: true }).click()
   await page.getByRole('button', { name: he.common.create }).click()
   await expect(drawer(page).getByRole('list', { name: category })).toContainText(name)
 }
@@ -89,7 +89,10 @@ test('tags, the set conditions, no "only who is missing", and who is present tod
     await inPlace.locator('label').filter({ has: page.getByRole('radio', { name: he.palette.orange, exact: true }) }).click()
     await inPlace.getByRole('button', { name: he.common.create }).click()
     await expect(inPlace).toBeHidden()
-    await expect(drawer(page).getByRole('button', { name: new RegExp(`${he.tags.category}$`) })).toContainText(he.tags.firstCategoryName)
+    // One category is no choice: its icons are there to be taken (D-546).
+    await expect(drawer(page).getByRole('radiogroup')).toHaveCount(0)
+    await expect(drawer(page).getByRole('group', { name: he.icons.label })).toBeVisible()
+    await expectNoAxeViolations(page)
     await page.getByRole('button', { name: he.common.create }).click()
     await expect(drawer(page).getByRole('list', { name: he.tags.firstCategoryName })).toContainText('מילואים')
     await createCategory(page, 'תפקיד', he.palette.teal)
