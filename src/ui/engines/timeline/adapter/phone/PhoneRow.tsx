@@ -40,14 +40,14 @@ function across(from: number, to: number, before = 0): CSSProperties {
 }
 
 function edges({ goesBefore, goesAfter }: Pick<Stretch, 'goesBefore' | 'goesAfter'>): string {
-  return `${goesBefore ? '' : 'rounded-s-full'} ${goesAfter ? '' : 'rounded-e-full'}`
+  return `${goesBefore ? '' : 'rounded-s-small'} ${goesAfter ? '' : 'rounded-e-small'}`
 }
 
 const PILLS: Readonly<Record<DaySign['kind'], string>> = {
-  reason: 'glass-state state-solid state-settled text-status-approved',
-  waiting: 'glass-state state-solid state-waiting text-status-pending-text',
-  given_back: 'glass-state state-solid state-waiting',
-  duty: 'text-canvas',
+  reason: 'bg-leave-solid text-text-muted',
+  waiting: 'bg-leave-solid text-text-muted',
+  given_back: 'bg-leave-solid',
+  duty: 'text-text-muted',
 }
 
 /** What stands in a pill: a clock until the leave is approved, then its type's icon, if it has one (R2). */
@@ -68,6 +68,7 @@ function Pill({ sign, at, barPx, Icon }: { readonly sign: DaySign; readonly at: 
       className={`pointer-events-none absolute top-1/2 z-1 flex -translate-y-1/2 items-center justify-center ${edges(at)} ${PILLS[sign.kind]}`}
       style={{ ...across(at.from, at.to), height, paddingInline: `calc(${height} * ${String(AIR_SHARE)})` }}
     >
+      {sign.kind === 'duty' ? null : <span className={`leave-line ${sign.kind === 'reason' ? 'bg-state-settled' : 'bg-state-waiting'}`} />}
       {Icon === null ? null : (
         <Icon className="sticky shrink-0" strokeWidth={ICON_STROKE} style={{ width: icon, height: icon, insetInlineStart: `calc(var(${NAMES}) + ${String(FROM_NAMES_PX)}px)`, insetInlineEnd: 8 }} />
       )}
@@ -206,7 +207,7 @@ const Row = memo(function Row({ item, name, days, moves, size, marked, sought, c
             key={bar.from}
             aria-hidden
             data-present
-            className={`pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 glass-present ${edges(bar)}`}
+            className={`pointer-events-none absolute top-1/2 z-1 -translate-y-1/2 bg-present ${edges(bar)}`}
             style={{ ...across(bar.from, bar.to, bar.goesBefore ? UNDER_NAMES_PX : 0), height: barPx }}
           />
         ))}

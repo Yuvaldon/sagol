@@ -5,10 +5,10 @@ import type { RoundDayKind } from '@logic'
 // filled, a request is green once approved and yellow while it waits, and a day at home is empty.
 
 export const LOOKS: Readonly<Record<RoundDayKind, string>> = {
-  present: 'round-run glass-present text-on-board-present',
+  present: 'round-run bg-present text-text',
   home: '',
-  away: 'round-run glass-state state-settled text-text',
-  waiting: 'round-run glass-state state-waiting text-text',
+  away: 'round-run bg-leave text-text',
+  waiting: 'round-run bg-leave text-text',
   outside: 'text-text-faint',
 }
 

@@ -18,7 +18,7 @@ const SEPARATOR = ', '
 const WORD = ' '
 const EDGE_PX = 2
 /** On the block of the days one is present, which is a color of its own. */
-const PRESENT_INK = 'font-semibold text-on-board-present'
+const PRESENT_INK = 'font-semibold text-text'
 
 type Line = CSSProperties & Record<'--line', number>
 const share = (days: number, by: number) => `calc(${String((days * 100) / 7)}% + ${String(by)}px)`
@@ -29,7 +29,6 @@ const STRIPES: Readonly<Record<LeaveStatus, string>> = {
   rejected: 'bg-status-rejected',
   cancelled: 'bg-divider-strong',
 }
-const GLASS: Readonly<Record<LeaveStatus, string>> = { pending: 'state-waiting', approved: 'state-settled', rejected: 'state-declined', cancelled: 'state-off' }
 const STATUS_KEYS: Readonly<Record<LeaveStatus, I18nKey>> = {
   pending: 'board.waits',
   approved: 'leaves.badgeApproved',
@@ -67,10 +66,10 @@ function Chip({ held, name, inWords }: { readonly held: EventLane; readonly name
     <span
       aria-hidden
       data-event={status}
-      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : inWords ? 'rounded-s-bar' : 'rounded-s-full'} ${held.after ? '' : inWords ? 'rounded-e-bar' : 'rounded-e-full'}`}
+      className={`cal-pill ${held.lane < BOARD.calendar.events.low ? 'cal-event' : 'cal-words'} pointer-events-none absolute overflow-hidden ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'}`}
       style={{ ...line, insetInlineStart: share(held.first, start), width: share(held.last - held.first + 1, -start - end) }}
     >
-      <span className={`cal-event-ground glass-state ${GLASS[status]} absolute inset-none flex items-center ps-md pe-2xs ${held.before ? '' : inWords ? 'rounded-s-bar' : 'rounded-s-full'} ${held.after ? '' : inWords ? 'rounded-e-bar' : 'rounded-e-full'} text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
+      <span className={`cal-event-ground bg-leave absolute inset-none flex items-center ps-cozy pe-2xs ${held.before ? '' : 'rounded-s-small'} ${held.after ? '' : 'rounded-e-small'} text-caption leading-tight font-medium ${declined ? 'text-text-muted' : 'text-text'}`}>
         <span className={`cal-words ${inWords ? 'cal-two-lines' : 'overflow-hidden whitespace-nowrap'}`}>{name}</span>
       </span>
       <span className={`cal-event-stripe absolute ${STRIPES[status]}`} />
