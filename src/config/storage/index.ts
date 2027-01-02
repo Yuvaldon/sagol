@@ -36,6 +36,7 @@ export const DEVICE_KEYS = {
   /** Focus mode, kept on this device (D-301, D-480). */
   focusMode: `${STORAGE_PREFIX}.focus-mode`,
   /** The height of a row on a phone's timeline (D-511). */
+  ownRest: `${STORAGE_PREFIX}.own-rest`,
   rowSize: `${STORAGE_PREFIX}.row-size`,
   /** The view the board was last seen in, which a request opens it in (D-587). */
   boardView: `${STORAGE_PREFIX}.board-view`,

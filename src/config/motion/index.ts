@@ -5,6 +5,7 @@
 
 /** How long each kind of motion takes, in milliseconds (the artboard's "משך"). */
 export const MOTION = {
+  ownRollMs: 600,
   /** A press, a switch. */
   tapMs: 120,
   /** A menu, a row, a segmented control. */

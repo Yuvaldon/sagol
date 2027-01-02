@@ -88,7 +88,7 @@ export const BOARD = {
       airPx: { month: 6, day: 5 },
       name: { topPx: 38, stepPx: 21, heightPx: 18 },
       words: { topPx: 38, stepPx: 35, heightPx: 32 },
-      line: { topPx: 34, stepPx: 5, heightPx: 3 },
+      line: { topPx: 33, stepPx: 3.5, heightPx: 2.5 },
       most: 5,
       /** How many thin lines a low week holds; the rest go with the words. */
       low: 3,
@@ -125,6 +125,11 @@ export type WeekSpanKind = keyof typeof WEEK_SPANS
 export const DEFAULT_RANGE_KIND = 'week' satisfies RangeKind
 
 /** The heights of a row on a phone's timeline, the one it opens on first (D-511, G7). */
+/** Where one's own presence rests on a day of everyone's calendar: a strip at its top, one under its number, or its head. */
+export const OWN_RESTS = ['strip', 'under', 'head'] as const
+export const OwnRest = z.enum(OWN_RESTS)
+export type OwnRest = z.infer<typeof OwnRest>
+
 export const ROW_SIZES = ['dense', 'regular', 'roomy'] as const
 export const RowSize = z.enum(ROW_SIZES)
 export type RowSize = z.infer<typeof RowSize>
