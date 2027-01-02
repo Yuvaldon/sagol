@@ -2,7 +2,7 @@ import { BOARD } from '@config'
 import type { CalendarDate } from '@contracts'
 import { datePressed, dayInSight, daysInSight, jumpLead, leadHolding, middleDay, openingDay, reachFor, reachWindow, useBoardDay, useBoardJump, useBoardMark, useOnDay, useRowSize, type Reach } from '@logic'
 import { t } from '@i18n'
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { BoardEngine, type BoardFrame } from '../../../../board/BoardEngine'
 import { MonthJump } from '../../../../board/MonthJump'
@@ -15,6 +15,7 @@ import { monthTitle, rangeWords } from '../../../../board/title'
 import { PhoneTimeline } from './PhoneTimeline'
 import { DayUnder } from './DayUnder'
 import { DayPills } from './DayPills'
+import { SHARE } from './SplitHandle'
 import { TimelineChoices } from './TimelineChoices'
 import type { Sight, SightHandle } from './sight'
 
@@ -34,17 +35,22 @@ interface OnDayTimelineProps extends Omit<ComponentProps<typeof PhoneTimeline>, 
   /** The marked day is open with the board (D-564). */
   readonly opened: boolean
   readonly side: boolean
+  /** How much of the screen the day takes, in percent (D-596). */
+  readonly share: number
+  readonly onShare: (share: number) => void
   readonly onDayBeside: (day: CalendarDate) => void
   readonly onClose: () => void
   readonly bindClose: (close: (() => void) | null) => void
 }
 
 /** The timeline and, while a day is marked, who is present on it and who is away, beside "today" in the head (D-515), and the day itself once it is asked for. */
-function OnDayTimeline({ frame, beside, today, opened, side, onDayBeside, onClose, bindClose, ...timeline }: OnDayTimelineProps) {
+function OnDayTimeline({ frame, beside, today, opened, side, share, onShare, onDayBeside, onClose, bindClose, ...timeline }: OnDayTimelineProps) {
   const { mark, show } = useBoardMark()
   const onDay = useOnDay(frame.model, mark?.day, mark?.only)
+  const root = useRef<HTMLDivElement>(null)
+  const shared: CSSProperties & Record<typeof SHARE, number> = { [SHARE]: share }
   return (
-    <div className="relative flex h-full">
+    <div ref={root} style={shared} className="relative flex h-full overflow-clip">
       <div className="h-full min-w-none flex-1">
         <PhoneTimeline
           {...timeline}
@@ -59,7 +65,7 @@ function OnDayTimeline({ frame, beside, today, opened, side, onDayBeside, onClos
         />
       </div>
       {onDay === null || beside === null ? null : createPortal(<DayPills counts={onDay.counts} only={mark?.only} onShow={show} />, beside)}
-      {opened && mark?.day !== undefined ? <DayUnder frame={frame} day={mark.day} today={today} beside={side} onDay={onDayBeside} onClose={onClose} bindClose={bindClose} /> : null}
+      {opened && mark?.day !== undefined ? <DayUnder frame={frame} day={mark.day} today={today} beside={side} root={root} share={share} onShare={onShare} onDay={onDayBeside} onClose={onClose} bindClose={bindClose} /> : null}
     </div>
   )
 }
@@ -83,6 +89,14 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
       setAsked((held) => (sideways ? { ...held, sideways: count } : { ...held, upright: count }))
     },
     [sideways],
+  )
+  const turned = side ? 'sideways' : 'upright'
+  const [shares, setShares] = useState<Readonly<Record<'upright' | 'sideways', number>>>({ upright: BOARD.phone.split.upright, sideways: BOARD.phone.split.sideways })
+  const onShare = useCallback(
+    (share: number) => {
+      setShares((held) => ({ ...held, [turned]: share }))
+    },
+    [turned],
   )
   const [sight, setSight] = useState<Sight>(() => ({ lead: opening, count: BOARD.phone.days }))
   const [rest, setRest] = useState(sight)
@@ -166,7 +180,8 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
     <MonthJump
       month={month}
       today={today}
-      note={rangeWords(sight.count)}
+      // Upright it stands over the names instead, so the month is as high as in every other view (D-596).
+      {...(small ? { note: rangeWords(sight.count) } : {})}
       small={small}
       onDay={(to) => {
         go(to, true)
@@ -202,11 +217,13 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
             today={today}
             opened={opened}
             side={side}
+            share={shares[turned]}
+            onShare={onShare}
             onDayBeside={onDayBeside}
             onClose={onClose}
             bindClose={bindClose}
             onDate={paired ? onDate : undefined}
-            corner={rail ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : null}
+            corner={rail ? jump(true) : focusMode.on ? <span aria-hidden>{monthTitle(month, today)}</span> : <span className="self-end pb-sm text-small font-medium text-text-muted">{rangeWords(sight.count)}</span>}
             rest={rest}
             onSight={setSight}
             onRest={onRest}

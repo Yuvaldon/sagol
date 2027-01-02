@@ -58,7 +58,7 @@ export interface PhoneTimelineProps {
   readonly corner: ReactNode
   /** A press on a date; absent where it only marks. */
   readonly onDate?: ((day: CalendarDate) => void) | undefined
-  /** A day stands over the lower half: the last rows scroll clear of it. */
+  /** A day stands over the foot of the board: the last rows scroll clear of it. */
   readonly under: boolean
   /** Hands over what moves the board to a day, and NULL when it leaves. */
   readonly bind: (handle: SightHandle | null) => void
@@ -228,7 +228,7 @@ export function PhoneTimeline({ frame, shown, empty, size, wanted, counts, openi
             )}
           </ul>
           {/* The last row scrolls clear of the tab bar (S12). */}
-          <div aria-hidden className={under ? 'h-stop-half' : 'h-board-end'} />
+          <div aria-hidden className={under ? 'h-day-share' : 'h-board-end'} />
           {/* The room that lets a last row come up above its drawer (D-521). */}
           {room === 0 ? null : <div aria-hidden style={{ height: room }} />}
         </div>

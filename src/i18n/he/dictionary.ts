@@ -189,6 +189,7 @@ export const dictionary = {
     movements: 'תנועות לפי יום',
     days: 'ימי הטווח',
     jump: 'מעבר לתאריך',
+    split: 'גודל היום על המסך',
     ownRest: 'הנוכחות שלי',
     ownRests: {
       strip: 'פס בראש היום',
