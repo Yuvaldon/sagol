@@ -1,4 +1,5 @@
 import { PERSONAL_ID_DIGITS } from '@config'
+import type { OnboardingState } from '@contracts'
 import { linkRequestIssues, type LinkRequestValues } from './forms'
 
 // What a first entry asks for and sends (D-548): the full name, as the account says it or as it was typed, and the personal
@@ -51,4 +52,9 @@ export function entryIssues(values: FirstEntryValues): FirstEntryField[] {
 export function invitedClaim(displayName: string | null): LinkRequestValues | null {
   const claim = entryClaim({ full_name: displayName ?? '', personal_id: '' })
   return linkRequestIssues(claim).length === 0 ? claim : null
+}
+
+/** Whoever the unit invited goes in with no question asked, once: not while a request waits, nor after one was refused. */
+export function entersAhead(state: Pick<OnboardingState, 'invited' | 'last_rejected_at'> & { readonly open_request: unknown } | null, displayName: string | null): LinkRequestValues | null {
+  return state !== null && state.invited && state.open_request === null && state.last_rejected_at === null ? invitedClaim(displayName) : null
 }

@@ -296,7 +296,7 @@ export function PersonRow({ row, open, other, onToggle }: PersonRowProps) {
           className={`flex min-h-action w-full min-w-none cursor-pointer items-center gap-md px-sm text-start data-pressed:bg-board-away ${open ? 'sticky top-none z-3 bg-canvas' : 'rounded-control'} ${FOCUS}`}
         >
           <span className="flex min-w-none flex-1 items-baseline gap-sm">
-            <span className={`shrink-0 text-heading ${open ? 'font-bold' : ''}`}>{fullName(soldier)}</span>
+            <span className={`max-w-full shrink-0 truncate text-heading ${open ? 'font-bold' : ''}`}>{fullName(soldier)}</span>
             {detail === '' || open ? null : <span className="min-w-none truncate text-small text-text-muted">{detail}</span>}
           </span>
           <ChevronDown aria-hidden size={CHEVRON} strokeWidth={2.2} className={`shrink-0 text-text-faint transition-transform duration-drawer ease-standard motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />

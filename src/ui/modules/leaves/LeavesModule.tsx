@@ -72,7 +72,7 @@ function NewLeave() {
   const planIn = many && rounds.context !== null && rounds.preferred !== null ? { context: rounds.context, preferred: rounds.preferred } : null
   if (panel.entity === ROUND_ENTITY && !plans) {
     // Where the planner is hidden, a turn at home is still entered for everyone who takes it (D-544): a request never is one.
-    return many ? <LeaveBatchForm {...shared} types={liveTypes.filter((type) => isRotationLeave(type, groups.value))} /> : <EmptyNotice titleKey="leaves.noRoundTitle" bodyKey="leaves.noRoundBody" />
+    return many ? <LeaveBatchForm {...shared} from={panel.draft?.start_date} types={liveTypes.filter((type) => isRotationLeave(type, groups.value))} /> : <EmptyNotice titleKey="leaves.noRoundTitle" bodyKey="leaves.noRoundBody" />
   }
   if (panel.entity === ROUND_ENTITY) {
     return planIn === null ? <EmptyNotice titleKey="leaves.noRoundTitle" bodyKey="leaves.noRoundBody" /> : <LeaveRoundPlanner {...shared} {...planIn} />

@@ -29,8 +29,11 @@ import { PreferenceFailureContext, usePreferenceFailureScope } from './preferenc
 import { PreferenceFailureNotice } from './PreferenceFailureNotice'
 import { SavedViewNoticeContext, useSavedViewNoticeScope } from './savedViewNotice'
 import { PeopleScreen } from './people/PeopleScreen'
+import { ConnectionLine } from './offline/ConnectionLine'
+import { RefusalNotice } from './offline/RefusalNotice'
 import { ScreensContext, type Screens } from './screens/screens'
 import { ScreensDock } from './screens/ScreensDock'
+import { WritingScope } from './screens/WritingScope'
 import { FailureScreen, LoadingScreen } from './states'
 import { SideRail, TabBar } from './TabBar'
 import { useDeferredCode } from '../patterns/deferred'
@@ -113,6 +116,7 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
       <FocusModeContext value={focusMode}>
       <ShellChromeContext value={chrome}>
       <NoticeScope>
+      <WritingScope>
       <div
         data-focus-mode={focusMode.on ? 'on' : undefined}
         className={`relative flex h-dvh bg-canvas ${screens === null ? '' : 'dock-room'}`}
@@ -148,6 +152,9 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
               <TabBar tabs={tabs} current={tab} action={access.requestsForSelf} />
             </div>
           ) : null}
+          <div className="pointer-events-none absolute inset-safe">
+            <ConnectionLine dock={!desktop && barShown} onBoard={onBoard} />
+          </div>
         </div>
         <ModuleDrawer />
         <LeaveDrawer />
@@ -157,8 +164,10 @@ export function WorkspaceScreen({ identity }: { readonly identity: AuthIdentity 
         <NotificationsDrawer />
         <DayReportDialog />
         <PreferenceFailureNotice />
+        <RefusalNotice />
         {screens === null ? <InstallInvitation /> : <AtEntry />}
       </div>
+      </WritingScope>
       </NoticeScope>
       </ShellChromeContext>
       </FocusModeContext>

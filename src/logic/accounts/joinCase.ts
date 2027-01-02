@@ -1,5 +1,5 @@
 import { NAME_MATCH } from '@config'
-import type { AccountLinkRequest, CalendarDate, LinkAssessment, Soldier, SoldierAccount, SoldierId, SoldierPrivate, Unit, UnitId, UnitMembership } from '@contracts'
+import type { AccountLinkRequest, CalendarDate, LinkAssessment, LinkReviewReason, Soldier, SoldierAccount, SoldierId, SoldierPrivate, Unit, UnitId, UnitMembership } from '@contracts'
 import { namesClose, normalizeEmail, normalizePersonalId, primaryUnitOn } from '@domain'
 import { useMemo } from 'react'
 import { useSoldierAccounts } from '../access/hooks'
@@ -16,7 +16,7 @@ import { useLinkPlacements } from './hooks'
 
 /** Something of a request that does not agree with the soldier's card, with both values where the reader has them. */
 export type JoinDifference =
-  | { readonly field: 'personal_id' | 'email' | 'name'; readonly asked: string; readonly held: string }
+  | { readonly field: 'personal_id' | 'email' | 'name'; readonly asked: string; /** NULL where the reader may not see it: that the two differ is all there is to say. */ readonly held: string | null }
   /** The card has no personal number: the one that was typed is written on it. */
   | { readonly field: 'no_personal_id'; readonly asked: string }
   | { readonly field: 'not_typed' }
@@ -28,6 +28,8 @@ export interface JoinSubject {
   readonly details: Pick<SoldierPrivate, 'personal_id' | 'invite_email'> | null
   /** The account was this soldier's once, and was unlinked. */
   readonly unlinkedBefore: boolean
+  /** What the server found, which also reads what the reader may not. */
+  readonly found?: LinkReviewReason | null
 }
 
 const nameOf = (one: Pick<Soldier, 'first_name' | 'last_name'>) => `${one.first_name} ${one.last_name}`
@@ -35,7 +37,7 @@ const nameOf = (one: Pick<Soldier, 'first_name' | 'last_name'>) => `${one.first_
 /** What to say of a request beside one soldier, the personal number first. Empty when everything agrees. */
 export function joinDifferences(
   request: Pick<AccountLinkRequest, 'claimed_personal_id' | 'email' | 'first_name' | 'last_name'>,
-  { soldier, details, unlinkedBefore }: JoinSubject,
+  { soldier, details, unlinkedBefore, found = null }: JoinSubject,
 ): JoinDifference[] {
   const asked = request.claimed_personal_id === null ? null : normalizePersonalId(request.claimed_personal_id)
   const differences: JoinDifference[] = []
@@ -44,8 +46,10 @@ export function joinDifferences(
   else if (details !== null && details.personal_id !== null && normalizePersonalId(details.personal_id) !== asked) {
     differences.push({ field: 'personal_id', asked, held: details.personal_id })
   }
+  else if (details === null && (found === 'personal_id_differs' || found === 'email_and_id_differ')) differences.push({ field: 'personal_id', asked, held: null })
   const invited = details?.invite_email ?? null
   if (invited !== null && normalizeEmail(invited) !== normalizeEmail(request.email)) differences.push({ field: 'email', asked: request.email, held: invited })
+  else if (details === null && (found === 'invite_email_differs' || found === 'email_and_id_differ')) differences.push({ field: 'email', asked: request.email, held: null })
   if (!namesClose(request, soldier, NAME_MATCH)) differences.push({ field: 'name', asked: nameOf(request), held: nameOf(soldier) })
   if (unlinkedBefore) differences.push({ field: 'unlinked_before' })
   return differences
@@ -123,7 +127,7 @@ export function useJoinQuestion({ request, assessment }: JoinEntry, picked: Sold
         picked === null
           ? assessment.readiness === 'needs_review' && assessment.reason === 'previously_unlinked'
           : held.some((account) => account.soldier_id === one.id && account.auth_user_id === request.auth_user_id && account.revoked_at !== null)
-      return { kind: 'one', soldier: one, differences: joinDifferences(request, { soldier: one, details: details.status === 'ready' ? details.value : null, unlinkedBefore }) }
+      return { kind: 'one', soldier: one, differences: joinDifferences(request, { soldier: one, details: details.status === 'ready' ? details.value : null, unlinkedBefore, found: picked === null && assessment.readiness === 'needs_review' ? assessment.reason : null }) }
     }
     const unitOf = new Map<SoldierId, UnitId>()
     for (const soldier of soldiers.value) {

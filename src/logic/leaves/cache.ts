@@ -21,13 +21,14 @@ function queryOfKey(key: QueryKey): LeaveQuery | null {
 }
 
 /** Whether the list a query asked for holds this leave: its dates, its soldier and its status. */
-function listHolds(query: LeaveQuery, leave: Leave): boolean {
+export function listHolds(query: LeaveQuery, leave: Leave): boolean {
   const { window } = query
   const inWindow =
     window === null ||
     (compareDates(leave.start_date, window.end_date) <= 0 && compareDates(window.start_date, leave.end_date) <= 0)
   return (
     inWindow &&
+    (query.ids === null || query.ids.includes(leave.id)) &&
     (query.soldier_ids === null || query.soldier_ids.includes(leave.soldier_id)) &&
     (query.statuses === null || query.statuses.includes(leave.status)) &&
     (query.waiting !== true || waitsForAnswer(leave))
@@ -58,4 +59,14 @@ export function showLeave(client: QueryClient, leave: Leave): void {
     client.setQueryData<readonly Leave[]>(key, listHolds(query, leave) ? [...others, leave] : others)
   }
   if (client.getQueryData(leaveKey(leave.id)) !== undefined) client.setQueryData(leaveKey(leave.id), leave)
+}
+
+/** Takes a leave out of everything cached: it was never stored, and no longer waits to be. */
+export function dropLeave(client: QueryClient, id: LeaveId): void {
+  for (const [key, data] of cachedLeaves(client)) {
+    if (queryOfKey(key) === null || !Array.isArray(data)) continue
+    const rows: readonly Leave[] = data
+    if (rows.some((row) => row.id === id)) client.setQueryData<readonly Leave[]>(key, rows.filter((row) => row.id !== id))
+  }
+  client.removeQueries({ queryKey: leaveKey(id), exact: true })
 }

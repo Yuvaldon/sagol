@@ -1,12 +1,10 @@
 import type { AppError, Leave, LeaveType, LeaveTypeGroup } from '@contracts'
 import { t } from '@i18n'
 import {
+  changeForm,
   fullName,
-  isBeforeDay,
-  isRotationLeave,
   leaveEditIssues,
   requestSpan,
-  requestTypes,
   useEditLeave,
   useLeave,
   useLeaveChange,
@@ -16,10 +14,10 @@ import {
   useSession,
   useSoldiersWithArchived,
   useToday,
-  valuesOfLeave,
+  type RequestValues,
 } from '@logic'
 import { ArrowUp, Check } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { issueKey } from '../../../errors/messages'
 import { RuleGateDialog } from '../../../patterns/rules/RuleGate'
 import { useRuleGate } from '../../../patterns/rules/ruleAnswer'
@@ -56,18 +54,16 @@ function Change({ asks, leave, groups, types, name, onClose, onReload }: ChangeP
   const change = useLeaveChange()
   const gate = useRuleGate()
   const actions = useLeaveActions(opened)
-  const [values, setValues] = useState(() => valuesOfLeave({ ...opened, ...(asks ? opened.asked_change : null) }))
+  const form = useMemo(() => (today === null ? null : changeForm(opened, { asks, groups, types, today })), [opened, asks, groups, types, today])
+  const [written, setValues] = useState<RequestValues | null>(null)
   const [refused, setRefused] = useState<AppError | null>(null)
-  if (today === null) return null
-  const typeOf = (id: Leave['leave_type_id'] | null) => types.find((type) => type.id === id) ?? null
-  const own = typeOf(opened.leave_type_id)
-  const round = opened.batch_id !== null || isRotationLeave(own, groups)
-  const offered = requestTypes(groups, types)
+  if (today === null || form === null) return null
+  const values = written ?? form.values
+  const { onlyDays, round, types: offered, earliest } = form
   const { start, end } = requestSpan(values)
   const changed = { leave_type_id: values.leave_type_id ?? opened.leave_type_id, start_date: start, end_date: end, reason: values.reason }
   const days = { start_date: start, end_date: end }
-  const onlyDays = round || asks
-  const issues = leaveEditIssues(opened, changed, typeOf(changed.leave_type_id))
+  const issues = leaveEditIssues(opened, changed, types.find((type) => type.id === changed.leave_type_id) ?? null)
   const shown = issues.find(({ code }) => code !== 'required' && code !== 'reason_required')
   const titleKey = asks ? 'leaves.requestChange' : round ? 'leaves.requestMove' : 'leaves.edit'
   const heading = [...(onlyDays ? [t(titleKey)] : []), ...(name === null ? [] : [t('request.for'), name])].join(WORD)
@@ -81,11 +77,11 @@ function Change({ asks, leave, groups, types, name, onClose, onReload }: ChangeP
             setRefused(null)
             setValues(next)
           }}
-          types={onlyDays ? NO_ROWS : own === null || offered.some((type) => type.id === own.id) ? offered : [own, ...offered]}
+          types={offered}
           asksReason={!onlyDays}
           mayRepeat={false}
           opensDays={onlyDays}
-          earliest={isBeforeDay(opened.start_date, today) ? opened.start_date : today}
+          earliest={earliest}
           today={today}
           times={[{ start, end }]}
           until={NO_UNTIL}

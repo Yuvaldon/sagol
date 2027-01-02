@@ -1,3 +1,4 @@
+import { DEFERRED } from '@config'
 import { use, useEffect, type ComponentType } from 'react'
 
 // What opens over the screen keeps its code out of the first load (D-210) and still opens at once (D-543): it is fetched
@@ -18,8 +19,11 @@ export function deferred<Props extends object>(load: () => Promise<ComponentType
         return component
       },
       (error: unknown) => {
-        // One that did not arrive is asked again the next time it opens.
-        arriving = null
+        // Whoever opened it is told first, and only then may it be asked for again: asked at once, one that does not arrive
+        // would be asked for without end.
+        setTimeout(() => {
+          arriving = null
+        }, DEFERRED.againMs)
         waiting.delete(fetchIt)
         throw error
       },

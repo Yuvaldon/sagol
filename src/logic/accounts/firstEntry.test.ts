@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entryClaim, entryIssues, invitedClaim, nameToGreet, personalIdTyped, proposedFullName } from './firstEntry'
+import { entryClaim, entersAhead, entryIssues, invitedClaim, nameToGreet, personalIdTyped, proposedFullName } from './firstEntry'
 
 // Test data only (iron rule 4).
 
@@ -37,5 +37,13 @@ describe('what a first entry sends', () => {
     expect(invitedClaim('Yael Sela')).toEqual({ first_name: 'Yael', last_name: 'Sela', claimed_personal_id: '' })
     expect(invitedClaim('Yael')).toBeNull()
     expect(invitedClaim(null)).toBeNull()
+  })
+
+  it('only who the unit invited goes ahead, and neither while a request waits nor after a refusal', () => {
+    const invited = { invited: true, open_request: null, last_rejected_at: null }
+    expect(entersAhead(invited, 'יעל סלע')).toEqual(invitedClaim('יעל סלע'))
+    expect(entersAhead({ ...invited, invited: false }, 'יעל סלע')).toBeNull()
+    expect(entersAhead({ ...invited, last_rejected_at: '2026-11-08T08:00:00.000Z' }, 'יעל סלע')).toBeNull()
+    expect(entersAhead(null, 'יעל סלע')).toBeNull()
   })
 })

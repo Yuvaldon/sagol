@@ -61,6 +61,7 @@ function Pair({ current }: { readonly current: Destination }) {
           openView(picked)
         }}
         onClose={held.close}
+        onOutside={held.pressedOutside}
       />
     ) : null}
     <div className="pair-nav glass-bar pointer-events-auto flex items-center rounded-full">

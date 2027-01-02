@@ -1,7 +1,8 @@
 import { DEFAULT_TAB } from '@config'
 import { Appearance, type AuthIdentity } from '@contracts'
 import { t, type I18nKey } from '@i18n'
-import { useAppearance, useInstallOffer, useMyLeavesAccess, useMyPreferences, useShellPlace, useSignOut } from '@logic'
+import { useAppearance, useInstallOffer, useMyLeavesAccess, useMyPreferences, useShellPlace } from '@logic'
+import { useSignOutStep } from '../offline/SignOutStep'
 import { Download, Monitor, Moon, Sun } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -54,7 +55,10 @@ function Work() {
 /** All of them, on their own page and at the foot of a soldier's "אני" (D-533). */
 export function Preferences({ identity }: { readonly identity: AuthIdentity }) {
   const place = useShellPlace()
-  const { signOut } = useSignOut()
+  const { signOut, question } = useSignOutStep(() => {
+    // The address keeps its search through sign-in (D-092): whoever signs in next starts on "היום", not here.
+    place.openTab(DEFAULT_TAB)
+  })
   const appearance = useAppearance()
   const reportSave = useReportPreferenceSave()
   const { offer, install } = useInstallOffer()
@@ -102,15 +106,12 @@ export function Preferences({ identity }: { readonly identity: AuthIdentity }) {
         <IdentityList exclude={identity.auth_user_id} />
       </Group>
       <AriaButton
-        onPress={() => {
-          // The address keeps its search through sign-in (D-092): whoever signs in next starts on "היום", not here.
-          place.openTab(DEFAULT_TAB)
-          void signOut()
-        }}
+        onPress={signOut}
         className="flex min-h-touch w-full cursor-pointer items-center justify-center rounded-control text-body font-bold outline-focus outline-offset-2 data-focus-visible:outline-2"
       >
         {t('account.signOut')}
       </AriaButton>
+      {question}
       {iosHintOpen ? (
         <InfoDialog
           titleKey="account.installIosTitle"

@@ -39,8 +39,10 @@ export function useUnreadMessage(): UnreadMessage {
 }
 
 export interface SentMessages {
-  /** What was sent, the newest first. `failed` for who may not send: the door to it is then not shown. */
+  /** What was sent, the newest first. */
   readonly sent: Loaded<readonly SentAnnouncement[]>
+  /** Whoever may not send is refused the list (D-576): the door to it is then not shown. */
+  readonly maySend: boolean
   /** To one soldier, or to everyone with NULL. */
   readonly send: (body: string, to: SoldierId | null) => Promise<Result<unknown>>
   readonly isSending: boolean
@@ -54,6 +56,7 @@ export function useSentMessages(): SentMessages {
   const takingBack = useCommand([SENT], data.commands.announcements.takeBack)
   return {
     sent,
+    maySend: sent.status === 'ready',
     send: (body, to) => sending.run({ id: AnnouncementId.parse(crypto.randomUUID()), soldier_id: to, body }),
     isSending: sending.isPending,
     takeBack: ({ id }) => takingBack.run({ id }),

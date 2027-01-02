@@ -163,6 +163,7 @@ export function PhoneTimelineEngine({ today }: { readonly today: CalendarDate })
       corner
       title={jump(false)}
       onToday={() => {
+        setRaised(false)
         if (marked !== undefined) toggle({ day: marked })
         go(today, true)
       }}

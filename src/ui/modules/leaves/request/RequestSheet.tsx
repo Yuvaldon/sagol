@@ -233,6 +233,7 @@ export function RequestSheet({
 }: RequestSheetProps) {
   const [part, setPart] = useState<RequestDayPart | null>(opensDays ? 'start' : null)
   const input = useRef<HTMLInputElement>(null)
+  const needsReason = types.find((type) => type.id === values.leave_type_id)?.requires_reason === true
   const blocked = !ready || send.isPending
   return (
     <form
@@ -249,6 +250,8 @@ export function RequestSheet({
         <TextField
           aria-label={t('screens.reason')}
           value={values.reason}
+          isRequired={needsReason}
+          validationBehavior="aria"
           onChange={(reason) => {
             onValues({ ...values, reason })
           }}
@@ -259,7 +262,8 @@ export function RequestSheet({
             name="reason"
             autoComplete="off"
             enterKeyHint="send"
-            placeholder={t('screens.reason')}
+            // Said where it is written, while it is what keeps the request from being sent.
+            placeholder={t(needsReason ? 'leaves.reasonRequired' : 'screens.reason')}
             // The keyboard comes in the month's place, and never over it.
             onFocus={() => {
               setPart(null)
@@ -300,7 +304,7 @@ export function RequestSheet({
         </p>
       )}
       {/* Stays in sight where the month is taller than the screen. */}
-      <div className="sticky -bottom-md -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
+      <div className="sticky -bottom-md z-1 -mx-md -mb-md flex items-center gap-xs bg-surface px-md pt-2xs pb-md">
         <DaysLine values={values} part={part} onPart={setPart} />
         <AriaButton
           type="submit"

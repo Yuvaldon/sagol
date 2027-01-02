@@ -53,7 +53,8 @@ export function supabaseTokenVerifier({ url, apiKey, fetch }: SupabaseAuthServer
     } catch {
       throw new AuthServerUnavailable()
     }
-    if (response.status >= 500) throw new AuthServerUnavailable()
+    // A busy auth server says nothing of the token: the session it names is not over.
+    if (response.status >= 500 || response.status === 429) throw new AuthServerUnavailable()
     if (!response.ok) return null
     return identityOfSupabaseUser(await response.json())
   }

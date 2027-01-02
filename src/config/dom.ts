@@ -12,10 +12,16 @@ export const DOM = {
   /** What a row opens in its place, and what is folding back (D-517). */
   unfold: '[data-unfold]',
   folding: '[data-folding]',
-  /** A group of a day's rows, under its heading (D-517). */
   /** The two days a swipe of the timeline stops at (D-561). */
   fence: '[data-fence]',
+  /** A group of a day's rows, under its heading (D-517). */
   dayGroup: '[data-group]',
   /** A drawer that floats over the foot of a phone's screen (D-521). */
   floatingSheet: '[data-floating-sheet]',
+} as const
+
+/** Code that is fetched as it is needed (D-210, D-543). */
+export const DEFERRED = {
+  /** How long after code did not arrive it may be asked for again: whoever opened it is told first. */
+  againMs: 1000,
 } as const

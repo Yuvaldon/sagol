@@ -455,7 +455,9 @@ never reach the client bundle.
 - `app/shell` owns the browser APIs (registration through `workbox-window`, the update check, `beforeinstallprompt`)
   behind the `shell` port of `logic`; `useAppUpdate` and `useInstallOffer` read it, and `ui` shows the update
   toast and the install item. `useInstallInvitation` adds the one-time card after sign-in, answered once per device
-  (D-274). A remote build without a network waits on the offline screen (`mountApp`).
+  (D-274). A remote build without a network opens on what the phone knows, and waits on the offline
+  screen only where it knows nothing (`mountApp`, D-578). `data/device` tells whether the server is reached and keeps the
+  acts that wait; `logic/offline` reads without it, sends what waited and says what was refused (D-579).
 
 ## Folder structure (target)
 

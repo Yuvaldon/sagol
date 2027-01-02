@@ -108,12 +108,14 @@ describe('what a change asked for means elsewhere (D-557)', () => {
   })
 
   it('tells from an event what became of it', () => {
-    const event = (actor_id: SoldierId, event_type: LeaveEvent['event_type'], changes: LeaveEvent['changes']) => ({ actor_id, event_type, changes })
+    const event = (actor_id: SoldierId, event_type: LeaveEvent['event_type'], changes: LeaveEvent['changes'], to_status: LeaveEvent['to_status'] = null) => ({ actor_id, event_type, changes, to_status })
     const day = (after: string) => ({ before: '2026-11-10', after })
     const over = { before: ASKED, after: null }
     const of = (one: ReturnType<typeof event>) => changeStepOf(one, ACTOR satisfies Leave['soldier_id'])
     expect(of(event(ACTOR, 'updated', { asked_change: { before: null, after: ASKED } }))).toBe('asked')
     expect(of(event(OTHER, 'rescheduled', { asked_change: over, start_date: day(ASKED.start_date), end_date: day(ASKED.end_date) }))).toBe('approved')
+    // The same days, set by who may not approve: the leave waits again, and nobody approved it.
+    expect(of(event(OTHER, 'rescheduled', { asked_change: over, start_date: day(ASKED.start_date), end_date: day(ASKED.end_date) }, 'pending'))).toBeNull()
     expect(of(event(OTHER, 'updated', { asked_change: over }))).toBe('declined')
     expect(of(event(ACTOR, 'updated', { asked_change: over }))).toBe('withdrawn')
     // Moved to days nobody asked for: the edit is the news.

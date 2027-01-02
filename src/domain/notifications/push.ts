@@ -192,14 +192,16 @@ export function summaryDue({ timezone, now, hour, windowHours }: SummaryTime): C
 /** The push for one recipient, about the first of its leaves (D-357). `soldierName` is that leave's soldier's. */
 export function pushPayloadOf(
   recipient: PushRecipient,
-  leave: Pick<Leave, 'id' | 'start_date' | 'end_date'>,
+  leave: Pick<Leave, 'id' | 'start_date' | 'end_date' | 'asked_change'>,
   soldierName: string,
 ): PushPayload {
+  // Who answers is told the days that were asked for, and not the ones already approved (D-557).
+  const days = (recipient.kind === NotificationKind.enum.awaiting_me ? leave.asked_change : null) ?? leave
   const common = {
     leave_id: leave.id,
     count: recipient.leave_ids.length,
-    start_date: leave.start_date,
-    end_date: leave.end_date,
+    start_date: days.start_date,
+    end_date: days.end_date,
   }
   return recipient.kind === NotificationKind.enum.my_request
     ? { kind: recipient.kind, outcome: recipient.outcome, ...common }

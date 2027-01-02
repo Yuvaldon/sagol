@@ -992,6 +992,11 @@
 }
 
 /* What the row at the foot covers of a list that runs under it. */
+/* Right above the row that floats at the foot of a phone. */
+@utility over-dock {
+  bottom: calc(var(--spacing-lg) + var(--spacing-action) + var(--spacing-2xs));
+}
+
 @utility h-dock-foot {
   height: calc(var(--safe-bottom) + var(--spacing-lg) + var(--spacing-action));
 }
@@ -1329,6 +1334,11 @@
     animation: page-moves var(--transition-duration-drawer) var(--ease-standard);
     --page-shift: var(--spacing-2xl);
   }
+}
+
+/* What may turn out to be nothing shows only once it has lasted. */
+@utility enter-late {
+  animation: scrim-in var(--transition-duration-ui) var(--ease-standard) 1500ms both;
 }
 
 @utility enter-dialog {

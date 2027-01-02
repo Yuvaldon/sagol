@@ -1,7 +1,7 @@
 // Public entry point of the CONFIG layer.
 // Every non-entity constant lives here: env schema, storage keys, view ids, URL parameter
 // names, breakpoints, palette and icon keys, date formats. Nothing is hardcoded elsewhere.
-export { DOM } from './dom'
+export { DEFERRED, DOM } from './dom'
 export { ENTRY, GESTURE, MOTION, REDUCED_MOTION_MEDIA_QUERY } from './motion'
 export { TOOLTIP } from './tooltip'
 export { FOCUS_MODE } from './focus'
@@ -28,7 +28,7 @@ export {
   type RawEnv,
 } from './env'
 export { FEATURE_IDS, HIDDEN_FEATURES, type FeatureId } from './features'
-export { CHANGE_FEED_CHANNEL, DEVICE_KEYS, INDEXED_DB_NAME, LAST_KNOWN, STORAGE_KEYS, type DeviceKey, type StorageKey } from './storage'
+export { CHANGE_FEED_CHANNEL, DEVICE_KEYS, INDEXED_DB_NAME, LAST_KNOWN, OUTBOX, STORAGE_KEYS, type DeviceKey, type StorageKey } from './storage'
 export { INBOX, MINE } from './inbox'
 export { BOARD_WHO, BoardWho, DEFAULT_TAB, FULL_SCREEN_PAGES, MANAGE, PAGE_IDS, PAGE_PARENTS, PAGE_TABS, PageId, SHELL, TAB_IDS, TODAY, TWO_SCREENS, TabId, type PeopleListId } from './shell'
 export { DASHBOARD, DASHBOARD_TEMPLATES } from './dashboard'

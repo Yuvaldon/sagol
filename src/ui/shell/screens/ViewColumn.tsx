@@ -22,22 +22,25 @@ export interface ViewColumnProps {
   readonly pointed: ViewId | null
   readonly onPick: (view: ViewId) => void
   readonly onClose: () => void
+  /** A press anywhere else, which closes them too. */
+  readonly onOutside: (event: PointerEvent) => void
 }
 
-export function ViewColumn({ views, current, pointed, onPick, onClose }: ViewColumnProps) {
+export function ViewColumn({ views, current, pointed, onPick, onClose, onOutside }: ViewColumnProps) {
   const column = useRef<HTMLDivElement>(null)
   useOverlayLayer(true, onClose)
   useEscape(true, onClose)
   useEffect(() => {
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && column.current?.contains(event.target) === true) return
-      onClose()
+      onOutside(event)
     }
-    document.addEventListener('pointerdown', outside)
+    // On its way down: a button keeps a press to itself on its way up.
+    document.addEventListener('pointerdown', outside, true)
     return () => {
-      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('pointerdown', outside, true)
     }
-  }, [onClose])
+  }, [onOutside])
   const { firstPx, stepPx } = SHELL.views
   return (
     <div ref={column} role="group" aria-label={t('workspace.view')} className="view-column pointer-events-auto">

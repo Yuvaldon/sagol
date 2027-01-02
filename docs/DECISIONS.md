@@ -201,7 +201,7 @@ am = amends, ref = refines, ext = extends.
 | D-182 | The installable app: manifest, icons and head, from the theme and i18n | config, ui, tooling | ref D-548 |
 | D-183 | The service worker caches the app shell only, and a new version waits for the soldier | config, logic, ui, app, tooling | ref D-353; ext D-359; ref D-444 |
 | D-184 | The install offer in the user menu, and sign-in in the installed app | logic, ui, app | ref D-253, D-274; ref D-356 |
-| D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | |
+| D-185 | Offline: the shell opens, a remote build waits for the network | ui, app | am D-578; am D-579 |
 | D-200 | Backend: Supabase and Vercel, free plans | backend, app | ext D-209; ref D-543 |
 | D-201 | One command gateway runs the adapter's own code on Postgres | data, backend, tooling | ref D-203; ref D-204; ref D-208, D-209; ref D-188; ref D-354; ref D-410; ref D-542 |
 | D-202 | The database's own guarantees: triggers | backend | am D-203 |
@@ -455,7 +455,7 @@ am = amends, ref = refines, ext = extends.
 | D-526 | Comments on a leave are out of sight in the pilot | config, logic, i18n, ui, e2e | |
 | D-527 | The end of a phone's boards, and two numbers that keep their colors | ui, e2e | |
 | D-528 | A day in rows is one line with its signs on it, and a row that waits is an outline | ui, e2e | |
-| D-529 | An answer asks nothing first: it can be taken back for a few seconds, and is news only after them | domain, config, logic, data, ui, e2e | |
+| D-529 | An answer asks nothing first: it can be taken back for a few seconds, and is news only after them | domain, config, logic, data, ui, e2e | ref D-579 |
 | D-530 | The tab bar folds to the place in sight as a page scrolls down, and the action circle goes with it | config, ui, e2e | |
 | D-531 | The days of a leave are written one way: `שישי 22.1 - שבת 23.1` | i18n, ui, app, e2e | |
 | D-532 | "היום" of a soldier: every request by itself until its last day passes, and everyone who is with them by name | logic, i18n, ui, e2e | |
@@ -469,7 +469,7 @@ am = amends, ref = refines, ext = extends.
 | D-540 | What waits comes first, no groups until they are asked for, and a unit goes by its own name | config, logic, i18n, ui, docs, e2e | |
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | am D-566 |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
-| D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
+| D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | am D-578 |
 | D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | am D-560 |
 | D-545 | A drawer has one main action, at its foot | ui | |
 | D-546 | A tag looks as its category, and may have an icon | config, contracts, data, logic, ui | |
@@ -504,6 +504,8 @@ am = amends, ref = refines, ext = extends.
 | D-575 | The invitation to notifications at entry | config, logic, i18n, ui | |
 | D-576 | A message to the people, read once | contracts, domain, data, logic, i18n, ui | |
 | D-577 | What a screen was asked for stands in one row, and one press clears it | logic, i18n, ui, e2e | |
+| D-578 | With no connection the app opens on what the phone knows | config, data, logic, i18n, ui, app, e2e | |
+| D-579 | A request and an answer wait on the phone for the connection | config, data, logic, i18n, ui, app, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7359,7 +7361,7 @@ and 5.4 seconds became 6 requests, 94 statements and 1.3 seconds.
 A phone opened the app on nothing each time: the screens waited for the sign-in to be renewed, then for the answers, and a drawer waited for its code.
 - **The answers the screens were last drawn from are kept on the phone** (IndexedDB, one record) and the app opens on them. Each is asked again as a screen uses it
   and replaced when it arrives. Nothing is decided by them: every act is checked by the server as before.
-- **What may be kept is a closed list** in `logic/queries/lastKnown.ts`: the lists the board and "היום" are drawn from. Private details (phone, personal number), notes,
+- (What is kept changed in D-578: everything its person may see.) **What may be kept is a closed list** in `logic/queries/lastKnown.ts`: the lists the board and "היום" are drawn from. Private details (phone, personal number), notes,
   comments, the history, requests to join, and who holds which permission are never kept. Another soldier's reason for being away and the unit's own fields are blanked.
 - **It is read only** by the same build, for the same signed-in user, for seven days. It is not read or kept while an administrator looks as another soldier, and it is
   deleted at sign-out, when the account is let go, and when another soldier is looked as.
@@ -7722,3 +7724,50 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - One component (`ChosenRow`), fed by the same rows as the options menu: the board's views on a phone and on a wide screen, the
   people, and "חיילים" of "ניהול". Where the rule builder shows, a condition stays in the builder's own row.
 **Why:** a filter that is on and not seen looks like missing soldiers, and putting a screen back took a visit to the menu for each choice.
+
+## D-578 — With no connection the app opens on what the phone knows
+2027-01-02 · accepted · amends D-185, D-543 · closes OI-116 (the line) · the owner, 2027-01-02
+
+With no network the app opens on what the phone last knew and shows what its person may see, as it stood then.
+
+- **Whether there is a connection is told by the calls themselves** (`data/device/connection.ts`): one that came back says there is, one that never did says there is
+  none, and until one comes back the app asks the function itself, after two seconds and then after ever longer waits, up to a minute. The browser's word alone is not
+  enough: a phone can hold a signal that carries nothing. A call given up by its own caller says nothing, and an answer that the server is down is no connection to
+  it: the line then says "אין חיבור לשרת".
+- **The phone holds the whole of it, not only what was opened.** Beside the screens' own lists, once the app has opened and then at most every ten minutes, it reads
+  every leave, every soldier's details and what may be done about each, as far as the server lets this person see them (`logic/offline/whole.ts`). A list nobody
+  opened yet is taken from them.
+- **Nothing its person may see is blanked** any more: phones, personal numbers, reasons, notes and comments are kept with the rest. Left out are messages, requests to
+  join and who holds which permission: none of them can be acted on without the server. As before, the record is this build's, this user's, seven days old at most, is
+  never kept while an administrator looks as another, and is deleted at sign-out.
+- **One quiet line** in the middle, right above the bottom row and the same on every screen: "אין חיבור לאינטרנט · עודכן ב־14:20", with its day when that was not
+  today. It waits a moment before it shows and goes by itself.
+- The offline screen (D-185) is now for a phone that knows nothing: before the first sign-in, or after a sign-out.
+
+**Alternatives rejected:** caching the server's answers in the service worker (it knows neither who asked nor when they left); showing less offline than with a
+connection (the owner: what I may see, I may see).
+**Why:** the unit is often where there is no signal, and that is where the question "who is home" is asked.
+
+## D-579 — A request and an answer wait on the phone for the connection
+2027-01-02 · accepted · amends D-185 · closes OI-116 (the queue) · refines D-529 · the owner, 2027-01-02
+
+A new request, an approval and a rejection work with no connection too: they show at once, wait on the phone, and go when it is back.
+
+- **The server decides, as always.** An act carries the version of the leave its person saw (D-063), so what someone else changed meanwhile is refused and never written
+  over. Acts go one at a time, in the order they were done, as the user who did them.
+- **An act is kept before it is sent**, so an app that is closed in the middle loses nothing; it is tried again while the app is open, and one that was already tried is
+  never taken back on the phone alone.
+- **An answer that was lost on its way is no refusal.** An act that is refused is first looked for on the server: where it already landed, it is done.
+- **What waits is marked softly:** the row's sign becomes a quiet crossed cloud, and the opened row, the answered row and the toast say "יישלח כשיחזור החיבור". Taking
+  back an answer that was not sent forgets it.
+- **A refusal is told in plain words and stays until it is read**, also when the app was closed in between: whose, which days and why.
+- **A slow line is the same thing.** An act the server has not answered in four seconds stops holding the screen and waits like the others.
+- **It is sent while the app is open**, on every phone: at once if it is, and otherwise when it is next opened. No background sync: an iPhone has none, and one way of
+  working is easier to trust than two.
+- **Not without a connection:** signing in and out, notifications, messages, requests to join, permissions, and every change of a soldier, a rotation or a setting. They
+  say that there is no connection.
+- Signing out while something waits asks first, because it deletes it.
+
+**Alternatives rejected:** queueing every command (each needs its own answer to "what if it was refused", and these three are what is done in the field); merging two
+people's answers (the one who is senior decides, and the first one stands).
+**Why:** the owner: it should act at once, and go when it can, like a like on a picture.

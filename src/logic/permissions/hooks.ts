@@ -2,19 +2,16 @@ import { FEATURE_IDS } from '@config'
 import type { PermissionCheck } from '@contracts'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCallback, useMemo } from 'react'
-import { QUERY_KEYS } from '../queries/client'
-import { unwrap } from '../queries/results'
 import { usePorts } from '../runtime/context'
 import { useFeature } from '../runtime/features'
 import { useToday } from '../session/today'
+import { hintKey, hintsQuery } from './hints'
 
 // "Can I?" for gated controls (D-085, D-091). The adapter answers, because it alone sees the whole
 // policy. A pending or failed answer counts as "no", so a control stays hidden. It is a hint: the
 // command decides again.
 
 export type CanAnswer = (check: PermissionCheck) => boolean
-
-const keyOf = (check: PermissionCheck) => JSON.stringify(check)
 
 export interface CanAnswers {
   readonly can: CanAnswer
@@ -29,22 +26,17 @@ export function useCan(checks: readonly PermissionCheck[]): CanAnswer {
 /** The hints, and which of them have an answer yet: a state may wait for one, a control never does (D-122). */
 export function useCanAnswers(checks: readonly PermissionCheck[]): CanAnswers {
   const { data } = usePorts()
-  // Policy reads today (D-053), so a new day asks again (D-107).
   const today = useToday()
   const query = useQuery({
-    queryKey: [...QUERY_KEYS.can, today, checks],
-    queryFn: async () => {
-      const answers = await unwrap(data.session.can(checks))
-      return Object.fromEntries(checks.map((check, index) => [keyOf(check), answers[index] === true]))
-    },
+    ...hintsQuery(data, today, checks),
     enabled: checks.length > 0,
     // Answers are keyed by check, so a list that grows keeps the answers it already has.
     placeholderData: keepPreviousData,
   })
   const failed = query.isError
   const answers = failed ? undefined : query.data
-  const can = useCallback<CanAnswer>((check) => answers?.[keyOf(check)] === true, [answers])
-  const known = useCallback<CanAnswer>((check) => failed || answers?.[keyOf(check)] !== undefined, [answers, failed])
+  const can = useCallback<CanAnswer>((check) => answers?.[hintKey(check)] === true, [answers])
+  const known = useCallback<CanAnswer>((check) => failed || answers?.[hintKey(check)] !== undefined, [answers, failed])
   return useMemo(() => ({ can, known }), [can, known])
 }
 

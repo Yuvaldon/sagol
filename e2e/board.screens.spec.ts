@@ -122,6 +122,11 @@ test('the board of a commander, in every view', async ({ page }) => {
     await expect(form).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(page.locator('[data-day][aria-pressed="true"]')).toHaveCount(1)
+    // The way back to the start lets go of it too.
+    await hold('2026-11-17')
+    await expect(page.locator('[data-waits]')).toHaveCount(1)
+    await page.getByRole('navigation', { name: he.workspace.navigation }).getByRole('button', { name: he.workspace.board, exact: true }).tap()
+    await expect(page.locator('[data-waits]')).toHaveCount(0)
   })
 
   await test.step('the options are ready made choices, and what is chosen stands under the head until it is pressed (D-558)', async () => {
@@ -335,6 +340,19 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await touch('touchEnd')
     await views.getByRole('button', { name: he.workspace.views.calendar }).tap()
     await expect(page.getByRole('main').locator('[data-day="2026-11-11"]').first()).toBeVisible()
+
+    // A press on the tab itself closes them too, and moves nothing; the next one goes back to today.
+    await page.goto('/?tab=board&view=calendar&day=2026-12-24')
+    await expect(back(page)).toBeVisible()
+    await waitForSettledScreen(page)
+    await touch('touchStart')
+    await expect(views.getByRole('button').first()).toBeVisible()
+    await touch('touchEnd')
+    await tab.tap()
+    await expect(views).toHaveCount(0)
+    await expect(back(page)).toBeVisible()
+    await tab.tap()
+    await expect(back(page)).toHaveCount(0)
     await session.detach()
   })
 
@@ -361,9 +379,19 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: he.board.options })).toHaveCount(0)
     await bar.getByRole('button', { name: new RegExp(`^${he.screens.addOn}`) }).tap()
-    await expect(page.getByRole('dialog', { name: he.leaves.new })).toBeVisible()
+    const form = page.getByRole('dialog', { name: he.leaves.new })
+    await expect(form).toBeVisible()
+    // Turned while it is written, the form keeps its words.
+    await form.getByRole('textbox').fill('חתונה')
+    await page.setViewportSize(upright)
+    await waitForSettledScreen(page)
+    await expect(form.getByRole('textbox')).toHaveValue('חתונה')
+    await page.setViewportSize({ width: 839, height: 412 })
+    await waitForSettledScreen(page)
+    await expect(form.getByRole('textbox')).toHaveValue('חתונה')
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog', { name: he.leaves.new })).toHaveCount(0)
+    await expect(form).toHaveCount(0)
+    // The board it was opened from is a new one, with its circle folded.
     await page.touchscreen.tap(200, 200)
     await expect(bar.getByRole('button')).toHaveCount(1)
 

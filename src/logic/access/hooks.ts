@@ -157,6 +157,12 @@ export function useSoldierAccounts(): Loaded<readonly SoldierAccount[]> {
   )
 }
 
+/** Whether the reader sees an account that is linked now: what the page of linked accounts is for (D-551). */
+export function useAnyLinkedAccount(): boolean {
+  const accounts = useSoldierAccounts()
+  return accounts.status === 'ready' && accounts.value.some((account) => account.revoked_at === null)
+}
+
 // ------------------------------------------------------------------- commands
 
 const ROLE_KEYS = [QUERY_KEYS.roles, QUERY_KEYS.rolePermissions]

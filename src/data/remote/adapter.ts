@@ -225,7 +225,8 @@ export function createRemoteDataAdapter(
     }
     // The server refused the token: it names no one, so the caller acts as no one.
     if (response.status === 401) return { failure: failed('unauthenticated') }
-    if (response.status >= 500) return { failure: failed('unavailable') }
+    // Too many calls at once is no answer to this one either: it is asked again later.
+    if (response.status >= 500 || response.status === 429) return { failure: failed('unavailable') }
     if (!response.ok) return { failure: failed('internal') }
     try {
       return { body: await response.json() }
