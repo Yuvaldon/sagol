@@ -8,6 +8,7 @@ import {
   type DataCommands,
   type DataRepositories,
   type OrganizationId,
+  type SheetDifference,
   type SheetLink,
   type SheetPerson,
   type SoldierId,
@@ -172,7 +173,8 @@ export function createSheetCommands(dependencies: LocalDependencies): DataComman
       asResult(async () => {
         const { is_active } = parseInput(SetSheetActiveInput, raw)
         return onLink('sheet_links', async (scope, link) => {
-          if (link.is_active === is_active) return link
+          const isLost = (difference: SheetDifference) => difference.kind === 'lost_row'
+          if (link.is_active === is_active && !(is_active && link.differences.some(isLost))) return link
           // Nobody starts what they could not first see: what it would write is listed by a run that read the sheet.
           if (is_active && (link.checked_at === null || link.failure !== null)) return failValidation([{ path: ['is_active'], code: IssueCode.enum.invalid_value }])
           const after = parsedRow('sheet_links', {
@@ -180,8 +182,8 @@ export function createSheetCommands(dependencies: LocalDependencies): DataComman
             is_active,
             started_at: is_active ? (link.started_at ?? scope.now) : link.started_at,
             steps: is_active ? [] : link.steps,
-            // Starting again says that the rows others lost were seen to.
-            differences: is_active ? link.differences.filter((difference) => difference.kind !== 'lost_row') : link.differences,
+            // Starting, also while it goes on, says that the rows others lost were seen to.
+            differences: is_active ? link.differences.filter((difference) => !isLost(difference)) : link.differences,
             changed_at: scope.now,
             changed_by: scope.soldier_id,
           })

@@ -64,6 +64,11 @@ export function describeSheetContract(
         steps: [],
         differences: [{ kind: 'name_gone', soldier_id: dan.soldierId }],
       })
+      // While it goes on, the same says that a row others lost was seen to, and nothing else of it changes.
+      const active = (await overview())?.link
+      if (active === null || active === undefined) throw new Error('not linked')
+      await harness.seed('sheet_links', [{ ...active, differences: [{ kind: 'lost_row', found }, ...active.differences] }])
+      expect(valueOf(await sheet().setActive({ is_active: true }))).toEqual(active)
       expect(valueOf(await sheet().setActive({ is_active: false }))).toMatchObject({ is_active: false, started_at: NOW })
     })
 
