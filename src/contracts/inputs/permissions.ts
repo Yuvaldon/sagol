@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { AccessGrantId, RankRoleBindingId, RoleId } from '../common/ids'
-import { checkScope } from '../common/refinements'
+import { checkReach, checkScope } from '../common/refinements'
 import {
   AccessGrantColumns,
   RankRoleBindingColumns,
-  Role,
+  RoleColumns,
   scopeColumns,
 } from '../entities/permissions'
 import { Permission } from '../permissions'
@@ -19,14 +19,20 @@ export const PermissionSet = z.array(Permission).superRefine((permissions, ctx) 
 export type PermissionSet = z.infer<typeof PermissionSet>
 
 const roleContent = {
-  ...Role.pick({ name: true, description: true, color_key: true }).shape,
+  ...RoleColumns.pick({ name: true, description: true, color_key: true, reach: true, reach_level_id: true }).shape,
   /** Replaces `role_permissions` of the role; the role's version covers the set. */
   permissions: PermissionSet,
 }
 
-export const CreateRoleInput = z.strictObject({ id: RoleId, ...roleContent })
+/** Files written before a role could be a template say nothing of its reach (D-611): it is not one yet. */
+export const CreateRoleInput = z
+  .strictObject({ id: RoleId, ...roleContent, reach: roleContent.reach.default(null), reach_level_id: roleContent.reach_level_id.default(null) })
+  .superRefine((input, ctx) => {
+    checkReach(ctx, input)
+  })
 export type CreateRoleInput = z.infer<typeof CreateRoleInput>
 
+/** The reach and its level are checked on the merged row (D-045). */
 export const UpdateRoleInput = updateInput(RoleId, roleContent)
 export type UpdateRoleInput = z.infer<typeof UpdateRoleInput>
 
@@ -77,3 +83,26 @@ export type GrantAccessInput = z.infer<typeof GrantAccessInput>
 /** Revocation is final; the row has no version. Domain keeps one access manager (D-004). */
 export const RevokeAccessInput = z.strictObject({ id: AccessGrantId })
 export type RevokeAccessInput = z.infer<typeof RevokeAccessInput>
+
+/**
+ * `assignAccess` (D-611): a role as a template, over whom the role says, to one soldier or to several, all or none.
+ * `valid_to` NULL: the fixed one, in place of every open grant of each of them. With an end it is added to what they
+ * hold, in place of an earlier one of the same role. `replaces` are grants of these soldiers that it takes the place of.
+ */
+export const AssignAccessInput = z.strictObject({
+  role_id: RoleId,
+  valid_to: AccessGrantColumns.shape.valid_to,
+  grants: z
+    .array(z.strictObject({ id: AccessGrantId, grantee_soldier_id: AccessGrantColumns.shape.grantee_soldier_id }))
+    .min(1)
+    .superRefine((grants, ctx) => {
+      checkDistinct(ctx, grants, (grant) => grant.id)
+      checkDistinct(ctx, grants, (grant) => grant.grantee_soldier_id)
+    }),
+  replaces: z.array(AccessGrantId),
+})
+export type AssignAccessInput = z.infer<typeof AssignAccessInput>
+
+/** Switches a grant off, which keeps it and gives nothing, or on again (D-611). */
+export const SetAccessActiveInput = z.strictObject({ id: AccessGrantId, is_active: z.boolean() })
+export type SetAccessActiveInput = z.infer<typeof SetAccessActiveInput>

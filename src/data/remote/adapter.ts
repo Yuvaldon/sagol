@@ -112,7 +112,7 @@ const COMMAND_METHODS = {
   soldiers: { ...RESTORABLE, updatePrivate: true, setTags: true, changeMembership: true },
   roles: EDIT,
   rank_role_bindings: EDIT,
-  access_grants: { grant: true, revoke: true },
+  access_grants: { grant: true, revoke: true, assign: true, setActive: true },
   tag_categories: SORTED_RESTORABLE,
   tags: SORTED_RESTORABLE,
   leave_type_groups: SORTED_RESTORABLE,

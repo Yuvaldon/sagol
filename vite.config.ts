@@ -52,6 +52,8 @@ const lightToken = (name: string): string => token(name, 'light')
 const THEME_DIR = resolve(import.meta.dirname, 'src/ui/theme')
 const APP_ICON = 'app-icon.svg'
 const CANVAS = lightToken('canvas')
+/** The phone's bar until the app is open (D-583). */
+const OPENING_BAR = lightToken('opening-bar')
 /** What the page is opened in before the app runs (D-581). */
 const FIRST_PAINT: FirstPaint = {
   key: `${DEVICE_KEYS.appearance}.${WHOLE_DEVICE}`,
@@ -123,7 +125,7 @@ function installedAppHead({ name, iconDir }: AppIdentity): Plugin {
       this.emitFile({ type: 'asset', fileName: APP_ICON, source: readFileSync(resolve(iconDir, APP_ICON)) })
     },
     transformIndexHtml: () => [
-      { tag: 'meta', attrs: { name: 'theme-color', content: CANVAS }, injectTo: 'head' },
+      { tag: 'meta', attrs: { name: 'theme-color', content: OPENING_BAR }, injectTo: 'head' },
       // The blank page is dark on a dark device, before any style arrives.
       { tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' }, injectTo: 'head' },
       { tag: 'script', children: `(${paintFirst.toString()})(${JSON.stringify(FIRST_PAINT)})`, injectTo: 'head' },
@@ -166,7 +168,7 @@ const installedApp = ({ name, iconDir }: AppIdentity): ReturnType<typeof VitePWA
       display: 'standalone',
       start_url: '/',
       scope: '/',
-      theme_color: CANVAS,
+      theme_color: OPENING_BAR,
       background_color: CANVAS,
     },
     // The worker is the app's own (D-356): it caches and routes as before (D-183) and shows the notifications.

@@ -1,19 +1,20 @@
 export {
   createPolicyContext,
+  isFixedTemplate,
   type EffectivePermission,
   type PermissionSource,
   type PolicyContext,
   type PolicyData,
 } from './context'
 export { can, canUnconstrained, holdersOf, missingPermissions, withinReach, type GrantLimits } from './can'
+export { ACCESS_MANAGEMENT_PERMISSIONS } from './management'
 export {
-  ACCESS_MANAGEMENT_PERMISSIONS,
   accessGrantIssues,
   accessManagerIssues,
   accessManagers,
   isAdministrator,
 } from './invariants'
-export { resolveScope, scopeCovers, scopeWithin, type ResolvedScope, type ScopeColumns } from './scope'
+export { grantScope, reachScope, resolveScope, scopeCovers, scopeWithin, type GrantScopeColumns, type ResolvedScope, type RoleReachColumns, type ScopeColumns } from './scope'
 export {
   activeOverrideOn,
   archiveRankIssues,

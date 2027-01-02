@@ -142,9 +142,13 @@ test.describe('before the app runs (D-581)', () => {
         const probe = document.createElement('i')
         probe.style.color = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? ''
         document.body.append(probe)
-        return { ground: getComputedStyle(document.documentElement).backgroundColor, bar: getComputedStyle(probe).color }
+        const lightness = (color: string) => Number(/\d+/.exec(color)?.[0]) / 255
+        return [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(probe).color].map(lightness)
       })
-      expect(seen.bar).toBe(seen.ground)
+      // In light the bar is a step darker until the app is open (D-583).
+      const [ground = 0, bar = 0] = seen
+      if (dark) expect(bar).toBe(ground)
+      else expect(ground - bar).toBeCloseTo(0.055, 2)
     })
   }
 

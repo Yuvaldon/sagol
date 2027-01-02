@@ -3,6 +3,7 @@ import {
   MembershipType,
   UpdateOrganizationInput,
   PERMISSION_ACTIONS_BY_RESOURCE,
+  RoleReach,
   ScopeAnchorType,
   SoldierStatus,
   SubjectRankConstraint,
@@ -103,6 +104,9 @@ async function writeBootstrap(dependencies: LocalDependencies, identity: AuthIde
     organization_id: organizationId,
     description: null,
     color_key: null,
+    // Given over the whole organization, as the owner's grant below (D-611).
+    reach: RoleReach.enum.organization,
+    reach_level_id: null,
     ...createdBy(soldierId, now),
   })
   // The built-in "סבב יציאות" group and its first type (D-345, D-347): absences that ask no reason, in the first calm color.
@@ -146,6 +150,8 @@ async function writeBootstrap(dependencies: LocalDependencies, identity: AuthIde
     granted_at: now,
     revoked_at: null,
     revoked_by: null,
+    paused_at: null,
+    paused_by: null,
   })
 
   return database.transaction(

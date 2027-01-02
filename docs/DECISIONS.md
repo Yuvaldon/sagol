@@ -509,7 +509,7 @@ am = amends, ref = refines, ext = extends.
 | D-580 | A toast never covers a drawer | ui, docs, e2e | |
 | D-581 | The app is light or dark as the device is, from the first moment | contracts, config, data, logic, ui, tooling, e2e | |
 | D-582 | A press shows in the shape of what is drawn | ui, docs, e2e | |
-| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | |
+| D-583 | The canvas is a step darker, for Chrome's own loading line | ui, e2e | am D-592 |
 | D-584 | Nothing is drawn by the browser in the app's place | ui, tooling, docs, e2e | |
 | D-585 | A message is written as a request is, and goes to several too | contracts, domain, data, logic, i18n, ui, e2e | |
 | D-586 | New work is built of the current parts | tooling, docs | |
@@ -522,6 +522,7 @@ am = amends, ref = refines, ext = extends.
 | D-593 | The last old parts leave the two screens | ui, tooling, docs, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
 | D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
+| D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7932,7 +7933,7 @@ for others.
 **Why:** the owner saw the jump on his phone, and asked for the same smoothness as between days.
 
 ## D-592 — A lighter look, and one's own days on both calendars
-2027-01-02 · accepted · amends D-536, D-538, D-539 · decided by the owner
+2027-01-02 · accepted · amends D-536, D-538, D-539, D-583 · decided by the owner
 - **Colors.** The page is nearly white and neutral, not warm; a day of the month is a step off it, and what is behind it all is one gray scale. Green and amber are fresher, as
   lines and as signs. On its white bar the tab in sight has a light gray place. Dark keeps its own set, with the same roles.
 - **A request in the month** is a flat neutral ground with a short line of where it stands at its start, and only the line has a color. Over half a screen it is that line alone, which
@@ -7945,6 +7946,8 @@ for others.
   days of their own. It is kept on the device.
 - **On the timeline** presence is a light purple bar with small corners, an approved leave a neutral ground as high as it with a green line, and what waits is the bar at half its strength with an amber
   line: the soldier is still there. A leave of a day or two is its line alone, with no icon.
+- **The bar of the phone while the app opens** is a step darker than the light page (`opening-bar`) and takes the page's color once the browser has loaded it: on a
+  bar as light as the page Chrome draws its own loading line blue (D-583).
 **Alternatives rejected:** capsules of a tinted glass (they spoke another language than the lines of the other views, and looked like balloons); a purple run behind the numbers (D-536), which was the one
 thing in the month that looked drawn on.
 **Why:** the owner: the structure was right and the colors dated it.
@@ -8004,3 +8007,30 @@ thing in the month that looked drawn on.
   new one changed.
 **Why:** the owner: every screen worded the same thing its own way, and the next row would be worded another way again. The map of D-250
 was written and nothing held the texts to it.
+
+## D-611 — Permissions are given as templates
+2027-01-02 · accepted · extends D-003, D-028, D-060, D-156 · amends D-029, D-589 · decided by the owner
+- **A template is a role that says over whom.** `roles.reach`: its holder, their unit at one level with all under it, or the whole
+  organization. NULL: a role that is not a template yet. What a template holds is changed in one place, and everyone who holds it follows: their grant
+  has the anchor `role`, so it covers what its role says, now and later.
+- **One scale for every area.** Requests, soldiers, joining, the unit's setup and permissions, each at one step of: none, view, edit, approve. A step holds the ones
+  before it, and an area leaves out a step that it has nothing for. Together with a background that every template reads, the areas hold every pair there is,
+  each once (`contracts`, held by a test). A role made pair by pair is shown at the highest step it can do, never below it.
+- **What was approved changes only by who approves.** Edit asks, for others too, takes back what still waits (D-555) and asks for other days (D-557). Updating,
+  deleting and copying an approved leave are approve's.
+- **Nobody approves themself through a template**, nor changes what was approved of their own. The exception is a template that runs the permissions of the whole
+  organization: its holder could give themself any right, so refusing them would only look like a rule.
+- **One fixed template for a person, and others with an end.** The fixed one has no end, and stands in place of every other open grant of theirs and of what their rank
+  gives. One with an end only adds, and is over by itself. Nobody is given less by a template with an end: for that the fixed one changes.
+- **Everyone else is in the default one**, the organization's baseline role. It is never archived.
+- **Off is not gone.** A grant that is switched off gives nothing and is kept; its person has what they would have had without it. Switched on, it passes the same guards as
+  on the day it was given. One with an end is still over at its end.
+- **Given to one or to several in one act**, all or none (`access_grants.assign`), with what it takes the place of in the same write.
+- **The guards hold for every one of these**: who gives holds every pair and gives within their own reach; "על מי" beyond one's self is set only by who gives access over the
+  whole organization; the last access manager is not switched off, given less or replaced, by themself either.
+- **Nothing moves by itself.** The columns are added empty, apart from a role that is given to its holder alone everywhere, or to everyone everywhere, which says so. Rank
+  bindings go on as before for who has no fixed template, so nobody holds more or less after the change.
+**Alternatives rejected:** a template that also takes rights away (one wrong mark would quietly take what someone has); a copy of the scope on each grant (a
+change of the template would leave behind whoever already holds it); ending the rank bindings (a change of stored data that nothing needs).
+**Why:** the owner: one place where he sees and changes what each kind of person may do, gives it to several at once, for good or for a weekend, and can switch it off
+for a moment without losing it.

@@ -52,7 +52,7 @@ const VIEW_LEAVES: Permission = { resource: 'leaves', action: 'view' }
 const CREATE_LEAVES: Permission = { resource: 'leaves', action: 'create' }
 
 function role(n: number, name: string, overrides: Partial<Role> = {}): Role {
-  return { id: RoleId.parse(uuid(n)), organization_id: ORGANIZATION, name, description: null, color_key: null, ...audit, ...overrides }
+  return { id: RoleId.parse(uuid(n)), organization_id: ORGANIZATION, name, description: null, color_key: null, reach: null, reach_level_id: null, ...audit, ...overrides }
 }
 
 function binding(n: number, roleN: number, overrides: Partial<RankRoleBinding> = {}): RankRoleBinding {
@@ -81,6 +81,8 @@ function grant(n: number, overrides: Partial<AccessGrant> = {}): AccessGrant {
     granted_at: Timestamp.parse(AT),
     revoked_at: null,
     revoked_by: null,
+    paused_at: null,
+    paused_by: null,
     ...overrides,
   }
 }

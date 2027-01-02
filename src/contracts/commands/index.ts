@@ -84,8 +84,10 @@ import type {
   ArchiveRoleInput,
   CreateRankRoleBindingInput,
   CreateRoleInput,
+  AssignAccessInput,
   GrantAccessInput,
   RevokeAccessInput,
+  SetAccessActiveInput,
   UpdateRankRoleBindingInput,
   UpdateRoleInput,
 } from '../inputs/permissions'
@@ -212,6 +214,10 @@ export interface DataCommands {
   access_grants: {
     grant: Command<GrantAccessInput, AccessGrant>
     revoke: Command<RevokeAccessInput, AccessGrant>
+    /** `assignAccess`: a template to one soldier or to several, all or none (D-611). The grants they now hold by it. */
+    assign: Command<AssignAccessInput, AccessGrant[]>
+    /** Switches one grant off, kept, or on again (D-611). */
+    setActive: Command<SetAccessActiveInput, AccessGrant>
   }
   tag_categories: ReferenceCommands<
     CreateTagCategoryInput,
