@@ -980,7 +980,7 @@ export const dictionary = {
     reopen: 'פתיחה מחדש',
     edit: 'עריכה',
     requestChange: 'בקשת שינוי',
-    withdrawChange: 'ביטול בקשת השינוי',
+    withdrawChange: 'ביטול השינוי',
     changeAsked: 'מבוקש במקום: ',
     changeWaits: 'עד לתשובה היציאה נשארת במועד שאושר.',
     requestMove: 'בקשת הזזה',
