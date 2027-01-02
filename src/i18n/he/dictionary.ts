@@ -1103,7 +1103,8 @@ export const dictionary = {
     awaitingEach: 'הכול',
     awaitingDynamic: 'דינמי',
     awaitingOff: 'כבוי',
-    dynamicSoon: 'להיום ולמחר מיד, והשאר בסיכום ב־',
+    dynamicSoon: 'בקשות להיום ולמחר מיד, והשאר בסיכום ב־',
+    eachWords: 'כל בקשה מיד',
     invitation: {
       label: 'התראות',
       add: 'כדי לקבל התראות, הוסף את האפליקציה למסך הבית ואשר',
@@ -1139,7 +1140,7 @@ export const dictionary = {
   },
   messages: {
     title: 'הודעה לחיילים',
-    whom: 'למי?',
+    whom: 'אל מי?',
     to: 'אל',
     everyone: 'כולם',
     body: 'מה ההודעה?',
