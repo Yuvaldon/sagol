@@ -196,7 +196,7 @@ function Picker({ chosen, onChange, onDone }: { readonly chosen: readonly string
     <div className="flex min-h-none flex-col gap-sm">
       <div className="flex min-h-touch items-center justify-between ps-md">
         <Heading slot="title" level={2} className="text-body font-bold">
-          {chosen.length === 0 ? 'למי?' : counted(chosen.length)}
+          {chosen.length === 0 ? 'עבור מי?' : counted(chosen.length)}
         </Heading>
         <AriaButton
           data-sketch="all"
@@ -283,7 +283,7 @@ function GiveSheet({ world, start, onClose, onGive }: { readonly world: World; r
           }}
           className="flex flex-col gap-md"
         >
-          <WhomLine ask="למי?" before="ל" names={namesText(who)} onPress={() => { setPicking(true) }} />
+          <WhomLine ask="עבור מי?" before="עבור" names={namesText(who)} onPress={() => { setPicking(true) }} />
           <RadioGroup aria-label="הרשאה" value={template} onChange={(id) => { setDraft({ ...draft, template: id }) }} orientation="horizontal" className="no-bar -mx-md flex gap-xs overflow-x-auto px-md">
             {world.templates.filter(({ id }) => !(dated && id === DEFAULT)).map(({ id, name }) => (
               <Radio key={id} value={id} className={CAPSULE}>
@@ -293,8 +293,8 @@ function GiveSheet({ world, start, onClose, onGive }: { readonly world: World; r
           </RadioGroup>
           {note === null ? null : (
             <p role="status" className="flex flex-col px-md text-small text-text-muted">
-              {note.map((line) => (
-                <span key={line}>{line}</span>
+              {note.map((line, index) => (
+                <span key={line} className={index === 0 ? '' : 'font-semibold text-text'}>{line}</span>
               ))}
             </p>
           )}

@@ -5,7 +5,7 @@ import { COMMANDER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
 import { enterAsOwner, openProfile, signOut, waitForSettledScreen } from './support/workspace.ts'
 
 // Pictures only, invented people (throwaway branch).
-test.use({ actionTimeout: 8_000 })
+test.use({ actionTimeout: 4_000 })
 const HIDE = 'aside.under-dialogs{display:none!important}'
 
 function shooter(page: Page) {
@@ -28,7 +28,7 @@ test('centre', async ({ page }) => {
   await enterAsOwner(page)
   const shot = shooter(page)
   const step = async (name: string, run: () => Promise<void>) => {
-    try { await run(); console.log('ok', name) } catch (error) { console.log('MISS', name, String(error).slice(0, 500)); await shot(`miss-${name}`, ['light']).catch(() => undefined) }
+    try { await run(); console.log('ok', name) } catch (error) { console.log('MISS', name, String(error).slice(0, 300)); await shot(`miss-${name}`, ['light']).catch(() => undefined) }
   }
   const form = page.getByRole('dialog')
   const press = async (at: Locator) => { await at.tap(); await page.waitForTimeout(380) }
@@ -47,7 +47,7 @@ test('centre', async ({ page }) => {
     await press(form.locator('[data-sketch=picked]')); await shot('12-form-empty')
     await press(form.getByRole('radiogroup').locator('label').filter({ hasText: 'מ״מ' })); await shot('13-form-fixed')
     await press(form.getByRole('radio', { name: 'זמני' }).or(form.getByRole('button', { name: 'זמני' })).first()); await shot('14-form-month')
-    await press(form.getByRole('button', { name: /14 בנובמבר/ }).first()); await shot('15-form-dated')
+    await press(form.getByRole('gridcell', { name: /14 בנובמבר/ }).first()); await shot('15-form-dated')
     await press(form.getByRole('button', { name: 'לתת', exact: true })); await shot('16-list-after')
   })
   // Two: every squad commander may ask for his men.
