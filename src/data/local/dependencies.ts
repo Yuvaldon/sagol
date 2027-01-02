@@ -12,6 +12,13 @@ export interface LocalDependencies {
   readonly claimant: BootstrapClaimant
   /** Whom an administrator looks at the app as (D-507); absent where the deploy does not offer it. */
   readonly viewAs?: ViewAsSource
+  /** The company's sheet this deploy may write to (D-600); absent where it offers none. */
+  readonly sheet?: OfferedSheet
+}
+
+export interface OfferedSheet {
+  /** The file as its service names it. */
+  readonly sheet_id: string
 }
 
 /**

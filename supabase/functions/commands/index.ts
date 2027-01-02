@@ -6,9 +6,11 @@ import {
   catalogOf,
   createCommandGateway,
   createCommandHandler,
+  createGoogleSheet,
   createPushDispatch,
   createPushSummary,
   createReadsGateway,
+  createSheetRun,
   createWebPushSender,
   onceRetrying,
   pushPublicKeyOf,
@@ -70,15 +72,29 @@ const wait = (milliseconds: number) =>
 
 /** The push runs after the answer is sent; the runtime keeps the worker alive until it settles. */
 const runtime: { waitUntil(work: Promise<unknown>): void } | undefined = Reflect.get(globalThis, 'EdgeRuntime')
-const inBackground = (work: Promise<unknown>) => {
+const inBackground = (work: Promise<unknown>, of: 'push' | 'sheet' = 'push') => {
   runtime?.waitUntil(
     work.catch(() => {
-      log(JSON.stringify({ push: { code: 'dispatch_failed' } }))
+      log(JSON.stringify({ [of]: { code: 'dispatch_failed' } }))
     }),
   )
 }
+
+// The company's sheet (D-600) needs both: the file, and the key of the account it was shared with. Without them there is no
+// sync, nothing of it is offered, and no run reads or writes anything.
+const sheetId = Deno.env.get('SHEET_ID') ?? ''
+const sheetKey = Deno.env.get('SHEET_KEY') ?? ''
+const sheet = sheetId !== '' && sheetKey !== '' ? { sheet_id: sheetId } : null
+const sheetOnce = onceRetrying(async () =>
+  createSheetRun({ transact, catalog: await catalogOnce(), time, sheet_id: sheetId, service: createGoogleSheet({ sheetId, key: sheetKey, fetch, time, wait }), wait, log }),
+)
+const onSheetKnock = () => {
+  inBackground(sheetOnce().then((run) => run.onKnock()), 'sheet')
+}
+
 const afterCommit = (call: CommittedCall) => {
-  inBackground(pushOnce().then(({ dispatch }) => dispatch(call)))
+  if (pushEnabled) inBackground(pushOnce().then(({ dispatch }) => dispatch(call)))
+  if (sheet !== null) inBackground(sheetOnce().then((run) => run.onChange(call.changes)), 'sheet')
 }
 // The hourly job's knock (D-572): the summary decides by itself whether it is the hour.
 const onKnock = () => {
@@ -89,15 +105,16 @@ const onKnock = () => {
 // sets nothing, and a call that asks for it there is refused.
 const offersViewAs = Deno.env.get('VIEW_AS') === 'on'
 
-const settings = async () => ({ transact, catalog: await catalogOnce(), time, bootstrapOwnerEmail, offersViewAs })
+const settings = async () => ({ transact, catalog: await catalogOnce(), time, bootstrapOwnerEmail, offersViewAs, ...(sheet === null ? {} : { sheet }) })
 
 const serve = createCommandHandler({
   verify: supabaseTokenVerifier({ url: required('SUPABASE_URL'), apiKey: required('SUPABASE_ANON_KEY'), fetch }),
   origins,
   log,
   gateway: async (identity, body, origin, viewAs) =>
-    createCommandGateway({ ...(await settings()), ...(pushEnabled ? { afterCommit } : {}) })(identity, body, origin, viewAs),
+    createCommandGateway({ ...(await settings()), ...(pushEnabled || sheet !== null ? { afterCommit } : {}) })(identity, body, origin, viewAs),
   ...(pushEnabled ? { pushPublicKey: pushPublicKeyOf(vapidPrivateKey), onKnock } : {}),
+  ...(sheet === null ? {} : { onSheetKnock }),
   reads: async (identity, reads, viewAs) => createReadsGateway(await settings())(identity, reads, viewAs),
 })
 

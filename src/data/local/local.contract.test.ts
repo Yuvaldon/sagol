@@ -56,12 +56,12 @@ const noStorage = (): Storage => {
   throw new Error('no web storage')
 }
 
-async function createHarness({ offersViewAs }: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
+async function createHarness({ offersViewAs, sheetId }: HarnessOptions = { offersViewAs: false }): Promise<ContractHarness> {
   const identity = memoryIdentity()
   const names = uniqueNames()
   const viewAs = viewAsOver(noStorage)
   const adapter = createLocalDataAdapter(
-    { identity, time: { now: () => CONTRACT_NOW }, rotationLeave: ROTATION_LEAVE, ...(offersViewAs ? { viewAs } : {}) },
+    { identity, time: { now: () => CONTRACT_NOW }, rotationLeave: ROTATION_LEAVE, ...(offersViewAs ? { viewAs } : {}), ...(sheetId === undefined ? {} : { sheet: { sheet_id: sheetId } }) },
     names,
   )
   const store = openDatabase(names.database, { now: () => CONTRACT_NOW }, ROTATION_LEAVE)
