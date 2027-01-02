@@ -10,7 +10,7 @@ import { expectNoAxeViolations, openTab, signOut, waitForSettledScreen } from '.
 const SETUP_MS = 120_000
 const REST_MS = 700
 /** Where a request stands, by its color (D-537): waits, settled. */
-const [YELLOW, GREEN] = ['rgb(211, 154, 44)', 'rgb(30, 107, 82)']
+const [YELLOW, GREEN] = ['rgb(232, 142, 18)', 'rgb(15, 157, 111)']
 const REASON = 'בר מצווה של אחיין'
 const part = (page: Page, name: string) => page.getByRole('main').getByRole('region', { name })
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)

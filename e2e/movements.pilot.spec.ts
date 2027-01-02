@@ -10,7 +10,7 @@ import { expectNoAxeViolations, waitForSettledScreen } from './support/workspace
 const SETUP_MS = 120_000
 const REST_MS = 700
 /** Where a request stands, by its color (D-537): waits, settled, declined. */
-const [YELLOW, GREEN, RED] = ['rgb(211, 154, 44)', 'rgb(30, 107, 82)', 'rgb(155, 44, 36)']
+const [YELLOW, GREEN, RED] = ['rgb(232, 142, 18)', 'rgb(15, 157, 111)', 'rgb(155, 44, 36)']
 
 const list = (page: Page) => page.getByRole('region', { name: he.board.movements })
 const day = (page: Page, date: string) => list(page).locator(`[data-movements="2026-${date}"]`)
