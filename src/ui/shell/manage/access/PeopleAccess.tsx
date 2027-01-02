@@ -19,9 +19,11 @@ const PLUS = ' + '
 const SEPARATOR = ' · '
 const NO_LEVELS: readonly never[] = []
 
-function Includes({ template, view, on }: { readonly template: AccessTemplate; readonly view: AccessView; readonly on: boolean }) {
+function Includes({ held, template, view, on }: { readonly held: Held; readonly template: AccessTemplate; readonly view: AccessView; readonly on: boolean }) {
   const levels = useUnitLevels()
-  const reach = reachOf(template.role, view.reaches, levels.status === 'ready' ? levels.value : NO_LEVELS)
+  // What comes by rank covers what the rank says, and not what the template does.
+  const ranked = held.source === 'rank' && template.role.reach !== 'self'
+  const reach = ranked ? null : reachOf(template.role, view.reaches, levels.status === 'ready' ? levels.value : NO_LEVELS)
   const rows = [
     { key: 'reach', name: t('access.reach.title'), value: reachText(reach) },
     ...ACCESS_AREAS.filter((area) => template.levels[area] !== 'none').map((area) => ({ key: area, name: t(AREA_KEYS[area]), value: t(STEP_KEYS[template.levels[area]]) })),
@@ -86,7 +88,7 @@ function HeldPart({ person, held, template, view, onChange }: PartProps) {
           </Switch>
         )}
       </div>
-      <Includes template={template} view={view} on={on} />
+      <Includes held={held} template={template} view={view} on={on} />
       {may || mayEnd ? (
         <div className="grid auto-cols-fr grid-flow-col gap-sm px-sm">
           {may ? (
