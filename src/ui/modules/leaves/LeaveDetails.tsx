@@ -1,6 +1,7 @@
 import type { AppError, Leave, LeaveTransition, LeaveType, LeaveTypeGroup, Soldier } from '@contracts'
 import { t, type I18nKey } from '@i18n'
 import {
+  cancelKindOf,
   useKeepRoundDates,
   useTimezone,
   useLeave,
@@ -17,6 +18,7 @@ import {
 import { ArrowLeftRight, Check, Copy, History, Pencil, RotateCcw, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useFullStop } from '../../kit/drawerStop'
+import { ACTION_LABELS } from '../../board/day/actionLabels'
 import { OwnNote } from '../../board/day/OwnNote'
 import { FailureNotice, LoadingNotice } from '../../patterns/Notices'
 import { formatInstant } from '../../patterns/dates'
@@ -245,7 +247,7 @@ function LeaveView({
                 setAsking('cancel')
               }}
             >
-              {t('leaves.cancel')}
+              {t(ACTION_LABELS[cancelKindOf(leave)])}
             </Button>
           ) : null}
         </div>

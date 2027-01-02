@@ -238,7 +238,7 @@ am = amends, ref = refines, ext = extends.
 | D-221 | Rotation as a mode in practice: guards, the whole unit, tag scopes and the format | contracts, domain, data, logic, ui, backend | ref D-291; ref D-336 |
 | D-222 | Rotation as a mode on screen: routine, the form's close and members, tag lifetimes, whose tags count | logic, ui | am D-296 |
 | D-223 | The first sign-in in practice: the root from the claim, the setup it opens, quick entry and bulk approval | logic, ui, e2e | |
-| D-250 | Two vocabularies: everyday words, and the words of managing a unit | i18n, ui, docs | ref D-509 |
+| D-250 | Two vocabularies: everyday words, and the words of managing a unit | i18n, ui, docs | ref D-509; am D-610 |
 | D-251 | "ארגון" never shows; the user manages "היחידה שלי", the root unit | domain, logic, i18n, ui | ref D-347 |
 | D-252 | One navigation model: a context strip at the top, a destination strip at the bottom | config, ui | ref D-265, D-266, D-301; ref D-352; sup D-453 |
 | D-253 | The profile is personal only | ui | sup D-310 (rules row); ref D-311; ref D-356; ref D-470 |
@@ -318,7 +318,7 @@ am = amends, ref = refines, ext = extends.
 | D-342 | Version 1.0: what it is, how it is reached, and who decides to deploy it | docs | am D-360 |
 | D-343 | Who operates 1.0: the platoon commanders run it, the company commander plans and controls | docs | |
 | D-344 | The 1.0 sort: what 1.0 must, should and could have, and what waits | docs | am D-360; ref D-370; ref D-400; ref D-461 |
-| D-345 | "יציאת סבב": a rotation's routine home leave, and the built-in "סבב יציאות" group | docs | ref D-347 |
+| D-345 | "יציאת סבב": a rotation's routine home leave, and the built-in "סבב יציאות" group | docs | ref D-347; ref D-610 |
 | D-346 | A row the contracts reject: the call's log line names its table and issue paths | data | |
 | D-347 | The built-in group is a marker on `leave_type_groups`; its names are stored user data; its types are fixed absences in calm colors | contracts, domain, data, logic, ui | ref D-430 |
 | D-348 | Live changes: a committed write is broadcast on its organization's private Realtime topic | data, config, backend | ref D-437; ref D-507 |
@@ -430,12 +430,12 @@ am = amends, ref = refines, ext = extends.
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
 | D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504; ref D-544; ref D-546 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | am D-513 |
-| D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
+| D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | ref D-610 |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
 | D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508; ref D-550; ref D-576 |
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
-| D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
+| D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | am D-610 |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
 | D-511 | The owner's rules for a screen are written once and win; what a screen shows is decided with him first | docs | am D-558; am D-561; am D-562; am D-563; am D-564; am D-565 |
 | D-512 | A phone's timeline is the owner's gantt: whole days at every zoom, a bar for the days present, marks that open nothing | config, logic, i18n, ui, e2e | am D-514; am D-565 |
@@ -493,7 +493,7 @@ am = amends, ref = refines, ext = extends.
 | D-564 | The day under the timeline | logic, ui | am D-570; am D-590 |
 | D-565 | A phone on its side is all board | ui | |
 | D-566 | The views over a held board tab | logic, ui | |
-| D-567 | A request is called a request | i18n | |
+| D-567 | A request is called a request | i18n | ref D-610 |
 | D-568 | The quick answers come in with the finger | ui | |
 | D-569 | A row with room opens where it stands | ui | |
 | D-570 | The report takes the whole screen | ui | |
@@ -518,7 +518,8 @@ am = amends, ref = refines, ext = extends.
 | D-589 | A lighter menu: one switch of notifications, and what one may approve enters approved | config, domain, data, logic, i18n, ui, e2e | |
 | D-590 | A finger sideways on the day goes to the day beside it | config, logic, ui, e2e | |
 | D-600 | The approved leaves are written to the company's sheet | contracts, config, domain, data, logic, supabase, ci | |
-| D-610 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
+| D-610 | One word for each thing, and a check that keeps it | logic, i18n, ui, docs, e2e, tooling | |
+| D-611 | Permissions are given as templates | contracts, config, domain, data, logic, supabase | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7947,7 +7948,25 @@ for others.
 (people look for them); writing over what was changed by hand (it is someone else's sheet).
 **Why:** the owner: the company commander goes on working in the sheet he knows, and sees there what the platoon decided here.
 
-## D-610 — Permissions are given as templates
+## D-610 — One word for each thing, and a check that keeps it
+2027-01-02 · accepted · amends D-250, D-509; ref D-345, D-504, D-567 · decided by the owner
+- **Chosen by him:** יציאה and not היעדרות, and until it is approved it is a בקשה; יומן and not לוח for the main screen; גאנט and not ציר זמן;
+  לא נוכח and not בבית, which stays as a group of דוח 1 alone.
+- **Settled with them:** דרג without פיקודי, יציאת סבב in one form, ממתין, יחידה, מייל, קישור, אפליקציה, התראות, ללא, and a noun on every button.
+  `docs/Design.md`, "Words", holds the short map.
+- **The list and its check.** `src/i18n/he/terms.ts` says each word and those it took the place of, and `scripts/check-terms.ts` stops a text
+  that uses one of these. An exception is by key and has its reason, and one that is no longer needed fails too. It reads words and
+  not meaning: a new thing needs its term first.
+- **What ends is called by what it is** (`cancelKindOf`): "ביטול הבקשה" while it waits, "ביטול היציאה" once approved, in the card, the question and
+  what is said after.
+- **Equal texts keep their own keys.** W3C's advice on re-using strings: share one only where the context is always the same.
+- **Counts.** "ימים בבית" and "ימים נוכח" are "ימי יציאה" and "ימי נוכחות".
+- **Names that are stored stay.** "סבב יציאות" and "סבב יציאה" of an organization that exists are its data (D-347); only the names proposed to a
+  new one changed.
+**Why:** the owner: every screen worded the same thing its own way, and the next row would be worded another way again. The map of D-250
+was written and nothing held the texts to it.
+
+## D-611 — Permissions are given as templates
 2027-01-02 · accepted · extends D-003, D-028, D-060, D-156 · amends D-029, D-589 · decided by the owner
 - **A template is a role that says over whom.** `roles.reach`: its holder, their unit at one level with all under it, or the whole
   organization. NULL: a role that is not a template yet. What a template holds is changed in one place, and everyone who holds it follows: their grant

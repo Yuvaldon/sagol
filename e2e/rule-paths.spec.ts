@@ -113,9 +113,9 @@ test('the edit form warns, and approving or closing asks before a soft rule is b
       [0, true],
     ] as const) {
       await leavesOf(page).nth(index).click()
-      await actions(page).getByRole('button', { name: he.leaves.cancel }).click()
-      const close = page.getByRole('dialog', { name: he.leaves.cancelTitle })
-      await close.getByRole('button', { name: he.leaves.cancel }).click()
+      await actions(page).getByRole('button', { name: he.board.cancelLeave }).click()
+      const close = page.getByRole('dialog', { name: he.leaves.cancelLeaveTitle })
+      await close.getByRole('button', { name: he.board.cancelLeave }).click()
       if (asks) {
         await expect(ackDialog(page)).toContainText(AT_MOST_ONE)
         await expectNoAxeViolations(page)

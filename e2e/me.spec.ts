@@ -94,7 +94,7 @@ test('"אני": the profile edited in place, "הסבב שלי", "כל הבקשו
     await main(page).getByRole('button', { name: he.profile.collapse }).click()
   })
 
-  await test.step('"הוסף: X" makes a tag in place; ✓ saves it, and "ביטול" takes it off again (D-490)', async () => {
+  await test.step('"תגית חדשה: X" makes a tag in place; ✓ saves it, and "ביטול" takes it off again (D-490)', async () => {
     await main(page).getByRole('button', { name: he.profile.edit }).click()
     await main(page).getByRole('button', { name: he.profile.tagAdd }).click()
     const picker = page.getByRole('dialog', { name: he.profile.tagAdd })

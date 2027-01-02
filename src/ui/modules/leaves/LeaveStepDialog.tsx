@@ -1,6 +1,6 @@
 import { FEATURE_IDS } from '@config'
 import type { AppError, Leave } from '@contracts'
-import { useFeature, useLeaveActions, useLeaveTransition } from '@logic'
+import { cancelKindOf, useFeature, useLeaveActions, useLeaveTransition } from '@logic'
 import { useState } from 'react'
 import { SmallDialog } from '../../patterns/Dialogs'
 import { FailureNotice } from '../../patterns/Notices'
@@ -13,8 +13,12 @@ import { useRuleGate } from '../../patterns/rules/ruleAnswer'
 
 export type ClosingStep = 'reject' | 'cancel'
 
-const TITLES = { reject: 'leaves.rejectTitle', cancel: 'leaves.cancelTitle' } as const
-const CONFIRMS = { reject: 'leaves.reject', cancel: 'leaves.cancel' } as const
+/** What closes is a request until it is approved, and a leave after (D-610). */
+const WORDS = {
+  reject: { title: 'leaves.rejectTitle', confirm: 'leaves.reject', hint: 'leaves.closeHint', hintScreens: 'leaves.closeHintScreens' },
+  withdraw: { title: 'leaves.cancelTitle', confirm: 'leaves.cancel', hint: 'leaves.closeHint', hintScreens: 'leaves.closeHintScreens' },
+  cancel: { title: 'leaves.cancelLeaveTitle', confirm: 'board.cancelLeave', hint: 'leaves.closeLeaveHint', hintScreens: 'leaves.closeLeaveHintScreens' },
+} as const
 
 export function LeaveStepDialog({
   leave,
@@ -36,6 +40,8 @@ export function LeaveStepDialog({
   const [note, setNote] = useState('')
   const [failure, setFailure] = useState<AppError | null>(null)
 
+  const words = WORDS[step === 'cancel' ? cancelKindOf(leave) : step]
+
   async function confirm() {
     setFailure(null)
     // Closing a leave can break a maximum (D-073): the same dialog asks for the acknowledgment.
@@ -54,9 +60,9 @@ export function LeaveStepDialog({
 
   return (
     <SmallDialog
-      titleKey={TITLES[step]}
-      hintKey={paired ? 'leaves.closeHintScreens' : 'leaves.closeHint'}
-      confirmKey={CONFIRMS[step]}
+      titleKey={words.title}
+      hintKey={paired ? words.hintScreens : words.hint}
+      confirmKey={words.confirm}
       isPending={transition.isPending}
       onCancel={onClose}
       onConfirm={() => {
