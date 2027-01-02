@@ -74,6 +74,7 @@ function leave(n: number, typeN: number, start_date: string, end_date: string, o
     reason: null,
     reviewed_by: null,
     reviewed_at: null,
+    asked_change: null,
     properties: {},
     created_at: AT,
     created_by: ACTOR,

@@ -219,6 +219,7 @@ export {
   type WeekLane,
 } from './board/dayEvents'
 export { useDeclined, type Declined } from './board/declined'
+export { standsAs, useLeaveChange } from './leaves/change'
 export { useKeepRoundDates } from './leaves/keepDates'
 export { decides, useRowActions, type RowAction, type RowStep } from './leaves/rowActions'
 export { useMayNote, useOwnNote, useSaveOwnNote } from './leaves/ownNote'

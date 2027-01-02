@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { decides, rowActions, type RowActionsInput } from './rowActions'
 
-const ALL = { approve: true, reject: true, takeBack: true, cancel: true, edit: true }
-const NONE = { approve: false, reject: false, takeBack: false, cancel: false, edit: false }
-const input = (overrides: Partial<RowActionsInput>): RowActionsInput => ({ waiting: true, own: false, round: false, move: null, note: false, may: NONE, ...overrides })
+const ALL = { approve: true, approveChange: true, reject: true, takeBack: true, cancel: true, edit: true }
+const NONE = { approve: false, approveChange: false, reject: false, takeBack: false, cancel: false, edit: false }
+const input = (overrides: Partial<RowActionsInput>): RowActionsInput => ({ waiting: true, own: false, round: false, move: null, change: { may: false, asked: false }, note: false, may: NONE, ...overrides })
 
 describe('what a row of a leave offers (D-517)', () => {
   it('offers who decides on a request the two answers, and nothing else', () => {
@@ -51,6 +51,22 @@ describe('what a row of a leave offers (D-517)', () => {
 
   it('changes a leave of the round by asking to move it', () => {
     expect(rowActions(input({ waiting: false, round: true, may: { ...NONE, edit: true, cancel: true } }))).toEqual(['askMove', 'cancel'])
+  })
+
+  it('offers a soldier to ask for other days on their own approved leave, and to ask otherwise or take it back (D-557)', () => {
+    const mine = { waiting: false, own: true }
+    expect(rowActions(input({ ...mine, change: { may: true, asked: false } }))).toEqual(['askChange'])
+    expect(rowActions(input({ ...mine, change: { may: true, asked: true } }))).toEqual(['askChange', 'withdrawChange'])
+  })
+
+  it('offers who may change the leave its change, with nothing to ask for (D-557)', () => {
+    expect(rowActions(input({ waiting: false, own: true, change: { may: true, asked: false }, may: { ...NONE, edit: true } }))).toEqual(['edit'])
+  })
+
+  it('offers who decides the two answers to a change that was asked for, and nothing else (D-557)', () => {
+    expect(rowActions(input({ waiting: false, change: { may: false, asked: true }, may: ALL }))).toEqual(['approveChange', 'declineChange'])
+    expect(rowActions(input({ waiting: false, change: { may: false, asked: true } }))).toEqual([])
+    expect(decides(['approveChange', 'declineChange'])).toBe(true)
   })
 
   it('is decided on only where an answer is offered', () => {

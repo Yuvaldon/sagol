@@ -112,6 +112,7 @@ function leave(soldierN: number, start: CalendarDate, end: CalendarDate, extra: 
     availability_effect_override: null,
     reviewed_by: null,
     reviewed_at: null,
+    asked_change: null,
     properties: {},
     created_at: AT,
     created_by: null,

@@ -23,6 +23,7 @@ function leave(n: number, from: string, to: string, overrides: Partial<Leave> = 
     reason: null,
     reviewed_by: null,
     reviewed_at: null,
+    asked_change: null,
     properties: {},
     created_at: AT,
     created_by: ME,

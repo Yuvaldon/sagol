@@ -45,6 +45,7 @@ const leave: Leave = {
   reason: null,
   reviewed_by: DAN,
   reviewed_at: AT,
+  asked_change: null,
   properties: {},
   created_at: AT,
   created_by: ACTOR,

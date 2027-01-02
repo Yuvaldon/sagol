@@ -130,6 +130,7 @@ function leave(n: number, soldierN: number, start_date: string, end_date: string
     status: 'approved',
     reviewed_by: null,
     reviewed_at: null,
+    asked_change: null,
     availability_effect_override: null,
     reason: null,
     properties: {},
