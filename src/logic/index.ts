@@ -29,6 +29,7 @@ export {
   type DaySelection,
   type MonthSpan,
 } from './leaves/calendar'
+export { useCompanySheet, type CompanySheet, type RowChange, type SheetLine, type SheetNote, type SheetPage } from './shell/companySheet'
 export { recipientsOf, sentTo, useMessagePeople, useSentMessages, useUnreadMessage, type SentMessages, type UnreadMessage } from './shell/announcements'
 export { useNotificationInvitation, type InvitationWay, type NotificationInvitation } from './shell/invitation'
 export { usePeopleLists, useWaiting, type PeopleLists, type Waiting } from './shell/waiting'
