@@ -33,7 +33,7 @@ test('with no network the app opens on what the phone knows, and what is done go
   await unit.goto('/')
   let server: Server | null = await serveFrom(unit)
   const stored = async (): Promise<readonly Stored[]> => {
-    const { result } = await answerCall(unit, { kind: 'repositories', group: 'leaves', method: 'list', args: [{ statuses: ['pending', 'approved', 'rejected'] }] })
+    const { result } = await answerCall(unit, { kind: 'repositories', group: 'leaves', method: 'list', args: [{ ids: null, window: null, soldier_ids: null, statuses: null }] })
     const { value }: { readonly value: readonly Stored[] } = JSON.parse(JSON.stringify(result))
     return value
   }
@@ -74,7 +74,20 @@ test('with no network the app opens on what the phone knows, and what is done go
     await row(page, 'יונתן').tap()
     await page.getByRole('group', { name: he.leaves.actionsLabel }).getByRole('button', { name: he.leaves.reject }).tap()
     await expect(page.locator('[data-answered="reject"]')).toContainText(he.offline.later)
+    await expect(page.getByRole('alert')).toHaveCount(0)
     await expectNoAxeViolations(page)
+
+    await page.goto('/?tab=board&view=calendar&day=2026-11-24')
+    await capsule(page).tap()
+    const form = page.getByRole('dialog', { name: he.leaves.new })
+    await form.getByRole('button', { name: he.request.forWhom }).tap()
+    await form.locator('label').filter({ hasText: 'תומר מלכה' }).tap()
+    await form.getByRole('button', { name: he.request.chosen }).tap()
+    await form.getByRole('textbox', { name: he.screens.reason }).fill('יום הולדת')
+    await form.getByRole('button', { name: he.leaves.submit, exact: true }).tap()
+    await expect(form).toHaveCount(0)
+    await expect(page.getByText(he.offline.requestLater)).toBeVisible()
+    await expect(page.locator('[data-request]').filter({ hasText: 'יום הולדת' })).toContainText(he.offline.later)
   })
 
   await test.step('closed and opened again with no network, they still wait', async () => {
@@ -107,7 +120,8 @@ test('with no network the app opens on what the phone knows, and what is done go
     await expectNoAxeViolations(page)
     await refusal.getByRole('button', { name: he.common.close }).tap()
     await expect(refusal).toHaveCount(0)
-    expect((await stored()).filter(({ status }) => status === 'pending')).toHaveLength(1)
+    // One of the three was never answered, and the new one is there, once.
+    expect((await stored()).filter(({ status }) => status === 'pending').map(({ start_date }) => start_date).toSorted()).toEqual(['2026-11-12', '2026-11-24'])
   })
 
   await test.step('a server that is gone while the phone has a signal is no connection either', async () => {
