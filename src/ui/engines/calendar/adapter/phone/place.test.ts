@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placedBeside, placeOf, sideLanding } from './place'
+import { dayTop, eventLinesOf, inWords, landing, linesOf, monthWeekPx, placed, placedBeside, placeOf } from './place'
 
 const FRAME = { height: 700, reserve: 80, weeks: 5 }
 
@@ -56,23 +56,6 @@ describe('where a phone’s calendar stands (D-518)', () => {
     expect(placed(0, { ...FRAME, writes: 'names' }, 0)).toMatchObject({ pillPx: 18 })
     expect(placed(1, { ...FRAME, writes: 'words' }, 0)).toMatchObject({ weekPx: 48, pillPx: 3, words: 0 })
     expect(eventLinesOf(124, 9)).toBe(3)
-  })
-})
-
-describe('the month a finger leaves behind (D-554)', () => {
-  const WIDTH = 400
-  it('goes to the month that comes in, once a third of it has, and back before', () => {
-    expect(sideLanding(140, WIDTH, 0)).toBe(1)
-    expect(sideLanding(-140, WIDTH, 0)).toBe(-1)
-    expect(sideLanding(120, WIDTH, 0)).toBe(0)
-    expect(sideLanding(0, WIDTH, 0)).toBe(0)
-  })
-
-  it('goes with a quick finger however little it moved, and stays when the finger turned back', () => {
-    expect(sideLanding(30, WIDTH, 0.8)).toBe(1)
-    expect(sideLanding(-30, WIDTH, -0.8)).toBe(-1)
-    expect(sideLanding(200, WIDTH, -0.8)).toBe(0)
-    expect(sideLanding(-200, WIDTH, 0.8)).toBe(0)
   })
 })
 

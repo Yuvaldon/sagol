@@ -4,6 +4,7 @@ import {
   dayOfMonth,
   dayPressed,
   eventsOnDay,
+  monthHolding,
   monthReach,
   monthSight,
   monthWeeks,
@@ -20,7 +21,8 @@ import {
 } from '@logic'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BoardEngine, Centered, type BoardFrame } from '../../../../board/BoardEngine'
-import { EventDay, NoEvents } from '../../../../board/day/EventDay'
+import { DayTrack } from '../../../../board/day/DayTrack'
+import { NoEvents } from '../../../../board/day/EventDay'
 import { EventRows } from '../../../../board/day/EventRows'
 import { eventText } from '../../../../board/day/eventText'
 import { usePeopleDay } from '../../../../board/day/peopleDay'
@@ -37,7 +39,7 @@ import { useDaySheet } from './daySheet'
 import { EventMonth } from './EventMonth'
 import { MonthBeside } from './MonthBeside'
 import { WeekdayLetters } from './PhoneMonth'
-import { useMonthTrack } from './monthTrack'
+import { useSideTrack } from '../../../../patterns/sideTrack'
 import type { Stop } from './place'
 import { SideCalendar } from './SideCalendar'
 
@@ -47,7 +49,7 @@ import { SideCalendar } from './SideCalendar'
 // month a press chooses a day, and the capsule follows it; a press on the chosen day, or a swipe up, raises it (D-538). A day that is held begins a range, which the next press ends (D-560).
 
 /** The month in sight, and the day that rises from it. */
-function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onChoose, range, onRange, aside, full, dayOf, onStill }: Omit<CalendarProps, 'onMonth' | 'visit'> & { readonly onStill: (still: boolean) => void }) {
+function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onChoose, range, onRange, aside, full, dayOf, onDayBeside, onStill }: Omit<CalendarProps, 'onMonth' | 'visit'> & { readonly onStill: (still: boolean) => void }) {
   const [opens] = useState<Stop>(chosen === null ? 0 : 1)
   const [stop, setStop] = useState<Stop>(opens)
   const [weekPx, setWeekPx] = useState(0)
@@ -119,9 +121,7 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
       <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
       <section aria-label={t('board.dayPanel')} inert={stop === 0} className="cal-day absolute inset-x-none top-none z-2 flex flex-col bg-canvas">
         {chosen === null ? null : (
-          <EventDay key={chosen} day={chosen} sheet={sheet} stop={stop} aside={aside} full={full}>
-            {dayOf(chosen)}
-          </EventDay>
+          <DayTrack day={chosen} sheet={sheet} stop={stop} aside={aside} full={full} dayOf={dayOf} onDay={onDayBeside} />
         )}
       </section>
       <div ref={bindReserve} aria-hidden className={RESERVE} />
@@ -136,14 +136,14 @@ function UprightCalendar(calendar: CalendarProps) {
   const onStill = useCallback((now: boolean) => {
     still.current = now
   }, [])
-  const track = useMonthTrack({ rests: () => still.current, onStep: onMonth })
+  const track = useSideTrack({ rests: () => still.current, onStep: onMonth })
   const { bindTrack, bindReserve, room } = track
   const week = useMemo(() => monthWeeks(month)[0], [month])
   return (
     <div className="flex h-full flex-col">
       <WeekdayLetters week={week ?? NONE} />
       <div ref={bindTrack} className="relative min-h-none flex-1 touch-none overflow-hidden select-none">
-        <div className="month-track absolute inset-none">
+        <div className="side-track absolute inset-none">
           {room === null ? null : <MonthBeside {...calendar} step={-1} room={room} />}
           <MonthAndDay key={visit} {...inSight} month={month} onStill={onStill} />
           {room === null ? null : <MonthBeside {...calendar} step={1} room={room} />}
@@ -158,7 +158,7 @@ function Calendar(calendar: CalendarProps) {
   return useSideBoard() ? <SideCalendar {...calendar} /> : <UprightCalendar {...calendar} />
 }
 
-type MonthState = Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'range' | 'onRange' | 'onMonth'>
+type MonthState = Pick<CalendarProps, 'visit' | 'month' | 'today' | 'chosen' | 'onChoose' | 'onDayBeside' | 'range' | 'onRange' | 'onMonth'>
 
 /** One soldier's calendar: the reader's own, or one they look at. */
 function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId: SoldierId | null }) {
@@ -257,22 +257,31 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
   }, [])
   useOverlayLayer(range !== null, unmark)
   useEscape(range !== null, unmark)
+  /** Another month starts at rest. */
   const go = useCallback((to: CalendarDate) => {
     setYear(false)
     setChosen(null)
     setMonth(to)
+    setVisits((held) => held + 1)
+  }, [])
+  // The day goes on over the end of its month as it stands, and the month above follows it (D-590).
+  const onDayBeside = useCallback((to: CalendarDate) => {
+    setRange(null)
+    setChosen(to)
+    setMonth((held) => monthHolding(held, to))
   }, [])
   const state: MonthState = {
     month,
     today,
     chosen,
     onChoose: setChosen,
+    onDayBeside,
     range,
     onRange: setRange,
     onMonth: (step) => {
       go(steppedMonthDay(month, step, today))
     },
-    visit: `${month.slice(0, 7)}:${String(visits)}`,
+    visit: visits,
   }
   return (
     <PhoneBoardScreen
@@ -292,7 +301,6 @@ export function EventCalendar({ today, soldierId, plain }: EventCalendarProps) {
       }
       onToday={() => {
         // A month at rest with a day raised over it goes back to the month of today, at rest.
-        setVisits(visits + 1)
         setRange(null)
         go(today)
       }}

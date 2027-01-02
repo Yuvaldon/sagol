@@ -13,7 +13,7 @@ export const RESERVE = 'pointer-events-none invisible absolute bottom-none h-abo
 
 export interface CalendarProps {
   /** Another one starts the month anew, at rest. */
-  readonly visit: string
+  readonly visit: number
   readonly events: readonly CalendarEvent[]
   /** NULL over everyone's calendar. */
   readonly days: ReadonlyMap<CalendarDate, RoundDay> | null
@@ -24,6 +24,8 @@ export interface CalendarProps {
   readonly today: CalendarDate
   readonly chosen: CalendarDate | null
   readonly onChoose: (day: CalendarDate | null) => void
+  /** A finger brought the day beside the chosen one (D-590). */
+  readonly onDayBeside: (day: CalendarDate) => void
   /** The days marked for a request (D-560). */
   readonly range: MarkedDays | null
   readonly onRange: (range: MarkedDays | null) => void

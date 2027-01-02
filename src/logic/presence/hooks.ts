@@ -35,6 +35,7 @@ import { usePorts } from '../runtime/context'
 import { useFeature } from '../runtime/features'
 import { useSession } from '../session/hooks'
 import { useToday } from '../session/today'
+import { dayBeside } from '../view-state/reach'
 import { dateWindowOf, scopeRotations } from '../view-state/window'
 import { usePlacementHints } from '../roster/hooks'
 import { useUnits } from '../units/hooks'
@@ -207,6 +208,12 @@ export function useReportOfDay(day: CalendarDate | null): Loaded<ReportOfDay> {
     if (days.length === 0) return { status: 'ready', value: { report: null, scope: scope.value } }
     return report.status === 'ready' ? { status: 'ready', value: { report: report.value, scope: scope.value } } : report
   }, [scope, day, days, report])
+}
+
+/** Reads ahead the reports of the days beside one that is here, which a finger may bring next (D-590). */
+export function useReportsBeside(day: CalendarDate, here: boolean): void {
+  useReportOfDay(here ? dayBeside(day, -1) : null)
+  useReportOfDay(here ? dayBeside(day, 1) : null)
 }
 
 const NO_ROTATIONS: readonly Deployment[] = []

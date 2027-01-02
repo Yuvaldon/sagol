@@ -2,13 +2,13 @@ import { steppedMonthDay } from '@logic'
 import type { CSSProperties } from 'react'
 import { useMonthLines, type CalendarProps } from './calendarParts'
 import { EventMonth } from './EventMonth'
-import type { MonthRoom } from './monthTrack'
+import type { SideRoom } from '../../../../patterns/sideTrack'
 import { monthWeekPx, placed, placeVars } from './place'
 
 const NOTHING_ON_PRESS = () => undefined
 
 /** The month before or after, whole, as it comes in beside the one in sight (D-556). Seen only on its way: nothing in it is pressed or read. */
-export function MonthBeside({ step, room, ...calendar }: CalendarProps & { readonly step: -1 | 1; readonly room: MonthRoom }) {
+export function MonthBeside({ step, room, ...calendar }: CalendarProps & { readonly step: -1 | 1; readonly room: SideRoom }) {
   const { events, days, nameOf, declined, today } = calendar
   const month = steppedMonthDay(calendar.month, step, today)
   const frameOf = (weeks: number) => ({ ...room, weeks })

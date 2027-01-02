@@ -30,6 +30,24 @@ function DayName({ day }: { readonly day: CalendarDate }) {
   )
 }
 
+const HEAD = 'flex min-h-head shrink-0 items-center justify-between gap-sm ps-md pe-lg'
+const NAME = 'flex min-h-touch items-baseline gap-sm px-sm'
+
+/** A day as it comes in beside the one in sight (D-590): the same, at its first row. Seen only on its way. */
+export function DayAround({ day, aside = null, children }: Pick<EventDayProps, 'day' | 'aside' | 'children'>) {
+  return (
+    <>
+      <div className={HEAD}>
+        <span className={NAME}>
+          <DayName day={day} />
+        </span>
+        {aside}
+      </div>
+      <div className="min-h-none flex-1 overflow-hidden px-lg">{children}</div>
+    </>
+  )
+}
+
 export interface EventDayProps {
   readonly day: CalendarDate
   readonly sheet: DayStand
@@ -111,10 +129,10 @@ export function EventDay({ day, sheet, stop, aside = null, full = false, childre
   }, [full, goBack, sheet])
   return (
     <RowListContext value={rows}>
-      <div className="flex min-h-head shrink-0 items-center justify-between gap-sm ps-md pe-lg">
+      <div className={HEAD}>
         <h3 className="min-w-none">
           {stop === null ? (
-            <span className="flex min-h-touch items-baseline gap-sm px-sm">
+            <span className={NAME}>
               <DayName day={day} />
             </span>
           ) : (
@@ -124,7 +142,7 @@ export function EventDay({ day, sheet, stop, aside = null, full = false, childre
                 sheet.remember(null)
                 sheet.goTo(stop === 1 ? 2 : 1)
               }}
-              className={`flex min-h-touch cursor-pointer items-baseline gap-sm rounded-control px-sm text-start ${FOCUS}`}
+              className={`${NAME} cursor-pointer rounded-control text-start ${FOCUS}`}
             >
               <DayName day={day} />
             </AriaButton>
