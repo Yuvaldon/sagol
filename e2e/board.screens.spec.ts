@@ -434,7 +434,8 @@ await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { 
     await date.tap()
     const day = page.getByRole('region', { name: he.board.dayPanel })
     const [rows, beside] = [await board.boundingBox(), await day.boundingBox()]
-    expect(Math.round(rows?.x ?? 0)).toBe(Math.round((beside?.x ?? 0) + (beside?.width ?? 0)))
+    // Half a pixel either way is the same edge.
+    expect(Math.abs((rows?.x ?? 0) - (beside?.x ?? 0) - (beside?.width ?? 0))).toBeLessThan(1)
     await expectNoAxeViolations(page)
 
     await page.goto('/?tab=board&view=calendar')
