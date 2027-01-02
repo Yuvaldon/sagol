@@ -179,10 +179,12 @@ test('the movements of a phone: days with something on them, lines that stay, an
     await expect(group(page, '11-17', 'waiting').getByRole('button', { name: he.leaves.approve, exact: true })).toBeInViewport({ ratio: 1 })
   })
 
-  await test.step('the year goes to another month, and today comes back', async () => {
-    await page.getByRole('button', { name: new RegExp(he.board.jump) }).tap()
-    await page.getByRole('region', { name: he.board.jump }).getByRole('button', { name: /אוקטובר 2026/ }).tap()
-    await page.waitForTimeout(REST_MS)
+  await test.step('the small month brings a day to the top, and today comes back (D-559)', async () => {
+    await page.getByRole('button', { name: new RegExp(`${he.board.jump}$`) }).tap()
+    const jump = page.getByRole('dialog', { name: he.board.jump })
+    await jump.getByRole('gridcell', { name: /13 בנובמבר/ }).tap()
+    await expect(jump).toHaveCount(0)
+    expect(await under(page, '11-13')).toBe(0)
     await page.getByRole('button', { name: new RegExp(`^${he.workspace.today}`) }).tap()
     expect(await under(page, '11-11')).toBe(0)
   })

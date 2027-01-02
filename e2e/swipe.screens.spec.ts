@@ -46,8 +46,8 @@ function frameOf(row: Locator): Promise<Frame> {
   })
 }
 
-const touch = (session: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
-  session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+const touch = (session: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0, at?: number) =>
+  session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }], ...(at === undefined ? {} : { timestamp: at }) })
 
 /** Drags a row's end by `to` pixels and reads it on the way; the finger stays down. */
 async function pushed(page: Page, session: CDPSession, row: Locator, to: number) {
@@ -115,12 +115,11 @@ test('a quick answer comes in with the finger, in every list', async ({ page }) 
     const box = await row.boundingBox()
     if (box === null) throw new Error('no row')
     const [x, y] = [box.x + 120, box.y + box.height / 2]
-    await touch(session, 'touchStart', x, y)
-    for (const moved of [12, 28, 44]) {
-      await page.waitForTimeout(16)
-      await touch(session, 'touchMove', x + moved, y)
-    }
-    await touch(session, 'touchEnd')
+    // The times of a real flick, a frame apart, however long the machine takes to send them.
+    const began = Date.now() / 1000
+    await touch(session, 'touchStart', x, y, began)
+    for (const [index, moved] of [12, 28, 44].entries()) await touch(session, 'touchMove', x + moved, y, began + (index + 1) * 0.016)
+    await touch(session, 'touchEnd', 0, 0, began + 0.056)
     await waitForSettledScreen(page)
     await expect(page.getByRole('button', { name: `${he.leaves.reject} יואב דהן` })).toBeVisible()
     await expectNoAxeViolations(page)
