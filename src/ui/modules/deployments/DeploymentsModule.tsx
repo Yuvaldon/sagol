@@ -204,6 +204,7 @@ export function DeploymentsModule() {
     onFailure: setFailure,
   })
   const plans = useFeature(FEATURE_IDS.roundPlanner)
+  const small = useFeature(FEATURE_IDS.twoScreens)
   const [staffing, setStaffing] = useState<Deployment | null>(null)
 
   for (const loaded of [deployments, members, units, soldiers]) {
@@ -302,7 +303,7 @@ export function DeploymentsModule() {
           },
         ]
       : []),
-    ...(!plans && permissions.update(deployment) && deployment.closed_at === null
+    ...(small && !plans && permissions.update(deployment) && deployment.closed_at === null
       ? [
           {
             id: 'turn',
