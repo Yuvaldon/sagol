@@ -1,5 +1,6 @@
 import {
   type AvailabilityRuleId,
+  type CalendarDate,
   type ChangeSeq,
   type CreateLeavesInput,
   type DeploymentId,
@@ -14,7 +15,7 @@ import {
   type SoldierId,
   type UnitMembership,
 } from '@contracts'
-import { LEAVE_PERMISSIONS } from '@domain'
+import { LEAVE_PERMISSIONS, addMonths, startOfMonth } from '@domain'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 import { checkOn } from '../permissions/checks'
@@ -30,6 +31,7 @@ import { unwrap } from '../queries/results'
 import type { WithProperties } from '../properties/properties'
 import { usePorts } from '../runtime/context'
 import { useSession } from '../session/hooks'
+import { monthReach, reachWindow } from '../view-state/reach'
 import type { DateWindow } from '../view-state/window'
 import { toCreateLeaveBatchInput, toDuplicateLeaveInput, type DuplicateLeaveValues, type LeaveBatchValues } from './batch'
 import { optimisticLeave } from './forms'
@@ -142,6 +144,27 @@ export function useLeavesOfAnyStatus(window: LeaveSpan | null): Loaded<readonly 
       enabled: query !== null,
     }),
   )
+}
+
+/**
+ * The leaves of a month and of the two beside it, whatever their status (D-556): a finger that moves sideways finds the next
+ * month written, and the one it came from as it left it. Each month is asked for by itself, the ones beside only once the one
+ * in sight is here, so that it never waits for them.
+ */
+export function useMonthsLeaves(month: CalendarDate, today: CalendarDate): readonly Leave[] {
+  const first = startOfMonth(month)
+  const [before, inSight, after] = useMemo(() => {
+    const windowOf = (months: number) => reachWindow(monthReach(addMonths(first, months)), today)
+    return [windowOf(-1), windowOf(0), windowOf(1)] as const
+  }, [first, today])
+  const current = useLeavesOfAnyStatus(inSight)
+  const here = current.status === 'ready'
+  const previous = useLeavesOfAnyStatus(here ? before : null)
+  const next = useLeavesOfAnyStatus(here ? after : null)
+  return useMemo(() => {
+    const held = [previous, current, next].flatMap((months) => (months.status === 'ready' ? months.value : []))
+    return [...new Map(held.map((leave) => [leave.id, leave])).values()]
+  }, [previous, current, next])
 }
 
 /**

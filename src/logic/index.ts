@@ -329,6 +329,7 @@ export {
   useLeaveTypeCommands,
   useLeaveTypeGroupCommands,
   useLeaveTypeGroups,
+  useMonthsLeaves,
   useLeavesOfAnyStatus,
   useLeaveTypePermissions,
   useLeaveTypes,
