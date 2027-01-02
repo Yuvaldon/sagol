@@ -51,6 +51,9 @@ const TRANSITION_EVENTS: Readonly<Record<LeaveTransition, LeaveEventType>> = {
 /** The columns of a leave that record its status and its review. */
 export type LeaveReviewState = Pick<Leave, 'status' | 'reviewed_by' | 'reviewed_at'>
 
+/** What a transition is decided by: its review, whose leave it is, and whether a round made it. */
+export type LeaveInWorkflow = LeaveReviewState & Pick<Leave, 'soldier_id' | 'batch_id'>
+
 /** Event columns of `leave_events` decided by the workflow. Statuses are NULL when unchanged. */
 export interface LeaveWorkflowEvent {
   readonly event_type: LeaveEventType
@@ -83,16 +86,22 @@ function unreviewed(status: LeaveStatus): LeaveReviewState {
   return { status, reviewed_by: null, reviewed_at: null }
 }
 
-function transitionPermission(from: LeaveStatus, transition: LeaveTransition): Permission {
+/** A request of the actor's own that nobody answered yet (D-555). A turn of the round was given to them, not asked for. */
+export function isOwnWaitingRequest(leave: LeaveInWorkflow, actorId: SoldierId): boolean {
+  return leave.status === LeaveStatus.enum.pending && leave.soldier_id === actorId && leave.batch_id === null
+}
+
+function transitionPermission(leave: LeaveInWorkflow, transition: LeaveTransition, actorId: SoldierId): Permission {
   switch (transition) {
     case 'approve':
     case 'reject':
       return LEAVE_PERMISSIONS.approve
     case 'cancel':
-      return LEAVE_PERMISSIONS.cancel
+      // Who may ask may take back what was not answered yet; what was approved is cancelled by the permission for it.
+      return isOwnWaitingRequest(leave, actorId) ? LEAVE_PERMISSIONS.create : LEAVE_PERMISSIONS.cancel
     case 'reopen':
       // Undoing an approval is an approver's decision; reopening a closed leave is a new request.
-      return from === LeaveStatus.enum.approved ? LEAVE_PERMISSIONS.approve : LEAVE_PERMISSIONS.create
+      return leave.status === LeaveStatus.enum.approved ? LEAVE_PERMISSIONS.approve : LEAVE_PERMISSIONS.create
   }
 }
 
@@ -101,7 +110,7 @@ function transitionPermission(from: LeaveStatus, transition: LeaveTransition): P
  * the leave to pending and clears the review; cancel keeps it.
  */
 export function planLeaveTransition(
-  leave: LeaveReviewState,
+  leave: LeaveInWorkflow,
   transition: LeaveTransition,
   actorId: SoldierId,
   now: Timestamp,
@@ -118,12 +127,12 @@ export function planLeaveTransition(
       next = unreviewed(to)
       break
     case 'cancel':
-      next = { ...leave, status: to }
+      next = { reviewed_by: leave.reviewed_by, reviewed_at: leave.reviewed_at, status: to }
       break
   }
   return {
     allowed: true,
-    permissions: [transitionPermission(leave.status, transition)],
+    permissions: [transitionPermission(leave, transition, actorId)],
     next,
     event: { event_type: TRANSITION_EVENTS[transition], from_status: leave.status, to_status: to },
   }
