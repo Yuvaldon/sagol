@@ -114,20 +114,24 @@ function Rank({ edit, title }: { readonly edit: ProfileEdit; readonly title: str
 export function PersonEdit({ edit, tags, rank, whereabouts }: { readonly edit: ProfileEdit; readonly tags: Parameters<typeof TagList>[0]['tags']; readonly rank: string | null; readonly whereabouts: ReactNode }) {
   const { editable } = edit
   const place = useRef<HTMLElement>(null)
-  // The keyboard comes with what took the heading's place.
+  // The keyboard comes with what took the heading's place, and the row stands at the top of the page as the edit comes and goes.
   useEffect(() => {
+    const row = place.current?.closest('li')
     place.current?.focus({ preventScroll: true })
-    place.current?.closest('li')?.scrollIntoView({ block: 'start' })
+    row?.scrollIntoView({ block: 'start' })
+    return () => {
+      row?.scrollIntoView({ block: 'start' })
+    }
   }, [])
   return (
-    <section ref={place} tabIndex={-1} aria-label={fullName(edit.soldier)} className="flex flex-col gap-md pt-sm outline-none">
+    <section ref={place} tabIndex={-1} aria-label={fullName(edit.soldier)} className="flex flex-col gap-md outline-none">
       {editable.profile ? (
-        <div className="grid grid-cols-2 gap-sm">
+        <div className="relative z-3 grid grid-cols-2 gap-sm bg-canvas pt-sm">
           <Typed edit={edit} field="first_name" labelKey="soldiers.firstName" />
           <Typed edit={edit} field="last_name" labelKey="soldiers.lastName" />
         </div>
       ) : (
-        <h2 className="px-sm text-heading font-bold">{fullName(edit.soldier)}</h2>
+        <h2 className="relative z-3 flex min-h-action items-center bg-canvas px-sm text-heading font-bold">{fullName(edit.soldier)}</h2>
       )}
       <div className="sticky top-none z-3 flex min-h-action items-center justify-between gap-sm bg-canvas px-sm">
         {whereabouts}
