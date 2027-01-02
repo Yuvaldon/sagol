@@ -40,6 +40,7 @@ import {
   type LinkMatchData,
 } from '@domain'
 import { holds, loadActorScope, requirePermission, type ActorScope } from './actor'
+import { matchDataOf } from './linkMatch'
 import { tableOf } from './store'
 import { updatedBy, type LocalDependencies } from './dependencies'
 import { asResult, fail, failValidation, parseInput, parsedRow } from './failure'
@@ -76,16 +77,6 @@ export function createSoldierPreferencesRepository(dependencies: LocalDependenci
 }
 
 // ------------------------------------------------------------------- the requests
-
-/** What matching reads: the organization's soldiers, their private rows and every account row (D-066). */
-async function matchDataOf(database: Store, organizationId: OrganizationId): Promise<LinkMatchData> {
-  const [soldiers, soldier_private, soldier_accounts] = await Promise.all([
-    tableOf(database, 'soldiers').where('organization_id').equals(organizationId).toArray(),
-    tableOf(database, 'soldier_private').where('organization_id').equals(organizationId).toArray(),
-    tableOf(database, 'soldier_accounts').where('organization_id').equals(organizationId).toArray(),
-  ])
-  return { soldiers, soldier_private, soldier_accounts }
-}
 
 interface ReadableRequest {
   readonly request: AccountLinkRequest

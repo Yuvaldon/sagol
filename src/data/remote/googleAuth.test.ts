@@ -134,7 +134,7 @@ describe('Google auth provider (D-207)', () => {
     const fake = fakeClient(null)
     const { provider } = await createGoogleAuthProvider(fake.client, OPTIONS)
     expect(await provider.signIn()).toEqual({ ok: true, value: null })
-    expect(fake.calls.signIn).toEqual([{ provider: 'google', options: { redirectTo: 'https://sagol.test' } }])
+    expect(fake.calls.signIn).toEqual([{ provider: 'google', options: { redirectTo: 'https://sagol.test', queryParams: { prompt: 'select_account' } } }])
   })
 
   it('tells listeners when the identity changes, not when only the token does', async () => {

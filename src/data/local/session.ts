@@ -6,15 +6,17 @@ import type {
   SessionService,
   SoldierId,
 } from '@contracts'
-import { compareInstants, isAdministrator } from '@domain'
+import { NAME_MATCH } from '@config'
+import { compareInstants, isAdministrator, isInvited } from '@domain'
 import type { BootstrapClaimant, LocalDependencies } from './dependencies'
+import { matchDataOf } from './linkMatch'
 import { loadPolicySnapshot } from './snapshot'
 import { tableOf, type Store } from './store'
 import { asResult, fail, parsedRow } from './failure'
 
 // The session is derived from the identity on every call, never accepted from a caller (D-008).
 
-const ACCOUNT_TABLES = ['organizations', 'soldier_accounts', 'account_link_requests'] as const
+const ONBOARDING_TABLES = ['organizations', 'soldiers', 'soldier_private', 'soldier_accounts', 'account_link_requests'] as const
 
 /** What the session is derived from: who signed in, and whom an administrator looks as (D-507). */
 export type SessionSource = Pick<LocalDependencies, 'database' | 'identity' | 'time' | 'viewAs'>
@@ -101,7 +103,7 @@ export function createSessionService(dependencies: LocalDependencies): SessionSe
       asResult((): Promise<OnboardingState> => {
         const current = identity.current()
         if (current === null) return fail({ code: 'unauthenticated' })
-        return database.transaction('r', ACCOUNT_TABLES, async () => {
+        return database.transaction('r', ONBOARDING_TABLES, async () => {
           const session = await resolveSession(dependencies)
           if (session.status === 'linked') return fail({ code: 'forbidden' })
           const requests = await tableOf(database, 'account_link_requests')
@@ -113,10 +115,16 @@ export function createSessionService(dependencies: LocalDependencies): SessionSe
           // The latest request alone answers (D-168): a rejection followed by a withdrawn request is not told.
           const latest = own.toSorted((a, b) => compareInstants(b.created_at, a.created_at) || b.id.localeCompare(a.id))[0]
           const rejected = open === null && latest?.status === 'rejected' ? latest : null
+          const [organization] = await tableOf(database, 'organizations').toArray()
+          const invited =
+            current.email_verified &&
+            organization !== undefined &&
+            isInvited({ auth_user_id: current.auth_user_id, verified_email: current.email }, await matchDataOf(database, organization.id), NAME_MATCH)
           return {
             bootstrap_available: await bootstrapAllowed(database, current, claimant),
             open_request: open,
             last_rejected_at: rejected === null ? null : (rejected.reviewed_at ?? rejected.created_at),
+            invited,
           }
         })
       }),
