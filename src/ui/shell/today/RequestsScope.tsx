@@ -1,7 +1,7 @@
 import { FEATURE_IDS, SHELL } from '@config'
 import type { AppError, ChangeAnswer, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveChange, useLeaveTransition, useWaitsToBeSent, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
+import { cancelKindOf, GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveChange, useLeaveTransition, useWaitsToBeSent, type AnswerStep, type CancelKind, type GivenAnswer, type RowStep } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
@@ -22,7 +22,7 @@ import { REQUEST_ATTRIBUTE, RequestActionsContext, type RequestActions } from '.
 
 interface Done {
   readonly leave: Leave
-  readonly step: 'approve' | 'reject' | 'cancel' | `change_${ChangeAnswer}`
+  readonly step: 'approve' | 'reject' | CancelKind | `change_${ChangeAnswer}`
 }
 
 const SEPARATOR = ' · '
@@ -30,6 +30,7 @@ const SEPARATOR = ' · '
 const DONE_KEYS = {
   approve: 'today.approved',
   reject: 'today.rejected',
+  withdraw: 'leaves.eventCancelled',
   cancel: 'today.cancelled',
   change_approve: 'today.changeApproved',
   change_decline: 'today.changeDeclined',
@@ -301,7 +302,7 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
           leave={closing.leave}
           step={closing.step}
           onDone={(leave) => {
-            setShown({ kind: 'done', done: { leave, step: closing.step } })
+            setShown({ kind: 'done', done: { leave, step: closing.step === 'cancel' ? cancelKindOf(closing.leave) : closing.step } })
           }}
           onClose={() => {
             setClosing(null)

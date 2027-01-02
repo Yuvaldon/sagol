@@ -134,9 +134,8 @@ test('a finger goes from day to day, under the calendar and under the timeline',
     const width = page.viewportSize()?.width ?? 0
     const session = await page.context().newCDPSession(page)
     const month = page.locator('[data-month-beside="1"]')
-    await touch(session, 'touchStart', 20, start.y)
-    for (let x = 30; x <= 20 + width / 2; x += 20) await touch(session, 'touchMove', x, start.y)
-    await touch(session, 'touchMove', 20 + width / 2, start.y)
+    await touch(session, 'touchStart', 150, start.y)
+    for (const part of [0.1, 0.2, 0.3, 0.4, 0.5]) await touch(session, 'touchMove', 150 + width * part, start.y)
     // Half a day in is half a month in, and half a row down: January has six weeks, and December five.
     await expect(month).toBeInViewport()
     await expect.poll(async () => (await middleOf(name(page))).top - start.top).toBeGreaterThan(20)

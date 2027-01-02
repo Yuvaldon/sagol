@@ -129,7 +129,7 @@ test.describe('account linking', () => {
       await expectNoAxeViolations(page)
     })
 
-    await test.step('"כן, לקשר" links, and lets the identity in as that soldier', async () => {
+    await test.step('"קישור" links, and lets the identity in as that soldier', async () => {
       await page.getByRole('dialog').getByRole('button', { name: he.manage.joins.yesLink }).click()
       await expect(page.getByRole('status').getByText(`${ASHER.first} ${ASHER.last} ${he.manage.joins.linked}`)).toBeVisible()
       await expect(page.getByText(he.accountLinks.emptyTitle)).toBeVisible()
