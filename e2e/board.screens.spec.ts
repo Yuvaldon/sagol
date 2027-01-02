@@ -2,14 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { setUpPlatoon } from './support/platoon.ts'
 import { drag, fingers } from './support/touch.ts'
-import { expectNoAxeViolations, waitForSettledScreen } from './support/workspace.ts'
+import { capsule, expectNoAxeViolations, waitForSettledScreen } from './support/workspace.ts'
 
 // The board of the pilot's two screens on a phone, as its commander uses it. Sample data, tests only.
 
 const SETUP_MS = 120_000
 
 const back = (page: Page) => page.getByRole('button', { name: `${he.workspace.today} 11`, exact: true })
-const options = (page: Page) => page.getByRole('button', { name: he.board.options, exact: true })
+const options = (page: Page) => page.getByRole('button', { name: new RegExp(`^${he.board.options}`) })
 const month = (page: Page) => page.getByRole('button', { name: new RegExp(`${he.board.jump}$`) })
 
 async function show(page: Page, view: string) {
@@ -96,5 +96,65 @@ test('the board of a commander, in every view', async ({ page }) => {
     await waitForSettledScreen(page)
     await back(page).tap()
     await title(/^נובמבר/)
+  })
+
+  await test.step('a day that is held begins a range, and the next one pressed ends it; until then nothing is written (D-560)', async () => {
+    const day = (date: string) => page.getByRole('main').locator(`[data-day="${date}"]`)
+    const hold = async (date: string) => {
+      const at = await day(date).boundingBox()
+      if (at === null) throw new Error('no day')
+      await fingers(page, [[{ x: at.x + at.width / 2, y: at.y + at.height / 2 }]], { hold: 700 })
+    }
+    await hold('2026-11-17')
+    await expect(day('2026-11-17').locator('[data-waits]')).toHaveCount(1)
+    await expect(capsule(page)).toContainText('17 בנוב')
+    await expectNoAxeViolations(page)
+    await day('2026-11-19').tap()
+    await expect(page.locator('[data-day][aria-pressed="true"]')).toHaveCount(3)
+    await expect(capsule(page)).toContainText(`17 ${he.request.until} 19 בנוב`)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // The form takes both days.
+    await capsule(page).tap()
+    const form = page.getByRole('dialog', { name: he.leaves.new })
+    await expect(form.getByRole('button', { name: new RegExp(`^${he.request.firstDay}`) })).toContainText('17')
+    await expect(form.getByRole('button', { name: new RegExp(`^${he.request.lastDay}`) })).toContainText('19')
+    await page.keyboard.press('Escape')
+    await expect(form).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-day][aria-pressed="true"]')).toHaveCount(1)
+  })
+
+  await test.step('the options are ready made choices, and what is chosen stands under the head until it is pressed (D-558)', async () => {
+    await page.goto('/')
+    const requests = page.getByRole('main').locator('[data-event]')
+    const all = await requests.count()
+    const row = (name: string) => page.getByRole('dialog', { name: he.board.options }).getByRole('button', { name: new RegExp(`^${name}`) })
+    await options(page).tap()
+    await expect(row(he.board.filter)).toHaveCount(0)
+    await expect(row(he.board.sort)).toHaveCount(0)
+    await row(he.board.presence).tap()
+    await expectNoAxeViolations(page)
+    await page.getByRole('dialog', { name: he.board.options }).locator('label').filter({ hasText: he.board.awayToday }).tap()
+    await page.keyboard.press('Escape')
+    const chosen = page.getByRole('group', { name: he.board.conditionsLabel })
+    await expect(chosen.getByRole('button')).toHaveText([he.board.awayToday])
+    await expect.poll(() => requests.count()).toBeLessThan(all)
+    await expectNoAxeViolations(page)
+    await show(page, he.workspace.views.timeline)
+    await expect(chosen.getByRole('button')).toHaveText([he.board.awayToday])
+    await options(page).tap()
+    await expect(row(he.board.sort)).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await chosen.getByRole('button').tap()
+    await expect(chosen).toHaveCount(0)
+  })
+
+  await test.step('the month of the movements opens the small one, a day there comes to the top, and a request follows it (D-559)', async () => {
+    await show(page, he.workspace.views.list)
+    await month(page).tap()
+    await page.getByRole('dialog', { name: he.board.jump }).getByRole('gridcell', { name: /22 בנובמבר/ }).or(page.getByRole('dialog', { name: he.board.jump }).getByRole('button', { name: /22 בנובמבר/ })).first().tap()
+    await expect(page.getByRole('dialog', { name: he.board.jump })).toHaveCount(0)
+    await expect(capsule(page)).toContainText('22 בנוב')
+    await expectNoAxeViolations(page)
   })
 })
