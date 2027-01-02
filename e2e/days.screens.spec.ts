@@ -13,6 +13,13 @@ const name = (page: Page) => panel(page).getByRole('heading', { level: 3 })
 const beside = (page: Page) => page.locator('[data-day-beside]')
 const cell = (page: Page, day: string) => page.getByRole('main').locator(`[data-day="${day}"]`).first()
 
+/** An address on a day, once its day is there. */
+async function open(page: Page, address: string, day: number) {
+  await page.goto(address)
+  await expect(name(page)).toHaveText(new RegExp(`^${String(day)}`))
+  await waitForSettledScreen(page)
+}
+
 async function middleOf(at: Locator) {
   const box = await at.boundingBox()
   if (box === null) throw new Error('nothing there')
@@ -34,15 +41,14 @@ test.use({ actionTimeout: 8_000 })
 test('a finger goes from day to day, under the calendar and under the timeline', async ({ page }) => {
   test.setTimeout(SETUP_MS + 120_000)
   await setUpPlatoon(page)
-  await page.goto('/?view=calendar&day=2026-11-12')
-  await waitForSettledScreen(page)
+  await open(page, '/?view=calendar&day=2026-11-12', 12)
 
   await test.step('the day that comes next stands beside this one, already written, and nothing moves up or down', async () => {
-    await expect(name(page)).toHaveText(/^12/)
     const { x, y, top } = await middleOf(name(page))
     const session = await page.context().newCDPSession(page)
     await touch(session, 'touchStart', 100, y)
-    for (const at of [112, 150, 200, 250]) await touch(session, 'touchMove', at, y + 20)
+    // Once it went sideways, going down with it changes nothing.
+    for (const [at, down] of [[112, 0], [150, 20], [200, 40], [250, 40]] as const) await touch(session, 'touchMove', at, y + down)
     await expect(page.locator('[data-day-beside="1"]')).toContainText('13')
     await expect(page.locator('[data-day-beside="1"]')).toBeInViewport()
     const now = await middleOf(name(page))
@@ -75,8 +81,7 @@ test('a finger goes from day to day, under the calendar and under the timeline',
   })
 
   await test.step('a request that waits keeps its own swipe to the right, and gives the other way to the day', async () => {
-    await page.goto('/?view=calendar&day=2026-11-12')
-    await waitForSettledScreen(page)
+    await open(page, '/?view=calendar&day=2026-11-12', 12)
     const waiting = panel(page).locator('[data-swipes]')
     await expect(waiting).toHaveCount(1)
     await push(page, waiting, 120)
@@ -98,8 +103,7 @@ test('a finger goes from day to day, under the calendar and under the timeline',
   })
 
   await test.step('the whole day goes on over the end of the month, as high as it stood, and the month follows', async () => {
-    await page.goto('/?view=calendar&day=2026-11-30')
-    await waitForSettledScreen(page)
+    await open(page, '/?view=calendar&day=2026-11-30', 30)
     await name(page).getByRole('button').tap()
     await waitForSettledScreen(page)
     const whole = await middleOf(name(page))
@@ -114,7 +118,7 @@ test('a finger goes from day to day, under the calendar and under the timeline',
   })
 
   await test.step('the report of the next day is there as it comes', async () => {
-    await page.goto('/?view=calendar&day=2026-11-12')
+    await open(page, '/?view=calendar&day=2026-11-12', 12)
     await panel(page).getByRole('radio', { name: he.screens.report }).tap()
     await waitForSettledScreen(page)
     await push(page, name(page), 200)
