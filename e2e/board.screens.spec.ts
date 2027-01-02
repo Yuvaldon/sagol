@@ -13,7 +13,8 @@ const month = (page: Page) => page.getByRole('button', { name: new RegExp(`${he.
 
 async function show(page: Page, view: string) {
   await options(page).tap()
-  await page.getByRole('radio', { name: view, exact: true }).tap()
+  // The input of a choice is out of sight, and its words are what a finger finds.
+  await page.getByRole('radiogroup', { name: he.workspace.view, exact: true }).locator('label').filter({ hasText: view }).tap()
   await waitForSettledScreen(page)
 }
 
