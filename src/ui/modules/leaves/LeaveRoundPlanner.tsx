@@ -123,6 +123,7 @@ export function LeaveRoundPlanner({
       submitKey="leaves.roundsSubmit"
       isPending={create.isPending}
       failure={state.failure}
+      closes
       onCancel={panel.close}
       onSubmit={() => {
         void form.handleSubmit()

@@ -11,9 +11,9 @@ vi.mock('./floats', () => ({ useFloats: () => true }))
 
 const nothing = () => undefined
 
-function form(onSubmit: () => void = nothing) {
+function form(onSubmit: () => void = nothing, onCancel: () => void = nothing, closes = false) {
   return (
-    <EntityForm titleKey="tags.newTitle" submitKey="common.create" isPending={false} failure={null} onSubmit={onSubmit} onCancel={nothing}>
+    <EntityForm closes={closes} titleKey="tags.newTitle" submitKey="common.create" isPending={false} failure={null} onSubmit={onSubmit} onCancel={onCancel}>
       {null}
     </EntityForm>
   )
@@ -49,6 +49,23 @@ describe('a form in a drawer', () => {
       </DrawerFrame>,
     )
     expect(screen.getByRole('heading').textContent).toBe(t('tags.title'))
+  })
+
+  it('leads back to what it was opened from, and not where leaving it closes the drawer', () => {
+    const back = vi.fn()
+    const shown = render(
+      <DrawerFrame title={t('tags.title')} onClose={nothing}>
+        {form(nothing, back)}
+      </DrawerFrame>,
+    )
+    screen.getByRole('button', { name: t('common.back') }).click()
+    expect(back).toHaveBeenCalledOnce()
+    shown.rerender(
+      <DrawerFrame title={t('tags.title')} onClose={nothing}>
+        {form(nothing, back, true)}
+      </DrawerFrame>,
+    )
+    expect(screen.queryByRole('button', { name: t('common.back') })).toBeNull()
   })
 
   it('keeps its title and its two buttons where there is no drawer', () => {

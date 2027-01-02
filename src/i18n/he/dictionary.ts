@@ -483,6 +483,7 @@ export const dictionary = {
     archive: 'העברה לארכיון',
     restore: 'החזרה מהארכיון',
     reloadItem: 'טעינת הגרסה החדשה',
+    back: 'חזרה',
     backToList: 'חזרה לרשימה',
     sections: 'מקטעי המודול',
     openCalendar: 'פתיחת לוח שנה',
