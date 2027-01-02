@@ -89,12 +89,14 @@ export function GiveSheet({ view, start, onClose }: GiveSheetProps) {
   const ranks = useCommandRanks()
   const { give } = useGiving()
   const [draft, setDraft] = useState<GiveDraft>(start)
-  const [picking, setPicking] = useState(start.who.length === 0)
+  /** The list of people: first of all where nobody was chosen yet, and then over the form that is being written. */
+  const [picking, setPicking] = useState<'first' | 'over' | null>(start.who.length === 0 ? 'first' : null)
   const [month, setMonth] = useState(false)
   const stopPicking = () => {
-    setPicking(false)
+    setPicking(null)
   }
-  useOverlayLayer(picking, stopPicking)
+  // Back from the first list leaves the form, which has nothing in it yet.
+  useOverlayLayer(picking === 'over', stopPicking)
   const change = (next: Partial<GiveDraft>) => {
     setDraft({ ...draft, ...next })
   }
@@ -113,8 +115,8 @@ export function GiveSheet({ view, start, onClose }: GiveSheetProps) {
     notices.say(t('access.saved'))
   }
   return (
-    <FormSheet label={t('access.new')} onClose={picking ? stopPicking : onClose}>
-      {picking ? (
+    <FormSheet label={t('access.new')} onClose={picking === 'over' ? stopPicking : onClose}>
+      {picking === null ? null : (
         <PeoplePicker
           ask={t('access.give.whom')}
           people={people}
@@ -125,7 +127,8 @@ export function GiveSheet({ view, start, onClose }: GiveSheetProps) {
           onDone={stopPicking}
           {...(ranks.status === 'ready' ? { ranks: ranks.value } : {})}
         />
-      ) : (
+      )}
+      {picking === null ? (
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -138,7 +141,7 @@ export function GiveSheet({ view, start, onClose }: GiveSheetProps) {
             before={t('access.give.for')}
             names={peopleText(draft.who, people)}
             onPress={() => {
-              setPicking(true)
+              setPicking('over')
             }}
           />
           <ChoiceCapsules
@@ -190,7 +193,7 @@ export function GiveSheet({ view, start, onClose }: GiveSheetProps) {
             </RoundSend>
           </div>
         </form>
-      )}
+      ) : null}
     </FormSheet>
   )
 }
