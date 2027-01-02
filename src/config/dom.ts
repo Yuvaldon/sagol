@@ -12,6 +12,9 @@ export const DOM = {
   /** What a row opens in its place, and what is folding back (D-517). */
   unfold: '[data-unfold]',
   folding: '[data-folding]',
+  /** A row with a quick answer, closed or open (D-498), and what else keeps a finger that goes sideways from the day it is in (D-590). */
+  swipes: '[data-swipes]',
+  keepsSideways: '[data-side-drag="off"], [data-unfold] button, [data-unfold] a',
   /** The two days a swipe of the timeline stops at (D-561). */
   fence: '[data-fence]',
   /** A group of a day's rows, under its heading (D-517). */
