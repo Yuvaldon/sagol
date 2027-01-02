@@ -1,9 +1,9 @@
 import { X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Heading } from 'react-aria-components'
 import { IconButton } from '../primitives/Button'
 import { useDrawerClose } from './drawerClose'
-import { DrawerFootContext } from './drawerFoot'
+import { DrawerFootContext, type DrawerEnds } from './drawerFoot'
 import { DrawerScrollContext } from './drawerScroll'
 import { useFloats } from './floats'
 
@@ -28,6 +28,9 @@ export interface DrawerFrameProps {
 export function DrawerFrame({ title, detail, tools = null, header = null, onClose, children }: DrawerFrameProps) {
   const [body, setBody] = useState<HTMLElement | null>(null)
   const [foot, setFoot] = useState<HTMLElement | null>(null)
+  /** The title of what is open inside it, in the place of its own. */
+  const [inside, setInside] = useState<string | null>(null)
+  const ends = useMemo((): DrawerEnds => ({ foot, rename: setInside }), [foot])
   const close = useDrawerClose(onClose)
   const floats = useFloats()
   return (
@@ -36,9 +39,9 @@ export function DrawerFrame({ title, detail, tools = null, header = null, onClos
         <div className="flex items-center justify-between gap-sm">
           <div className="flex min-w-none flex-col">
             <Heading slot="title" level={2} className="truncate text-day font-bold">
-              {title}
+              {inside ?? title}
             </Heading>
-            {detail === undefined ? null : <p className="text-small text-text-muted tabular-nums">{detail}</p>}
+            {detail === undefined || inside !== null ? null : <p className="text-small text-text-muted tabular-nums">{detail}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-xs">
             {tools}
@@ -49,7 +52,7 @@ export function DrawerFrame({ title, detail, tools = null, header = null, onClos
         </div>
         {header}
       </header>
-      <DrawerFootContext value={foot}>
+      <DrawerFootContext value={ends}>
         <div ref={setBody} className="min-h-none overflow-y-auto px-lg pb-xl">
           <DrawerScrollContext.Provider value={body}>{children}</DrawerScrollContext.Provider>
         </div>

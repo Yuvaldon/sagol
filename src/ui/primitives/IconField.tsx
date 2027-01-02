@@ -3,6 +3,7 @@ import { t, type I18nKey } from '@i18n'
 import { Slash } from 'lucide-react'
 import { Label, Radio, RadioGroup, Text } from 'react-aria-components'
 import { ICON_GLYPHS } from '../theme/icons'
+import { FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 
 // Pick one key of the closed icon list, or none (D-113). Each icon carries its name for screen readers, and
 // the selected one is filled, so the choice never rests on the shape alone.
@@ -33,7 +34,7 @@ export function IconField({ labelKey, name, value, onChange, error }: IconFieldP
       orientation="horizontal"
       className="flex flex-col gap-xs"
     >
-      <Label className="text-label font-semibold text-text-muted">{t(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{t(labelKey)}</Label>
       <div className="flex flex-wrap gap-xs">
         <Radio value={NO_ICON} aria-label={t('icons.none')} className={TILE}>
           <Slash aria-hidden size={14} />
@@ -48,7 +49,7 @@ export function IconField({ labelKey, name, value, onChange, error }: IconFieldP
         })}
       </div>
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}

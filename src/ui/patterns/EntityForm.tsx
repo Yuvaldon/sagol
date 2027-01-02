@@ -4,11 +4,11 @@ import { useId, type ReactNode } from 'react'
 import { Heading } from 'react-aria-components'
 import { Button } from '../primitives/Button'
 import { DrawerAction } from './DrawerAction'
-import { useDrawerFoot } from './drawerFoot'
+import { useDrawerTitle } from './drawerFoot'
 import { FailureNotice } from './Notices'
 
 // The frame of every form in a drawer (D-024): a title, the fields, the refusal if there is one, and
-// the actions. In a drawer the one action stands at its foot, and ✕ is what leaves it (D-545); anywhere else "ביטול" stands
+// the actions. In a drawer the title is the drawer's own, the one action stands at its foot, and ✕ is what leaves it (D-545); anywhere else "ביטול" stands
 // beside it. Each form brings its fields, and `forms.ts` connects them to the field codes (D-068).
 
 export interface EntityFormProps {
@@ -35,7 +35,8 @@ export function EntityForm({
   children,
 }: EntityFormProps) {
   const id = useId()
-  const inDrawer = useDrawerFoot() !== null
+  const title = titleKey === null ? null : t(titleKey)
+  const inDrawer = useDrawerTitle(title)
   return (
     <form
       id={id}
@@ -46,9 +47,9 @@ export function EntityForm({
         onSubmit()
       }}
     >
-      {titleKey === null ? null : (
+      {title === null || inDrawer ? null : (
         <Heading level={3} className="text-body font-bold">
-          {t(titleKey)}
+          {title}
         </Heading>
       )}
       <div className="flex flex-col gap-md">{children}</div>

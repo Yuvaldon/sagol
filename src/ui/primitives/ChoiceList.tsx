@@ -1,6 +1,7 @@
 import { t, type I18nKey } from '@i18n'
 import { Check } from 'lucide-react'
 import { Checkbox, CheckboxGroup, Label, Radio, RadioGroup } from 'react-aria-components'
+import { FIELD_LABEL } from './fieldLook'
 
 // A short list of named choices: many at once (checkboxes) or one (radios, with "none"). A choice's name comes from
 // the data or the dictionary, and a dot of its color and a quiet note may follow it. The box carries a check, so the
@@ -51,7 +52,7 @@ export interface CheckListProps {
 export function CheckList({ label, choices, selected, onChange, autoFocus = false, inline = false }: CheckListProps) {
   return (
     <CheckboxGroup value={[...selected]} onChange={onChange} className="flex flex-col gap-2xs">
-      <Label className="text-label font-semibold text-text-muted">{textOf(label)}</Label>
+      <Label className={FIELD_LABEL}>{textOf(label)}</Label>
       <div className={inline ? 'flex flex-wrap gap-x-sm' : 'contents'}>
       {choices.map((choice, index) => (
         <Checkbox key={choice.key} value={choice.key} autoFocus={autoFocus && index === 0} className={ROW}>
@@ -91,7 +92,7 @@ export function RadioList({ label, choices, selected, noneKey = null, onChange }
       }}
       className="flex flex-col gap-2xs"
     >
-      <Label className="text-label font-semibold text-text-muted">{textOf(label)}</Label>
+      <Label className={FIELD_LABEL}>{textOf(label)}</Label>
       {rows.map((choice) => (
         <Radio key={choice.key} value={choice.key} className={ROW}>
           {({ isSelected }) => (

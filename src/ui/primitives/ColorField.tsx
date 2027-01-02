@@ -3,6 +3,7 @@ import { t, type I18nKey } from '@i18n'
 import { Check, Slash } from 'lucide-react'
 import { Label, Radio, RadioGroup, Text } from 'react-aria-components'
 import { PALETTE_SWATCHES } from '../theme/palette'
+import { FIELD_ERROR, FIELD_LABEL } from './fieldLook'
 
 // Pick one key of the closed palette, or none (D-074). Each swatch carries its name for screen
 // readers, and the selected one carries a check, so color is never the only signal.
@@ -36,7 +37,7 @@ export function ColorField({ labelKey, name, value, onChange, error, keys = PALE
       orientation="horizontal"
       className="flex flex-col gap-xs"
     >
-      <Label className="text-label font-semibold text-text-muted">{t(labelKey)}</Label>
+      <Label className={FIELD_LABEL}>{t(labelKey)}</Label>
       <div className="flex flex-wrap gap-xs">
         <Radio value={NO_COLOR} aria-label={t('palette.none')} className={`${SWATCH} border border-line bg-surface text-text-muted`}>
           <Slash aria-hidden size={14} />
@@ -53,7 +54,7 @@ export function ColorField({ labelKey, name, value, onChange, error, keys = PALE
         ))}
       </div>
       {error === null ? null : (
-        <Text slot="errorMessage" className="text-label text-status-rejected">
+        <Text slot="errorMessage" className={FIELD_ERROR}>
           {t(error)}
         </Text>
       )}
