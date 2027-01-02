@@ -79,7 +79,7 @@ am = amends, ref = refines, ext = extends.
 | D-060 | No privilege escalation | domain, data, backend | ext D-156 |
 | D-061 | domain tests may import vitest | domain, tooling | ext D-074 |
 | D-062 | Decision index; read rule unchanged | docs | sup D-081 (read rule); sup D-128 (the rest) |
-| D-063 | Leave state machine and its permissions | domain, data, logic, ui, backend | ref D-114; ref D-117, D-118; ref D-124 |
+| D-063 | Leave state machine and its permissions | domain, data, logic, ui, backend | ref D-114; ref D-117, D-118; ref D-124; am D-555 |
 | D-064 | Editing a leave and its approval | domain, data, logic, ui, backend | ref D-117, D-119; ref D-123 |
 | D-065 | Property values, options and tag selection | domain, data, logic, ui, backend | ref D-130; ref D-176; ref D-186 |
 | D-066 | Account-link matching and personal ids | domain, data, ui, backend | ref D-069; ref D-149; sup D-445; ref D-446 |
@@ -133,7 +133,7 @@ am = amends, ref = refines, ext = extends.
 | D-114 | Creating a leave: permissions, order of checks, rules, reads | data, logic, backend | ref D-117; ref D-125; ref D-138 |
 | D-115 | The new-leave form and its floating button | config, logic, ui | ref D-119, D-121; ref D-125, D-129; ref D-143; sup D-255 (floating "+"); ref D-267 |
 | D-116 | Module buttons on a phone show their icon | ui | ref D-120; ref D-154; ref D-173; sup D-189 (bars); ref D-252 |
-| D-117 | The leave commands after creation: transition, update, reschedule | data, logic, backend | am D-123; ref D-124 |
+| D-117 | The leave commands after creation: transition, update, reschedule | data, logic, backend | am D-123; ref D-124; am D-555 |
 | D-118 | Leave comments: who reads, who writes | data, logic, ui, backend | |
 | D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476 |
 | D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474 |
@@ -481,6 +481,7 @@ am = amends, ref = refines, ext = extends.
 | D-552 | The way back to today is there once today is not | logic, ui | |
 | D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
+| D-555 | One takes back their own request while it waits | domain, data | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7487,3 +7488,16 @@ are tokens (`weekend`, `weekend-past`), at 4.5 to 1 or more on the grounds they 
 day's ink is chosen is one place, `dayInk.ts`. The timeline keeps its light strip behind the weekend.
 
 **Why:** the owner: the weekend is seen at a glance and not by a ground behind it, as a phone's own calendar has it.
+
+## D-555 — One takes back their own request while it waits
+2027-01-02 · accepted · amends D-063, D-117 · refines D-517
+A soldier whose role holds only the right to ask (`leaves:create`) could do nothing with a request of their own: taking it back needed `leaves:delete`, which would also let them
+cancel what was approved.
+- **Taking back one's own request while it waits needs `leaves:create` alone**: who may ask may take back what nobody answered yet. The state machine decides it
+  (`isOwnWaitingRequest`), so the command and every row say the same, and no role changes.
+- **All the rest is as it was.** Another's request, and one's own once it is approved, are cancelled by `leaves:delete`. So is a turn of the round, which was given and not
+  asked for.
+- On one's own request that was approved a soldier will ask for a change, a decision of its own.
+
+**Alternatives rejected:** `leaves:delete` for soldiers (an approved leave would go without its commander); a rule in the row alone (the command would not hold it).
+**Why:** the owner, looking as a soldier: a request that was sent and still waits could not be taken back.
