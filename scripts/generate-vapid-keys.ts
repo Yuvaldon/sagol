@@ -1,5 +1,6 @@
-// Prints a fresh VAPID key pair for push (D-354). Nothing is written to disk: the private key goes to the function
-// secret PUSH_VAPID_PRIVATE_KEY, the public key to the app variable VITE_PUSH_PUBLIC_KEY. Never commit either line.
+// Prints a fresh VAPID key pair for push (D-354), for a project that is given its key by hand. Nothing is written to disk: the
+// private key goes to the function secret PUSH_VAPID_PRIVATE_KEY, and the app learns the public one from the function (D-574).
+// Never commit either line.
 //
 //   node scripts/generate-vapid-keys.ts
 const { subtle } = globalThis.crypto

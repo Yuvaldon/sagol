@@ -66,12 +66,24 @@ jobs:
           "APP_ORIGINS=${{ vars.STAGING_APP_ORIGINS }}"
           "BOOTSTRAP_OWNER_EMAIL=${{ secrets.STAGING_BOOTSTRAP_OWNER_EMAIL }}"
           "VIEW_AS=on"
+      # Once: a project that has its push key keeps it, or every phone that subscribed would go silent (D-574).
+      - name: A push key of the project's own
+        run: node scripts/ensure-push-keys.ts
+        env:
+          APP_ORIGINS: ${{ vars.STAGING_APP_ORIGINS }}
       - name: The commands function (the bundle of D-209)
         run: |
           npm run build:function
           mkdir -p dist/staging/supabase/functions/commands
           cp dist/functions/commands/index.ts dist/staging/supabase/functions/commands/index.ts
           supabase functions deploy commands --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --workdir dist/staging
+      # The day's summary of what waits for an answer (D-572).
+      - name: The hourly knock on the function
+        run: |
+          db_url=$(scripts/supabase-db-url.sh)
+          echo "::add-mask::$db_url"
+          psql "$db_url" --quiet --output=/dev/null --set=ON_ERROR_STOP=1 \
+            --set=url="https://$PROJECT_REF.supabase.co/functions/v1/commands" --file=scripts/hourly-knock.sql
       # A new commit, so Vercel builds it; same tree as main, so staging runs exactly main's code (D-292).
       - name: Move the staging branch
         env:
