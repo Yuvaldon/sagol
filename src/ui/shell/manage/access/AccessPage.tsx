@@ -4,12 +4,13 @@ import { t } from '@i18n'
 import { NEW_GIVE, useAccessView, useGivers, useShellPlace, useTemplateHints, type AccessTemplate, type AccessView, type GiveDraft } from '@logic'
 import { ArrowRight, ChevronLeft, Search, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
-import { Button as AriaButton, Input, SearchField, Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
+import { Button as AriaButton, Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import { RowListContext, useOpenRow } from '../../../board/day/openRow'
 import { useComeUp } from '../../../board/day/comeUp'
 import { ChosenRow } from '../../../kit/ChosenRow'
 import { GlassCapsule, GlassCircle } from '../../../kit/Glass'
 import { OptionsMenu, type OptionRow } from '../../../kit/OptionsMenu'
+import { SearchLine } from '../../../kit/SearchLine'
 import { FailureNotice, LoadingNotice } from '../../../patterns/Notices'
 import { PageFrame, PageHeading } from '../../PageFrame'
 import { usePageScroll } from '../../pageScroll'
@@ -187,23 +188,8 @@ export function AccessPage() {
             <>
               <ChosenRow rows={filter} onClear={clear} className="px-xs" />
               {query === null ? null : (
-                <SearchField
-                  aria-label={t('access.search')}
-                  // The field takes the keyboard as it opens: the search is what the press asked for.
-                  autoFocus
-                  value={query}
-                  onChange={setQuery}
-                  className="flex h-touch min-w-none items-center gap-sm rounded-full bg-inner px-lg outline-focus has-data-focus-visible:outline-2"
-                >
-                  <Search aria-hidden size={ICON} className="shrink-0 text-text-muted" />
-                  <Input
-                    name="search"
-                    autoComplete="off"
-                    enterKeyHint="search"
-                    placeholder={t('access.search')}
-                    className="h-full w-full min-w-none flex-1 bg-transparent text-input text-text outline-none placeholder:text-text-muted"
-                  />
-                </SearchField>
+                // The field takes the keyboard as it opens: the search is what the press asked for.
+                <SearchLine label={t('access.search')} value={query} onChange={setQuery} autoFocus />
               )}
               <PeopleList view={view.value} query={query ?? ''} only={chosen?.role.id ?? null} onChange={setGiving} />
             </>
