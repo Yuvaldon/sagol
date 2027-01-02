@@ -292,7 +292,25 @@ function scanCss(file: string): Finding[] {
   return findings
 }
 
+/**
+ * In the dark set what is chosen stands on a gray ground, and purple is the sign on it alone (D-588): the two tokens of a chosen
+ * ground have no tint there.
+ */
+const CHOSEN_GROUNDS = ['tab-active', 'action-soft']
+const GRAY_WITHIN = 12
+
+function scanChosen(file: string): Finding[] {
+  const text = readSource(file)
+  const dark = text.indexOf("[data-appearance='dark'] {")
+  return CHOSEN_GROUNDS.flatMap((token) => {
+    const found = new RegExp(`--color-${token}: #([0-9a-f]{6});`).exec(text.slice(dark))
+    const parts = (found?.[1]?.match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16))
+    if (dark >= 0 && found !== null && Math.max(...parts) - Math.min(...parts) <= GRAY_WITHIN) return []
+    return [findingAtOffset(file, text, dark + (found?.index ?? 0), 'raw-value', `--color-${token} in the dark set is a plain gray in six digits: purple is the sign's (D-588)`)]
+  })
+}
+
 const tsFiles = listFiles(SOURCE_ROOT, ['.ts', '.tsx'])
 const cssFiles = listFiles(SOURCE_ROOT, ['.css'])
-const findings = [...tsFiles.flatMap(scanTs), ...cssFiles.flatMap(scanCss)]
+const findings = [...tsFiles.flatMap(scanTs), ...cssFiles.flatMap(scanCss), ...scanChosen('src/ui/theme/tailwind.css')]
 report('check-raw-values', findings, tsFiles.length + cssFiles.length)
