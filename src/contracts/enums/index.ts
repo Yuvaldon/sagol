@@ -117,6 +117,18 @@ export type NotificationKind = z.infer<typeof NotificationKind>
 export const NotificationPace = z.enum(['each', 'dynamic'])
 export type NotificationPace = z.infer<typeof NotificationPace>
 
+/** What a row of the company's sheet says of itself (D-600): `other` is any word but the two that settle it. */
+export const SheetRowStatus = z.enum(['approved', 'rejected', 'other'])
+export type SheetRowStatus = z.infer<typeof SheetRowStatus>
+
+/**
+ * Why a run of the sync could not finish (D-600). `unreachable`: no answer, or one to ask again for. `refused`: the service
+ * does not let the app into the file. `layout`: a tab or a heading is not where the app knows it. `full`: no empty row is left.
+ * `other_file`: the link was made to another file than the one set here. `internal`: a fault of the app's own.
+ */
+export const SheetFailure = z.enum(['unreachable', 'refused', 'layout', 'full', 'other_file', 'internal'])
+export type SheetFailure = z.infer<typeof SheetFailure>
+
 /** What happened to one's own request, as a `my_request` notification names it (D-357). */
 export const PushOutcome = z.enum(['created', 'approved', 'rejected', 'cancelled', 'rescheduled', 'reopened', 'comment', 'change_approved', 'change_declined'])
 export type PushOutcome = z.infer<typeof PushOutcome>

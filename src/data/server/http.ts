@@ -26,10 +26,12 @@ export interface CommandHandlerDependencies {
   readonly pushPublicKey?: string | null
   /** The hourly job knocked (D-572): whoever it was, what there is to do decides by itself whether it is time. */
   readonly onKnock?: () => void
+  /** The job of the company's sheet knocked (D-600). */
+  readonly onSheetKnock?: () => void
 }
 
-/** The body of the hourly job's call. */
-const Knock = z.strictObject({ kind: z.literal('knock') })
+/** The body of a job's call: the hourly one's, or the sheet's. */
+const Knock = z.strictObject({ kind: z.enum(['knock', 'sheet_knock']) })
 
 /** One origin entry as a matcher: literal text, with each `*` matching inside one DNS label only. */
 function originMatcher(entry: string): (origin: string) => boolean {
@@ -56,7 +58,7 @@ function callLine(body: unknown, { result, rejection }: GatewayResponse): string
 
 const isUnserved = ({ result }: GatewayResponse): boolean => !result.ok && result.error.code === 'unavailable'
 
-export function createCommandHandler({ gateway, reads, verify, origins, log, pushPublicKey = null, onKnock }: CommandHandlerDependencies) {
+export function createCommandHandler({ gateway, reads, verify, origins, log, pushPublicKey = null, onKnock, onSheetKnock }: CommandHandlerDependencies) {
   const matchers = origins.map(originMatcher)
   return async function serve(request: Request): Promise<Response> {
     const origin = request.headers.get('origin')
@@ -107,8 +109,10 @@ export function createCommandHandler({ gateway, reads, verify, origins, log, pus
     } catch {
       body = undefined
     }
-    if (Knock.safeParse(body).success) {
-      onKnock?.()
+    const knock = Knock.safeParse(body)
+    if (knock.success) {
+      if (knock.data.kind === 'knock') onKnock?.()
+      else onSheetKnock?.()
       return reply(202)
     }
     const gathered = GatewayReads.safeParse(body)

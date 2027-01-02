@@ -66,6 +66,7 @@ jobs:
           "APP_ORIGINS=${{ vars.STAGING_APP_ORIGINS }}"
           "BOOTSTRAP_OWNER_EMAIL=${{ secrets.STAGING_BOOTSTRAP_OWNER_EMAIL }}"
           "VIEW_AS=on"
+          "SHEET_ID=1jnvcY70K3DaPs2i02UU-orHA1yTqmbtWPIIY4Ljwr3c"
       # Once: a project that has its push key keeps it, or every phone that subscribed would go silent (D-574).
       - name: A push key of the project's own
         run: node scripts/ensure-push-keys.ts
@@ -84,6 +85,13 @@ jobs:
           echo "::add-mask::$db_url"
           psql "$db_url" --quiet --output=/dev/null --set=ON_ERROR_STOP=1 \
             --set=url="https://$PROJECT_REF.supabase.co/functions/v1/commands" --file=scripts/hourly-knock.sql
+      # The sync to the company's sheet (D-600). Staging knows the trial copy alone; without SHEET_KEY, set by hand, it does nothing.
+      - name: The knock for the company's sheet
+        run: |
+          db_url=$(scripts/supabase-db-url.sh)
+          echo "::add-mask::$db_url"
+          psql "$db_url" --quiet --output=/dev/null --set=ON_ERROR_STOP=1 \
+            --set=url="https://$PROJECT_REF.supabase.co/functions/v1/commands" --file=scripts/sheet-knock.sql
       # A new commit, so Vercel builds it; same tree as main, so staging runs exactly main's code (D-292).
       - name: Move the staging branch
         env:

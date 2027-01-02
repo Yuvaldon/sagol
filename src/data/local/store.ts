@@ -78,6 +78,9 @@ export const STORES = {
   push_summaries: 'id, organization_id',
   announcements: 'id, organization_id',
   announcement_reads: 'id, organization_id, announcement_id',
+  sheet_links: 'id, organization_id',
+  sheet_people: 'id, organization_id, soldier_id',
+  sheet_rows: 'leave_id, organization_id',
 } as const satisfies Record<TableName, string>
 
 /** The typed table. Rows reach callers only after `parsedRow`. */

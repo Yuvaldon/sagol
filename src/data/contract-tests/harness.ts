@@ -35,6 +35,7 @@ export interface ContractAdapter {
     | 'leave_comments'
     | 'leave_notes'
     | 'announcements'
+    | 'sheet'
     | 'availability_rules'
     | 'soldier_accounts'
     | 'roles'
@@ -64,6 +65,7 @@ export interface ContractAdapter {
     readonly leave_comments: DataCommands['leave_comments']
     readonly leave_notes: DataCommands['leave_notes']
     readonly announcements: DataCommands['announcements']
+    readonly sheet: DataCommands['sheet']
     readonly availability_rules: DataCommands['availability_rules']
     readonly roles: DataCommands['roles']
     readonly rank_role_bindings: DataCommands['rank_role_bindings']
@@ -81,6 +83,8 @@ export interface ContractAdapter {
 /** Whether the deploy the harness stands for offers looking at the app as another soldier (D-507). */
 export interface HarnessOptions {
   readonly offersViewAs: boolean
+  /** The company's sheet the deploy offers (D-600); none unless given. */
+  readonly sheetId?: string
 }
 
 /** One adapter on an empty store, and direct access to that store. */

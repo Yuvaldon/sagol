@@ -196,6 +196,10 @@ const INPUT_TABLES: Record<string, Target> = {
     nested: { items: 'property_definitions' },
   },
   ConfirmDayReportInput: { table: 'report_confirmations' },
+  LinkSheetInput: { table: 'sheet_links' },
+  SetSheetActiveInput: { table: 'sheet_links' },
+  MatchSheetPersonInput: { table: 'sheet_people' },
+  OverruleSheetInput: { table: 'sheet_people' },
 }
 
 /** Inputs that wrap other inputs instead of writing a table themselves. */
@@ -456,10 +460,10 @@ describe('import and export (D-050)', () => {
     expect(ImportCommand.options).toHaveLength(ImportOperation.options.length)
   })
 
-  it('exports every table but the messages and the sent summaries (D-572, D-576), the devices, which belong to the browsers (D-351), the notes to oneself (D-534), and the derived counter (D-373)', () => {
+  it('exports every table but the messages and the sent summaries (D-572, D-576), the devices, which belong to the browsers (D-351), the notes to oneself (D-534), the derived counter (D-373) and the sync to the sheet, which is of this deploy alone (D-600)', () => {
     expect(Object.keys(OrganizationExport.shape.tables.shape).sort()).toEqual(
       Object.keys(TABLE_SCHEMAS)
-        .filter((table) => !['push_subscriptions', 'push_summaries', 'announcements', 'announcement_reads', 'leave_notes', 'change_counters'].includes(table))
+        .filter((table) => !['push_subscriptions', 'push_summaries', 'announcements', 'announcement_reads', 'leave_notes', 'change_counters', 'sheet_links', 'sheet_people', 'sheet_rows'].includes(table))
         .sort(),
     )
   })
@@ -524,7 +528,9 @@ describe('auth and session (D-048)', () => {
     expect(Session.safeParse({ status: 'linked', identity }).success).toBe(false)
   })
 
-  it('has one repository per table but the push subscriptions, the sent summaries and who read a message, which nothing reads back (D-351, D-572, D-576)', () => {
-    expectTypeOf<keyof DataRepositories>().toEqualTypeOf<Exclude<TableName, 'push_subscriptions' | 'push_summaries' | 'announcement_reads'>>()
+  it('has one repository per table but the push subscriptions, the sent summaries and who read a message, which nothing reads back (D-351, D-572, D-576), and one for the sync to the sheet (D-600)', () => {
+    expectTypeOf<keyof DataRepositories>().toEqualTypeOf<
+      Exclude<TableName, 'push_subscriptions' | 'push_summaries' | 'announcement_reads' | 'sheet_links' | 'sheet_people' | 'sheet_rows'> | 'sheet'
+    >()
   })
 })
