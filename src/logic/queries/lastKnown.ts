@@ -1,6 +1,6 @@
 import { LAST_KNOWN } from '@config'
 import { Timestamp, type Organization, type Session, type TableName, type TimeSource } from '@contracts'
-import { millisecondsUntil, todayIn } from '@domain'
+import { instantAt, millisecondsUntil, todayIn } from '@domain'
 import type { Query, QueryClient, QueryKey } from '@tanstack/react-query'
 import { z } from 'zod'
 import { viewedSoldierOf } from '../session/viewed'
@@ -81,11 +81,11 @@ export function keptOf(client: QueryClient, { build, now }: KeepingContext): Kep
   const session = client.getQueryData<Session>(QUERY_KEYS.session)
   if (session?.status !== 'linked' || viewedSoldierOf(session) !== null) return null
   // An answer that was not asked again for so long says nothing of who is where, even in a record of today.
-  const oldest = Date.parse(now) - LAST_KNOWN.maxAgeMs
+  const recent = (heardAt: number) => millisecondsUntil(instantAt(heardAt), now) < LAST_KNOWN.maxAgeMs
   const entries = client
     .getQueryCache()
     .getAll()
-    .filter((query) => stands(query) && isKept(query.queryKey) && query.state.dataUpdatedAt > oldest)
+    .filter((query) => stands(query) && isKept(query.queryKey) && recent(query.state.dataUpdatedAt))
     .map((query): [unknown[], unknown, number] => [[...query.queryKey], query.state.data, query.state.dataUpdatedAt])
   return { build, user: session.identity.auth_user_id, at: now, entries }
 }
