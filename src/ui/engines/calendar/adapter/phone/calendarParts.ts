@@ -30,6 +30,8 @@ export interface CalendarProps {
   readonly onMonth: (step: -1 | 1) => void
   /** What stands across from the day's name, and what is on the day. */
   readonly aside?: ReactNode
+  /** What is on the day asks for the whole screen (D-570). */
+  readonly full?: boolean
   readonly dayOf: (day: CalendarDate) => ReactNode
 }
 

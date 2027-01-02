@@ -8,7 +8,7 @@ import { formatDate } from '../../patterns/dates'
 import { useShellChrome } from '../../shell/chrome'
 import type { DayStand } from './dayStand'
 import { RowListContext, useOpenRow, type OnRow } from './openRow'
-import { fadeTop, fadeUnder, revealed } from './reveal'
+import { fadeTop, fadeUnder, fits, revealed } from './reveal'
 
 // The day of a calendar in the pilot's two screens (D-536), on the screen's own ground with no card and no grip: its number,
 // large, its weekday beside it, and what is on it. A row that opens in half a screen raises the day with it, and closing it
@@ -36,15 +36,16 @@ export interface EventDayProps {
   readonly stop: DayStop | null
   /** What stands across from the day's name. */
   readonly aside?: ReactNode
+  /** What is shown asks for the whole screen (D-570): the day rises for it, and goes back to where it was after it. */
+  readonly full?: boolean | undefined
   readonly children: ReactNode
 }
 
-export function EventDay({ day, sheet, stop, aside = null, children }: EventDayProps) {
+export function EventDay({ day, sheet, stop, aside = null, full = false, children }: EventDayProps) {
   const chrome = useShellChrome()
   const list = useRef<HTMLDivElement | null>(null)
   const edge = useRef<HTMLDivElement>(null)
-  /** Where the reader was in half a screen, when a row raised the day; a drag since forgets it. */
-  const raised = useRef<number | null>(null)
+  const foot = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState(0)
   const [move, setMove] = useState<{ readonly to: number } | null>(null)
   const { bindList } = sheet
@@ -55,20 +56,27 @@ export function EventDay({ day, sheet, stop, aside = null, children }: EventDayP
     },
     [bindList],
   )
+  const goBack = useCallback(() => {
+    const back = sheet.remembered()
+    sheet.remember(null)
+    if (back !== null && sheet.stop() === 2) sheet.goWith(1, back)
+  }, [sheet])
   const onRow: OnRow = ({ opened }) => {
     const element = list.current
     if (element === null) return
     if (opened === null) {
-      const back = raised.current
-      raised.current = null
-      if (back !== null && sheet.stop() === 2) sheet.goWith(1, back)
+      // The report took the rows away: the way back is after it.
+      if (!full) goBack()
       return
     }
-    const { top, content } = revealed(element, opened)
-    if (sheet.stop() === 1) raised.current = element.scrollTop
-    const to = Math.max(0, top - (opened.closest(DOM.dayGroup) === null ? 0 : HEADING_PX))
+    const row = revealed(element, opened)
+    const over = opened.closest(DOM.dayGroup) === null ? 0 : HEADING_PX
+    // A row with room where the day stands moves nothing: only one that would be cut raises the day (D-569).
+    if (sheet.stop() === 1 && fits(row, { scrollTop: element.scrollTop, height: sheet.listPx(1), over, under: foot.current?.offsetHeight ?? 0 })) return
+    if (sheet.stop() === 1) sheet.remember(element.scrollTop)
+    const to = Math.max(0, row.top - over)
     // The last rows come to the top too: the list has free room at its end for as long as it takes.
-    setRoom(Math.max(0, to + sheet.listPx(2) - (content - room)))
+    setRoom(Math.max(0, to + sheet.listPx(2) - (row.content - room)))
     setMove({ to })
   }
   const rows = useOpenRow(onRow)
@@ -78,8 +86,18 @@ export function EventDay({ day, sheet, stop, aside = null, children }: EventDayP
   }, [sheet, move])
   // A finger that lowered the day decided where it stands.
   useLayoutEffect(() => {
-    if (stop !== 2) raised.current = null
-  }, [stop])
+    if (stop !== 2) sheet.remember(null)
+  }, [stop, sheet])
+  const shownFull = useRef(full)
+  useLayoutEffect(() => {
+    if (shownFull.current === full) return
+    shownFull.current = full
+    if (!full) goBack()
+    else if (sheet.stop() === 1) {
+      sheet.remember(list.current?.scrollTop ?? 0)
+      sheet.goWith(2, 0)
+    }
+  }, [full, goBack, sheet])
   return (
     <RowListContext value={rows}>
       <div className="flex min-h-head shrink-0 items-center justify-between gap-sm ps-md pe-lg">
@@ -92,7 +110,7 @@ export function EventDay({ day, sheet, stop, aside = null, children }: EventDayP
             <AriaButton
               aria-expanded={stop === 2}
               onPress={() => {
-                raised.current = null
+                sheet.remember(null)
                 sheet.goTo(stop === 1 ? 2 : 1)
               }}
               className={`flex min-h-touch cursor-pointer items-baseline gap-sm rounded-control px-sm text-start ${FOCUS}`}
@@ -120,6 +138,8 @@ export function EventDay({ day, sheet, stop, aside = null, children }: EventDayP
         <div aria-hidden className="h-board-end" />
         <div aria-hidden style={{ height: room }} />
       </div>
+      {/* What the floating row covers of the list. Measured, never seen. */}
+      <div ref={foot} aria-hidden className={`pointer-events-none invisible absolute bottom-none ${stop === null ? '' : 'h-dock-foot'}`} />
     </RowListContext>
   )
 }

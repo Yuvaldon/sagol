@@ -1,7 +1,8 @@
 import type { CalendarDate, LeaveId } from '@contracts'
 import { boardPeople, calendarEvents, useLeaveTypeGroups, useLeaveTypes, useMonthsLeaves, useRowActions, type CalendarEvent } from '@logic'
+import { ClipboardList, List } from 'lucide-react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { Segmented } from '../../primitives/Segmented'
+import { IconSwitch, type IconSwitchOption } from '../../kit/IconSwitch'
 import type { BoardFrame } from '../BoardEngine'
 import type { RowSource } from './DayGroups'
 import { DayOfAll } from './DayOfAll'
@@ -12,10 +13,10 @@ import { ReportOfDay } from './ReportOfDay'
 
 const NONE: readonly never[] = []
 type Shows = 'events' | 'report'
-const SHOWS = [
-  { id: 'events', label: 'screens.events' },
-  { id: 'report', label: 'screens.report' },
-] as const
+const SHOWS: readonly IconSwitchOption<Shows>[] = [
+  { id: 'events', labelKey: 'screens.events', Icon: List },
+  { id: 'report', labelKey: 'screens.report', Icon: ClipboardList },
+]
 
 export interface PeopleDay {
   readonly events: readonly CalendarEvent[]
@@ -23,6 +24,8 @@ export interface PeopleDay {
   readonly nameOf: (event: CalendarEvent) => string
   /** What stands across from the day's name. */
   readonly aside: ReactNode
+  /** The report is in sight, which asks for the whole screen (D-570). */
+  readonly full: boolean
   readonly dayOf: (day: CalendarDate) => ReactNode
 }
 
@@ -62,7 +65,8 @@ export function usePeopleDay({ model, stored }: BoardFrame, month: CalendarDate,
   return {
     events,
     nameOf,
-    aside: <Segmented<Shows> labelKey="screens.shows" options={SHOWS} value={shows} onChange={setShows} />,
+    aside: <IconSwitch<Shows> labelKey="screens.shows" options={SHOWS} value={shows} onChange={setShows} />,
+    full: shows === 'report',
     dayOf: (day) => (shows === 'report' ? <ReportOfDay day={day} /> : <DayOfAll day={day} today={today} events={events} people={people} source={source} soldierOf={soldierOf} />),
   }
 }

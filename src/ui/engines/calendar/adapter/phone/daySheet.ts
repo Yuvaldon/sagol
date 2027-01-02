@@ -36,6 +36,9 @@ export interface DaySheet {
   readonly stop: () => Stop
   /** The height of the day's rows at a stop. */
   readonly listPx: (stop: Stop) => number
+  /** Where the reader was in half a screen when something raised the day for them; NULL once they moved it. */
+  readonly remember: (top: number | null) => void
+  readonly remembered: () => number | null
 }
 
 const EASE = [0.2, 0.8, 0.2, 1] as const
@@ -53,6 +56,7 @@ interface Press {
 }
 
 class Controller implements DaySheet {
+  private raised: number | null = null
   private latest: SheetEvents = NO_EVENTS
   private at = 0
   private target: Stop = 0
@@ -101,6 +105,12 @@ class Controller implements DaySheet {
   }
 
   stop = () => this.target
+
+  remember = (top: number | null) => {
+    this.raised = top
+  }
+
+  remembered = () => this.raised
 
   /** Whom to tell, as the last render has it. */
   follow = (events: SheetEvents) => {

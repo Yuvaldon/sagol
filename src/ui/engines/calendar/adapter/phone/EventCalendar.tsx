@@ -46,7 +46,7 @@ import { SideCalendar } from './SideCalendar'
 // month a press chooses a day, and the capsule follows it; a press on the chosen day, or a swipe up, raises it (D-538). A day that is held begins a range, which the next press ends (D-560).
 
 /** The month in sight, and the day that rises from it. */
-function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onChoose, range, onRange, aside, dayOf, onStill }: Omit<CalendarProps, 'onMonth' | 'visit'> & { readonly onStill: (still: boolean) => void }) {
+function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onChoose, range, onRange, aside, full, dayOf, onStill }: Omit<CalendarProps, 'onMonth' | 'visit'> & { readonly onStill: (still: boolean) => void }) {
   const [opens] = useState<Stop>(chosen === null ? 0 : 1)
   const [stop, setStop] = useState<Stop>(opens)
   const [weekPx, setWeekPx] = useState(0)
@@ -114,7 +114,7 @@ function MonthAndDay({ events, days, nameOf, declined, month, today, chosen, onC
       <EventMonth weeks={weeks} lanes={lanes} days={days} nameOf={nameOf} month={month} today={today} chosen={chosen} range={range} lines={lines} inWords={roomy} onDay={onDay} onHold={onHold} />
       <section aria-label={t('board.dayPanel')} inert={stop === 0} className="cal-day absolute inset-x-none top-none z-2 flex flex-col bg-canvas">
         {chosen === null ? null : (
-          <EventDay key={chosen} day={chosen} sheet={sheet} stop={stop} aside={aside}>
+          <EventDay key={chosen} day={chosen} sheet={sheet} stop={stop} aside={aside} full={full}>
             {dayOf(chosen)}
           </EventDay>
         )}
@@ -192,8 +192,8 @@ function SoldierMonth({ soldierId, ...state }: MonthState & { readonly soldierId
 
 /** Everyone's calendar: whom the board's own conditions leave in sight. */
 function PeopleMonth({ frame, ...state }: MonthState & { readonly frame: BoardFrame }) {
-  const { events, nameOf, aside, dayOf } = usePeopleDay(frame, state.month, state.today)
-  return <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} dayOf={dayOf} />
+  const { events, nameOf, aside, full, dayOf } = usePeopleDay(frame, state.month, state.today)
+  return <Calendar {...state} events={events} days={null} nameOf={nameOf} declined={false} aside={aside} full={full} dayOf={dayOf} />
 }
 
 export interface EventCalendarProps {

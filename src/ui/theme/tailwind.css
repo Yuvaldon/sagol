@@ -991,6 +991,16 @@
   height: var(--spacing-action);
 }
 
+/* What the row at the foot covers of a list that runs under it. */
+@utility h-dock-foot {
+  height: calc(var(--safe-bottom) + var(--spacing-lg) + var(--spacing-action));
+}
+
+/* The timeline's day at its tallest (D-564): the dates stay above it, and with them the way to another day. */
+@utility h-under-dates {
+  height: calc(100% - var(--spacing-bar));
+}
+
 @utility pair-nav {
   position: absolute;
   bottom: 0;

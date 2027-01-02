@@ -1,21 +1,20 @@
 import { GESTURE } from '@config'
 import type { CalendarDate } from '@contracts'
 import { t } from '@i18n'
-import { useOverlayLayer } from '@logic'
-import { useEffect, useRef } from 'react'
+import { useOverlayLayer, type DayStop } from '@logic'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { BoardFrame } from '../../../../board/BoardEngine'
-import { useStillDay } from '../../../../board/day/dayStand'
+import { useStillDay, type DayStand } from '../../../../board/day/dayStand'
 import { EventDay } from '../../../../board/day/EventDay'
 import { usePeopleDay } from '../../../../board/day/peopleDay'
 import { useEscape } from '../../../../board/escape'
 import { useSheetGesture } from '../../../../patterns/sheetGesture'
 
 // The marked day under the timeline (D-564), as the calendar has it: its requests, its turns and its report. Upright it takes
-// the lower half and the rows go on above it; on its side it stands beside them. A pull down on it, Escape and the phone's
-// back close it.
+// the lower half and the rows go on above it, and a finger, the report or a row that has no room raises it up to the dates; on
+// its side it stands beside them. A pull down on it, Escape and the phone's back close it.
 
-const STOPS = { under: ['h-stop-half'], beside: ['h-full'] } as const
-const NO_STOP = () => undefined
+const STOPS = { under: ['h-stop-half', 'h-under-dates'], beside: ['h-full'] } as const
 
 export interface DayUnderProps {
   readonly frame: BoardFrame
@@ -28,11 +27,68 @@ export interface DayUnderProps {
   readonly bindClose: (close: (() => void) | null) => void
 }
 
+/** The day as a sheet of two heights: what raises it asks by the same words as the calendar's. */
+function useRisingDay(panel: RefObject<HTMLElement | null>, tallest: RefObject<HTMLElement | null>) {
+  const [stop, setStop] = useState<DayStop>(1)
+  const list = useRef<HTMLElement | null>(null)
+  const raised = useRef<number | null>(null)
+  const at = useRef(stop)
+  /** The list's place once the day stands where it was sent. */
+  const then = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    at.current = stop
+    if (then.current !== null) list.current?.scrollTo({ top: then.current })
+    then.current = null
+  }, [stop])
+  const [stand] = useState<DayStand>(() => {
+    const goWith = (to: DayStop, scrollTop: number) => {
+      if (at.current === to) {
+        list.current?.scrollTo({ top: scrollTop, behavior: 'smooth' })
+        return
+      }
+      at.current = to
+      then.current = scrollTop
+      setStop(to)
+    }
+    return {
+      remember: (top) => {
+        raised.current = top
+      },
+      remembered: () => raised.current,
+      bindList: (element) => {
+        list.current = element
+      },
+      goTo: (to) => {
+        goWith(to, list.current?.scrollTop ?? 0)
+      },
+      goWith,
+      stop: () => at.current,
+      listPx: (of) => {
+        if (panel.current === null || list.current === null) return 0
+        const grown = of === 2 && tallest.current !== null ? tallest.current.offsetHeight - panel.current.offsetHeight : 0
+        return list.current.clientHeight + grown
+      },
+    }
+  })
+  return { stop, setStop, stand }
+}
+
 export function DayUnder({ frame, day, today, beside, onClose, bindClose }: DayUnderProps) {
-  const { aside, dayOf } = usePeopleDay(frame, day, today)
+  const { aside, full, dayOf } = usePeopleDay(frame, day, today)
   const panel = useRef<HTMLElement>(null)
+  const tallest = useRef<HTMLSpanElement>(null)
   const still = useStillDay()
-  const { close } = useSheetGesture({ sheet: panel, stops: beside ? STOPS.beside : STOPS.under, stop: 0, onStop: NO_STOP, onClose, closeAfterPx: GESTURE.closeAfterPx })
+  const { stop, setStop, stand } = useRisingDay(panel, tallest)
+  const { close } = useSheetGesture({
+    sheet: panel,
+    stops: beside ? STOPS.beside : STOPS.under,
+    stop: beside ? 0 : stop - 1,
+    onStop: (next) => {
+      if (!beside) setStop(next === 0 ? 1 : 2)
+    },
+    onClose,
+    ...(beside ? { closeAfterPx: GESTURE.closeAfterPx } : {}),
+  })
   useEffect(() => {
     bindClose(close)
     return () => {
@@ -42,10 +98,15 @@ export function DayUnder({ frame, day, today, beside, onClose, bindClose }: DayU
   useOverlayLayer(true, close)
   useEscape(true, close)
   return (
-    <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full w-1/2 shrink-0' : 'enter-surface absolute inset-x-none bottom-none z-4 h-stop-half'}`}>
-      <EventDay key={day} day={day} sheet={still} stop={null} aside={aside}>
-        {dayOf(day)}
-      </EventDay>
-    </section>
+    // Its own ground to move on: what the sheet fades and copies as it leaves is this, and never the board.
+    <div className={beside ? 'h-full w-1/2 shrink-0' : 'pointer-events-none absolute inset-none z-4'}>
+      {/* How high it can be. Measured, never seen. */}
+      {beside ? null : <span ref={tallest} aria-hidden className="invisible absolute h-under-dates" />}
+      <section ref={panel} aria-label={t('board.dayPanel')} className={`flex flex-col bg-canvas ${beside ? 'h-full' : `enter-surface pointer-events-auto absolute inset-x-none bottom-none ${STOPS.under[stop === 2 ? 1 : 0]}`}`}>
+        <EventDay key={day} day={day} sheet={beside ? still : stand} stop={beside ? null : stop} aside={aside} full={full}>
+          {dayOf(day)}
+        </EventDay>
+      </section>
+    </div>
   )
 }
