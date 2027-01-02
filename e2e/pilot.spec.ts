@@ -108,7 +108,9 @@ test('the pilot hides what is not in it, and a soldier sees their round and asks
     await openMyLeaves(page)
     const row = myRequestRow(page, TYPE)
     await expect(row).toContainText(he.board.waits)
-    // Her role here changes nothing once asked, so the row is no control (D-517).
-    await expect(row.getByRole('button')).toHaveCount(0)
+    // While it waits it can be taken back, and nothing else (D-555).
+    await row.getByRole('button').click()
+    const acts = row.locator('[data-unfold]').getByRole('button')
+    await expect(acts).toHaveText([he.leaves.cancel])
   })
 })
