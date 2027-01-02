@@ -205,7 +205,7 @@ export function AccessPage() {
                   />
                 </SearchField>
               )}
-              <PeopleList view={view.value} query={query ?? ''} only={only} onChange={setGiving} />
+              <PeopleList view={view.value} query={query ?? ''} only={chosen?.role.id ?? null} onChange={setGiving} />
             </>
           )}
         </TabPanel>
