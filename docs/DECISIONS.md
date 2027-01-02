@@ -506,6 +506,7 @@ am = amends, ref = refines, ext = extends.
 | D-577 | What a screen was asked for stands in one row, and one press clears it | logic, i18n, ui, e2e | |
 | D-578 | With no connection the app opens on what the phone knows | config, data, logic, i18n, ui, app, e2e | |
 | D-579 | A request and an answer wait on the phone for the connection | config, data, logic, i18n, ui, app, e2e | |
+| D-580 | A toast never covers a drawer | ui, docs, e2e | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7694,8 +7695,9 @@ A swipe over the month only changed it once the finger had left, so nothing said
 ## D-575 — The invitation to notifications at entry
 2027-01-02 · accepted · amends D-274, D-356
 - In the two screens, once on each phone that can get them: one sentence, a yes and a "not now". The phone's own question comes
-  only after a yes, since a phone asks once. On Android a yes first offers the home screen where the browser can; on an iPhone
-  outside the installed app it shows how to add it, and the installed app, which is another store, asks again.
+  only after a yes, since a phone asks once. The sentence speaks of the home screen to everyone but who
+  opened the app from there. On Android a yes first offers the home screen where the browser can; on an iPhone outside the
+  installed app it shows how to add it, and the installed app, which is another store, asks again.
 - "Not now", and a phone that answered no, are told once that it stays in the profile. Who answers others is told how it comes
   (D-571).
 - It takes the place of the install offer of D-274 there; the row in the profile stays.
@@ -7771,3 +7773,9 @@ A new request, an approval and a rejection work with no connection too: they sho
 **Alternatives rejected:** queueing every command (each needs its own answer to "what if it was refused", and these three are what is done in the field); merging two
 people's answers (the one who is senior decides, and the first one stands).
 **Why:** the owner: it should act at once, and go when it can, like a like on a picture.
+
+## D-580 — A toast never covers a drawer
+2027-01-02 · accepted · amends D-454, D-482
+- On a phone, while a drawer or a dialog stands, the toast is at the top of the screen, in the strip that a drawer always leaves
+  free (D-521); otherwise it is over the bar, as before. One place for all of them, in the theme (`toast-place`).
+**Why:** it says what just happened, and what is being written or chosen now must stay in sight.
