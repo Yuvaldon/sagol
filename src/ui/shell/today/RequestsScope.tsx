@@ -1,11 +1,12 @@
-import { SHELL } from '@config'
+import { FEATURE_IDS, SHELL } from '@config'
 import type { AppError, Leave, LeaveId } from '@contracts'
 import { t } from '@i18n'
-import { GivenAnswersProvider, useAnswersGiven, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
+import { GivenAnswersProvider, useAnswersGiven, useFeature, useKeepRoundDates, useLeaveActions, useLeaveTransition, type AnswerStep, type GivenAnswer, type RowStep } from '@logic'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { failureKey } from '../../errors/messages'
 import { Toast, ToastRegion } from '../../kit/Toast'
 import { LeaveEditDrawer } from '../../modules/leaves/LeaveEditDrawer'
+import { ChangeRequest } from '../../modules/leaves/request/ChangeRequest'
 import { LeaveStepDialog, type ClosingStep } from '../../modules/leaves/LeaveStepDialog'
 import { RuleGateDialog } from '../../patterns/rules/RuleGate'
 import { useRuleGate } from '../../patterns/rules/ruleAnswer'
@@ -90,6 +91,7 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
   const transition = useLeaveTransition()
   const gate = useRuleGate()
   const chrome = useShellChrome()
+  const small = useFeature(FEATURE_IDS.twoScreens)
   const [closing, setClosing] = useState<{ readonly leave: Leave; readonly step: ClosingStep } | null>(null)
   const [editing, setEditing] = useState<Leave | null>(null)
   const keep = useKeepRoundDates()
@@ -260,7 +262,14 @@ export function RequestsScope({ children }: { readonly children: ReactNode }) {
           }}
         />
       )}
-      {editing === null ? null : (
+      {editing === null ? null : small ? (
+        <ChangeRequest
+          id={editing.id}
+          onClose={() => {
+            setEditing(null)
+          }}
+        />
+      ) : (
         <LeaveEditDrawer
           leave={editing}
           onClose={() => {

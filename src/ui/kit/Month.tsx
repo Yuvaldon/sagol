@@ -1,5 +1,6 @@
 import type { CalendarDate } from '@contracts'
 import { t, type I18nKey } from '@i18n'
+import { selectionCovers } from '@logic'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Button as AriaButton } from 'react-aria-components'
@@ -13,6 +14,7 @@ import { DAY_LOOKS, DAY_STATE_KEYS, runLengths, runWidth, type MonthDay } from '
 // the month is a table that only shows.
 
 const WORD = ' '
+const NO_RANGES: readonly never[] = []
 const WEEK = 7
 const FOCUS = 'outline-focus outline-offset-2 data-focus-visible:outline-2'
 const ARROW = `inline-flex size-touch cursor-pointer items-center justify-center rounded-full text-text-muted aria-disabled:cursor-default aria-disabled:opacity-60 ${FOCUS}`
@@ -34,7 +36,45 @@ export interface MonthProps {
     readonly covers: (day: CalendarDate) => boolean
     readonly allows: (day: CalendarDate) => boolean
     readonly onDay: (day: CalendarDate) => void
+    /** Days chosen as ranges (D-544): one ground runs under each, and its two ends are full. */
+    readonly ranges?: readonly MonthRange[]
+    /** The day a repetition comes back until. */
+    readonly limit?: CalendarDate | null
   } | null
+}
+
+export interface MonthRange {
+  readonly start: CalendarDate
+  readonly end: CalendarDate
+  /** One that follows from the chosen range, such as a time it comes back: quieter. */
+  readonly follows?: boolean
+}
+
+/** What a day is among the ranges: an end of one, or a day inside it. */
+interface InRange {
+  readonly starts: boolean
+  readonly ends: boolean
+  readonly follows: boolean
+}
+
+function inRange(day: CalendarDate, ranges: readonly MonthRange[]): InRange | null {
+  const range = ranges.find((one) => selectionCovers(one, day))
+  return range === undefined ? null : { starts: day === range.start, ends: day === range.end, follows: range.follows === true }
+}
+
+const LIMIT = 'font-bold text-action-solid ring-2 ring-action-solid'
+
+function rangeLook({ starts, ends, follows }: InRange): string {
+  if (!starts && !ends) return 'text-text'
+  if (!follows) return 'bg-action-solid font-bold text-on-action'
+  return `font-bold text-on-action-soft ${starts && ends ? 'bg-action-soft' : ''}`
+}
+
+/** The ground under a range: it runs to the middle of a full end, and is itself the rounded end of one that follows. */
+function rangeGround({ starts, ends, follows }: InRange): string {
+  const first = follows ? 'start-xs rounded-s-full' : 'start-half'
+  const last = follows ? 'end-xs rounded-e-full' : 'end-half'
+  return `absolute inset-y-snug bg-action-soft ${starts ? first : 'start-none'} ${ends ? last : 'end-none'}`
 }
 
 function nameOf(day: MonthDay): string {
@@ -44,20 +84,41 @@ function nameOf(day: MonthDay): string {
 
 const CELL = 'relative flex h-touch w-full items-center justify-center rounded-control text-small tabular-nums'
 
-function numberLook(day: MonthDay, today: CalendarDate, chosen: boolean, past: boolean): string {
+function numberLook(day: MonthDay, today: CalendarDate, chosen: boolean, past: boolean, range: InRange | null, limit: boolean): string {
+  if (range !== null) return rangeLook(range)
+  if (limit) return LIMIT
   if (chosen) return 'bg-action-solid font-bold text-on-action'
   const ink = day.state === 'base' ? 'text-on-board-present' : past ? 'text-past' : 'text-text'
   return `${ink} ${day.date === today ? 'font-bold ring-2 ring-action-solid' : ''}`
 }
 
 /** A day of the month: the ground of the run that starts on it, under the days it covers, and its number over it. */
-function Day({ day, run, today, chosen = false, past = false }: { readonly day: MonthDay; readonly run: number; readonly today: CalendarDate; readonly chosen?: boolean; readonly past?: boolean }) {
+function Day({
+  day,
+  run,
+  today,
+  chosen = false,
+  past = false,
+  range = null,
+  limit = false,
+}: {
+  readonly day: MonthDay
+  readonly run: number
+  readonly today: CalendarDate
+  readonly chosen?: boolean
+  readonly past?: boolean
+  readonly range?: InRange | null
+  readonly limit?: boolean
+}) {
   return (
     <>
+      {range === null || (range.starts && range.ends) ? null : (
+        <span aria-hidden className={rangeGround(range)} />
+      )}
       {run === 0 || day.state === undefined || day.state === 'round' ? null : (
         <span aria-hidden style={{ inlineSize: runWidth(run) }} className={`absolute inset-y-xs start-none rounded-full ${DAY_LOOKS[day.state]}`} />
       )}
-      <span aria-hidden className={`relative z-1 flex size-control items-center justify-center rounded-full ${numberLook(day, today, chosen, past)}`}>
+      <span aria-hidden className={`relative z-1 flex size-control items-center justify-center rounded-full ${numberLook(day, today, chosen, past, range, limit)}`}>
         {formatDate(day.date, 'day')}
       </span>
       <span className="sr-only">{nameOf(day)}</span>
@@ -159,7 +220,7 @@ function Grid({ weeks, today, select, onPrevious, onNext }: Pick<MonthProps, 'we
             }}
             className={`${CELL} ${allowed ? 'cursor-pointer' : ''} ${DAY_FOCUS}`}
           >
-            <Day day={day} run={runLengths(week)[column] ?? 0} today={today} chosen={chosen} past={!allowed} />
+            <Day day={day} run={runLengths(week)[column] ?? 0} today={today} chosen={chosen} past={!allowed} range={inRange(day.date, select.ranges ?? NO_RANGES)} limit={select.limit === day.date} />
           </div>
         )
       })}

@@ -11,6 +11,13 @@ export const LEAVE_SHEET = {
   maxLeaves: 60,
 } as const
 
+// The one request form (D-544).
+
+export const LEAVE_REQUEST = {
+  /** "כל שבוע". */
+  daysInWeek: 7,
+} as const
+
 // A batch of leaves (D-302): a collective leave, a leave's copies, or a plan of rounds, each created in one command.
 
 export const LEAVE_BATCH = {

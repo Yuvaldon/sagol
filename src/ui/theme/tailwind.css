@@ -176,6 +176,7 @@
   --text-input: 16px;
 
   --spacing-none: 0px;
+  --spacing-half: 50%;
   --spacing-2xs: 2px;
   --spacing-xs: 4px;
   --spacing-snug: 6px;
@@ -192,6 +193,9 @@
   --spacing-touch: 44px;
   --spacing-list: 240px;
   --spacing-dot: 10px;
+  /* The list people are chosen from (D-544): a name's row, and its tick. */
+  --spacing-pick: 47px;
+  --spacing-tick: 26px;
   --spacing-hairline: 1px;
   --spacing-grip: 36px;
   --spacing-sheet-height: 88dvh;
@@ -956,6 +960,38 @@
 }
 
 /* What is written over the screen's keyboard (D-536): it stands on it, wherever the keyboard ends. */
+/* A switch (D-544): the thumb slides to the end of its track. */
+@utility switch-track {
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+}
+
+@utility switch-thumb {
+  width: 22px;
+  height: 22px;
+
+  :where([data-selected]) & {
+    translate: -20px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate var(--transition-duration-tap) var(--ease-standard);
+  }
+}
+
+/* What is written over the keyboard takes no more than what is left above it (D-544), and some of the screen behind shows. */
+@utility above-keyboard {
+  max-height: calc(100dvh - var(--keyboard, 0px) - 60px);
+}
+
+/* As many names as there are, up to what a phone shows; fewer where the keyboard leaves less. */
+@utility pick-list {
+  height: calc(var(--rows, 1) * var(--spacing-pick));
+  flex-shrink: 1;
+  min-height: 0;
+}
+
 @utility over-keyboard {
   padding-bottom: calc(var(--keyboard, 0px) + var(--spacing-sm) + var(--safe-bottom) * var(--keyboard-closed, 1));
 

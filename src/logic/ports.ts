@@ -63,7 +63,7 @@ export interface DataPort {
     readonly tags: DataCommands['tags']
     readonly leave_type_groups: DataCommands['leave_type_groups']
     readonly leave_types: DataCommands['leave_types']
-    readonly leaves: Pick<DataCommands['leaves'], 'create' | 'createBatch' | 'createMany' | 'duplicate' | 'update' | 'transition'>
+    readonly leaves: Pick<DataCommands['leaves'], 'create' | 'createBatch' | 'createMany' | 'createForSoldiers' | 'duplicate' | 'update' | 'transition'>
     readonly leave_comments: DataCommands['leave_comments']
     readonly leave_notes: DataCommands['leave_notes']
     readonly availability_rules: DataCommands['availability_rules']

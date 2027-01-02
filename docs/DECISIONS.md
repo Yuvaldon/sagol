@@ -28,7 +28,7 @@ am = amends, ref = refines, ext = extends.
 | D-009 | Unit hierarchy: `parent_id` only, derived ancestry | contracts, domain, data, backend | |
 | D-010 | Memberships are time-bounded rows | contracts, domain, data, backend | ref D-097 |
 | D-011 | Multi-tenant from day one | contracts, data, backend | |
-| D-012 | Leaves: whole days, overlaps, availability by union | contracts, domain, data, ui | ext D-032, D-049; ref D-070; ref D-111; ref D-355; ref D-436 |
+| D-012 | Leaves: whole days, overlaps, availability by union | contracts, domain, data, ui | ext D-032, D-049; ref D-070; ref D-111; ref D-355; ref D-436; ref D-544 |
 | D-013 | Approval behavior | domain, data, logic, ui | ref D-041, D-063, D-064; ext D-049; ref D-114, D-115; ref D-117, D-121; ref D-355 |
 | D-014 | Availability rules | contracts, domain, data, logic, ui | ext D-031; ref D-047, D-071, D-073; ref D-139, D-140, D-141; ref D-145 |
 | D-015 | Tag categories with selection mode | contracts, domain, ui | ref D-065; ref D-130; ref D-260; ref D-285 |
@@ -263,7 +263,7 @@ am = amends, ref = refines, ext = extends.
 | D-272 | The spreadsheet review: refinements of existing slices, no new ones | docs | ref D-338; ref D-349 |
 | D-273 | A phone's top strip: the sort in the view menu, the unit as an icon | ui | sup D-311 (sort placement) |
 | D-274 | The install offer also comes once, on its own, after sign-in | config, logic, ui | |
-| D-275 | Several requests at once: the sheet, the recurring row, `leaves.createMany` | contracts, data, logic, ui | D-302; ref D-476 |
+| D-275 | Several requests at once: the sheet, the recurring row, `leaves.createMany` | contracts, data, logic, ui | D-302; ref D-476; ref D-544 |
 | D-276 | Staging: a second free Supabase project, updated from main after every green CI | docs | ext D-281; ext D-292; ext D-295 |
 | D-278 | A floating surface fits its content | ui, scripts | |
 | D-280 | Production delivery: automatic after staging, guarded | backend, tooling | am D-340 |
@@ -380,7 +380,7 @@ am = amends, ref = refines, ext = extends.
 | D-451 | Join linking hardened: a verified email to ask, no automatic return to an unlinked soldier, details held elsewhere | contracts, domain, data | |
 | D-452 | The board's grouping is a view option: none, unit, command rank or a single-selection tag category | contracts, config, logic, ui | |
 | D-453 | The new interface is adopted: היום, לוח, ניהול, אני; the UI freeze ends | ui, docs | am D-511 |
-| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512 |
+| D-454 | The new language's tokens: one value per step, a caption step, a derived dark set, no leave-type color | ui, config | ext D-500; am D-512; am D-544 |
 | D-455 | Tabs, the action circle and every door follow permissions | logic, ui | ref D-465; ref D-466; ref D-469; am D-503; am D-513 |
 | D-456 | Tools the package does not design keep their current screens, under "ניהול" | config, i18n, ui | ref D-468; ref D-482 |
 | D-457 | "איתך היום" shows to who already reads their unit's leaves and has no "לוח" | logic, ui | sup D-478 |
@@ -428,7 +428,7 @@ am = amends, ref = refines, ext = extends.
 | D-499 | A card whose title opens its page has no door at its foot | i18n, ui, e2e | |
 | D-500 | Motion and gestures: drawers drag from anywhere and slide out, the swipe row follows the finger, everything enters | config, ui, e2e | am D-501; am D-513 |
 | D-501 | The calendar splits for its day as Samsung Calendar does; the timeline's pinch follows the fingers; a marker shares its row | config, logic, i18n, ui, e2e | am D-512 |
-| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504 |
+| D-502 | The pilot's scope: what is not part of the pilot is hidden by a setting, and nothing is deleted | config, logic, ui, app, e2e, tooling | am D-504; ref D-544 |
 | D-503 | The action circle stays on every destination, so the tab bar never moves | ui, e2e | am D-513 |
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -470,6 +470,7 @@ am = amends, ref = refines, ext = extends.
 | D-541 | One row at the foot of both screens: the bar, and a capsule that adds or searches | config, i18n, ui, docs, e2e | |
 | D-542 | What a screen asks travels in one request, and the function runs beside its database | config, data, backend, docs | ref D-543 |
 | D-543 | The app opens on what the phone last knew | config, data, logic, ui, app | |
+| D-544 | One request form, for one soldier or for many | contracts, config, data, logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7335,3 +7336,21 @@ A phone opened the app on nothing each time: the screens waited for the sign-in 
 **Measured as in D-542:** opened again, the board is drawn after 0.15 seconds and everything is up to date after 0.3; the record is about 600 KB for 61 soldiers.
 **Alternatives rejected:** keeping every answer (private details on the phone); a library for it (the list and the blanking are ours either way).
 **Why:** the owner: every screen and drawer took ages, and a loading screen was a state rather than an edge case.
+
+## D-544 — One request form, for one soldier or for many
+2027-01-02 · accepted · refines D-012, D-275, D-502, D-536 · amends D-454
+A soldier had a small form on the calendar and a full one behind it, and a commander had two full ones: for one soldier, and for several.
+- **One request form**, small, for a soldier and for a commander, and for a change of a request: what it is in words, its kind, and its days as a line of text. A press on
+  a day opens the month in the place of the kinds and the keyboard. Nothing opens over it.
+- **The kinds are one line however many there are**: as many as fit whole, the most common first, and "עוד", which makes the same line scroll. "Most common" counts the
+  leaves the reader sees (`commonFirst`).
+- **Whom it is for is a line of text** above the words, for who may ask for others; a press lists the people in the form's place (`PeoplePicker`), with everyone at once.
+- **A request for several soldiers is not a round.** `leaves.createForSoldiers` is a new command: several leaves, each with its soldier and its own rotation, all or none,
+  and no batch row. `leaves.createBatch` stays for a round (D-012). Up to 60 times for a soldier and 500 in all.
+- **It comes back** every week or every so many days. With no day chosen it is until the end of each soldier's own round, and no time is asked for that would end after it;
+  with no round, a day is asked for. All of it is in `logic/leaves/request.ts`; what is stored is the leaves (D-019).
+- **A turn at home is not asked for here.** Where the planner is hidden it is entered from its rotation, "יציאת סבב לכמה חיילים", in the form of before.
+
+The forms of before stay for the full product (D-502).
+**Alternatives rejected:** a batch row with a mark that it is no round (every reader of `batch_id` would have to know); one command per soldier (half a platoon could be left out).
+**Why:** the owner: the request form is the first thing to get right, for the soldier and the commander alike, with no picker over a picker.

@@ -58,6 +58,7 @@ import type {
   RestoreLeaveTypeInput,
   SaveLeaveNoteInput,
   CreateLeaveBatchInput,
+  CreateLeavesForSoldiersInput,
   CreateLeavesInput,
   CreateLeaveInput,
   CreateLeaveTypeGroupInput,
@@ -239,6 +240,8 @@ export interface DataCommands {
     createBatch: Command<CreateLeaveBatchInput, { batch: LeaveBatch; leaves: Leave[] }>
     /** `createLeaves`: several leaves of one soldier, all or none, no batch row (D-267, D-275). */
     createMany: Command<CreateLeavesInput, Leave[]>
+    /** `createLeavesForSoldiers`: one request for one soldier or several, all or none, no batch row (D-544). */
+    createForSoldiers: Command<CreateLeavesForSoldiersInput, Leave[]>
     duplicate: Command<DuplicateLeaveInput, Leave[]>
     /** The dates and the details in one command and one event (D-123). */
     update: Command<UpdateLeaveInput, Leave>

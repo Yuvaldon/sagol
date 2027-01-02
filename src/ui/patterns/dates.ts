@@ -25,7 +25,7 @@ const WORD = ' '
 const SPAN = ' - '
 
 /** A day by its weekday and date: `שישי 22.1`. */
-function dayText(date: CalendarDate): string {
+export function dayText(date: CalendarDate): string {
   const key = WEEKDAY_KEYS[getDayOfWeek(parseDate(date), DATE_LOCALE, SUNDAY)]
   return [...(key === undefined ? [] : [t(key)]), formatDate(date, 'dayMonthDigits')].join(WORD)
 }

@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../../src/i18n/he/dictionary.ts'
-import { capsule, inScreens, addUnit, backToBoard, OWNER, openModule, openTab, waitForSettledScreen } from './workspace.ts'
+import { addUnit, backToBoard, OWNER, openModule, openTab, waitForSettledScreen } from './workspace.ts'
 
 // What the leave demos share: the board, the drawer, the fields of a form, a type and a new leave. Sample data,
 // tests only.
@@ -95,7 +95,7 @@ export interface LeaveSpec {
 /** The new-leave form, from the action circle of "היום" (D-455). */
 export async function openNewLeave(page: Page) {
   await openTab(page, 'today')
-  await (inScreens(page) ? capsule(page) : page.getByRole('button', { name: he.leaves.new, exact: true })).click()
+  await page.getByRole('button', { name: he.leaves.new, exact: true }).click()
   await expect(drawer(page).getByRole('heading', { name: he.leaves.newTitle })).toBeVisible()
   // A list opened while the form still rises closes again as the form comes to rest, and its option is gone.
   await waitForSettledScreen(page)

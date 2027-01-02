@@ -34,7 +34,7 @@ export { BOARD_WHO, BoardWho, DEFAULT_TAB, FULL_SCREEN_PAGES, MANAGE, PAGE_IDS, 
 export { DASHBOARD, DASHBOARD_TEMPLATES } from './dashboard'
 export { NOTIFICATIONS } from './notifications'
 export { DAY_REPORT, DAY_REPORT_GROUPS, type DayReportGroup } from './report'
-export { LEAVE_BATCH, LEAVE_ROUNDS, LEAVE_SHEET } from './leaves'
+export { LEAVE_BATCH, LEAVE_REQUEST, LEAVE_ROUNDS, LEAVE_SHEET } from './leaves'
 export { PWA } from './pwa'
 export { REMOTE } from './remote'
 export { ROUTES, type RoutePath } from './routes'

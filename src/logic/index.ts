@@ -370,7 +370,28 @@ export {
   type SoldierCalendar,
 } from './leaves/workflowHooks'
 export { calendarEvents, eventLanes, eventsBeyond, eventsOnDay, type CalendarEvent, type EventLane } from './leaves/calendarEvents'
-export { askedDay, quickTypes, spanFrom, steppedSpan, useQuickRequest, type QuickRequest, type QuickValues } from './leaves/quick'
+export {
+  allowsDay,
+  askedDay,
+  newRequest,
+  pressedDay,
+  requestIssues,
+  requestSpan,
+  requestTimes,
+  requestTypes,
+  requestUntil,
+  valuesOfLeave,
+  steppedEvery,
+  weekFits,
+  withRepeats,
+  withRhythmOf,
+  type RequestDayPart,
+  type RequestPlan,
+  type RequestRhythm,
+  type RequestUntil,
+  type RequestValues,
+} from './leaves/request'
+export { useRequestForm, type RequestForm } from './leaves/requestHooks'
 export { useAskedOfBoard, useBoardWho, useOpenPerson, whoseCalendar, type BoardWhoState, type Whose } from './view-state/who'
 export {
   dropZoneAt,

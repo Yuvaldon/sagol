@@ -33,7 +33,6 @@ import { LeaveTypeInPlace } from '../leave-types/LeaveTypesModule'
 import { DatesMonth } from './DatesMonth'
 import { leaveDaysText } from './leaveText'
 import { leaveTypeOptions } from './typeOptions'
-import { useWrittenRequests } from './written'
 
 // The request sheet (D-275): one soldier, then a row per request, each of its own type and days, and a row may repeat
 // every so many days up to a date. Everything is sent at once, and every leave is on the board as soon as it is.
@@ -76,10 +75,9 @@ export function LeaveSheetForm({
   const typeOf = (id: LeaveTypeId | null) => types.find((type) => type.id === id) ?? null
 
   const properties = usePropertyFields('leave')
-  const written = useWrittenRequests()
   // Each row carries a key of its own, so the sheet's first values are made once, not on every render.
   const [defaultValues] = useState(() =>
-    newLeaveSheetValues(today, approveNow, draft, soldiers.length === 1 ? (soldiers[0]?.id ?? null) : null, written.of(draft)),
+    newLeaveSheetValues(today, approveNow, draft, soldiers.length === 1 ? (soldiers[0]?.id ?? null) : null),
   )
   const form = useForm({
     defaultValues,

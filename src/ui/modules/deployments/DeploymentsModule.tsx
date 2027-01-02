@@ -1,4 +1,4 @@
-import { NEW_ENTITY, PANEL_IDS } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, PANEL_IDS, ROUND_ENTITY } from '@config'
 import type { AppError, Deployment, DeploymentMember, Soldier, Unit } from '@contracts'
 import { t } from '@i18n'
 import {
@@ -13,6 +13,7 @@ import {
   useDeploymentMembers,
   useDeploymentPermissions,
   useDeployments,
+  useFeature,
   useMemberships,
   useModuleAccess,
   useOpenRotationDashboard,
@@ -21,7 +22,7 @@ import {
   useToday,
   useUnitsWithArchived,
 } from '@logic'
-import { Archive, LayoutDashboard, Lock, LockOpen, Plus, Users } from 'lucide-react'
+import { Archive, House, LayoutDashboard, Lock, LockOpen, Plus, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useArchiveStep } from '../../patterns/ArchiveStep'
 import { Button as AriaButton } from 'react-aria-components'
@@ -202,6 +203,8 @@ export function DeploymentsModule() {
     restore: null,
     onFailure: setFailure,
   })
+  const plans = useFeature(FEATURE_IDS.roundPlanner)
+  const small = useFeature(FEATURE_IDS.twoScreens)
   const [staffing, setStaffing] = useState<Deployment | null>(null)
 
   for (const loaded of [deployments, members, units, soldiers]) {
@@ -296,6 +299,18 @@ export function DeploymentsModule() {
             onAction: () => {
               setFailure(null)
               setStaffing(deployment)
+            },
+          },
+        ]
+      : []),
+    ...(small && !plans && permissions.update(deployment) && deployment.closed_at === null
+      ? [
+          {
+            id: 'turn',
+            labelKey: 'deployments.addTurn' as const,
+            icon: <House aria-hidden size={14} />,
+            onAction: () => {
+              panel.open(PANEL_IDS.leaves, { entity: ROUND_ENTITY })
             },
           },
         ]

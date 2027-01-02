@@ -2,6 +2,7 @@ import { LEAVE_BATCH, LEAVE_SHEET } from '@config'
 import type { Store } from './store'
 import {
   CreateLeaveBatchInput,
+  CreateLeavesForSoldiersInput,
   CreateLeavesInput,
   DuplicateLeaveInput,
   EmptyQuery,
@@ -38,7 +39,7 @@ import { LEAVE_TABLES, canView, leaveReasonCheck, leaveTypeOf, visibleLeave, vis
 import { POLICY_TABLES } from './snapshot'
 
 // Leaves created together (D-012, D-049, D-179, D-275): a batch for several soldiers, several leaves of one soldier,
-// and copies of a leave. Each new leave is
+// one request for several soldiers (D-544), and copies of a leave. Each new leave is
 // checked as `leaves.create` checks one, on its own path, and the rules judge them all at once (D-073), so the command
 // saves every leave or none. Each leave gets its own `created` event with the acknowledged rules.
 
@@ -141,8 +142,35 @@ const CREATION_TABLES: readonly TableName[] = [...new Set<TableName>([...LEAVE_T
 
 export function createLeaveCreationCommands(
   dependencies: LocalDependencies,
-): Pick<DataCommands['leaves'], 'createBatch' | 'createMany' | 'duplicate'> {
+): Pick<DataCommands['leaves'], 'createBatch' | 'createMany' | 'createForSoldiers' | 'duplicate'> {
   const { database, changes } = dependencies
+
+  /** Leaves that stand each on its own, in its own rotation, all or none (D-275, D-544). */
+  const createEach = async ({ leaves, as_approved, acknowledged_rule_ids }: CreateLeavesForSoldiersInput, limit: number): Promise<Leave[]> => {
+    // The command's limit, as its input's shape: checked before any row is read (D-275).
+    if (leaves.length > limit) failValidation([{ path: ['leaves'], code: IssueCode.enum.too_big }])
+    const result = await database.transaction('rw', CREATION_TABLES, async () => {
+      const scope = await loadActorScope(dependencies)
+      return createLeaves(
+        database,
+        scope,
+        {
+          source: 'create',
+          as_approved,
+          acknowledged_rule_ids,
+          batch_id: null,
+          drafts: leaves.map((leave) => ({ ...leave, reason: optionalText(leave.reason) })),
+          pathOf: (index) => ['leaves', index],
+          ownIssues: () => Promise.resolve([]),
+          writeFirst: () => Promise.resolve(),
+        },
+        (draft) => detailIssues(database, scope, draft),
+      )
+    })
+    changes.publish(result.written)
+    return result.leaves
+  }
+
   return {
     createBatch: (raw) =>
       asResult(async () => {
@@ -192,34 +220,11 @@ export function createLeaveCreationCommands(
     // One soldier's sheet (D-275): each leave in its own rotation, and no batch row, since none is stored (D-267).
     createMany: (raw) =>
       asResult(async () => {
-        const input = parseInput(CreateLeavesInput, raw)
-        // The sheet's limit, as its input's shape: checked before any row is read (D-275).
-        if (input.leaves.length > LEAVE_SHEET.maxLeaves) failValidation([{ path: ['leaves'], code: IssueCode.enum.too_big }])
-        const result = await database.transaction('rw', CREATION_TABLES, async () => {
-          const scope = await loadActorScope(dependencies)
-          return createLeaves(
-            database,
-            scope,
-            {
-              source: 'create',
-              as_approved: input.as_approved,
-              acknowledged_rule_ids: input.acknowledged_rule_ids,
-              batch_id: null,
-              drafts: input.leaves.map((leave) => ({
-                ...leave,
-                soldier_id: input.soldier_id,
-                reason: optionalText(leave.reason),
-              })),
-              pathOf: (index) => ['leaves', index],
-              ownIssues: () => Promise.resolve([]),
-              writeFirst: () => Promise.resolve(),
-            },
-            (draft) => detailIssues(database, scope, draft),
-          )
-        })
-        changes.publish(result.written)
-        return result.leaves
+        const { soldier_id, leaves, ...flags } = parseInput(CreateLeavesInput, raw)
+        return createEach({ ...flags, leaves: leaves.map((leave) => ({ ...leave, soldier_id })) }, LEAVE_SHEET.maxLeaves)
       }),
+
+    createForSoldiers: (raw) => asResult(async () => createEach(parseInput(CreateLeavesForSoldiersInput, raw), LEAVE_BATCH.maxLeaves)),
 
     duplicate: (raw) =>
       asResult(async () => {

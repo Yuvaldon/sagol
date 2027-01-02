@@ -1,6 +1,8 @@
-import { NEW_ENTITY, ROUND_ENTITY } from '@config'
+import { FEATURE_IDS, NEW_ENTITY, ROUND_ENTITY } from '@config'
 import { t } from '@i18n'
 import {
+  isRotationLeave,
+  useFeature,
   useLeaveCreation,
   useLeaveRoundSetup,
   useLeaveTypeGroups,
@@ -30,6 +32,7 @@ function NewLeave() {
   const preferences = useMyPreferences()
   const creation = useLeaveCreation(soldiers.status === 'ready' ? soldiers.value : NO_SOLDIERS)
   const rounds = useLeaveRoundSetup()
+  const plans = useFeature(FEATURE_IDS.roundPlanner)
   const [mode, setMode] = useState<LeaveMode>('single')
 
   for (const loaded of [soldiers, types, groups, preferences]) {
@@ -67,6 +70,10 @@ function NewLeave() {
   // The plan has its own entry, a row of "ניהול" and a card of "היום" (OI-389, D-482).
   const many = creation.soldiers.length > 1
   const planIn = many && rounds.context !== null && rounds.preferred !== null ? { context: rounds.context, preferred: rounds.preferred } : null
+  if (panel.entity === ROUND_ENTITY && !plans) {
+    // Where the planner is hidden, a turn at home is still entered for everyone who takes it (D-544): a request never is one.
+    return many ? <LeaveBatchForm {...shared} types={liveTypes.filter((type) => isRotationLeave(type, groups.value))} /> : <EmptyNotice titleKey="leaves.noRoundTitle" bodyKey="leaves.noRoundBody" />
+  }
   if (panel.entity === ROUND_ENTITY) {
     return planIn === null ? <EmptyNotice titleKey="leaves.noRoundTitle" bodyKey="leaves.noRoundBody" /> : <LeaveRoundPlanner {...shared} {...planIn} />
   }
