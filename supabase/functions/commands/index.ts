@@ -7,9 +7,11 @@ import {
   createCommandGateway,
   createCommandHandler,
   createPushDispatch,
+  createPushSummary,
   createReadsGateway,
   createWebPushSender,
   onceRetrying,
+  pushPublicKeyOf,
   supabaseTokenVerifier,
   type CommittedCall,
   type SqlClient,
@@ -48,16 +50,16 @@ const log = (line: string) => {
 }
 const time = { now: () => new Date().toISOString() }
 
-// Pushes (D-354) need both VAPID secrets. Without them no push is sent, and the app, built without
-// VITE_PUSH_PUBLIC_KEY, offers none (D-076).
+// Pushes (D-354) need both VAPID secrets. Without them no push is sent, and the app, told of no key, offers none (D-076, D-574).
 const vapidPrivateKey = Deno.env.get('PUSH_VAPID_PRIVATE_KEY') ?? ''
 const vapidSubject = Deno.env.get('PUSH_VAPID_SUBJECT') ?? ''
 const pushEnabled = vapidPrivateKey !== '' && vapidSubject !== ''
 if (!pushEnabled) log(JSON.stringify({ push: { code: 'push_not_configured' } }))
-const dispatchOnce: () => Promise<(call: CommittedCall) => Promise<void>> = onceRetrying(() =>
-  Promise.all([catalogOnce(), createWebPushSender({ privateJwk: vapidPrivateKey, subject: vapidSubject, fetch, time })]).then(([loaded, sender]) =>
-    createPushDispatch({ transact, catalog: loaded, time, sender, wait, log }),
-  ),
+const pushOnce = onceRetrying(() =>
+  Promise.all([catalogOnce(), createWebPushSender({ privateJwk: vapidPrivateKey, subject: vapidSubject, fetch, time })]).then(([loaded, sender]) => {
+    const dependencies = { transact, catalog: loaded, time, sender, log }
+    return { dispatch: createPushDispatch({ ...dependencies, wait }), summarize: createPushSummary(dependencies) }
+  }),
 )
 
 /** Within what the runtime gives a call's work after its answer. */
@@ -68,13 +70,19 @@ const wait = (milliseconds: number) =>
 
 /** The push runs after the answer is sent; the runtime keeps the worker alive until it settles. */
 const runtime: { waitUntil(work: Promise<unknown>): void } | undefined = Reflect.get(globalThis, 'EdgeRuntime')
-const afterCommit = (call: CommittedCall) => {
-  const work = dispatchOnce()
-    .then((run) => run(call))
-    .catch(() => {
+const inBackground = (work: Promise<unknown>) => {
+  runtime?.waitUntil(
+    work.catch(() => {
       log(JSON.stringify({ push: { code: 'dispatch_failed' } }))
-    })
-  runtime?.waitUntil(work)
+    }),
+  )
+}
+const afterCommit = (call: CommittedCall) => {
+  inBackground(pushOnce().then(({ dispatch }) => dispatch(call)))
+}
+// The hourly job's knock (D-572): the summary decides by itself whether it is the hour.
+const onKnock = () => {
+  inBackground(pushOnce().then(({ summarize }) => summarize()))
 }
 
 // Looking at the app as another soldier, for administrators (D-507): offered only where this is set, on staging. Production
@@ -89,6 +97,7 @@ const serve = createCommandHandler({
   log,
   gateway: async (identity, body, origin, viewAs) =>
     createCommandGateway({ ...(await settings()), ...(pushEnabled ? { afterCommit } : {}) })(identity, body, origin, viewAs),
+  ...(pushEnabled ? { pushPublicKey: pushPublicKeyOf(vapidPrivateKey), onKnock } : {}),
   reads: async (identity, reads, viewAs) => createReadsGateway(await settings())(identity, reads, viewAs),
 })
 
