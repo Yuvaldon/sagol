@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
 import { drawer } from './support/leaves.ts'
 import { SOLDIER, enterAsSoldier, setUpPlatoon } from './support/platoon.ts'
@@ -30,6 +30,7 @@ test('a message waits for each soldier once, and then the phone is asked for not
 
   await test.step('"not now" puts the invitation away for good, and says where it stays', async () => {
     await expect(invitation(page)).toBeVisible()
+    await expect(invitation(page)).toContainText(he.notifications.invitation.add)
     await expectNoAxeViolations(page)
     await invitation(page).getByRole('button', { name: he.notifications.invitation.no }).tap()
     await expect(page.getByText(he.notifications.invitation.later)).toBeVisible()
@@ -98,5 +99,12 @@ test('a message waits for each soldier once, and then the phone is asked for not
     await drawer(page).getByLabel(he.messages.body).fill('בוא אליי')
     await drawer(page).getByRole('button', { name: he.messages.send, exact: true }).tap()
     await expect(page.getByText(he.messages.sent, { exact: true })).toBeVisible()
+    // What just happened is said over the drawer, and not on what it holds (D-580).
+    await page.getByRole('button', { name: he.messages.title, exact: true }).tap()
+    await expect(drawer(page).getByRole('region', { name: he.messages.sentTitle })).toContainText(SOLDIER.first)
+    const top = async (at: Locator) => (await at.boundingBox())?.y ?? Number.NaN
+    const said = page.locator('[role="status"]').getByText(he.messages.sent, { exact: true })
+    await expect(said).toBeVisible()
+    await expect.poll(async () => (await top(page.locator('[data-floating-sheet]'))) - (await top(said))).toBeGreaterThan(24)
   })
 })
