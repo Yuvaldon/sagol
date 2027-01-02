@@ -146,12 +146,18 @@ export function useLeavesOfAnyStatus(window: LeaveSpan | null): Loaded<readonly 
   )
 }
 
+export interface MonthsLeaves {
+  readonly leaves: readonly Leave[]
+  /** The month in sight was read: only then does a day with no leave have none. */
+  readonly read: boolean
+}
+
 /**
  * The leaves of a month and of the two beside it, whatever their status (D-556): a finger that moves sideways finds the next
  * month written, and the one it came from as it left it. Each month is asked for by itself, the ones beside only once the one
  * in sight is here, so that it never waits for them.
  */
-export function useMonthsLeaves(month: CalendarDate, today: CalendarDate): readonly Leave[] {
+export function useMonthsLeaves(month: CalendarDate, today: CalendarDate): MonthsLeaves {
   const first = startOfMonth(month)
   const [before, inSight, after] = useMemo(() => {
     const windowOf = (months: number) => reachWindow(monthReach(addMonths(first, months)), today)
@@ -163,8 +169,8 @@ export function useMonthsLeaves(month: CalendarDate, today: CalendarDate): reado
   const next = useLeavesOfAnyStatus(here ? after : null)
   return useMemo(() => {
     const held = [previous, current, next].flatMap((months) => (months.status === 'ready' ? months.value : []))
-    return [...new Map(held.map((leave) => [leave.id, leave])).values()]
-  }, [previous, current, next])
+    return { leaves: [...new Map(held.map((leave) => [leave.id, leave])).values()], read: here }
+  }, [previous, current, next, here])
 }
 
 /**
