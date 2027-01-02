@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dictionary as he } from '../src/i18n/he/dictionary.ts'
+import { touchHeights } from './support/touch.ts'
 import { ORGANIZATION, enterAsOwner, expectNoAxeViolations, navigation, openModule, tab } from './support/workspace.ts'
 
 // V1's demo: the units drawer, from levels to archive, on desktop and mobile, RTL, with axe.
@@ -307,10 +308,7 @@ test('on a phone: 44 px targets, real touch drag, and the sheet closes by its gr
   test.skip(testInfo.project.name !== 'mobile', 'A mobile requirement (OI-033).')
 
   async function expectTouchTargets() {
-    const heights = await page
-      .getByRole('dialog')
-      .locator('button:visible, input:visible:not([type=radio]), label:has(input[type=radio])')
-      .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height))
+    const heights = await touchHeights(page.getByRole('dialog').locator('button:visible, input:visible:not([type=radio]), label:has(input[type=radio])'))
     expect(heights.length).toBeGreaterThan(0)
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(TOUCH_TARGET_PX)
   }

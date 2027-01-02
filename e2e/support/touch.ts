@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 // Fingers through the browser's own touch input (CDP), a frame apart, as a person's are: the page scrolls, snaps and
 // stops by itself, and only what a real touch starts happens.
@@ -24,6 +24,25 @@ export async function fingers(page: Page, steps: readonly (readonly Point[])[], 
   if (hold > 0) await page.waitForTimeout(hold)
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await session.detach()
+}
+
+/**
+ * How high each control is to a finger: its own height, or that of the unseen room around one that is drawn lower (D-546). A
+ * switch or a box hides its input inside its label, and the label is what a finger presses.
+ */
+export function touchHeights(controls: Locator): Promise<number[]> {
+  return controls.evaluateAll((elements) =>
+    elements
+      // A control whose parent is clipped out of sight (`sr-only`: react-aria's dismiss button of a dialog) is for a screen
+      // reader only, and no finger reaches it.
+      .filter((element) => element.parentElement === null || getComputedStyle(element.parentElement).clipPath !== 'inset(50%)')
+      .map((element) => {
+        const pressed = element.closest('label') ?? element
+        const room = getComputedStyle(pressed, '::before')
+        const around = room.content !== 'none' && room.position === 'absolute' && room.pointerEvents !== 'none' ? Number.parseFloat(room.height) : 0
+        return Math.max(pressed.getBoundingClientRect().height, Number.isNaN(around) ? 0 : around)
+      }),
+  )
 }
 
 /** One finger from `from` to `to`. */
