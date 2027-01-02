@@ -87,6 +87,43 @@ describe('holdersOf', () => {
   })
 })
 
+// A change a soldier asks for on an approved leave of their own (D-557).
+const ASKED = { start_date: '2026-11-09', end_date: '2026-11-11' }
+const askedFor = { asked_change: { before: null, after: ASKED } }
+const over = { asked_change: { before: ASKED, after: null } }
+const movedTo = { ...over, start_date: { before: '2026-11-08', after: ASKED.start_date }, end_date: { before: '2026-11-10', after: ASKED.end_date } }
+
+describe('a change that was asked for (D-557)', () => {
+  const told = (...events: LeaveEvent[]) =>
+    pushRecipients({ actorId: events[0]?.actor_id ?? S.f11, leaves: LEAVES, events, comments: [] }, audience()).map(
+      (one) => [one.soldier_id, one.kind, 'outcome' in one ? one.outcome : null] as const,
+    )
+
+  it('reaches who may approve it, and not its asker', () => {
+    const recipients = told({ ...event(L1, S.f11, 'updated'), changes: askedFor })
+    expect(recipients).toEqual(expect.arrayContaining([[S.sc11, 'awaiting_me', null]]))
+    expect(recipients.map(([soldier]) => soldier)).not.toContain(S.f11)
+  })
+
+  it('tells its asker the answer', () => {
+    expect(told({ ...event(L1, S.sc11, 'rescheduled'), changes: movedTo })).toEqual([[S.f11, 'my_request', 'change_approved']])
+    expect(told({ ...event(L1, S.sc11, 'updated'), changes: over })).toEqual([[S.f11, 'my_request', 'change_declined']])
+  })
+
+  it('tells nobody that it was taken back', () => {
+    expect(told({ ...event(L1, S.f11, 'updated'), changes: over })).toEqual([])
+  })
+
+  it('is news to its asker by its answer', () => {
+    const events = [
+      { ...event(L1, S.sc11, 'updated', '2026-11-04T07:00:00Z'), changes: over },
+      { ...event(L1, S.sc11, 'rescheduled', '2026-11-04T08:00:00Z'), changes: movedTo },
+    ]
+    const updates = updatesFor(S.f11, { leaves: LEAVES.values(), events, comments: [] }, '2026-11-01T00:00:00Z')
+    expect(updates.map((update) => update.kind)).toEqual(['change_approved', 'change_declined'])
+  })
+})
+
 describe('updatesFor', () => {
   const since = '2026-10-05T08:00:00Z'
   const sources = (events: LeaveEvent[], comments: LeaveComment[] = []) => ({ leaves: LEAVES.values(), events, comments })

@@ -11,6 +11,7 @@ import {
   type PushPayload,
   type SoldierId,
 } from '@contracts'
+import { changeStepOf } from '../leaves'
 import { holdersOf, soldierTarget, type PolicyContext } from '../policy'
 
 // Who gets a push for one committed command (D-355): pure, over what the command wrote and the committed snapshot's
@@ -56,6 +57,9 @@ const OUTCOME_OF_EVENT: Readonly<Partial<Record<LeaveEventType, PushOutcome>>> =
   rescheduled: PushOutcome.enum.rescheduled,
 }
 
+/** The outcome of an answer to a change the soldier asked for (D-557). */
+const OUTCOME_OF_CHANGE = { approved: PushOutcome.enum.change_approved, declined: PushOutcome.enum.change_declined } as const
+
 const APPROVE = { resource: 'leaves', action: 'approve' } as const
 
 export function pushRecipients(effect: PushCommandEffect, audience: PushAudience): PushRecipient[] {
@@ -91,7 +95,13 @@ export function pushRecipients(effect: PushCommandEffect, audience: PushAudience
       else if (event.to_status === LeaveStatus.enum.approved) tell(leave.soldier_id, leave.id, PushOutcome.enum.created)
       continue
     }
-    const outcome = OUTCOME_OF_EVENT[event.event_type]
+    // A change that was asked for waits as a request does; taken back, it is no news.
+    const step = changeStepOf(event, leave.soldier_id)
+    if (step === 'asked') {
+      ask(leave)
+      continue
+    }
+    const outcome = step === 'approved' || step === 'declined' ? OUTCOME_OF_CHANGE[step] : OUTCOME_OF_EVENT[event.event_type]
     if (outcome !== undefined) tell(leave.soldier_id, leave.id, outcome)
   }
   // A new comment only: an edit or an archive of one is not news (D-355).

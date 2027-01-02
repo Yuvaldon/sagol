@@ -21,6 +21,18 @@ export {
   type LeaveWorkflowPlan,
   type LeaveWorkflowStep,
 } from './workflow'
+export {
+  askedChangeAfterEdit,
+  changeStepOf,
+  mayAskChange,
+  planChangeAnswer,
+  planChangeAsk,
+  waitsForAnswer,
+  type ChangeStep,
+  type LeaveChangePlan,
+  type LeaveChangeStep,
+  type LeaveInChange,
+} from './change'
 export { COMMENT_PERMISSIONS, commentChangeIssues, isCommentAuthor } from './comments'
 export { mayNote } from './notes'
 export {
