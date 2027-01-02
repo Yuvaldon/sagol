@@ -135,11 +135,11 @@ am = amends, ref = refines, ext = extends.
 | D-116 | Module buttons on a phone show their icon | ui | ref D-120; ref D-154; ref D-173; sup D-189 (bars); ref D-252 |
 | D-117 | The leave commands after creation: transition, update, reschedule | data, logic, backend | am D-123; ref D-124; am D-555 |
 | D-118 | Leave comments: who reads, who writes | data, logic, ui, backend | |
-| D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476 |
-| D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474 |
+| D-119 | The leave details drawer: bars as buttons, actions, one edit form, one thread | config, logic, ui | sup D-123 (edit form); ref D-129; ref D-143; ref D-255; ref D-476; am D-557 |
+| D-120 | The requests inbox: pending and closed; `LeaveQuery.window` may be NULL | contracts, config, data, logic, ui, backend | ref D-205; sup D-255 (destination); am D-474; am D-557 |
 | D-121 | The "approve now" default lives in the user menu | data, logic, ui, backend | ref D-173; ext D-181; sup D-253 (place); ref D-255; ext D-352, D-358 |
 | D-122 | The board waits for the permission hints | logic, ui | |
-| D-123 | Editing a leave is one command | contracts, domain, data, logic, ui, backend | |
+| D-123 | Editing a leave is one command | contracts, domain, data, logic, ui, backend | am D-557 |
 | D-124 | A leave of an archived soldier can only be cancelled | domain, data, logic, ui, backend | |
 | D-125 | The new-leave form offers active soldiers only, until V6 | logic, ui | ref D-136 |
 | D-126 | A slice is done when it is merged with CI green | docs, tooling | ref D-154 |
@@ -481,8 +481,9 @@ am = amends, ref = refines, ext = extends.
 | D-552 | The way back to today is there once today is not | logic, ui | |
 | D-553 | The emblem stands for everyone, and the movements have their own icon | ui | |
 | D-554 | A Friday and a Saturday have an ink of their own | ui | |
-| D-555 | One takes back their own request while it waits | domain, data | |
+| D-555 | One takes back their own request while it waits | domain, data | ref D-557 |
 | D-556 | The month follows a finger sideways | logic, ui | |
+| D-557 | A soldier asks for other days on an approved leave | domain, data, logic, ui | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7515,3 +7516,16 @@ A swipe over the month only changed it once the finger had left, so nothing said
 - In the pilot's two screens; the other calendars are as they were.
 
 **Why:** the owner: a flowing swipe between the months, as a phone's own calendar has it.
+
+## D-557 — A soldier asks for other days on an approved leave
+2027-01-02 · accepted · amends D-119, D-120, D-123
+
+- A soldier asks for other days on a leave of their own that was approved, until its last day passes. It takes `leaves:create`, the right by which the leave itself was asked for; who holds `leaves:update` over it changes the leave itself and has nothing to ask for.
+- The days asked for are kept beside the leave, in `leaves.asked_change` (`{start_date, end_date}`, NULL when nothing is asked). The leave stays approved on its own days until an answer, so every board, report and rule counts those. Asked again, the later days take the place of the first.
+- An approver answers: approved, the leave moves to the days asked for, through the rules' gate, and the approver is its reviewer; declined, nothing of it changes. Its asker may take it back. Any step of the leave, and an edit that moves it or changes its type, ends what was asked.
+- Commands `leaves.askChange` and `leaves.answerChange`; the plans are in `domain/leaves/change.ts`. Events keep their types: `updated` while it is asked, declined or taken back, `rescheduled` once approved, with `asked_change` among the changes; `changeStepOf` reads which.
+- `LeaveQuery.waiting` is what waits for an answer: a pending request, or a change asked for. The list of requests, its count and the soldier's own waiting ones read it. Such a row is yellow with the clock, and says the days asked for under its own.
+- A push: to who may approve, as for a request; to the soldier with the answer.
+- Cancelling an approved leave altogether stays with `leaves:delete`.
+
+**Why:** the days of an approved leave change for a soldier more often than the leave falls away, and a request that first loses its approval would take a soldier's place at home before anyone answered.
