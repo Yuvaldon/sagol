@@ -9,6 +9,7 @@ export { CalendarDate, ChangeSeq, ColorKey, Email, IconKey, JsonValue, Timestamp
 export { SchemaIssue } from './common/issues'
 export * from './enums'
 export * from './permissions'
+export * from './permissions/access'
 export * from './settings'
 export * from './filters'
 

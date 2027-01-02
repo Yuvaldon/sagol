@@ -1,15 +1,9 @@
-import { IssueCode, PERMISSION_ACTIONS_BY_RESOURCE, SubjectRankConstraint, type AccessGrant, type Issue, type Permission, type SoldierId } from '@contracts'
+import { IssueCode, PERMISSION_ACTIONS_BY_RESOURCE, SubjectRankConstraint, type AccessGrant, type Issue, type SoldierId } from '@contracts'
 import { compareInstants } from '../time'
 import type { PolicyContext } from './context'
+import { ACCESS_MANAGEMENT_PERMISSIONS } from './management'
 
 // Invariants of the permission data (D-004, D-059) and of access grants (OI-009).
-
-/** What makes a soldier an access manager, at organization scope with `any`, without expiry (D-059, D-158). */
-export const ACCESS_MANAGEMENT_PERMISSIONS = [
-  { resource: 'access_grants', action: 'create' },
-  { resource: 'access_grants', action: 'delete' },
-  { resource: 'roles', action: 'update' },
-] as const satisfies readonly Permission[]
 
 function isAccessManager(context: PolicyContext, soldierId: SoldierId): boolean {
   const lasting = context
