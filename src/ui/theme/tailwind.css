@@ -46,7 +46,7 @@
   --color-past: #9a97a0;
   /* The letter and the number of a Friday and a Saturday (D-554), and of one that has passed: told apart by color alone, as quiet as the text beside them. */
   --color-weekend: #7a5392;
-  --color-weekend-past: #836099;
+  --color-weekend-past: #815e97;
   --color-inner: #eceae5;
   --color-toggle-off: #c9c6bf;
   /* Deep purple, the one action color (D-535), and its soft form: a chosen row, a chip that is on, the ground of a chosen day. */
