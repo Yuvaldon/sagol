@@ -433,7 +433,7 @@ am = amends, ref = refines, ext = extends.
 | D-504 | "דוח 1" is one plain list of names in four groups, of a unit chosen in it, copied as it shows | config, logic, i18n, ui, e2e | |
 | D-505 | Several soldiers are archived together from the multi-select, and a heading chooses its whole group | i18n, logic, ui, e2e | |
 | D-506 | Staging has no band: its title and its icon tell it apart | config, i18n, ui | ref D-507 |
-| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508 |
+| D-507 | Testing tools on staging: a floating button, and looking at the app as another soldier | contracts, config, domain, data, logic, i18n, ui, app, backend, e2e | ref D-508; ref D-550 |
 | D-508 | A review starts from staging's own commit, and names it | tooling | |
 | D-509 | One pair of words for a soldier with the unit or not: נוכח, לא נוכח | i18n, ui, docs | |
 | D-510 | A decision is not written in the interface, and every merge is read for one | logic, ui, docs | |
@@ -462,7 +462,7 @@ am = amends, ref = refines, ext = extends.
 | D-533 | "אני" of a soldier is one page: the profile, the round as a calendar that takes a request, every request, and the preferences | config, logic, i18n, ui, e2e | |
 | D-534 | Who declined a request may note to themself why; the server answers the note to its writer alone | contracts, domain, data, logic, i18n, ui, supabase, e2e | |
 | D-535 | The brand's color is a deep purple, and presence is a quiet purple: tokens only | ui, docs | |
-| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549 |
+| D-536 | The pilot in two screens: a calendar for everyone, and the people for who commands | config, logic, i18n, ui, docs, e2e | ref D-544; ref D-546; ref D-547; ref D-548; ref D-549; ref D-550 |
 | D-537 | One row for every event of a day, and one meaning for a color on every screen | ui, docs, e2e | |
 | D-538 | In the whole month a press chooses a day, and nothing but presence stands behind a number | logic, ui, docs, e2e | |
 | D-539 | The timeline of a phone: lower bars, capsules inside them, clean edges, and three days to two weeks | config, logic, ui, docs, e2e | |
@@ -476,6 +476,7 @@ am = amends, ref = refines, ext = extends.
 | D-547 | A soldier opens, and is edited, in their own row | logic, ui | |
 | D-548 | A first entry: the emblem, one question, and in | config, contracts, domain, data, logic, ui, app | |
 | D-549 | A request to join is answered in its row | logic, ui | |
+| D-550 | The emblem and the version at the foot of the profile | logic, ui, app | |
 
 Reserved or skipped ids, with no entry: D-277, D-279, D-286, D-287, D-288, D-293 (reserved for V30), D-294.
 
@@ -7433,3 +7434,10 @@ A request to join opened a drawer with a question, a block of values and four bu
 - The drawer and the page of before stay for the rest of the app.
 
 **Why:** the owner: a commander answers who this is, and does not compare two cards.
+
+## D-550 — The emblem and the version at the foot of the profile
+2027-01-02 · accepted · refines D-507, D-536
+- The foot of the profile holds the company's emblem, small and quiet, and the version this phone runs, for everyone and on every deploy: what someone reports is then known to be
+  of this version or of one before it. The testing tools show the same one.
+
+**Why:** the owner: the emblem has a place in the app and not in its head, and a soldier who reports a fault can say where.
